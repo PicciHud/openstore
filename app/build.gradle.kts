@@ -24,6 +24,11 @@ android {
         versionCode = 780
 
         testInstrumentationRunner = "com.looker.droidify.TestRunner"
+
+        providers.gradleProperty("openstoreBuildNumber").orNull?.let { number ->
+            versionName = "$versionName-openstore.$number"
+            versionCode = 1_000_000 + number.toInt()
+        }
     }
 
     androidResources.generateLocaleConfig = true

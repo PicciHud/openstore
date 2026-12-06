@@ -1,0 +1,107 @@
+name: Build OpenStore release
+
+on:
+  workflow_run:
+    workflows: ["Sync upstream"]
+    types: [completed]
+    branches: [custom]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: openstore-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/custom' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: custom
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check for an existing release of this commit
+        id: check
+        shell: bash
+        run: |
+          tags=$(git tag --points-at HEAD --list 'v*-openstore.*')
+          if [[ -n "$tags" ]]; then
+            echo "Already tagged: $tags"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            last=$(git tag --list 'v*-openstore.*' | sed -nE 's/^.*-openstore\.([0-9]+)$/\1/p' | sort -n | tail -1)
+            if (( GITHUB_RUN_NUMBER <= ${last:-0} )); then
+              echo "::error::Start a new workflow run to allocate a newer Android version code."
+              exit 1
+            fi
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.check.outputs.published != 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.check.outputs.published != 'true'
+
+      - name: Build release APK
+        if: steps.check.outputs.published != 'true'
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-37.1"
+          ./gradlew assembleRelease -PopenstoreBuildNumber="$GITHUB_RUN_NUMBER"
+
+      - name: Sign and verify APK
+        if: steps.check.outputs.published != 'true'
+        id: sign
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -eu
+          : "${KEYSTORE_BASE64:?Missing KEYSTORE_BASE64}" "${KEYSTORE_PASSWORD:?Missing KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?Missing KEY_ALIAS}" "${KEY_PASSWORD:?Missing KEY_PASSWORD}"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/openstore-key.XXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
+          dir=app/build/outputs/apk/release
+          metadata="$dir/output-metadata.json"
+          version=$(jq -er '.elements | select(length == 1) | .[0].versionName' "$metadata")
+          [[ "$version" =~ ^[0-9A-Za-z._-]+$ ]]
+          input=$(jq -er '.elements[0].outputFile' "$metadata")
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          "$sdk/zipalign" -c -P 16 4 "$dir/$input"
+          apk="$RUNNER_TEMP/OpenStore-$version.apk"
+          "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$apk" "$dir/$input"
+          "$sdk/apksigner" verify --verbose --print-certs "$apk"
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: steps.check.outputs.published != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.sign.outputs.tag }}
+          APK: ${{ steps.sign.outputs.apk }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' | grep -qx true; then
+            [[ $(gh release view "$TAG" --json targetCommitish --jq .targetCommitish) == "$sha" ]]
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release create "$TAG" "$APK" --target "$sha" --title "OpenStore ${TAG#v}" \
+              --notes "Built from $sha with openstoreBuildNumber=$GITHUB_RUN_NUMBER." --latest
+          fi
