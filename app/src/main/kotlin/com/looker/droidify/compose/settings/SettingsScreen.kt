@@ -49,8 +49,8 @@ import java.util.*
 import kotlin.time.Duration
 
 private const val BACKUP_MIME_TYPE = "application/json"
-private const val SETTINGS_BACKUP_NAME = "droidify_settings"
-private const val REPO_BACKUP_NAME = "droidify_repos"
+private const val SETTINGS_BACKUP_NAME = "openstore_settings"
+private const val REPO_BACKUP_NAME = "openstore_repos"
 private const val CUSTOM_BUTTONS_BACKUP_NAME = "custom_buttons"
 
 private const val FOXY_DROID_TITLE = "FoxyDroid"
@@ -389,8 +389,16 @@ fun SettingsScreen(
                         .versionName!!
                 }
                 ActionSettingItem(
+                    title = stringResource(R.string.application_name),
+                    description = "$currentVersion · dado",
+                    onClick = { context.openLink("https://github.com/PicciHud/openstore") },
+                )
+            }
+
+            item {
+                ActionSettingItem(
                     title = DROID_IFY_TITLE,
-                    description = currentVersion,
+                    description = "LooKeR",
                     onClick = { context.openLink(DROID_IFY_URL) },
                 )
             }

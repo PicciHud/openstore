@@ -1,3 +1,9 @@
+# OpenStore
+
+OpenStore is a fork of [Droid-ify](https://github.com/Droid-ify/client), maintained by dado. It is distributed under the original [GNU GPL v3 or later](LICENSE).
+
+## Upstream project notes
+
 > [!Important]
 > Project is on hold for rest of 2026. I am taking a break for little while. The break might spill to first quarter of 2027.
 
@@ -26,7 +32,7 @@
 * Add custom repositories with one tap
 * Browse offline after initial sync
 
-### Installation
+### Droid-ify installation
 
 [<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" height="80" alt="Get it on IzzyOnDroid">](https://apt.izzysoft.de/packages/com.looker.droidify)
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="80" alt="Get it on F-Droid">](https://f-droid.org/packages/com.looker.droidify/)
@@ -42,12 +48,13 @@ ED:88:59:C5:5A:F3:11:16:26:58:B9:4A:F9:82:B9:F0:91:DC:D2:76:28:D4:DE:34:86:D1:21
 > [!Note]
 > Signature for versions from F-Droid might be different
 
-#### Manual Building
+#### Build OpenStore
 
 ```sh
-git clone https://github.com/Droid-ify/client droidify
-cd droidify
-./gradlew assembleRelease
+git clone git@github.com:PicciHud/openstore.git
+cd openstore
+git switch custom
+./gradlew assembleDebug
 ```
 
 ### Contribute
@@ -56,7 +63,7 @@ Code contribution: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 Translation: [Weblate](https://hosted.weblate.org/engage/droidify)
 
-## Source Code
+## Upstream source code
 
 Currently source code exists in both [GitHub](https://github.com/Droid-ify/client/issues) and [Codeberg](https://codeberg.org/droidify/client/pulls), although GitHub is just a mirror for the Codeberg repo now.
 

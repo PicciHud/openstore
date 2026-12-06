@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.looker.droidify.bottomnav"
+        applicationId = "com.dado.openstore"
         minSdk = 23
         versionName = "0.7.8"
         versionCode = 780
