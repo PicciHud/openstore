@@ -2,13 +2,27 @@
 
 OpenStore is dado’s fork of the Droid-ify Android client for F-Droid repositories. The goal is to keep upstream behavior and settings compatibility while making the main lists easier to navigate with one hand. Maintain the fork as a small series of replayable commits. Preserve the GPL v3-or-later license, the LICENSE file and the original credits in the README and app settings.
 
+## Original scope and approved changes
+
+The original mockup moved Explore, Installed and Updates from the top tabs to a bottom bar, with a bottom-right search FAB and a toolbar containing the app title, sync, sorting and menu. Preserve all behavior outside the approved changes. The first implementation used the display name `Openstore` and the application ID suffix `.bottomnav`.
+
+The maintainer’s subsequent addendum takes precedence. The current specification below uses **OpenStore**, `com.dado.openstore`, animated scroll behavior, search on Explore and Installed, the upstream Update all position, and pull-to-refresh on Explore. App details retain their own screen. Keep the patch small enough to rebase on Droid-ify and publish the resulting signed APK from source.
+
 ## Working with dado
 
 - Explain each step briefly in Italian for a first-time Android developer. Write repository code, comments, documentation and Conventional Commit messages in English.
-- For multi-step implementation, propose small, independently testable steps. After each step, report the files changed, verification result and next step. Wait for “avanti” before starting the next one.
+- For multi-step implementation, propose small, independently testable steps. After each step, report the files changed, verification result and next step. Wait for “avanti” before starting the next one. If a material requirement is ambiguous, ask one focused question.
 - For a local build or file deletion, give dado the exact command to run. For functional changes, request a debug build and wait for its result before committing. Distinguish device tests reported by dado from checks performed by the agent.
-- Keep one focused commit per working step. Ask before destructive Git operations, including a hard reset or force push. Push only on explicit instruction. The scheduled sync already has a narrowly scoped push configured in its workflow.
+- Keep one focused commit per working step. Always obtain explicit confirmation before file deletions or destructive Git operations, including a hard reset or force push. Push only on explicit instruction. The scheduled sync already has a narrowly scoped push configured in its workflow.
 - Preserve unrelated work. Avoid incidental refactors, dependency upgrades and package renames. Keep builds reproducible from source, use open-source dependencies and keep credentials outside the repository.
+
+## Delivery phases
+
+The original phases are complete. Use the following procedure when planning comparable work.
+
+1. **Exploration, before edits.** Inspect the checkout in read-only mode. Report the upstream default branch (main at the initial baseline), local branch, remotes, tracking and working-tree status. Identify language, UI toolkit, architecture, toolchain versions and SDK levels. Trace the active navigation entry point, Fragment stack or navigation graph, layouts, tab selection and search. At baseline the home used TabLayoutMediator to connect the top TabLayout to ViewPager2. MainActivity managed screen changes directly. For each proposed change, list the files, reasons and likely upstream conflicts. In particular, TabsFragment shares upstream selection, search and restore logic; a home-only layout has less overlap. Cover the UI risks listed below. Give dado the baseline debug build command before changing any files; use a temporary copy if the checkout must stay untouched. Report environment prerequisites or errors and propose small buildable steps. Stop for plan approval.
+2. **Implementation, after approval.** Make one scoped change, give dado `./gradlew assembleDebug`, obtain the result, summarize the diff, then commit the working step. If compilation fails, diagnose and correct it or explain the blocker before proceeding. Wait for “avanti”. At the end, give emulator or USB installation instructions and the acceptance checks for the modified screens.
+3. **CI/CD, after the feature works and dado approves.** Implement and verify the sync and signed-release workflows separately. Explain the signing setup to the maintainer. The deployed workflow behavior and key ownership are recorded below.
 
 ## Branches and identity
 
@@ -17,6 +31,16 @@ OpenStore is dado’s fork of the Droid-ify Android client for F-Droid repositor
 - The display name is **OpenStore**. The release application ID is `com.dado.openstore`; debug adds `.debug`. Android can install both alongside Droid-ify. Keep the Kotlin namespace, component class names and imports under `com.looker.droidify`.
 - Derive app-specific provider authorities and intent actions from the application ID. Preserve upstream deep links, OEM repository directories, database formats and backup import behavior. The settings credits identify dado and acknowledge Droid-ify and FoxyDroid.
 - [assets/openstore.svg](assets/openstore.svg) is the source artwork. Android packages its adaptive, monochrome and legacy launcher resources. The [README](README.md) uses the SVG and links to GitHub Releases and Obtainium. Preserve percent-encoding of the badge’s nested `r` URL. The decoded value is `obtainium://add/https://github.com/PicciHud/openstore`.
+
+### Files changed for the name and application ID
+
+For future identity changes, report every file touched. The initial naming change and final rebrand together affected the following files (commits `0f541743` and `1537066e`):
+
+- `app/build.gradle.kts` sets the application ID and retains the Kotlin namespace.
+- `app/src/main/res/values/strings.xml` and `app/src/debug/res/values/strings.xml` set the visible label for release and debug across locales.
+- `app/src/main/AndroidManifest.xml` and `receivers/CopyErrorReceiver.kt` derive the copy-error action from the variant ID. Provider authorities already used the application ID.
+- `compose/appList/AppListScreen.kt`, `compose/settings/SettingsScreen.kt` and `di/NetworkModule.kt` cover the Compose title, credits, export filenames and HTTP user agent.
+- `README.md` identifies the fork, maintainer and upstream license. Kotlin paths above are relative to `app/src/main/kotlin/com/looker/droidify/`.
 
 ## Android implementation and acceptance criteria
 
@@ -54,6 +78,27 @@ Debug includes LeakCanary and has its own app data. Use the signed release for O
 5. Release notes identify the upstream base version and commit, and compare fork patches against the previous published OpenStore release. Equivalent patches replayed by a rebase should appear only once. If only upstream changed, say so.
 
 Signing uses GitHub Actions repository secrets **KEYSTORE_BASE64**, **KEYSTORE_PASSWORD**, **KEY_ALIAS** and **KEY_PASSWORD**. The maintainer owns the release key and its encrypted backup. Keep the same signing identity for updates. Never generate a replacement on the maintainer’s behalf, print credentials, or commit a keystore, its Base64 encoding or passwords.
+
+### One-time signing setup (already completed)
+
+For a new installation of the release tooling, restore the existing keystore from backup. The original setup below documents the commands for the maintainer. Generating another key for OpenStore would break the current update path.
+
+1. For the original key only, dado created a private directory outside the checkout and ran:
+
+   ```sh
+   mkdir -p -m 700 "$HOME/.local/share/openstore-signing"
+   keytool -genkeypair -storetype PKCS12 -alias openstore -keyalg RSA -keysize 3072 -validity 10000 \
+     -keystore "$HOME/.local/share/openstore-signing/openstore.p12"
+   ```
+
+2. Save an encrypted backup of the keystore and retain its password in a password manager. On Linux, an authenticated maintainer can encode and transfer the **existing** keystore directly:
+
+   ```sh
+   base64 -w 0 "$HOME/.local/share/openstore-signing/openstore.p12" |
+     gh secret set KEYSTORE_BASE64 --repo PicciHud/openstore
+   ```
+
+3. In GitHub repository Settings → Secrets and variables → Actions, set `KEY_ALIAS` to `openstore`, `KEYSTORE_PASSWORD` to the store password and `KEY_PASSWORD` to the private-key password (the same password for this PKCS12 setup). Treat the Base64 value as private key material.
 
 ## Milestones and remaining work
 
