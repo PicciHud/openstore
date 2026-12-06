@@ -90,6 +90,14 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             appListAdapter = AppListAdapter(source, mainActivity::navigateProduct)
             adapter = appListAdapter
             systemBarsPadding()
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    val atTop = !recyclerView.canScrollVertically(-1)
+                    if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
+                        (parentFragment as? TabsFragment)?.setListNavigationHidden(source, dy > 0 && !atTop)
+                    }
+                }
+            })
             RecyclerFastScroller(this)
         }
         with(binding.searchFab) {
@@ -170,6 +178,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             layoutManagerState = null
             recyclerView.layoutManager?.onRestoreInstanceState(it)
         }
+    }
+
+    internal fun setSearchFabVisible(visible: Boolean) {
+        val fab = _binding?.searchFab ?: return
+        if (visible) fab.show() else fab.hide()
     }
 
     fun setSearchQuery(newSearchQuery: String) {

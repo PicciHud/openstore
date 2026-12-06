@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -126,6 +127,9 @@ class TabsFragment : ScreenFragment() {
             }
         },
     )
+
+    private var navigationAnimator: ValueAnimator? = null
+    private var navigationHidden = false
 
     private var sectionsAnimator: ValueAnimator? = null
 
@@ -431,6 +435,9 @@ class TabsFragment : ScreenFragment() {
         layout = null
         sectionsList = null
         sectionsAdapter = null
+        navigationAnimator?.cancel()
+        navigationAnimator = null
+        navigationHidden = false
         viewPager?.unregisterOnPageChangeCallback(pageChangeCallback)
         viewPager = null
 
@@ -565,6 +572,31 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
+    internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
+        if (viewPager?.currentItem == source.ordinal) setNavigationHidden(hidden)
+    }
+
+    private fun setNavigationHidden(hidden: Boolean) {
+        val bar = layout?.navigation ?: return
+        if (hidden == navigationHidden || bar.height == 0) return
+        navigationHidden = hidden
+        productFragments.forEach { it.setSearchFabVisible(!hidden) }
+
+        // Release the bar's space as it slides, keeping the list above the system inset.
+        navigationAnimator?.cancel()
+        val margin = (bar.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+        navigationAnimator = ValueAnimator.ofInt(margin, if (hidden) -bar.height else 0).apply {
+            duration = resources.getInteger(android.R.integer.config_shortAnimTime).toLong()
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animation ->
+                bar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = animation.animatedValue as Int
+                }
+            }
+            start()
+        }
+    }
+
     internal fun openSearch() {
         val item = searchMenuItem ?: return
         if (item.isActionViewExpanded) {
@@ -624,6 +656,7 @@ class TabsFragment : ScreenFragment() {
         }
 
         override fun onPageSelected(position: Int) {
+            setNavigationHidden(false)
             val source = AppListFragment.Source.entries[position]
             layout?.navigation?.menu?.findItem(source.titleResId)?.isChecked = true
             updateUpdateNotificationBlocker(source)
