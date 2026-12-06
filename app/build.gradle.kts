@@ -22,6 +22,10 @@ android {
         minSdk = 23
         versionName = "0.7.8"
         versionCode = 780
+        providers.gradleProperty("openstoreBuildNumber").orNull?.let { number ->
+            versionName = "$versionName-openstore.$number"
+            versionCode = 1_000_000 + number.toInt()
+        }
 
         testInstrumentationRunner = "com.looker.droidify.TestRunner"
     }
