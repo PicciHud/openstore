@@ -92,6 +92,10 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             systemBarsPadding()
             RecyclerFastScroller(this)
         }
+        with(binding.searchFab) {
+            setOnClickListener { (parentFragment as? TabsFragment)?.openSearch() }
+            systemBarsMargin(16.dp)
+        }
         with(binding.updateAll) {
             if (source.updateAll) {
                 setOnClickListener { (parentFragment as? TabsFragment)?.updateAll() }

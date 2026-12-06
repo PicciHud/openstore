@@ -188,10 +188,9 @@ class TabsFragment : ScreenFragment() {
             }
 
             searchMenuItem = add(0, R.id.toolbar_search, 0, stringRes.search)
-                .setIcon(toolbar.context.getMutatedIcon(R.drawable.ic_search))
                 .setActionView(searchView)
                 .setShowAsActionFlags(
-                    MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW,
+                    MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW,
                 )
                 .setOnActionExpandListener(
                     object : MenuItem.OnActionExpandListener {
@@ -206,6 +205,7 @@ class TabsFragment : ScreenFragment() {
                         }
                     },
                 )
+                .apply { isVisible = false }
 
             syncRepositoriesMenuItem = add(0, R.id.toolbar_sync, 0, stringRes.sync_repositories)
                 .setIcon(toolbar.context.getMutatedIcon(R.drawable.ic_sync))
@@ -562,6 +562,15 @@ class TabsFragment : ScreenFragment() {
                 }
                 start()
             }
+        }
+    }
+
+    internal fun openSearch() {
+        val item = searchMenuItem ?: return
+        if (item.isActionViewExpanded) {
+            (item.actionView as FocusSearchView).isIconified = false
+        } else {
+            item.expandActionView()
         }
     }
 
