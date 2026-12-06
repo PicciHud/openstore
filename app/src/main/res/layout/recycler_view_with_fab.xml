@@ -19,10 +19,7 @@
         android:layout_margin="16dp"
         android:src="@drawable/arrow_up"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/search_fab"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
         android:visibility="gone"
         tools:ignore="ContentDescription" />
 

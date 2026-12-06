@@ -101,8 +101,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             RecyclerFastScroller(this)
         }
         with(binding.searchFab) {
-            setOnClickListener { (parentFragment as? TabsFragment)?.openSearch() }
-            systemBarsMargin(16.dp)
+            isVisible = source != Source.UPDATES
+            if (isVisible) {
+                setOnClickListener { (parentFragment as? TabsFragment)?.openSearch() }
+                systemBarsMargin(16.dp)
+            }
         }
         with(binding.updateAll) {
             if (source.updateAll) {
@@ -181,6 +184,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     }
 
     internal fun setSearchFabVisible(visible: Boolean) {
+        if (source == Source.UPDATES) return
         val fab = _binding?.searchFab ?: return
         if (visible) fab.show() else fab.hide()
     }
