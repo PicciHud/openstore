@@ -25,13 +25,6 @@ Download the signed APK from a GitHub Release, or open the Obtainium link on an 
 <a href="assets/screenshots/updates.png"><img src="assets/screenshots/updates.png" width="185" alt="Updates when all apps are up to date"></a>
 <a href="assets/screenshots/refresh.png"><img src="assets/screenshots/refresh.png" width="185" alt="Pull-to-refresh in Explore"></a>
 
-<details>
-<summary>Earlier Updates layout</summary>
-
-<a href="assets/screenshots/updates-earlier.png"><img src="assets/screenshots/updates-earlier.png" width="185" alt="Earlier Updates screen with Update all and search buttons"></a>
-
-</details>
-
 ## Build from source
 
 With JDK 21 and the Android SDK installed, run:
