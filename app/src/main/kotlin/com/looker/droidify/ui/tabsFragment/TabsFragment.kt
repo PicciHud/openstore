@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
@@ -35,7 +34,6 @@ import com.google.android.material.elevation.SurfaceColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import com.looker.droidify.R
-import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.TabsContentBinding
 import com.looker.droidify.databinding.TabsToolbarBinding
 import com.looker.droidify.datastore.extension.sortOrderName
@@ -95,7 +93,6 @@ class TabsFragment : ScreenFragment() {
     private var favouritesItem: MenuItem? = null
     private var searchMenuItem: MenuItem? = null
     private var sortOrderMenu: Pair<MenuItem, List<MenuItem>>? = null
-    private var syncRepositoriesMenuItem: MenuItem? = null
     private var layout: Layout? = null
     private var sectionsList: RecyclerView? = null
     private var sectionsAdapter: SectionsAdapter? = null
@@ -211,14 +208,6 @@ class TabsFragment : ScreenFragment() {
                 )
                 .apply { isVisible = false }
 
-            syncRepositoriesMenuItem = add(0, R.id.toolbar_sync, 0, stringRes.sync_repositories)
-                .setIcon(toolbar.context.getMutatedIcon(R.drawable.ic_sync))
-                .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                .setOnMenuItemClickListener {
-                    syncConnection.binder?.sync(SyncService.SyncRequest.MANUAL)
-                    true
-                }
-
             sortOrderMenu = addSubMenu(0, 0, 0, stringRes.sorting_order)
                 .setIcon(toolbar.context.getMutatedIcon(R.drawable.ic_sort))
                 .let { menu ->
@@ -254,22 +243,6 @@ class TabsFragment : ScreenFragment() {
                 }
         }
 
-        toolbar.post {
-            toolbar.findViewById<View>(R.id.toolbar_sync)?.setOnLongClickListener { view ->
-                Toast.makeText(view.context, stringRes.sync_repositories, Toast.LENGTH_SHORT).show()
-                Database.RepositoryAdapter.getAll().forEach {
-                    if (it.lastModified.isNotEmpty() || it.entityTag.isNotEmpty()) {
-                        Database.RepositoryAdapter.put(it.copy(lastModified = "", entityTag = ""))
-                    }
-                }
-                viewLifecycleOwner.lifecycleScope.launch {
-                    viewModel.resetPrivacyFetchTimestamps()
-                    syncConnection.binder?.sync(SyncService.SyncRequest.FORCE)
-                }
-                true
-            }
-        }
-
         searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
         setSearchQuery(searchQuery)
 
@@ -285,7 +258,7 @@ class TabsFragment : ScreenFragment() {
             val icon = when (source) {
                 AppListFragment.Source.AVAILABLE -> R.drawable.ic_public
                 AppListFragment.Source.INSTALLED -> R.drawable.ic_list
-                AppListFragment.Source.UPDATES -> R.drawable.ic_sync
+                AppListFragment.Source.UPDATES -> R.drawable.ic_download
             }
             navigation.menu.add(0, source.titleResId, source.ordinal, source.titleResId).setIcon(icon)
         }
@@ -431,7 +404,6 @@ class TabsFragment : ScreenFragment() {
         favouritesItem = null
         searchMenuItem = null
         sortOrderMenu = null
-        syncRepositoriesMenuItem = null
         layout = null
         sectionsList = null
         sectionsAdapter = null
@@ -488,6 +460,10 @@ class TabsFragment : ScreenFragment() {
     }
 
     internal fun selectUpdates() = selectUpdatesInternal(true)
+
+    internal fun refreshRepositories() {
+        syncConnection.binder?.sync(SyncService.SyncRequest.MANUAL)
+    }
 
     internal fun updateAll() {
         lifecycleScope.launch { syncConnection.binder?.updateAllApps() }
@@ -669,7 +645,6 @@ class TabsFragment : ScreenFragment() {
                     },
                 )
             }
-            syncRepositoriesMenuItem!!.setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_ALWAYS)
             if (showSections && !source.sections) {
                 showSections = false
             }

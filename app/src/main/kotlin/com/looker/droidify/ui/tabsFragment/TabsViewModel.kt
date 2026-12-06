@@ -74,11 +74,6 @@ class TabsViewModel @Inject constructor(
         }
     }
 
-    suspend fun resetPrivacyFetchTimestamps() {
-        settingsRepository.clearRbLogLastModified()
-        settingsRepository.clearDownloadStatsLastModified()
-    }
-
     companion object {
         private const val STATE_SECTION = "section"
     }

@@ -6,6 +6,7 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -17,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
+import com.looker.droidify.service.SyncService
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
@@ -123,6 +125,23 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.pullToRefresh.isEnabled = source == Source.AVAILABLE
+        if (source == Source.AVAILABLE) {
+            val refresh = binding.pullToRefresh
+            refresh.setOnRefreshListener {
+                (parentFragment as? TabsFragment)?.refreshRepositories()
+                refresh.isRefreshing = SyncService.isSyncing.value
+            }
+            ViewCompat.addAccessibilityAction(recyclerView, getString(stringRes.sync_repositories)) { _, _ ->
+                (parentFragment as? TabsFragment)?.refreshRepositories()
+                true
+            }
+            viewLifecycleOwner.lifecycleScope.launch {
+                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    SyncService.isSyncing.collect { refresh.isRefreshing = it }
+                }
+            }
+        }
         layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
         mainActivity.cursorOwner.attach(
             callback = this,

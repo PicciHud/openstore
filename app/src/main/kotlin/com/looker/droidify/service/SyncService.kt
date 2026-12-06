@@ -52,6 +52,8 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -78,6 +80,8 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
         private const val ACTION_CANCEL = "${BuildConfig.APPLICATION_ID}.intent.action.CANCEL"
 
+        private val syncing = MutableStateFlow(false)
+        val isSyncing = syncing.asStateFlow()
         val syncState = MutableSharedFlow<State>()
 
         var autoUpdating = false
@@ -138,6 +142,10 @@ class SyncService : ConnectionService<SyncService.Binder>() {
     private enum class Started { NO, AUTO, MANUAL }
 
     private var started = Started.NO
+        set(value) {
+            field = value
+            syncing.value = value != Started.NO
+        }
     private var foregroundFailed = false
     private val tasks = mutableListOf<Task>()
     private var currentTask: CurrentTask? = null
@@ -282,6 +290,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
     }
 
     override fun onDestroy() {
+        started = Started.NO
         super.onDestroy()
         downloadConnection.unbind(this)
         cancelTasks { true }

@@ -221,13 +221,6 @@ private fun AppListTopBar(
                 onClick = { expanded = true },
                 modifier = Modifier.size(smallContainerSize(Narrow)),
             ) {
-                Icon(painterResource(R.drawable.ic_sync), contentDescription = "Sync")
-            }
-            Spacer(Modifier.width(4.dp))
-            IconButton(
-                onClick = { expanded = true },
-                modifier = Modifier.size(smallContainerSize(Narrow)),
-            ) {
                 Icon(painterResource(R.drawable.ic_sort), contentDescription = "Sort")
             }
             Spacer(Modifier.width(4.dp))
