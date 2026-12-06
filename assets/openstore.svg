@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254" fill="none">
+  <title>OpenStore</title>
+  <desc>Icona vettoriale con arco e antenne verdi, cestino chiaro e tre forme colorate. Sfondo trasparente.</desc>
+  <g fill="#53C48E">
+    <path d="M416 372 378 338C365 325 364 305 377 291C390 278 409 279 421 291L460 339Z"/>
+    <path d="m792 339 39-46c12-14 32-16 45-3 13 12 13 33 0 46l-39 36Z"/>
+    <path d="M313 660C285 584 319 475 378 405C440 332 531 292 626 292C722 292 812 331 875 405C934 474 966 582 939 660L874 622C893 544 850 464 801 422C753 382 692 360 627 360C562 360 502 383 453 423C403 466 361 545 377 622Z"/>
+    <circle cx="524" cy="534" r="38"/>
+    <circle cx="730" cy="534" r="38"/>
+  </g>
+  <path fill="#F6F7F8" d="M356 620H896C925 620 946 645 938 674L860 930C852 956 833 973 802 973H449C419 973 398 956 390 930L315 674C306 646 327 620 356 620Z"/>
+  <circle cx="557" cy="752" r="48" fill="#28BFCF"/>
+  <rect x="641" y="704" width="95" height="96" rx="18" fill="#F64085"/>
+  <path fill="#FFCC59" d="M605 811C612 796 631 796 639 811L675 875C684 889 675 905 659 905H585C569 905 560 890 568 876Z"/>
+</svg>
