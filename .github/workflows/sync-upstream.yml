@@ -1,0 +1,45 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-custom
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: custom
+          fetch-depth: 0
+
+      - name: Rebase custom onto the upstream default branch
+        shell: bash
+        run: |
+          previous=$(git rev-parse HEAD)
+          git remote add upstream https://github.com/Droid-ify/client.git
+          git fetch --no-tags upstream HEAD
+          upstream_head=$(git rev-parse FETCH_HEAD)
+
+          if git merge-base --is-ancestor "$upstream_head" HEAD; then
+            echo "custom already includes upstream."
+            exit 0
+          fi
+          git merge-base HEAD "$upstream_head" > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git rebase "$upstream_head"; then
+            git diff --name-only --diff-filter=U
+            echo "::error::Rebase failed. Resolve conflicts locally. No changes were pushed."
+            exit 1
+          fi
+
+          git push --force-with-lease="refs/heads/custom:$previous" origin HEAD:refs/heads/custom
