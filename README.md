@@ -14,12 +14,6 @@ OpenStore is a fork of [Droid-ify](https://github.com/Droid-ify/client), maintai
 >
 > [**Keep Android Open**](https://keepandroidopen.org/).
 
-<div align="center">
-
-<img width="" src="assets/banner.svg" alt="Droid-ify" align="center">
-
-</div>
-
 <!-- [![GitHub downloads](https://img.shields.io/github/downloads/Iamlooker/Droid-ify/total.svg?color=%236f9645&style=for-the-badge)](https://github.com/Iamlooker/Droid-ify/releases/) -->
 <!-- [![GitHub](https://img.shields.io/github/v/release/Iamlooker/Droid-ify?display_name=tag&color=%23d97706&style=for-the-badge)](https://github.com/Iamlooker/Droid-ify/releases/latest) -->
 <!-- [![IzzyOnDroid](https://img.shields.io/endpoint?url=https://apt.izzysoft.de/fdroid/api/v1/shield/com.looker.droidify&label=IzzyOnDroid&style=for-the-badge)](https://apt.izzysoft.de/fdroid/index/apk/com.looker.droidify) -->
