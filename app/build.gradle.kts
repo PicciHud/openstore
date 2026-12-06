@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.looker.droidify"
+        applicationId = "com.looker.droidify.bottomnav"
         minSdk = 23
         versionName = "0.7.8"
         versionCode = 780
