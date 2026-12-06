@@ -15,8 +15,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -26,12 +29,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.elevation.SurfaceColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
-import com.google.android.material.tabs.TabLayoutMediator
 import com.looker.droidify.R
 import com.looker.droidify.database.Database
+import com.looker.droidify.databinding.TabsContentBinding
 import com.looker.droidify.databinding.TabsToolbarBinding
 import com.looker.droidify.datastore.extension.sortOrderName
 import com.looker.droidify.datastore.model.SortOrder
@@ -80,8 +84,7 @@ class TabsFragment : ScreenFragment() {
         private const val STATE_SHOW_SECTIONS = "showSections"
     }
 
-    private class Layout(view: TabsToolbarBinding) {
-        val tabs = view.tabs
+    private class Layout(view: TabsToolbarBinding, val navigation: BottomNavigationView) {
         val sectionLayout = view.sectionLayout
         val sectionChange = view.sectionChange
         val sectionName = view.sectionName
@@ -103,11 +106,7 @@ class TabsFragment : ScreenFragment() {
             if (field != value) {
                 field = value
                 viewModel.showSections.value = value
-                layout?.tabs?.let {
-                    for (index in 0..<it.childCount) {
-                        it.getChildAt(index)!!.isEnabled = !value
-                    }
-                }
+                layout?.navigation?.menu?.setGroupEnabled(0, !value)
                 layout?.sectionIcon?.scaleY = if (value) -1f else 1f
                 if (((sectionsList?.parent as? View)?.height ?: 0) > 0) {
                     animateSectionsList()
@@ -272,12 +271,35 @@ class TabsFragment : ScreenFragment() {
 
         val toolbarExtra = fragmentBinding.toolbarExtra
         toolbarExtra.addView(tabsBinding.root)
-        val layout = Layout(tabsBinding)
+        val home = TabsContentBinding.inflate(layoutInflater, fragmentBinding.fragmentContent, true)
+        val content = home.pageContent
+        val navigation = home.bottomNavigation
+        val layout = Layout(tabsBinding, navigation)
         this.layout = layout
 
+        for (source in AppListFragment.Source.entries) {
+            val icon = when (source) {
+                AppListFragment.Source.AVAILABLE -> R.drawable.ic_public
+                AppListFragment.Source.INSTALLED -> R.drawable.ic_list
+                AppListFragment.Source.UPDATES -> R.drawable.ic_sync
+            }
+            navigation.menu.add(0, source.titleResId, source.ordinal, source.titleResId).setIcon(icon)
+        }
+        navigation.setOnItemSelectedListener { item ->
+            viewPager?.currentItem = item.order
+            true
+        }
         showSections = (savedInstanceState?.getByte(STATE_SHOW_SECTIONS)?.toInt() ?: 0) != 0
 
-        val content = fragmentBinding.fragmentContent
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            ViewCompat.setOnApplyWindowInsetsListener(home.root) { root, insets ->
+                val bottom = insets.getInsets(
+                    WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime(),
+                ).bottom
+                root.updatePadding(bottom = bottom)
+                insets.inset(0, 0, 0, bottom)
+            }
+        }
 
         viewPager = ViewPager2(content.context).apply {
             id = R.id.fragment_pager
@@ -290,12 +312,6 @@ class TabsFragment : ScreenFragment() {
             content.addView(this)
             registerOnPageChangeCallback(pageChangeCallback)
             offscreenPageLimit = 1
-        }
-
-        viewPager?.let {
-            TabLayoutMediator(layout.tabs, it) { tab, position ->
-                tab.text = getString(AppListFragment.Source.entries[position].titleResId)
-            }.attach()
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -415,6 +431,7 @@ class TabsFragment : ScreenFragment() {
         layout = null
         sectionsList = null
         sectionsAdapter = null
+        viewPager?.unregisterOnPageChangeCallback(pageChangeCallback)
         viewPager = null
 
         syncConnection.unbind(requireContext())
@@ -599,6 +616,7 @@ class TabsFragment : ScreenFragment() {
 
         override fun onPageSelected(position: Int) {
             val source = AppListFragment.Source.entries[position]
+            layout?.navigation?.menu?.findItem(source.titleResId)?.isChecked = true
             updateUpdateNotificationBlocker(source)
             sortOrderMenu!!.first.apply {
                 setShowAsActionFlags(
