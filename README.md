@@ -41,6 +41,8 @@ If you enjoy OpenStore and would like to give something back, please support Loo
 
 <a href="https://buymeacoffee.com/looker"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="50" alt="Buy LooKeR a coffee"></a>
 
+I developed OpenStore with help from two AI assistants, Astra and Claude.
+
 ## Build from source
 
 With JDK 21 and the Android SDK installed, run:
