@@ -65,7 +65,7 @@ After UI changes check: light/dark, portrait/landscape, narrow screens, gesture 
 Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. The home layouts are under `app/src/main/res/layout/`.
 
 - Keep the launcher icon beside the home title and hide it during search. Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`.
-- List scrolling, the search FAB and pull-to-refresh use `ui/appList/AppListFragment.kt`.
+- List scrolling, the search FAB, the Explore scroll-to-top button and pull-to-refresh use `ui/appList/AppListFragment.kt`.
 - Repository sync runs in `service/SyncService.kt`.
 - Settings and credits live in `compose/settings/SettingsScreen.kt`.
 
