@@ -20,7 +20,7 @@ jobs:
       mastodon_content: ${{ steps.mastodon_message.outputs.content }}
       telegram_content: ${{ steps.telegram_message.outputs.content }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Extract version info
         id: version
@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Post to Mastodon
-        uses: cbrgm/mastodon-github-action@v2
+        uses: cbrgm/mastodon-github-action@7fa0c6282ec0b9ec833ee9d3f3f98297d40af1fc # v2.2.7
         with:
           access-token: ${{ secrets.MASTODON_TOKEN }}
           url: 'https://mastodon.social'
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Post to Telegram
-        uses: appleboy/telegram-action@v1.0.0
+        uses: appleboy/telegram-action@a77dd3e42f32216ac2df808866c70b5aa41e6e75 # v1.0.0
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -99,7 +99,7 @@ jobs:
         id: gh_release
 
       - name: Create Codeberg release
-        uses: akkuman/gitea-release-action@v1
+        uses: akkuman/gitea-release-action@5a83c90484ef4355121df5eb60558c8ce66e81ac # v1.3.7
         with:
           server_url: https://codeberg.org
           repository: droidify/client
