@@ -17,7 +17,7 @@ See the following guides.
 - Ask for explicit confirmation before file deletions and destructive Git operations (hard reset, force push). Push only on explicit instruction. The scheduled sync workflow has its own scoped push.
 - Preserve unrelated work. No incidental refactors, dependency upgrades or package renames.
 - Keep builds reproducible from source and credentials out of the repo.
-- At the end of every task, update `docs/PATCHES.md` and this file if commands, rules or structure changed.
+- At the end of every task, update the docs that the change affects: `docs/PATCHES.md` (fork changes), `docs/FDROID.md` (MR status, releases), and this file (commands, rules, Code map paths). After an upstream sync, check that the paths in Code map still exist.
 
 ## License and dependencies
 
