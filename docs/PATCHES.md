@@ -1,0 +1,43 @@
+# Patches vs upstream (Droid-ify)
+
+Update this file with every change. It is the checklist of what to preserve when resolving rebase conflicts.
+
+## Approved changes
+
+1. Bottom navigation (Explore, Installed, Updates) replaces the top tabs.
+2. Toolbar keeps app title, sorting and menu; category selector and sync progress stay where applicable. No sync action in the navigation.
+3. Search FAB (bottom-end) on Explore and Installed only, opening the existing toolbar search.
+4. Scrolling down hides bottom bar and search FAB with animation and releases the space; scrolling up or changing page restores them.
+5. Updates: no search FAB. Upstream's conditional "Update all" keeps its original bottom-end position and 16 dp margin.
+6. Pull-to-refresh on Explore only, triggering the existing manual sync. The indicator follows service activity through completion or failure.
+7. Rebrand: name OpenStore, applicationId `com.dado.openstore`, credits, launcher resources based on `assets/openstore.svg` (commit `481c44ab`).
+
+## Expected behavior and main files
+
+| Area | Expected behavior | Files |
+| --- | --- | --- |
+| Home | Bottom bar on lists and during home search; selection follows taps, swipes and programmatic page changes. App details keep their own screen. | `ui/tabsFragment/TabsFragment.kt`, `tabs_content.xml` |
+| Toolbar | Title, sorting, menu. | `ui/tabsFragment/TabsFragment.kt`, `tabs_toolbar.xml` |
+| Search and scroll | FAB on Explore/Installed; hide on scroll down, restore on scroll up or page change. | `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt` |
+| Updates | No search FAB, even after scrolling; upstream Update all position. | `recycler_view_with_fab.xml`, `ui/appList/AppListFragment.kt` |
+| Refresh | Pull-down at top of Explore only. | `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt`, `service/SyncService.kt` |
+
+Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` shares upstream selection, search and restore logic: expect conflicts there after upstream changes.
+
+## Files changed for name and applicationId
+
+Commits `0f541743` and `1537066e`:
+
+- `app/build.gradle.kts`: applicationId; Kotlin namespace unchanged.
+- `app/src/main/res/values/strings.xml`, `app/src/debug/res/values/strings.xml`: visible label (release/debug, all locales).
+- `app/src/main/AndroidManifest.xml`, `receivers/CopyErrorReceiver.kt`: copy-error action derived from the variant ID.
+- `compose/appList/AppListScreen.kt`, `compose/settings/SettingsScreen.kt`, `di/NetworkModule.kt`: Compose title, credits, export filenames, HTTP user agent.
+- `README.md`: fork, maintainer and upstream license.
+
+## Status
+
+- Completed: all changes above, custom as default branch, sync workflow, signed release, automatic release notes.
+- Verified on device: icon, Droid-ify settings import, README badge in Obtainium, Obtainium update with settings retained.
+- The README gallery shows Explore, Search, Updates and pull-to-refresh.
+- For the F-Droid submission and pending review, see [the maintenance guide](../AGENTS.md#f-droid-submission).
+- Next: wait for the next upstream change; check the upstream base in release notes and the Obtainium update.
