@@ -12,4 +12,4 @@ As of 2026-12-07, dado has opened **Draft: New app: OpenStore** from `dado94/fdr
 
 Keep the MR in Draft with [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control) open. Respond to maintainer feedback in the existing MR. Document three months of active public development of OpenStore, or provide evidence for an applicable exception, such as public feedback from people using the fork. Revisit readiness with the reviewers once that evidence is available.
 
-If OpenStore publishes a newer release during review, run the update check in fdroiddata and keep the submission current. Before marking the MR ready, review outstanding checklist items and CI reports. After acceptance, confirm that F-Droid publishes the expected version.
+Before marking the MR ready, follow the [recipe update instructions](../AGENTS.md#f-droid) and review outstanding checklist items and CI reports. After acceptance, confirm that F-Droid publishes the expected version.
