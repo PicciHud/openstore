@@ -1,6 +1,6 @@
 # F-Droid submission
 
-As of 2026-12-07, dado has opened **Draft: New app: OpenStore** from `dado94/fdroiddata:com.dado.openstore` to `fdroid/fdroiddata:master`. The [recipe](https://gitlab.com/dado94/fdroiddata/-/blob/com.dado.openstore/metadata/com.dado.openstore.yml) lives in the separate fdroiddata checkout. Dado confirmed that the fork is public, the source branch is unprotected and all pipelines passed, including the metadata formatting and lint checks. He checked both the fdroiddata and RFP issue trackers and found no related issues. The submission is awaiting review and inclusion.
+Dado submitted [New app: OpenStore (!61091)](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091) from `dado94/fdroiddata:com.dado.openstore` to `fdroid/fdroiddata:master`. The [recipe](https://gitlab.com/dado94/fdroiddata/-/blob/com.dado.openstore/metadata/com.dado.openstore.yml) lives in the separate fdroiddata checkout. Dado confirmed that the fork is public, the source branch is unprotected and all pipelines passed, including the metadata formatting and lint checks. He checked both the fdroiddata and RFP issue trackers and found no related issues. The MR was closed. The [reviewer requested reopening it when ready](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091#note_4416103062).
 
 ## Verified release and updates
 
@@ -10,6 +10,6 @@ As of 2026-12-07, dado has opened **Draft: New app: OpenStore** from `dado94/fdr
 
 ## Remaining work
 
-Keep the MR in Draft with [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control) open. Respond to maintainer feedback in the existing MR. Document three months of active public development of OpenStore, or provide evidence for an applicable exception, such as public feedback from people using the fork. Revisit readiness with the reviewers once that evidence is available.
+Keep the source branch while [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control) remains open. Document three months of active public development of OpenStore, or provide evidence for an applicable exception, such as public feedback from people using the fork. Revisit readiness with the reviewers once that evidence is available.
 
-Before marking the MR ready, follow the [recipe update instructions](../AGENTS.md#f-droid) and review outstanding checklist items and CI reports. After acceptance, confirm that F-Droid publishes the expected version.
+Before reopening !61091, follow the [recipe update instructions](../AGENTS.md#f-droid) and review outstanding checklist items and CI reports. After acceptance, confirm that F-Droid publishes the expected version.
