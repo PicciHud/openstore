@@ -2,7 +2,7 @@
 
 # OpenStore
 
-OpenStore is an Android client for F-Droid repositories, forked from [Droid-ify](https://github.com/Droid-ify/client) and maintained by dado. Explore, Installed and Updates are within thumb’s reach in the bottom navigation bar. OpenStore installs alongside Droid-ify and can import its settings.
+OpenStore is an Android client for F-Droid repositories, forked from **[Droid-ify](https://github.com/Droid-ify/client)** and maintained by dado. Explore, Installed and Updates are within thumb’s reach in the bottom navigation bar. OpenStore installs alongside **Droid-ify** and can import its settings.
 
 > [!Warning]
 > **Free and Open-Source Android is under threat.**
@@ -20,24 +20,23 @@ Download the signed APK from a GitHub Release, or open the Obtainium link on an 
 
 ## Navigation
 
-- Scroll down to hide the bottom bar and scroll up to bring it back.
-- Search from the floating button in Explore or Installed.
-- Pull down at the top of Explore to refresh your repositories.
-- Open Updates to see available updates and use **Update all**.
+- Switch between **Explore**, **Installed** and **Updates** in the bottom bar. Scroll down to hide the bar and up to show it again.
+- Tap **Show more** (⋮) for Favourites, Repositories or Settings. Back returns to the selected tab.
+- Use the floating search button in Explore or Installed. In Updates, tap **Update all** to install available updates.
+- Pull down at the top of Explore to refresh repositories. The animated Material 3 Expressive indicator disappears when sync finishes.
 
 ## Screenshots
 
 <a href="assets/screenshots/launcher.png"><img src="assets/screenshots/launcher.png" width="185" alt="OpenStore icon on the Android home screen"></a>
-<a href="assets/screenshots/explore.png"><img src="assets/screenshots/explore.png" width="185" alt="Explore with the OpenStore toolbar icon, bottom navigation and search button"></a>
-<a href="assets/screenshots/search.png"><img src="assets/screenshots/search.png" width="185" alt="Search results with the keyboard open"></a>
-<a href="assets/screenshots/updates.png"><img src="assets/screenshots/updates.png" width="185" alt="Two available updates with the Update all button"></a>
-<a href="assets/screenshots/refresh.png"><img src="assets/screenshots/refresh.png" width="185" alt="Pull-to-refresh in Explore"></a>
+<a href="assets/screenshots/refresh.png"><img src="assets/screenshots/refresh.png" width="185" alt="Explore syncing repositories with the animated refresh indicator"></a>
+<a href="assets/screenshots/search.png"><img src="assets/screenshots/search.png" width="185" alt="Search field and keyboard open in Explore"></a>
+<a href="assets/screenshots/menu.png"><img src="assets/screenshots/menu.png" width="185" alt="Show more menu with Favourites, Repositories and Settings"></a>
 
 ## Why this fork?
 
-I started OpenStore out of curiosity. I already loved using Droid-ify and wanted to try a few small changes on my own phone. Moving the tabs to the bottom made it easier to switch lists with one hand.
+I started OpenStore out of curiosity. I already loved using **Droid-ify** and wanted to try a few small changes on my own phone. Moving the tabs to the bottom made it easier to switch lists with one hand.
 
-If you enjoy OpenStore and would like to give something back, please support LooKeR, the developer behind Droid-ify who made this fork possible.
+If you enjoy OpenStore and would like to give something back, please support **LooKeR**, the developer behind **Droid-ify** who made this fork possible.
 
 <a href="https://buymeacoffee.com/looker"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="50" alt="Buy LooKeR a coffee"></a>
 
@@ -57,9 +56,9 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Upstream and license
 
-OpenStore keeps its changes on the `custom` branch. A weekly workflow checks for upstream changes. Each release identifies the Droid-ify base version and the OpenStore build number.
+OpenStore keeps its changes on the `custom` branch. A weekly workflow checks for upstream changes. Each release identifies the **Droid-ify** base version and the OpenStore build number.
 
-Droid-ify is developed on [Codeberg](https://codeberg.org/droidify/client) and mirrored on [GitHub](https://github.com/Droid-ify/client). Droid-ify is based on [FoxyDroid](https://github.com/kitsunyan/foxy-droid). OpenStore is distributed under the [GNU General Public License, version 3 or later](LICENSE).
+**Droid-ify** is developed on [Codeberg](https://codeberg.org/droidify/client) and mirrored on [GitHub](https://github.com/Droid-ify/client). **Droid-ify** is based on [FoxyDroid](https://github.com/kitsunyan/foxy-droid). OpenStore is distributed under the [GNU General Public License, version 3 or later](LICENSE).
 
 ```
 Droid-ify
