@@ -40,6 +40,5 @@ Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenS
 
 - Completed: all changes above, custom as default branch, sync workflow, signed release, automatic release notes.
 - Verified on device: launcher icon, home toolbar icon hidden during search, Droid-ify settings import, README badge in Obtainium, Obtainium update with settings retained.
-- The README gallery shows the launcher icon, Explore, Search, Updates and pull-to-refresh.
 - For the F-Droid submission and reopening criteria, see [the submission record](FDROID.md).
 - Next: wait for the next upstream change; check the upstream base in release notes and the Obtainium update.
