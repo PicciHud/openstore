@@ -4,6 +4,13 @@
 
 OpenStore is an Android client for F-Droid repositories, forked from [Droid-ify](https://github.com/Droid-ify/client) and maintained by dado. Explore, Installed and Updates are within thumb’s reach in the bottom navigation bar. OpenStore installs alongside Droid-ify and can import its settings.
 
+> [!Warning]
+> **Free and Open-Source Android is under threat.**
+>
+> Google will turn Android into a locked-down platform, restricting your essential freedom to install apps of your choice. Make your voice heard
+>
+> [**Keep Android Open**](https://keepandroidopen.org/).
+
 ## 📥 Download
 
 <a href="https://github.com/PicciHud/openstore/releases"><img src="https://raw.githubusercontent.com/vadret/android/master/assets/get-github.png" height="50" alt="Get OpenStore on GitHub"></a>
@@ -20,10 +27,19 @@ Download the signed APK from a GitHub Release, or open the Obtainium link on an 
 
 ## Screenshots
 
+<a href="assets/screenshots/launcher.png"><img src="assets/screenshots/launcher.png" width="185" alt="OpenStore icon on the Android home screen"></a>
 <a href="assets/screenshots/explore.png"><img src="assets/screenshots/explore.png" width="185" alt="Explore with bottom navigation and the search button"></a>
 <a href="assets/screenshots/search.png"><img src="assets/screenshots/search.png" width="185" alt="Search results with the keyboard open"></a>
 <a href="assets/screenshots/updates.png"><img src="assets/screenshots/updates.png" width="185" alt="Updates when all apps are up to date"></a>
 <a href="assets/screenshots/refresh.png"><img src="assets/screenshots/refresh.png" width="185" alt="Pull-to-refresh in Explore"></a>
+
+## Why this fork?
+
+I started OpenStore out of curiosity. I already loved using Droid-ify and wanted to try a few small changes on my own phone. Moving the tabs to the bottom made it easier to switch lists with one hand.
+
+If you enjoy OpenStore and would like to give something back, please support LooKeR, the developer behind Droid-ify who made this fork possible.
+
+<a href="https://buymeacoffee.com/looker"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="50" alt="Buy LooKeR a coffee"></a>
 
 ## Build from source
 
