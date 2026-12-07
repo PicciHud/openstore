@@ -106,4 +106,19 @@ For a new installation of the release tooling, restore the existing keystore fro
 - **Completed:** custom published as default branch; sync workflow successfully dispatched on GitHub; signed release built and installed alongside the original app; automatic release notes added.
 - **Verified on the maintainer’s phone:** the new icon, importing Droid-ify settings, opening the README badge in Obtainium, and updating an installed OpenStore release through Obtainium with settings retained.
 - **Next event:** wait for the next upstream change. On a failed sync, inspect the conflicting paths and propose a local resolution before changing remote history. On a successful new release, check the upstream base in its notes and the update in Obtainium.
-- **Deferred:** F-Droid publication. Keep the source buildable with free dependencies. Prepare submission metadata only when dado explicitly starts that phase.
+
+## F-Droid submission
+
+As of 2026-12-07, dado has opened **Draft: New app: OpenStore** from `dado94/fdroiddata:com.dado.openstore` to `fdroid/fdroiddata:master`. The [recipe](https://gitlab.com/dado94/fdroiddata/-/blob/com.dado.openstore/metadata/com.dado.openstore.yml) lives in the separate fdroiddata checkout. Dado confirmed that the fork is public, the source branch is unprotected and all pipelines passed, including the metadata formatting and lint checks. He checked both the fdroiddata and RFP issue trackers and found no related issues. The submission is awaiting review and inclusion.
+
+### Verified release and updates
+
+- The recipe builds `v0.7.8-openstore.2` from commit `70d968ec6d0097838946afe61297412d44087b1e`. In a test starting with metadata for release `.1`, `fdroid checkupdates --auto` detected the published `.2` tag and generated the correct build entry. For a tag ending in `-openstore.N`, the recipe sets the version code to `1000000 + N` and derives the Gradle property `openstoreBuildNumber` from that code.
+- The recipe removes three index JAR fixtures under `app/src/androidTest/assets` during scanning. Its postbuild step uses `reproducible-apk-tools@v0.3.0` to align the unsigned APK before F-Droid copies the release signature.
+- Local verification used the F-Droid build container with fdroidserver 2.4.6 and the official Gradle 9.8.1 distribution checksum added to its wrapper. `fdroid build --verbose com.dado.openstore:1000002` matched the GitHub binary and confirmed the allowed signing certificate. The reproduced signed APK had SHA-256 `3250ff9965314c11515e65d30cbced137950533656fffa4f5defbcf21945e125`.
+
+### Remaining work
+
+Keep the MR in Draft with [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control) open. Respond to maintainer feedback in the existing MR. Document three months of active public development of OpenStore, or provide evidence for an applicable exception, such as public feedback from people using the fork. Revisit readiness with the reviewers once that evidence is available.
+
+If OpenStore publishes a newer release during review, run the update check in fdroiddata and keep the submission current. Before marking the MR ready, review outstanding checklist items and CI reports. After acceptance, confirm that F-Droid publishes the expected version.
