@@ -13,6 +13,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -78,6 +79,7 @@ class TabsFragment : ScreenFragment() {
     private val viewModel: TabsViewModel by viewModels()
 
     companion object {
+        private const val STATE_PAGE = "homePage"
         private const val STATE_SEARCH_FOCUSED = "searchFocused"
         private const val STATE_SEARCH_QUERY = "searchQuery"
         private const val STATE_SHOW_SECTIONS = "showSections"
@@ -90,7 +92,6 @@ class TabsFragment : ScreenFragment() {
         val sectionIcon = view.sectionIcon
     }
 
-    private var favouritesItem: MenuItem? = null
     private var searchMenuItem: MenuItem? = null
     private var sortOrderMenu: Pair<MenuItem, List<MenuItem>>? = null
     private var layout: Layout? = null
@@ -223,25 +224,6 @@ class TabsFragment : ScreenFragment() {
                     menu.setGroupCheckable(0, true, true)
                     Pair(menu.item, menuItems)
                 }
-
-            favouritesItem = add(1, 0, 0, stringRes.favourites)
-                .setIcon(toolbar.context.getMutatedIcon(R.drawable.ic_favourite_checked))
-                .setOnMenuItemClickListener {
-                    view.post { mainActivity.navigateFavourites() }
-                    true
-                }
-
-            add(1, 0, 0, stringRes.repositories)
-                .setOnMenuItemClickListener {
-                    view.post { mainActivity.navigateRepositories() }
-                    true
-                }
-
-            add(1, 0, 0, stringRes.settings)
-                .setOnMenuItemClickListener {
-                    view.post { mainActivity.navigatePreferences() }
-                    true
-                }
         }
 
         searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
@@ -263,9 +245,30 @@ class TabsFragment : ScreenFragment() {
             }
             navigation.menu.add(0, source.titleResId, source.ordinal, source.titleResId).setIcon(icon)
         }
+        navigation.menu.add(1, stringRes.show_more, navigation.menu.size(), stringRes.show_more)
+            .setIcon(R.drawable.ic_more_vert)
         navigation.setOnItemSelectedListener { item ->
-            viewPager?.currentItem = item.order
-            true
+            if (item.itemId == stringRes.show_more) {
+                val anchor = navigation.findViewById<View>(item.itemId)
+                PopupMenu(anchor.context, anchor).apply {
+                    menu.add(stringRes.favourites).setOnMenuItemClickListener {
+                        mainActivity.navigateFavourites()
+                        true
+                    }
+                    menu.add(stringRes.repositories).setOnMenuItemClickListener {
+                        mainActivity.navigateRepositories()
+                        true
+                    }
+                    menu.add(stringRes.settings).setOnMenuItemClickListener {
+                        mainActivity.navigatePreferences()
+                        true
+                    }
+                }.show()
+                false
+            } else {
+                viewPager?.currentItem = item.order
+                true
+            }
         }
         showSections = (savedInstanceState?.getByte(STATE_SHOW_SECTIONS)?.toInt() ?: 0) != 0
 
@@ -402,7 +405,6 @@ class TabsFragment : ScreenFragment() {
     override fun onDestroyView() {
         super.onDestroyView()
 
-        favouritesItem = null
         searchMenuItem = null
         sortOrderMenu = null
         layout = null
@@ -425,6 +427,7 @@ class TabsFragment : ScreenFragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
+        viewPager?.let { outState.putInt(STATE_PAGE, it.currentItem) }
         outState.putBoolean(STATE_SEARCH_FOCUSED, searchMenuItem?.actionView?.hasFocus() == true)
         outState.putString(STATE_SEARCH_QUERY, searchQuery)
         outState.putByte(STATE_SHOW_SECTIONS, if (showSections) 1 else 0)
@@ -435,8 +438,10 @@ class TabsFragment : ScreenFragment() {
 
         (searchMenuItem?.actionView as FocusSearchView).allowFocus = true
         if (needSelectUpdates) {
-            // don't clear the flag here - let selectUpdatesInternal / pageChangeCallback manage it
+            needSelectUpdates = false
             selectUpdatesInternal(false)
+        } else if (savedInstanceState?.containsKey(STATE_PAGE) == true) {
+            viewPager?.setCurrentItem(savedInstanceState.getInt(STATE_PAGE), false)
         }
     }
 
