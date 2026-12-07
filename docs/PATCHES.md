@@ -36,6 +36,8 @@ Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenS
 
 ## Status
 
+- Keep the upstream notification workflow at `.github/workflows/notify.yml.disabled` so OpenStore releases do not trigger upstream notifications or Codeberg publication.
+
 - Completed: all changes above, custom as default branch, sync workflow, signed release, automatic release notes.
 - Verified on device: icon, Droid-ify settings import, README badge in Obtainium, Obtainium update with settings retained.
 - The README gallery shows the launcher icon, Explore, Search, Updates and pull-to-refresh.
