@@ -64,7 +64,7 @@ After UI changes check: light/dark, portrait/landscape, narrow screens, gesture 
 
 Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. The home layouts are under `app/src/main/res/layout/`.
 
-- Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`.
+- Keep the launcher icon beside the home title and hide it during search. Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`.
 - List scrolling, the search FAB and pull-to-refresh use `ui/appList/AppListFragment.kt`.
 - Repository sync runs in `service/SyncService.kt`.
 - Settings and credits live in `compose/settings/SettingsScreen.kt`.
@@ -93,5 +93,5 @@ Inspect the conflicting paths and propose a local resolution. Do not touch remot
 
 - Maintain `metadata/com.dado.openstore.yml` in the separate fdroiddata checkout. See the [submission record](docs/FDROID.md) for the status of the “New app: OpenStore” MR.
 - The recipe detects tags matching `v<upstream>-openstore.N`, computes versionCode as `1000000 + N` and passes N to Gradle via `openstoreBuildNumber` to reproduce the release. Obtain dado’s approval before changing this scheme, the signing identity, or anything affecting reproducibility, including the Gradle wrapper, toolchain and build configuration.
-- Keep the MR in Draft until [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control) is satisfied. Answer reviewer feedback in the existing MR.
-- While the MR is in Draft, intermediate releases can wait. Before marking it ready for review, run `fdroid checkupdates --auto com.dado.openstore` in fdroiddata and ensure the MR contains the recipe for the latest published OpenStore release.
+- Reopen the existing MR once [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control) is satisfied. Answer reviewer feedback in the existing MR.
+- While the MR is closed, intermediate releases can wait. Before reopening it, run `fdroid checkupdates --auto com.dado.openstore` in fdroiddata and ensure the MR contains the recipe for the latest published OpenStore release.

@@ -28,9 +28,9 @@ Download the signed APK from a GitHub Release, or open the Obtainium link on an 
 ## Screenshots
 
 <a href="assets/screenshots/launcher.png"><img src="assets/screenshots/launcher.png" width="185" alt="OpenStore icon on the Android home screen"></a>
-<a href="assets/screenshots/explore.png"><img src="assets/screenshots/explore.png" width="185" alt="Explore with bottom navigation and the search button"></a>
+<a href="assets/screenshots/explore.png"><img src="assets/screenshots/explore.png" width="185" alt="Explore with the OpenStore toolbar icon, bottom navigation and search button"></a>
 <a href="assets/screenshots/search.png"><img src="assets/screenshots/search.png" width="185" alt="Search results with the keyboard open"></a>
-<a href="assets/screenshots/updates.png"><img src="assets/screenshots/updates.png" width="185" alt="Updates when all apps are up to date"></a>
+<a href="assets/screenshots/updates.png"><img src="assets/screenshots/updates.png" width="185" alt="Two available updates with the Update all button"></a>
 <a href="assets/screenshots/refresh.png"><img src="assets/screenshots/refresh.png" width="185" alt="Pull-to-refresh in Explore"></a>
 
 ## Why this fork?
