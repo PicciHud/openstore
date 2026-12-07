@@ -10,7 +10,7 @@ Update this file with every change. It is the checklist of what to preserve when
 4. Scrolling down hides bottom bar and search FAB with animation and releases the space; scrolling up or changing page restores them.
 5. Updates: no search FAB. Upstream's conditional "Update all" keeps its original bottom-end position and 16 dp margin.
 6. Pull-to-refresh on Explore only, triggering the existing manual sync. The indicator follows service activity through completion or failure.
-7. Rebrand: name OpenStore, applicationId `com.dado.openstore`, credits, launcher resources based on `assets/openstore.svg` (commit `481c44ab`).
+7. Rebrand: name OpenStore, applicationId `com.dado.openstore`, credits, launcher resources based on `assets/openstore.svg` (commit `feat: use the OpenStore launcher icon`).
 
 ## Expected behavior and main files
 
@@ -26,7 +26,7 @@ Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are re
 
 ## Files changed for name and applicationId
 
-Commits `0f541743` and `1537066e`:
+Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenStore`:
 
 - `app/build.gradle.kts`: applicationId; Kotlin namespace unchanged.
 - `app/src/main/res/values/strings.xml`, `app/src/debug/res/values/strings.xml`: visible label (release/debug, all locales).
@@ -39,5 +39,5 @@ Commits `0f541743` and `1537066e`:
 - Completed: all changes above, custom as default branch, sync workflow, signed release, automatic release notes.
 - Verified on device: icon, Droid-ify settings import, README badge in Obtainium, Obtainium update with settings retained.
 - The README gallery shows the launcher icon, Explore, Search, Updates and pull-to-refresh.
-- For the F-Droid submission and pending review, see [the maintenance guide](../AGENTS.md#f-droid-submission).
+- For the F-Droid submission and pending review, see [the submission record](FDROID.md).
 - Next: wait for the next upstream change; check the upstream base in release notes and the Obtainium update.
