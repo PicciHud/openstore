@@ -4,8 +4,8 @@ Update this file with every change. It is the checklist of what to preserve when
 
 ## Approved changes
 
-1. Bottom navigation (Explore, Installed, Updates) replaces the top tabs.
-2. Toolbar keeps app title, sorting and menu; category selector and sync progress stay where applicable. No sync action in the navigation.
+1. Bottom navigation (Explore, Installed, Updates) replaces the top tabs. The bottom overflow menu opens Favourites, Repositories and Settings. Back returns to the selected list.
+2. Toolbar keeps app title and sorting; category selector and sync progress stay where applicable. No sync action in the navigation.
 3. Search FAB (bottom-end) on Explore and Installed only, opening the existing toolbar search.
 4. Scrolling down hides bottom bar and search FAB with animation and releases the space; scrolling up or changing page restores them.
 5. Updates: no search FAB. Upstream's conditional "Update all" keeps its original bottom-end position and 16 dp margin.
@@ -17,7 +17,7 @@ Update this file with every change. It is the checklist of what to preserve when
 | Area | Expected behavior | Files |
 | --- | --- | --- |
 | Home | Bottom bar on lists and during home search; selection follows taps, swipes and programmatic page changes. App details keep their own screen. | `ui/tabsFragment/TabsFragment.kt`, `tabs_content.xml` |
-| Toolbar | A 24 dp launcher icon beside the home title, sorting, menu. | `ui/tabsFragment/TabsFragment.kt`, `res/drawable/toolbar_app_logo.xml`, `tabs_toolbar.xml` |
+| Toolbar | A 24 dp launcher icon beside the home title and sorting. | `ui/tabsFragment/TabsFragment.kt`, `res/drawable/toolbar_app_logo.xml`, `tabs_toolbar.xml` |
 | Search and scroll | FAB on Explore/Installed; hide on scroll down, restore on scroll up or page change. | `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt` |
 | Updates | No search FAB, even after scrolling; upstream Update all position. | `recycler_view_with_fab.xml`, `ui/appList/AppListFragment.kt` |
 | Refresh | Pull-down at top of Explore only. | `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt`, `service/SyncService.kt` |
