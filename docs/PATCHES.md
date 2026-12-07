@@ -9,7 +9,7 @@ Update this file with every change. It is the checklist of what to preserve when
 3. Search FAB (bottom-end) on Explore and Installed only, opening the existing toolbar search.
 4. Scrolling down hides bottom bar and search FAB with animation and releases the space; scrolling up or changing page restores them.
 5. Updates: no search FAB. Upstream's conditional "Update all" keeps its original bottom-end position and 16 dp margin.
-6. Pull-to-refresh on Explore only, triggering the existing manual sync. The indicator follows service activity through completion or failure.
+6. Pull-to-refresh on Explore only, triggering the existing manual sync. A Material 3 Expressive loading indicator follows service activity through completion or failure.
 7. Rebrand: name OpenStore, applicationId `com.dado.openstore`, credits, launcher resources based on `assets/openstore.svg` (commit `feat: use the OpenStore launcher icon`).
 
 ## Expected behavior and main files
