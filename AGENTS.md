@@ -1,111 +1,90 @@
 # OpenStore maintenance guide
 
-OpenStore is dado’s fork of the Droid-ify Android client for F-Droid repositories. The goal is to keep upstream behavior and settings compatibility while making the main lists easier to navigate with one hand. Maintain the fork as a small series of replayable commits. Preserve the GPL v3-or-later license, the LICENSE file and the original credits in the README and app settings.
+OpenStore is dado's fork of Droid-ify (Android client for F-Droid repositories). Goal: keep upstream behavior and settings compatibility, with bottom navigation for one-handed use. Maintain the fork as a small series of replayable commits so it rebases cleanly on upstream. Free software under GPL v3 (see License and dependencies). Keep LICENSE and the original credits (README, app settings).
 
-## Original scope and approved changes
+See the following guides.
 
-The original mockup moved Explore, Installed and Updates from the top tabs to a bottom bar, with a bottom-right search FAB and a toolbar containing the app title, sync, sorting and menu. Preserve all behavior outside the approved changes. The first implementation used the display name `Openstore` and the application ID suffix `.bottomnav`.
-
-The maintainer’s subsequent addendum takes precedence. The current specification below uses **OpenStore**, `com.dado.openstore`, animated scroll behavior, search on Explore and Installed, the upstream Update all position, and pull-to-refresh on Explore. App details retain their own screen. Keep the patch small enough to rebase on Droid-ify and publish the resulting signed APK from source.
+- [Fork patches](docs/PATCHES.md) documents the functional changes, expected behavior and affected files.
+- [Release signing](docs/SIGNING.md) documents the maintainer’s key setup.
 
 ## Working with dado
 
-- Explain each step briefly in Italian for a first-time Android developer. Write repository code, comments, documentation and Conventional Commit messages in English.
-- For multi-step implementation, propose small, independently testable steps. After each step, report the files changed, verification result and next step. Wait for “avanti” before starting the next one. If a material requirement is ambiguous, ask one focused question.
-- For a local build or file deletion, give dado the exact command to run. For functional changes, request a debug build and wait for its result before committing. Distinguish device tests reported by dado from checks performed by the agent.
-- Keep one focused commit per working step. Always obtain explicit confirmation before file deletions or destructive Git operations, including a hard reset or force push. Push only on explicit instruction. The scheduled sync already has a narrowly scoped push configured in its workflow.
-- Preserve unrelated work. Avoid incidental refactors, dependency upgrades and package renames. Keep builds reproducible from source, use open-source dependencies and keep credentials outside the repository.
+- Explain each step briefly in Italian (dado is a first-time Android developer). Repository code, comments, docs and commit messages are in English.
+- Work in small, independently testable steps. After each step report: files changed, verification result, next step. Wait for "avanti" before the next one.
+- If a material requirement is ambiguous, ask ONE focused question.
+- Do not run local builds or delete files yourself: give dado the exact command and wait for the result. Distinguish device tests reported by dado from checks you performed.
+- One focused Conventional Commit per working step. For functional changes, wait for a successful debug build before committing.
+- Ask for explicit confirmation before file deletions and destructive Git operations (hard reset, force push). Push only on explicit instruction. The scheduled sync workflow has its own scoped push.
+- Preserve unrelated work. No incidental refactors, dependency upgrades or package renames.
+- Keep builds reproducible from source and credentials out of the repo.
+- At the end of every task, update `docs/PATCHES.md` and this file if commands, rules or structure changed.
 
-## Delivery phases
+## License and dependencies
 
-The original phases are complete. Use the following procedure when planning comparable work.
+- The project is free software under the GPL v3 license inherited from upstream (GPL-3.0-or-later). Never change or weaken it. Keep the LICENSE file and copyright notices intact.
+- Use only free/open-source code and libraries with licenses compatible with GPL v3 (e.g. Apache-2.0, MIT, BSD, LGPL, GPL). Do NOT add proprietary or closed-source components: no Google Play Services or Firebase, no proprietary SDKs, analytics, ads or crash reporters, no new proprietary binaries.
+- Before adding or upgrading any dependency, state its license and ask dado. Prefer no new dependency.
+- Do not copy code from sources with an incompatible or unknown license.
+- Everything must build from source with free tools.
 
-1. **Exploration, before edits.** Inspect the checkout in read-only mode. Report the upstream default branch (main at the initial baseline), local branch, remotes, tracking and working-tree status. Identify language, UI toolkit, architecture, toolchain versions and SDK levels. Trace the active navigation entry point, Fragment stack or navigation graph, layouts, tab selection and search. At baseline the home used TabLayoutMediator to connect the top TabLayout to ViewPager2. MainActivity managed screen changes directly. For each proposed change, list the files, reasons and likely upstream conflicts. In particular, TabsFragment shares upstream selection, search and restore logic; a home-only layout has less overlap. Cover the UI risks listed below. Give dado the baseline debug build command before changing any files; use a temporary copy if the checkout must stay untouched. Report environment prerequisites or errors and propose small buildable steps. Stop for plan approval.
-2. **Implementation, after approval.** Make one scoped change, give dado `./gradlew assembleDebug`, obtain the result, summarize the diff, then commit the working step. If compilation fails, diagnose and correct it or explain the blocker before proceeding. Wait for “avanti”. At the end, give emulator or USB installation instructions and the acceptance checks for the modified screens.
-3. **CI/CD, after the feature works and dado approves.** Implement and verify the sync and signed-release workflows separately. Explain the signing setup to the maintainer. The deployed workflow behavior and key ownership are recorded below.
+## Build
 
-## Branches and identity
-
-- Fork and release source: `https://github.com/PicciHud/openstore`. Work on **custom**, the default branch and the target of both workflows. The fork’s main branch is separate. A merge to main is unnecessary for publication.
-- Upstream: `https://github.com/Droid-ify/client`, the GitHub mirror of the Codeberg project. Sync follows upstream HEAD to discover the default branch.
-- The display name is **OpenStore**. The release application ID is `com.dado.openstore`; debug adds `.debug`. Android can install both alongside Droid-ify. Keep the Kotlin namespace, component class names and imports under `com.looker.droidify`.
-- Derive app-specific provider authorities and intent actions from the application ID. Preserve upstream deep links, OEM repository directories, database formats and backup import behavior. The settings credits identify dado and acknowledge Droid-ify and FoxyDroid.
-- [assets/openstore.svg](assets/openstore.svg) is the source artwork. Android packages its adaptive, monochrome and legacy launcher resources. The [README](README.md) uses the SVG and links to GitHub Releases and Obtainium. Preserve percent-encoding of the badge’s nested `r` URL. The decoded value is `obtainium://add/https://github.com/PicciHud/openstore`.
-
-### Files changed for the name and application ID
-
-For future identity changes, report every file touched. The initial naming change and final rebrand together affected the following files (commits `0f541743` and `1537066e`):
-
-- `app/build.gradle.kts` sets the application ID and retains the Kotlin namespace.
-- `app/src/main/res/values/strings.xml` and `app/src/debug/res/values/strings.xml` set the visible label for release and debug across locales.
-- `app/src/main/AndroidManifest.xml` and `receivers/CopyErrorReceiver.kt` derive the copy-error action from the variant ID. Provider authorities already used the application ID.
-- `compose/appList/AppListScreen.kt`, `compose/settings/SettingsScreen.kt` and `di/NetworkModule.kt` cover the Compose title, credits, export filenames and HTTP user agent.
-- `README.md` identifies the fork, maintainer and upstream license. Kotlin paths above are relative to `app/src/main/kotlin/com/looker/droidify/`.
-
-## Android implementation and acceptance criteria
-
-The project uses Kotlin, Android Views/XML with View Binding, and Compose in some screens. MainActivity manages the Fragment stack. TabsFragment hosts the ViewPager2 and its child AppListFragments. Retain the pager, swipe preference, list position, search state, back navigation and notification entry into Updates.
-
-| Area | Expected behavior | Main implementation |
-| --- | --- | --- |
-| Home | Bottom navigation shows Explore, Installed and Updates on the lists and during home search. Selection follows taps, swipes and programmatic page changes. App details keep their own screen. | TabsFragment.kt, tabs_content.xml |
-| Toolbar | Show the app title, sorting and menu. Keep the category selector and sync progress where applicable. | TabsFragment.kt, tabs_toolbar.xml |
-| Search and scroll | Explore and Installed have a bottom-end search FAB opening the existing toolbar search. Scrolling down hides the bar and search FAB with animation and releases the space. Scrolling up or changing pages restores the controls. | AppListFragment.kt, TabsFragment.kt |
-| Updates | Show no search FAB, including after scrolling. Preserve upstream’s conditional Update all action, anchored bottom-end with its original 16 dp margin. | recycler_view_with_fab.xml, AppListFragment.kt |
-| Repository refresh | Pull down at the top of Explore to request the existing manual sync. The refresh indicator follows service activity through completion or failure. Keep the gesture exclusive to Explore and omit the sync action from the navigation. | AppListFragment.kt, TabsFragment.kt, SyncService.kt |
-
-After relevant UI changes, check light and dark themes, portrait and landscape, narrow screens, gesture navigation, system insets and the keyboard. Use a scrollable catalog to check that the FAB clears the bar, the last row is reachable, and scrolling or returning from details preserves the active list. For sync changes, test successful refresh and an offline failure.
-
-## Local build and installation
-
-At the original fork baseline the wrapper uses Gradle 9.8.1, AGP 9.4.1 and Kotlin 2.4.21. The daemon requests JetBrains JDK 21, with Java 17 source and target compatibility. The app builds against Android 37.1, supports API 23 and generated a target SDK of 37. Consult [app/build.gradle.kts](app/build.gradle.kts), [the version catalog](gradle/libs.versions.toml) and the Gradle wrapper/toolchain files after an upstream change.
-
-Commands for dado to run from the project root:
+Run from the project root (dado runs them):
 
 ```sh
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug includes LeakCanary and has its own app data. Use the signed release for Obtainium update tests. To reproduce the unsigned release for a specific CI run, pass its number with `./gradlew assembleRelease -PopenstoreBuildNumber=N`, replacing N with the number in the release notes.
+Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper. Re-check them after every upstream sync.
 
-## Sync, signing and publication
+Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the signed release for Obtainium update tests. To reproduce the unsigned CI APK, run `./gradlew assembleRelease -PopenstoreBuildNumber=N` (replace N with the integer run number from the release notes).
 
-1. [Sync upstream](.github/workflows/sync-upstream.yml) runs Mondays at **04:17 UTC** and supports manual dispatch. It fetches upstream HEAD and rebases custom. A conflict fails the job and lists the affected paths. The push uses an explicit lease on the previous remote SHA to protect concurrent updates.
-2. [Build OpenStore release](.github/workflows/build-release.yml) runs after a successful sync on custom, including a successful no-op sync, or via manual dispatch. It checks the current custom commit. An existing OpenStore release tag on that commit skips the build. A plain push alone does not publish an APK.
-3. CI sets up Java and the Gradle cache, builds the release, checks alignment, signs with apksigner and verifies the signature. The release tag points to the exact source commit. GitHub Releases hosts the signed APK that Obtainium tracks.
-4. Keep the accepted scheme: version name `<upstream version>-openstore.<run number>`, tag prefixed with `v`, asset `OpenStore-<version name>.apk`, and release version code `1_000_000 + run number`. Preserve the increasing counter when changing the workflow. Skipped runs can leave gaps.
-5. Release notes identify the upstream base version and commit, and compare fork patches against the previous published OpenStore release. Equivalent patches replayed by a rebase should appear only once. If only upstream changed, say so.
+## Identity
 
-Signing uses GitHub Actions repository secrets **KEYSTORE_BASE64**, **KEYSTORE_PASSWORD**, **KEY_ALIAS** and **KEY_PASSWORD**. The maintainer owns the release key and its encrypted backup. Keep the same signing identity for updates. Never generate a replacement on the maintainer’s behalf, print credentials, or commit a keystore, its Base64 encoding or passwords.
+- Display name: **OpenStore**. Release applicationId: `com.dado.openstore` (debug: `.debug`). Installs alongside Droid-ify.
+- Kotlin namespace, class names and imports stay under `com.looker.droidify`. Never rename the package.
+- App-specific provider authorities and the private copy-error intent action derive from the applicationId. Preserve upstream deep links, OEM repo directories, database formats and backup import.
+- Credits identify dado and acknowledge Droid-ify and FoxyDroid.
+- README badge: keep the percent-encoding of the nested `r` URL (decoded: `obtainium://add/https://github.com/PicciHud/openstore`).
+- For any identity change, list every file touched.
 
-### One-time signing setup (already completed)
+## Branches and upstream
 
-For a new installation of the release tooling, restore the existing keystore from backup. The original setup below documents the commands for the maintainer. Generating another key for OpenStore would break the current update path.
+- Fork and release source: `https://github.com/PicciHud/openstore`. Work on `custom` (default branch, target of the sync and release workflows). The fork's `main` is unused for publishing.
+- Upstream: `https://github.com/Droid-ify/client` (GitHub mirror of Codeberg). Sync follows upstream HEAD to find the default branch.
 
-1. For the original key only, dado created a private directory outside the checkout and ran:
+## Android architecture
 
-   ```sh
-   mkdir -p -m 700 "$HOME/.local/share/openstore-signing"
-   keytool -genkeypair -storetype PKCS12 -alias openstore -keyalg RSA -keysize 3072 -validity 10000 \
-     -keystore "$HOME/.local/share/openstore-signing/openstore.p12"
-   ```
+Kotlin, Views/XML with View Binding, Compose in some screens. `MainActivity` manages the Fragment stack; `TabsFragment` hosts the ViewPager2 and child `AppListFragment`s. Preserve the pager, swipe preference, list position, search state, back navigation and notification entry into Updates.
 
-2. Save an encrypted backup of the keystore and retain its password in a password manager. On Linux, an authenticated maintainer can encode and transfer the **existing** keystore directly:
+After UI changes check: light/dark, portrait/landscape, narrow screens, gesture navigation, insets, keyboard. Use a scrollable catalog: FAB clears the bar, last row reachable, active list preserved after scrolling or returning from details. For sync changes test a successful refresh and an offline failure.
 
-   ```sh
-   base64 -w 0 "$HOME/.local/share/openstore-signing/openstore.p12" |
-     gh secret set KEYSTORE_BASE64 --repo PicciHud/openstore
-   ```
+## Code map
 
-3. In GitHub repository Settings → Secrets and variables → Actions, set `KEY_ALIAS` to `openstore`, `KEYSTORE_PASSWORD` to the store password and `KEY_PASSWORD` to the private-key password (the same password for this PKCS12 setup). Treat the Base64 value as private key material.
+Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. The home layouts are under `app/src/main/res/layout/`.
 
-## Milestones and remaining work
+- Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`.
+- List scrolling, the search FAB and pull-to-refresh use `ui/appList/AppListFragment.kt`.
+- Repository sync runs in `service/SyncService.kt`.
+- Settings and credits live in `compose/settings/SettingsScreen.kt`.
 
-- **Completed:** baseline debug build; home navigation and search patch; scroll behavior; upstream Updates button restoration; Explore pull-to-refresh; final app identity, credits and launcher artwork.
-- **Completed:** custom published as default branch; sync workflow successfully dispatched on GitHub; signed release built and installed alongside the original app; automatic release notes added.
-- **Verified on the maintainer’s phone:** the new icon, importing Droid-ify settings, opening the README badge in Obtainium, and updating an installed OpenStore release through Obtainium with settings retained.
-- **Next event:** wait for the next upstream change. On a failed sync, inspect the conflicting paths and propose a local resolution before changing remote history. On a successful new release, check the upstream base in its notes and the update in Obtainium.
+## CI/CD
+
+- `.github/workflows/sync-upstream.yml`: Mondays 04:17 UTC + manual. Rebases `custom` on upstream HEAD. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA.
+- `.github/workflows/build-release.yml`: runs after a successful sync (including no-op) or manually. Skips if the current `custom` commit already has an OpenStore release tag. A plain push does not publish.
+- Release scheme (keep it): version name `<upstream version>-openstore.<run number>`, tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + run number`. Never break the increasing counter.
+- Release notes state the upstream base version/commit and list fork patches vs the previous OpenStore release (patches replayed by rebase appear once; if only upstream changed, say so).
+
+## Signing (rules)
+
+- Secrets (GitHub Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+- The maintainer owns the key and its backup. The same signing identity must be kept for updates.
+- Never generate a replacement key, print credentials, or commit a keystore, its Base64 or passwords.
+
+## Failed sync
+
+Inspect the conflicting paths and propose a local resolution. Do not touch remote history before dado approves.
 
 ## F-Droid submission
 
