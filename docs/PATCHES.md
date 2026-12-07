@@ -17,7 +17,7 @@ Update this file with every change. It is the checklist of what to preserve when
 | Area | Expected behavior | Files |
 | --- | --- | --- |
 | Home | Bottom bar on lists and during home search; selection follows taps, swipes and programmatic page changes. App details keep their own screen. | `ui/tabsFragment/TabsFragment.kt`, `tabs_content.xml` |
-| Toolbar | Title, sorting, menu. | `ui/tabsFragment/TabsFragment.kt`, `tabs_toolbar.xml` |
+| Toolbar | A 24 dp launcher icon beside the home title, sorting, menu. | `ui/tabsFragment/TabsFragment.kt`, `res/drawable/toolbar_app_logo.xml`, `tabs_toolbar.xml` |
 | Search and scroll | FAB on Explore/Installed; hide on scroll down, restore on scroll up or page change. | `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt` |
 | Updates | No search FAB, even after scrolling; upstream Update all position. | `recycler_view_with_fab.xml`, `ui/appList/AppListFragment.kt` |
 | Refresh | Pull-down at top of Explore only. | `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt`, `service/SyncService.kt` |
