@@ -1,8 +1,6 @@
 # OpenStore maintenance guide
 
-OpenStore is dado's fork of Droid-ify (Android client for F-Droid repositories). Goal: keep upstream behavior and settings compatibility, with bottom navigation for one-handed use. Maintain the fork as a small series of replayable commits so it rebases cleanly on upstream. Free software under GPL v3 (see License and dependencies). Keep LICENSE and the original credits (README, app settings).
-
-See the following guides.
+OpenStore is dado's fork of Droid-ify (Android client for F-Droid repositories). Goal: keep upstream behavior and settings compatibility, with bottom navigation for one-handed use. Maintain the fork as a small series of replayable commits so it rebases cleanly on upstream.
 
 - [Fork patches](docs/PATCHES.md) documents the functional changes, expected behavior and affected files.
 - [Release signing](docs/SIGNING.md) documents the maintainer’s key setup.
@@ -21,7 +19,7 @@ See the following guides.
 
 ## License and dependencies
 
-- The project is free software under the GPL v3 license inherited from upstream (GPL-3.0-or-later). Never change or weaken it. Keep the LICENSE file and copyright notices intact.
+- The project is free software under the GPL v3 license inherited from upstream (GPL-3.0-or-later). Never change or weaken it. Keep LICENSE, copyright notices and the original credits in the README and app settings.
 - Use only free/open-source code and libraries with licenses compatible with GPL v3 (e.g. Apache-2.0, MIT, BSD, LGPL, GPL). Do NOT add proprietary or closed-source components: no Google Play Services or Firebase, no proprietary SDKs, analytics, ads or crash reporters, no new proprietary binaries.
 - Before adding or upgrading any dependency, state its license and ask dado. Prefer no new dependency.
 - Do not copy code from sources with an incompatible or unknown license.
@@ -72,8 +70,8 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 ## CI/CD
 
 - Pin external actions to a verified full commit SHA and include the release tag in a comment.
-
-- `.github/workflows/sync-upstream.yml`: Mondays 04:17 UTC + manual. Rebases `custom` on upstream HEAD. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA.
+- Keep the upstream notification workflow at `.github/workflows/notify.yml.disabled` to prevent upstream notifications and Codeberg publication.
+- `.github/workflows/sync-upstream.yml`: Mondays 04:17 UTC + manual. Rebases `custom` on upstream HEAD. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA. On conflict, propose a local resolution and obtain dado’s approval before changing remote history.
 - `.github/workflows/build-release.yml`: runs after a successful sync (including no-op) or manually. For a tagged commit, skip only after verifying that each OpenStore release is published with its expected APK. Fail if verification fails. A plain push does not publish.
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
 - Release scheme (keep it): version name `<upstream version>-openstore.<run number>`, tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + run number`. Never break the increasing counter.
@@ -84,10 +82,6 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Secrets (GitHub Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 - The maintainer owns the key and its backup. The same signing identity must be kept for updates.
 - Never generate a replacement key, print credentials, or commit a keystore, its Base64 or passwords.
-
-## Failed sync
-
-Inspect the conflicting paths and propose a local resolution. Do not touch remote history before dado approves.
 
 ## F-Droid
 
