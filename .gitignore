@@ -19,3 +19,9 @@ local.properties
 /core-datastore/build/
 /app/release/
 /.kotlin/
+
+# Signing material
+*.p12
+*.jks
+*.keystore
+*.b64
