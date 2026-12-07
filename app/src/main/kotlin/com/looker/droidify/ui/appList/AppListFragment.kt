@@ -89,6 +89,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
         val viewModel = viewModel
 
+        val scrollToTop = binding.scrollToTop
         recyclerView = binding.recyclerView.apply {
             layoutManager = LinearLayoutManager(context)
             isMotionEventSplittingEnabled = false
@@ -100,12 +101,19 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     val atTop = !recyclerView.canScrollVertically(-1)
+                    scrollToTop.isVisible = source == Source.AVAILABLE && !atTop
                     if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
                         (parentFragment as? TabsFragment)?.setListNavigationHidden(source, dy > 0 && !atTop)
                     }
                 }
             })
             RecyclerFastScroller(this)
+        }
+        if (source == Source.AVAILABLE) {
+            scrollToTop.setOnClickListener {
+                recyclerView.stopScroll()
+                (recyclerView.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(0, 0)
+            }
         }
         with(binding.searchFab) {
             isVisible = source != Source.UPDATES

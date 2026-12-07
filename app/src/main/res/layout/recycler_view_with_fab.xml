@@ -38,4 +38,17 @@
         app:srcCompat="@drawable/ic_search"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/scroll_to_top"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:contentDescription="@string/scroll_to_top"
+        android:visibility="gone"
+        app:srcCompat="@drawable/arrow_up"
+        app:layout_constraintBottom_toTopOf="@id/search_fab"
+        app:layout_constraintEnd_toEndOf="@id/search_fab"
+        app:layout_goneMarginBottom="16dp"
+        app:layout_goneMarginEnd="16dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>

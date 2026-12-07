@@ -297,4 +297,5 @@
     <string name="scan_qr_code">Scan QR code</string>
     <string name="qr_camera_permission_required">Camera permission is required to scan QR codes</string>
     <string name="qr_scan_failed">Failed to scan QR code</string>
+    <string name="scroll_to_top">Scroll to top</string>
 </resources>
