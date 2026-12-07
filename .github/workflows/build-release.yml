@@ -31,10 +31,27 @@ jobs:
 
       - name: Check for an existing release of this commit
         id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           tags=$(git tag --points-at HEAD --list 'v*-openstore.*')
           if [[ -n "$tags" ]]; then
+            while IFS= read -r tag; do
+              if ! release=$(gh release view "$tag" --json isDraft,assets); then
+                echo "::error::Tag $tag exists, but its GitHub Release is missing or could not be read."
+                exit 1
+              fi
+              if jq -e '.isDraft' <<< "$release" > /dev/null; then
+                echo "::error::Tag $tag exists, but its GitHub Release is still a draft."
+                exit 1
+              fi
+              apk="OpenStore-${tag#v}.apk"
+              if ! jq -e --arg apk "$apk" 'any(.assets[]; .name == $apk and (.state | ascii_downcase) == "uploaded" and .size > 0)' <<< "$release" > /dev/null; then
+                echo "::error::Release $tag is missing a completed upload of $apk."
+                exit 1
+              fi
+            done <<< "$tags"
             echo "Already tagged: $tags"
             echo "published=true" >> "$GITHUB_OUTPUT"
           else

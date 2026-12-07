@@ -74,7 +74,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Pin external actions to a verified full commit SHA and include the release tag in a comment.
 
 - `.github/workflows/sync-upstream.yml`: Mondays 04:17 UTC + manual. Rebases `custom` on upstream HEAD. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA.
-- `.github/workflows/build-release.yml`: runs after a successful sync (including no-op) or manually. Skips if the current `custom` commit already has an OpenStore release tag. A plain push does not publish.
+- `.github/workflows/build-release.yml`: runs after a successful sync (including no-op) or manually. For a tagged commit, skip only after verifying that each OpenStore release is published with its expected APK. Fail if verification fails. A plain push does not publish.
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
 - Release scheme (keep it): version name `<upstream version>-openstore.<run number>`, tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + run number`. Never break the increasing counter.
 - Release notes state the upstream base version/commit and list fork patches vs the previous OpenStore release (patches replayed by rebase appear once; if only upstream changed, say so).
