@@ -71,6 +71,8 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 
 ## CI/CD
 
+- Pin external actions to a verified full commit SHA and include the release tag in a comment.
+
 - `.github/workflows/sync-upstream.yml`: Mondays 04:17 UTC + manual. Rebases `custom` on upstream HEAD. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA.
 - `.github/workflows/build-release.yml`: runs after a successful sync (including no-op) or manually. Skips if the current `custom` commit already has an OpenStore release tag. A plain push does not publish.
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
