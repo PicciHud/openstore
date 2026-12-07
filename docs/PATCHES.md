@@ -38,6 +38,6 @@ Commits `0f541743` and `1537066e`:
 
 - Completed: all changes above, custom as default branch, sync workflow, signed release, automatic release notes.
 - Verified on device: icon, Droid-ify settings import, README badge in Obtainium, Obtainium update with settings retained.
-- The README gallery shows Explore, Search, Updates and pull-to-refresh.
+- The README gallery shows the launcher icon, Explore, Search, Updates and pull-to-refresh.
 - For the F-Droid submission and pending review, see [the maintenance guide](../AGENTS.md#f-droid-submission).
 - Next: wait for the next upstream change; check the upstream base in release notes and the Obtainium update.
