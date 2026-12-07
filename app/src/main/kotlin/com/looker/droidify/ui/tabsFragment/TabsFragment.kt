@@ -273,10 +273,12 @@ class TabsFragment : ScreenFragment() {
         showSections = (savedInstanceState?.getByte(STATE_SHOW_SECTIONS)?.toInt() ?: 0) != 0
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bottomInsetTypes = WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()
+            ViewCompat.getRootWindowInsets(mainActivity.window.decorView)?.let { insets ->
+                home.root.updatePadding(bottom = insets.getInsets(bottomInsetTypes).bottom)
+            }
             ViewCompat.setOnApplyWindowInsetsListener(home.root) { root, insets ->
-                val bottom = insets.getInsets(
-                    WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime(),
-                ).bottom
+                val bottom = insets.getInsets(bottomInsetTypes).bottom
                 root.updatePadding(bottom = bottom)
                 insets.inset(0, 0, 0, bottom)
             }

@@ -4,7 +4,7 @@ Update this file with every change. It is the checklist of what to preserve when
 
 ## Approved changes
 
-1. Bottom navigation (Explore, Installed, Updates) replaces the top tabs. The bottom overflow menu opens Favourites, Repositories and Settings. Back returns to the selected list.
+1. Bottom navigation (Explore, Installed, Updates) replaces the top tabs. The bottom overflow menu opens Favourites, Repositories and Settings. Back returns to the selected list. On Android 11 and later, reserve the current bottom inset before laying out the bar.
 2. Toolbar keeps app title and sorting; category selector and sync progress stay where applicable. No sync action in the navigation.
 3. Search FAB (bottom-end) on Explore and Installed only, opening the existing toolbar search.
 4. Scrolling down hides bottom bar and search FAB with animation and releases the space; scrolling up or changing page restores them.
