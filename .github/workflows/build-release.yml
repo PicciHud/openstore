@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: openstore-release
@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   release:
+    permissions:
+      contents: write
     if: github.ref == 'refs/heads/custom' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
