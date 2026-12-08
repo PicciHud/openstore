@@ -15,7 +15,10 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 @SuppressLint("ClickableViewAccessibility")
-class RecyclerFastScroller(private val recyclerView: RecyclerView) {
+class RecyclerFastScroller(
+    private val recyclerView: RecyclerView,
+    private val onScrollDirection: (scrollingDown: Boolean) -> Unit,
+) {
     companion object {
         private const val TRANSITION_IN = 100L
         private const val TRANSITION_OUT = 200L
@@ -162,12 +165,16 @@ class RecyclerFastScroller(private val recyclerView: RecyclerView) {
                             (recyclerView.parent as? ViewGroup)?.requestDisallowInterceptTouchEvent(
                                 true
                             )
-                            val offset = currentOffset(itemHeight, range)
+                            val offset = currentOffset(itemHeight, range).coerceIn(0f, 1f)
                             val thumbY = ((recyclerView.height - thumbHeight) * offset).roundToInt()
                             val atThumb = event.y >= thumbY && event.y <= thumbY + thumbHeight
                             val fastScrolling =
                                 FastScrolling(if (atThumb) offset else null, event.y, event.y)
                             scroll(itemHeight, thumbHeight, range, fastScrolling)
+                            if (!atThumb) {
+                                val target = calculateOffset(thumbHeight, fastScrolling)
+                                if (target != offset) onScrollDirection(target > offset)
+                            }
                             updateState(scrolling, fastScrolling)
                             recyclerView.invalidate()
                         }
@@ -177,6 +184,11 @@ class RecyclerFastScroller(private val recyclerView: RecyclerView) {
                     val success = withScroll { itemHeight, thumbHeight, range ->
                         val fastScrolling = lastFastScrolling.copy(currentY = event.y)
                         scroll(itemHeight, thumbHeight, range, fastScrolling)
+                        if (event.actionMasked == MotionEvent.ACTION_MOVE) {
+                            val previous = calculateOffset(thumbHeight, lastFastScrolling)
+                            val current = calculateOffset(thumbHeight, fastScrolling)
+                            if (current != previous) onScrollDirection(current > previous)
+                        }
                         updateState(scrolling, fastScrolling)
                         recyclerView.invalidate()
                     }
