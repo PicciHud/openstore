@@ -17,7 +17,7 @@ OpenStore is an Android client for F-Droid repositories, forked from **[Droid-if
 <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FPicciHud%2Fopenstore"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="50" alt="Add OpenStore to Obtainium"></a>
 <a href="https://tern.munzzyy.dev/add/#url=https://github.com/PicciHud/openstore"><img src="https://tern.munzzyy.dev/badge.png" height="50" alt="Add OpenStore to Tern"></a>
 
-Download the signed APK from a GitHub Release, or open the Obtainium link on an Android device with Obtainium installed to track future updates. You can also paste `https://github.com/PicciHud/openstore` into Obtainium’s **Add App** screen.
+Download the signed APK from GitHub Releases. To track updates with Obtainium or Tern, tap the badge for the app you use on your Android device. You can also paste `https://github.com/PicciHud/openstore` into Obtainium’s **Add App** screen.
 
 ## Navigation
 
