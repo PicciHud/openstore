@@ -320,6 +320,16 @@ object Database {
             return if (newId != repository.id) repository.copy(id = newId) else repository
         }
 
+        fun clearIndexValidators() {
+            db.transaction {
+                getAll().forEach { repository ->
+                    if (repository.lastModified.isNotEmpty() || repository.entityTag.isNotEmpty()) {
+                        put(repository.copy(lastModified = "", entityTag = ""))
+                    }
+                }
+            }
+        }
+
         fun removeDuplicates() {
             db.transaction {
                 val all = getAll()
