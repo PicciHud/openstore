@@ -41,6 +41,7 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 ## Identity
 
 - Display name: **OpenStore**. Release applicationId: `com.dado.openstore` (debug: `.debug`). Installs alongside Droid-ify.
+- Keep the Android TV banner in `app/src/main/res/drawable/tv_banner.xml` aligned with the OpenStore launcher artwork.
 - Kotlin namespace, class names and imports stay under `com.looker.droidify`. Never rename the package.
 - App-specific provider authorities and the private copy-error intent action derive from the applicationId. Preserve upstream deep links, OEM repo directories, database formats and backup import.
 - Credits identify dado and acknowledge Droid-ify and FoxyDroid.
