@@ -88,11 +88,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         var autoUpdateStartedFor: List<String> = emptyList()
 
         fun forceSyncAll(context: Context) {
-            Database.RepositoryAdapter.getAll().forEach {
-                if (it.lastModified.isNotEmpty() || it.entityTag.isNotEmpty()) {
-                    Database.RepositoryAdapter.put(it.copy(lastModified = "", entityTag = ""))
-                }
-            }
+            Database.RepositoryAdapter.clearIndexValidators()
             Connection(
                 SyncService::class.java,
                 onBind = { connection, binder ->
