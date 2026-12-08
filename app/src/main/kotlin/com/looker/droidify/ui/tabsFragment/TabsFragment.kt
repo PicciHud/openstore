@@ -117,31 +117,19 @@ class TabsFragment : ScreenFragment() {
     private var searchQuery = ""
     private var pendingSearchQuery: String? = null
 
-    private var syncBindingAvailable = false
     internal val refreshInProgress
-        get() = combine(viewModel.pendingRefresh, SyncService.isSyncing) { pending, syncing ->
+        get() = combine(mainActivity.manualRefresh.pending, SyncService.isSyncing) { pending, syncing ->
             pending || syncing
         }
-    internal val isRefreshInProgress get() = viewModel.pendingRefresh.value || SyncService.isSyncing.value
+    internal val isRefreshInProgress get() = mainActivity.manualRefresh.pending.value || SyncService.isSyncing.value
 
     private val syncConnection = Connection(
         serviceClass = SyncService::class.java,
-        onBind = { _, binder ->
+        onBind = { _, _ ->
             viewPager?.let {
                 val source = AppListFragment.Source.entries[it.currentItem]
                 updateUpdateNotificationBlocker(source)
             }
-            if (viewModel.pendingRefresh.value) {
-                try {
-                    binder.sync(SyncService.SyncRequest.MANUAL)
-                } finally {
-                    viewModel.pendingRefresh.value = false
-                }
-            }
-        },
-        onBindingFailed = {
-            syncBindingAvailable = false
-            viewModel.pendingRefresh.value = false
         },
     )
 
@@ -166,8 +154,7 @@ class TabsFragment : ScreenFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        syncBindingAvailable = syncConnection.bind(requireContext())
-        if (!syncBindingAvailable) viewModel.pendingRefresh.value = false
+        syncConnection.bind(requireContext())
 
         sectionsAdapter = SectionsAdapter {
             if (showSections) {
@@ -438,7 +425,6 @@ class TabsFragment : ScreenFragment() {
         viewPager?.unregisterOnPageChangeCallback(pageChangeCallback)
         viewPager = null
 
-        syncBindingAvailable = false
         syncConnection.unbind(requireContext())
         sectionsAnimator?.cancel()
         sectionsAnimator = null
@@ -490,13 +476,7 @@ class TabsFragment : ScreenFragment() {
 
     internal fun selectUpdates() = selectUpdatesInternal(true)
 
-    internal fun refreshRepositories(): Boolean {
-        if (!syncBindingAvailable) return false
-        val binder = syncConnection.binder
-        if (binder == null) viewModel.pendingRefresh.value = true
-        else binder.sync(SyncService.SyncRequest.MANUAL)
-        return true
-    }
+    internal fun refreshRepositories(): Boolean = mainActivity.manualRefresh.request()
 
     internal fun updateAll() {
         lifecycleScope.launch { syncConnection.binder?.updateAllApps() }

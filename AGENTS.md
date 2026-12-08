@@ -66,7 +66,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Keep the launcher icon beside the home title and hide it during search. Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`.
 - List scrolling, the search FAB, the Explore scroll-to-top button and pull-to-refresh use `ui/appList/AppListFragment.kt`.
 - Fast-scroller gestures in `widget/RecyclerFastScroller.kt` report their direction to the active app list.
-- Repository sync runs in `service/SyncService.kt`.
+- Repository sync runs in `service/SyncService.kt`. `service/ManualRefreshViewModel.kt` owns the pending manual request for `MainActivity.kt`.
 - The force-sync command in `ui/repository/RepositoriesFragment.kt` calls `Droidify.kt` to reset the privacy data timestamps before forcing a repository sync.
 - Settings and credits live in `compose/settings/SettingsScreen.kt`.
 
