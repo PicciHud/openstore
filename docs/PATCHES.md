@@ -31,7 +31,7 @@ Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenS
 
 ## Release checks
 
-After a release, check the upstream base in its notes and verify that updates through Obtainium and Tern retain settings. For submission status, see the [F-Droid record](FDROID.md).
+The release workflow pins the source to the dispatch commit or the commit recorded after sync. After a release, check the upstream base in its notes and verify that updates through Obtainium and Tern retain settings. For submission status, see the [F-Droid record](FDROID.md).
 
 ## Review closed on 2026-12-08
 

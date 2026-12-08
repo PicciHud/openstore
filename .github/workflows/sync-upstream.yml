@@ -46,3 +46,13 @@ jobs:
           fi
 
           git push --force-with-lease="refs/heads/custom:$previous" origin HEAD:refs/heads/custom
+
+      - name: Record synced commit
+        run: git rev-parse HEAD > "$RUNNER_TEMP/synced-commit"
+
+      - name: Upload synced commit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: synced-commit-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/synced-commit
+          if-no-files-found: error
