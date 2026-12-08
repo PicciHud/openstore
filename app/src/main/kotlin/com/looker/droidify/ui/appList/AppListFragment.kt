@@ -106,7 +106,9 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     }
                 }
             })
-            RecyclerFastScroller(this)
+            RecyclerFastScroller(this) { scrollingDown ->
+                (parentFragment as? TabsFragment)?.setListNavigationHidden(source, scrollingDown)
+            }
         }
         if (source == Source.AVAILABLE) {
             scrollToTop.setOnClickListener {
