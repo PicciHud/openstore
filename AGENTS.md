@@ -85,6 +85,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 
 - Secrets (GitHub Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 - The maintainer owns the key and its backup. The same signing identity must be kept for updates.
+- CI must verify the signed APK against the single release certificate pinned in the workflow before publication. See [Release signing](docs/SIGNING.md) for its public fingerprint.
 - Never generate a replacement key, print credentials, or commit a keystore, its Base64 or passwords.
 
 ## F-Droid
