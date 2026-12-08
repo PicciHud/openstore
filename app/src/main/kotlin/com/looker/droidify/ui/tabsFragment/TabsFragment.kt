@@ -121,7 +121,6 @@ class TabsFragment : ScreenFragment() {
         get() = combine(mainActivity.manualRefresh.pending, SyncService.isSyncing) { pending, syncing ->
             pending || syncing
         }
-    internal val isRefreshInProgress get() = mainActivity.manualRefresh.pending.value || SyncService.isSyncing.value
 
     private val syncConnection = Connection(
         serviceClass = SyncService::class.java,

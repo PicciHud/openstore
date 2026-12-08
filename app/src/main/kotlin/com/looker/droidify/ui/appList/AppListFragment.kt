@@ -6,9 +6,7 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.core.view.ViewCompat
-import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -17,9 +15,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.swiperefreshlayout.widget.CircularProgressDrawable
-import com.google.android.material.color.MaterialColors
-import com.google.android.material.loadingindicator.LoadingIndicator
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
@@ -142,25 +137,21 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         binding.pullToRefresh.isEnabled = source == Source.AVAILABLE
         if (source == Source.AVAILABLE) {
             val refresh = binding.pullToRefresh
-            // Reuse the swipe indicator's moving container so the gesture controls its position.
-            refresh.children.filterIsInstance<ImageView>()
-                .firstOrNull { it.drawable is CircularProgressDrawable }?.let { indicator ->
-                    indicator.setImageDrawable(LoadingIndicator(indicator.context).drawable)
-                    refresh.setProgressBackgroundColorSchemeColor(
-                        MaterialColors.getColor(indicator, com.google.android.material.R.attr.colorSurfaceContainerHigh),
-                    )
-                }
+            val indicator = binding.refreshIndicator
             val tabs = requireParentFragment() as TabsFragment
             refresh.setOnRefreshListener {
+                refresh.isRefreshing = false
                 tabs.refreshRepositories()
-                refresh.isRefreshing = tabs.isRefreshInProgress
             }
             ViewCompat.addAccessibilityAction(recyclerView, getString(stringRes.sync_repositories)) { _, _ ->
                 tabs.refreshRepositories()
             }
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    tabs.refreshInProgress.collect { refresh.isRefreshing = it }
+                    tabs.refreshInProgress.collect { inProgress ->
+                        refresh.isEnabled = !inProgress
+                        indicator.isVisible = inProgress
+                    }
                 }
             }
         }
