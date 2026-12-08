@@ -2,6 +2,8 @@
 
 Dado submitted [New app: OpenStore (!61091)](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091) from `dado94/fdroiddata:com.dado.openstore` to `fdroid/fdroiddata:master`. The [recipe](https://gitlab.com/dado94/fdroiddata/-/blob/com.dado.openstore/metadata/com.dado.openstore.yml) lives in the separate fdroiddata checkout. Dado confirmed that the fork is public, the source branch is unprotected and all pipelines passed, including the metadata formatting and lint checks. He checked both the fdroiddata and RFP issue trackers and found no related issues. The MR was closed. The [reviewer requested reopening it when ready](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091#note_4416103062).
 
+The catalog icon in `metadata/en-US/images/icon.png` uses the OpenStore launcher artwork.
+
 ## Verified release and updates
 
 - The recipe builds `v0.7.8-openstore.2` from commit `70d968ec6d0097838946afe61297412d44087b1e`. In a test starting with metadata for release `.1`, `fdroid checkupdates --auto` detected the published `.2` tag and generated the correct build entry. For a tag ending in `-openstore.N`, the recipe sets the version code to `1000000 + N` and derives the Gradle property `openstoreBuildNumber` from that code.

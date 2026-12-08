@@ -19,6 +19,7 @@ Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are re
 
 OpenStore uses `com.dado.openstore` and launcher artwork from `assets/openstore.svg` (`feat: use the OpenStore launcher icon`).
 
+- `metadata/en-US/images/icon.png`: F-Droid catalog icon, copied from `app/src/main/res/mipmap-xxhdpi/ic_launcher.png`.
 - `app/src/main/res/drawable/tv_banner.xml`: Android TV launcher banner with the OpenStore launcher artwork and name on the launcher background.
 
 Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenStore`:
