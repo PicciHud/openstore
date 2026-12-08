@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.activity.viewModels
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -25,6 +26,7 @@ import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.model.InstallItem
+import com.looker.droidify.service.ManualRefreshViewModel
 import com.looker.droidify.ui.appDetail.AppDetailFragment
 import com.looker.droidify.ui.favourites.FavouritesFragment
 import com.looker.droidify.ui.repository.EditRepositoryFragment
@@ -61,6 +63,8 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_CACHE_FILE_NAME =
             "${BuildConfig.APPLICATION_ID}.intent.extra.CACHE_FILE_NAME"
     }
+
+    internal val manualRefresh: ManualRefreshViewModel by viewModels()
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -128,6 +132,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         collectChange()
         super.onCreate(savedInstanceState)
+        manualRefresh.resumePendingRequest()
         val rootView = FrameLayout(this).apply { id = R.id.main_content }
         addContentView(
             rootView,
