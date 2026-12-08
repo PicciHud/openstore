@@ -32,6 +32,8 @@ Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenS
 
 ## Release checks
 
+Before uploading release inputs, CI launches a test-signed copy of the release APK on a fresh offline Android 11 emulator. It checks the three bottom tabs in Explore, taps Updates and waits for the Updates-specific empty list message. On a populated debug device the test also accepts the Updates-only Update all button. The debug launcher lookup excludes the LeakCanary shortcut. Failure blocks signing and publication.
+
 The release workflow pins the source to the dispatch commit or the commit recorded after sync. After a release, check the upstream base in its notes and verify that updates through Obtainium and Tern retain settings. For submission status, see the [F-Droid record](FDROID.md).
 
 ## Review closed on 2026-12-08
