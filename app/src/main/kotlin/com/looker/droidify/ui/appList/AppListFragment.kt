@@ -23,7 +23,6 @@ import com.google.android.material.loadingindicator.LoadingIndicator
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
-import com.looker.droidify.service.SyncService
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
@@ -149,17 +148,17 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                         MaterialColors.getColor(indicator, com.google.android.material.R.attr.colorSurfaceContainerHigh),
                     )
                 }
+            val tabs = requireParentFragment() as TabsFragment
             refresh.setOnRefreshListener {
-                (parentFragment as? TabsFragment)?.refreshRepositories()
-                refresh.isRefreshing = SyncService.isSyncing.value
+                tabs.refreshRepositories()
+                refresh.isRefreshing = tabs.isRefreshInProgress
             }
             ViewCompat.addAccessibilityAction(recyclerView, getString(stringRes.sync_repositories)) { _, _ ->
-                (parentFragment as? TabsFragment)?.refreshRepositories()
-                true
+                tabs.refreshRepositories()
             }
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    SyncService.isSyncing.collect { refresh.isRefreshing = it }
+                    tabs.refreshInProgress.collect { refresh.isRefreshing = it }
                 }
             }
         }

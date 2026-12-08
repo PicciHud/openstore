@@ -10,6 +10,7 @@ class Connection<B : IBinder, S : ConnectionService<B>>(
     private val serviceClass: Class<S>,
     private val onBind: ((Connection<B, S>, B) -> Unit)? = null,
     private val onUnbind: ((Connection<B, S>, B) -> Unit)? = null,
+    private val onBindingFailed: (() -> Unit)? = null,
 ) : ServiceConnection {
     var binder: B? = null
         private set
@@ -32,9 +33,17 @@ class Connection<B : IBinder, S : ConnectionService<B>>(
         handleUnbind()
     }
 
-    fun bind(context: Context) {
-        context.bindService(Intent(context, serviceClass), this, Context.BIND_AUTO_CREATE)
+    override fun onBindingDied(name: ComponentName) {
+        handleUnbind()
+        onBindingFailed?.invoke()
     }
+
+    override fun onNullBinding(name: ComponentName) {
+        onBindingFailed?.invoke()
+    }
+
+    fun bind(context: Context): Boolean =
+        context.bindService(Intent(context, serviceClass), this, Context.BIND_AUTO_CREATE)
 
     fun unbind(context: Context) {
         context.unbindService(this)

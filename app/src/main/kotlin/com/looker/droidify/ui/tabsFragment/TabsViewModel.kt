@@ -50,6 +50,7 @@ class TabsViewModel @Inject constructor(
     val isSearchActionItemExpanded = MutableStateFlow(false)
 
     val showSections = MutableStateFlow(false)
+    val pendingRefresh = MutableStateFlow(false)
 
     val backAction = combine(
         currentSection,
