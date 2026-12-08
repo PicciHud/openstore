@@ -76,6 +76,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Before the first automatic build for a stable tag, check that the fork's numeric base `versionName` matches that tag. The separate assignment that appends the OpenStore suffix must not enter this comparison.
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
 - Release scheme (keep it): version name `<upstream version>-openstore.<run number>`, tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + run number`. Never break the increasing counter.
+- Immediately before publishing, check all published OpenStore release numbers. Fail a stale retry before creating a release or modifying a draft if a higher number is already public.
 - Release notes state the upstream base version/commit and list fork patches vs the previous OpenStore release (patches replayed by rebase appear once; if only upstream changed, say so).
 
 ## Signing (rules)
