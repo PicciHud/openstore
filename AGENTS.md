@@ -50,7 +50,7 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 ## Branches and upstream
 
 - Fork and release source: `https://github.com/PicciHud/openstore`. Work on `custom` (default branch, target of the sync and release workflows). The fork's `main` is unused for publishing.
-- Upstream: `https://github.com/Droid-ify/client` (GitHub mirror of Codeberg). Sync follows upstream HEAD to find the default branch.
+- Upstream: `https://github.com/Droid-ify/client` (GitHub mirror of Codeberg). Sync uses the tag from GitHub’s latest published stable release.
 
 ## Android architecture
 
@@ -71,8 +71,8 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 
 - Pin external actions to a verified full commit SHA and include the release tag in a comment.
 - Keep the upstream notification workflow at `.github/workflows/notify.yml.disabled` to prevent upstream notifications and Codeberg publication.
-- `.github/workflows/sync-upstream.yml`: Mondays 04:17 UTC + manual. Rebases `custom` on upstream HEAD. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA. On conflict, propose a local resolution and obtain dado’s approval before changing remote history.
-- `.github/workflows/build-release.yml`: runs after a successful sync (including no-op) or manually. For a tagged commit, skip only after verifying that each OpenStore release is published with its expected APK. Fail if verification fails. A plain push does not publish.
+- `.github/workflows/sync-upstream.yml`: Daily at 04:17 UTC and on manual dispatch. Rebase `custom` onto the stable release commit when needed. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA. On conflict, propose a local resolution and obtain dado’s approval before changing remote history.
+- `.github/workflows/build-release.yml`: After a successful sync, build only if the stable release lacks a corresponding OpenStore release. Check again after a failed build, even if the next sync has nothing to rebase. Manual dispatch on `custom` can publish fork-only changes. For a tagged commit, skip only after verifying that each OpenStore release is published with its expected APK. Fail if verification fails. A plain push does not publish.
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
 - Release scheme (keep it): version name `<upstream version>-openstore.<run number>`, tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + run number`. Never break the increasing counter.
 - Release notes state the upstream base version/commit and list fork patches vs the previous OpenStore release (patches replayed by rebase appear once; if only upstream changed, say so).
