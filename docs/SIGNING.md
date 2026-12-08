@@ -2,6 +2,8 @@
 
 The release key already exists. Restore it from your encrypted backup. Generating another key would break the update path for every installed OpenStore.
 
+Before publication, CI verifies the signed APK with Android Build Tools and requires exactly one signer with the historical OpenStore certificate. Its public SHA-256 fingerprint is `441ce33e1bc82b42206a2e2cb0653fe2e10675e0f9597c65badfbca99a27d7f6`. This matches the certificate on release `v0.7.8-openstore.2` and the F-Droid recipe's `AllowedAPKSigningKeys`. If this check fails after restoring the signing secrets, verify the keystore and alias against the original backup.
+
 ## Original setup (reference)
 
 1. The maintainer originally created the key in a private directory outside the checkout:

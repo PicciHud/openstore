@@ -206,7 +206,13 @@ jobs:
           apk="$RUNNER_TEMP/OpenStore-$VERSION.apk"
           "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$apk" "$RUNNER_TEMP/release-input/unsigned.apk"
-          "$sdk/apksigner" verify --verbose --print-certs "$apk"
+          verification=$("$sdk/apksigner" verify --verbose --print-certs "$apk")
+          expected_cert_sha256=441ce33e1bc82b42206a2e2cb0653fe2e10675e0f9597c65badfbca99a27d7f6
+          if ! grep -Fxq 'Number of signers: 1' <<< "$verification" ||
+             ! grep -Fxq "Signer #1 certificate SHA-256 digest: $expected_cert_sha256" <<< "$verification"; then
+            echo "::error::Signed APK must have the single pinned OpenStore release certificate."
+            exit 1
+          fi
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
