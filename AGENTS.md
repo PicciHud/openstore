@@ -36,7 +36,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper. Re-check them after every upstream sync.
 
-Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the signed release for Obtainium update tests. To reproduce the unsigned CI APK, run `./gradlew assembleRelease -PopenstoreBuildNumber=N` (replace N with the integer run number from the release notes).
+Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the signed GitHub release for update tests with Obtainium and Tern. To reproduce the unsigned CI APK, run `./gradlew assembleRelease -PopenstoreBuildNumber=N` (replace N with the integer run number from the release notes).
 
 ## Identity
 
@@ -77,6 +77,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - `.github/workflows/sync-upstream.yml`: Daily at 04:17 UTC and on manual dispatch. Rebase `custom` onto the stable release commit when needed. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA. On conflict, propose a local resolution and obtain dado’s approval before changing remote history.
 - `.github/workflows/build-release.yml`: After a successful sync, build only if the stable release lacks a corresponding OpenStore release. Check again after a failed build, even if the next sync has nothing to rebase. Manual dispatch on `custom` can publish fork-only changes. For a tagged commit, skip only after verifying that each OpenStore release is published with its expected APK. Fail if verification fails. A plain push does not publish.
 - Before the first automatic build for a stable tag, check that the fork's numeric base `versionName` matches that tag. The separate assignment that appends the OpenStore suffix must not enter this comparison.
+- The maintainer has chosen automatic signing and publication after a successful stable sync and build. This trusts the upstream application code included in the release.
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
 - Release scheme (keep it): version name `<upstream version>-openstore.<run number>`, tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + run number`. Never break the increasing counter.
 - Immediately before publishing, check all published OpenStore release numbers. Fail a stale retry before creating a release or modifying a draft if a higher number is already public.

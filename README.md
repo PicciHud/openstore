@@ -25,7 +25,7 @@ Download the signed APK from GitHub Releases. To track updates with Obtainium or
 - Tap **Show more** (⋮) for Favourites, Repositories or Settings. Back returns to the selected tab.
 - Use the floating search button in Explore or Installed. In Updates, tap **Update all** to install available updates.
 - In Explore, tap the up arrow to return to the top of the list.
-- Pull down at the top of Explore to refresh repositories. The animated Material 3 Expressive indicator disappears when sync finishes.
+- Pull down at the top of Explore to refresh repositories. The animated Material 3 Expressive indicator disappears when sync finishes. To fetch fresh indexes for all enabled repositories, open **Repositories** and choose **Force sync repositories** from the toolbar menu.
 
 ## Screenshots
 
