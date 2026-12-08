@@ -31,4 +31,12 @@ Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenS
 
 ## Release checks
 
-After a release, check the upstream base in its notes and verify that updating through Obtainium retains settings. For submission status, see the [F-Droid record](FDROID.md).
+After a release, check the upstream base in its notes and verify that updates through Obtainium and Tern retain settings. For submission status, see the [F-Droid record](FDROID.md).
+
+## Review closed on 2026-12-08
+
+Seven findings were fixed. Dado accepted automatic signing of APKs built from synced upstream code.
+
+- Dado confirmed a successful GitHub build and successful updates through Obtainium and Tern. On device, he also confirmed that forcing a repository sync refreshed the app list and that dragging the fast scroller hid the bottom bar on descent and restored it as soon as he scrolled back up.
+- Local workflow simulations covered a new stable tag without an OpenStore release and a stale publication retry. The new stable passed the version check, and retrying build 12 after build 13 was published left build 13 marked latest.
+- The certificate check accepted the historical OpenStore release APK and rejected a valid debug signature. The queued refresh passed code review and a debug build. The Android TV banner was checked in a rendered preview and passed a debug build.
