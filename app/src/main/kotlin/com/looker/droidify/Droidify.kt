@@ -82,6 +82,14 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
         }
     }
 
+    fun forceRepositorySync() {
+        appScope.launch {
+            settingsRepository.clearRbLogLastModified()
+            settingsRepository.clearDownloadStatsLastModified()
+            SyncService.forceSyncAll(applicationContext)
+        }
+    }
+
     private fun listenApplications() {
         val installedItems = packageManager
             .getInstalledPackagesCompat()

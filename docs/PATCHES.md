@@ -11,6 +11,7 @@ Update this file with every change. It is the checklist of what to preserve when
 | Search and scroll | The bottom-end search FAB opens toolbar search in Explore and Installed. Scrolling down animates the bar and FAB out of view and releases their space. Scrolling up or changing pages restores them. In Explore, the up arrow returns to the first row and disappears at the top. | `recycler_view_with_fab.xml`, `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt` |
 | Updates | Omit the search FAB. Keep upstream’s conditional Update all action at the bottom end with its 16 dp margin. | `recycler_view_with_fab.xml`, `ui/appList/AppListFragment.kt` |
 | Refresh | Pull down at the top of Explore to trigger manual sync. The Material 3 Expressive indicator follows the service until completion or failure. Keep the sync action out of the navigation. | `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt`, `service/SyncService.kt` |
+| Force sync | The Repositories toolbar menu restores upstream's force-sync command. Clear the RB log and download statistics timestamps and the repository index validators before requesting a forced sync of enabled repositories. | `ui/repository/RepositoriesFragment.kt`, `Droidify.kt`, `service/SyncService.kt` |
 
 Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` shares upstream selection, search and restore logic: expect conflicts there after upstream changes.
 
