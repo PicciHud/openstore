@@ -36,6 +36,26 @@ jobs:
         shell: bash
         run: |
           tags=$(git tag --points-at HEAD --list 'v*-openstore.*')
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            stable=$(bash .github/scripts/fetch-stable-release.sh)
+            base=$(git rev-parse FETCH_HEAD^{commit})
+            if ! git merge-base --is-ancestor "$base" HEAD; then
+              echo "::error::custom does not include $stable. Run Sync upstream again."
+              exit 1
+            fi
+            echo "stable-base=$base" >> "$GITHUB_OUTPUT"
+            # Also recognize releases made before a rebase or a later fork-only commit.
+            existing=$(git tag --contains "$base" --list "$stable-openstore.*" --sort=-version:refname | sed -n '1p')
+            if [[ -n "$existing" ]]; then
+              tags=$(printf '%s\n' "$tags" "$existing" | sed '/^$/d' | sort -u)
+            elif [[ -n "$tags" ]]; then
+              echo "::error::Tagged custom commit has no OpenStore release matching $stable."
+              exit 1
+            else
+              version=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
+              [[ "v$version" == "$stable" ]] || { echo "::error::App version $version does not match $stable."; exit 1; }
+            fi
+          fi
           if [[ -n "$tags" ]]; then
             while IFS= read -r tag; do
               if ! release=$(gh release view "$tag" --json isDraft,assets); then
@@ -84,9 +104,14 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          STABLE_BASE: ${{ steps.check.outputs.stable-base }}
         run: |
-          git fetch --no-tags https://github.com/Droid-ify/client.git HEAD
-          upstream=$(git rev-parse FETCH_HEAD)
+          if [[ -n "$STABLE_BASE" ]]; then
+            upstream=$STABLE_BASE
+          else
+            git fetch --no-tags https://github.com/Droid-ify/client.git HEAD
+            upstream=$(git rev-parse FETCH_HEAD)
+          fi
           base=$(git merge-base HEAD "$upstream")
           version=$(git show "${base}:app/build.gradle.kts" | sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p')
           : "${version:?Could not read the upstream version}"

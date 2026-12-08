@@ -2,7 +2,7 @@ name: Sync upstream
 
 on:
   schedule:
-    - cron: '17 4 * * 1'
+    - cron: '17 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,16 +23,17 @@ jobs:
           ref: custom
           fetch-depth: 0
 
-      - name: Rebase custom onto the upstream default branch
+      - name: Rebase custom onto the latest stable Droid-ify release
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           previous=$(git rev-parse HEAD)
-          git remote add upstream https://github.com/Droid-ify/client.git
-          git fetch --no-tags upstream HEAD
-          upstream_head=$(git rev-parse FETCH_HEAD)
+          tag=$(bash .github/scripts/fetch-stable-release.sh)
+          upstream_head=$(git rev-parse FETCH_HEAD^{commit})
 
           if git merge-base --is-ancestor "$upstream_head" HEAD; then
-            echo "custom already includes upstream."
+            echo "custom already includes stable release $tag."
             exit 0
           fi
           git merge-base HEAD "$upstream_head" > /dev/null
