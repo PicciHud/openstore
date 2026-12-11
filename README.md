@@ -56,11 +56,11 @@ cd openstore
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Upstream and license
+## Origin, credits and license
 
-OpenStore keeps its changes on the `custom` branch. A daily check at 04:17 UTC tracks stable Droid-ify releases. OpenStore publishes automatically for a new stable release. The maintainer can also publish fork changes manually. Each release identifies the **Droid-ify** base version and the OpenStore build number.
+OpenStore is a hard fork of **Droid-ify 0.7.8** ([`ff1453ed`](https://github.com/Droid-ify/client/commit/ff1453ed957f3b2382abce9a7eb9a9db8def3a3a)) and no longer follows Droid-ify releases. Development happens on the `custom` branch. Each release is named `<version>-openstore.<N>` and its notes list the changes since the previous OpenStore release. See [Changes from Droid-ify](docs/CHANGES.md) for what OpenStore changed.
 
-**Droid-ify** is developed on [Codeberg](https://codeberg.org/droidify/client) and mirrored on [GitHub](https://github.com/Droid-ify/client). **Droid-ify** is based on [FoxyDroid](https://github.com/kitsunyan/foxy-droid). OpenStore is distributed under the [GNU General Public License, version 3 or later](LICENSE).
+Credit for the original app goes to **LooKeR** and the Droid-ify contributors. **Droid-ify** is developed on [Codeberg](https://codeberg.org/droidify/client) and mirrored on [GitHub](https://github.com/Droid-ify/client). **Droid-ify** is based on [FoxyDroid](https://github.com/kitsunyan/foxy-droid). OpenStore is distributed under the [GNU General Public License, version 3 or later](LICENSE).
 
 ```
 Droid-ify
