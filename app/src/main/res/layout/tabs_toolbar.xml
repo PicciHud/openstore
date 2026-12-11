@@ -9,7 +9,10 @@
         android:id="@+id/section_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="?android:attr/selectableItemBackground">
+        android:background="?android:attr/selectableItemBackground"
+        tools:ignore="Suspicious0dp">
+
+        <!-- Height is animated at runtime by TabsFragment (section expand/collapse). -->
 
         <LinearLayout
             android:id="@+id/section_change"
