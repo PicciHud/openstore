@@ -1,6 +1,6 @@
 # OpenStore maintenance guide
 
-OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositories), started from Droid-ify 0.7.8. It no longer syncs with upstream. Goal: keep settings compatibility with Droid-ify, with bottom navigation for one-handed use.
+OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositories), started from Droid-ify 0.7.8 plus development commits up to `1e1550ba` (2026-10-23). It no longer syncs with upstream. Goal: keep settings compatibility with Droid-ify, with bottom navigation for one-handed use.
 
 - [Changes from Droid-ify](docs/CHANGES.md) records the functional changes, expected behavior and affected files.
 - [Release signing](docs/SIGNING.md) documents the maintainer’s key setup.

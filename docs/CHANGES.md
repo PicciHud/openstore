@@ -1,6 +1,6 @@
 # Changes from Droid-ify
 
-OpenStore is a hard fork of [Droid-ify 0.7.8](https://github.com/Droid-ify/client/commit/ff1453ed957f3b2382abce9a7eb9a9db8def3a3a). This file records what OpenStore changed and the behavior to preserve. Update it with every functional change.
+OpenStore is a hard fork of Droid-ify 0.7.8 plus the Droid-ify development commits up to [`1e1550ba`](https://github.com/Droid-ify/client/commit/1e1550ba5b88a6be3025c732aada6434c5aff227) (2026-10-23). This file records what OpenStore changed and the behavior to preserve. Update it with every functional change.
 
 ## Approved changes
 

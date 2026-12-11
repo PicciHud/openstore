@@ -132,9 +132,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_NUMBER: ${{ steps.number.outputs.build-number }}
-          # Last Droid-ify release included before the hard fork.
+          # Droid-ify base of the hard fork: release 0.7.8 plus development commits up to FORK_COMMIT.
           FORK_VERSION: 0.7.8
-          FORK_COMMIT: ff1453ed957f3b2382abce9a7eb9a9db8def3a3a
+          FORK_COMMIT: 1e1550ba5b88a6be3025c732aada6434c5aff227
         run: |
           previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
             --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' |
@@ -142,7 +142,7 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/release-input"
           notes="$RUNNER_TEMP/release-input/release-notes.md"
-          printf 'Hard fork of Droid-ify **%s** ([%s](https://github.com/Droid-ify/client/commit/%s)).\n' \
+          printf 'Hard fork of Droid-ify **%s** plus development commits up to [%s](https://github.com/Droid-ify/client/commit/%s).\n' \
             "$FORK_VERSION" "${FORK_COMMIT:0:8}" "$FORK_COMMIT" > "$notes"
           if [[ -n "$previous" ]] && git merge-base --is-ancestor "$previous" HEAD; then
             printf '\n### Changes since %s\n\n' "$previous" >> "$notes"
@@ -152,7 +152,7 @@ jobs:
             echo "::warning::$previous is not an ancestor of this commit. Listing no changes."
             printf '\n### Changes\n\nThe previous release %s is not an ancestor of this commit.\n' "$previous" >> "$notes"
           else
-            printf '\n### Changes since Droid-ify %s\n\n' "$FORK_VERSION" >> "$notes"
+            printf '\n### Changes since Droid-ify %s\n\n' "${FORK_COMMIT:0:8}" >> "$notes"
             git log --no-merges --reverse --format='- %s (%h)' "$FORK_COMMIT..HEAD" >> "$notes"
           fi
           printf '\nBuilt from %s with openstoreBuildNumber=%s.\n' "$(git rev-parse HEAD)" "$BUILD_NUMBER" >> "$notes"
