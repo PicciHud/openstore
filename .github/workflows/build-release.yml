@@ -1,11 +1,9 @@
 name: Build OpenStore release
 
 on:
-  workflow_run:
-    workflows: ["Sync upstream"]
-    types: [completed]
-    branches: [custom]
   workflow_dispatch:
+  push:
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -17,38 +15,19 @@ concurrency:
 jobs:
   build:
     permissions:
-      actions: read
       contents: read
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
       source-sha: ${{ steps.checkout.outputs.commit }}
-    if: github.ref == 'refs/heads/custom' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+      build-number: ${{ steps.number.outputs.build-number }}
+    # Manual runs publish from custom. Tag pushes are checked against custom below.
+    if: github.event_name == 'push' || github.ref == 'refs/heads/custom'
     runs-on: ubuntu-latest
     steps:
-      - name: Download synced commit
-        if: github.event_name == 'workflow_run'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: synced-commit-${{ github.event.workflow_run.run_attempt }}
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/sync-result
-
-      - name: Select release source
-        id: source
-        shell: bash
-        run: |
-          sha=$GITHUB_SHA
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-            sha=$(cat "$RUNNER_TEMP/sync-result/synced-commit")
-          fi
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: checkout
         with:
-          ref: ${{ steps.source.outputs.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -58,27 +37,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          tags=$(git tag --points-at HEAD --list 'v*-openstore.*')
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-            stable=$(bash .github/scripts/fetch-stable-release.sh)
-            base=$(git rev-parse FETCH_HEAD^{commit})
-            if ! git merge-base --is-ancestor "$base" HEAD; then
-              echo "::error::custom does not include $stable. Run Sync upstream again."
-              exit 1
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # Only the pushed tag matters. Without a release yet, it is built below.
+            tags=
+            if gh release view "$GITHUB_REF_NAME" --json isDraft > /dev/null 2>&1; then
+              tags=$GITHUB_REF_NAME
             fi
-            echo "stable-base=$base" >> "$GITHUB_OUTPUT"
-            # Also recognize releases made before a rebase or a later fork-only commit.
-            existing=$(git tag --contains "$base" --list "$stable-openstore.*" --sort=-version:refname | sed -n '1p')
-            if [[ -n "$existing" ]]; then
-              tags=$(printf '%s\n' "$tags" "$existing" | sed '/^$/d' | sort -u)
-            elif [[ -n "$tags" ]]; then
-              echo "::error::Tagged custom commit has no OpenStore release matching $stable."
-              exit 1
-            else
-              # Match the numeric base version, excluding the OpenStore suffix assignment.
-              version=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([0-9]+(\.[0-9]+)*)"[[:space:]]*$/\1/p' app/build.gradle.kts)
-              [[ "v$version" == "$stable" ]] || { echo "::error::App version $version does not match $stable."; exit 1; }
-            fi
+          else
+            tags=$(git tag --points-at HEAD --list 'v*-openstore.*')
           fi
           if [[ -n "$tags" ]]; then
             while IFS= read -r tag; do
@@ -98,13 +64,48 @@ jobs:
             done <<< "$tags"
             echo "Already tagged: $tags"
             echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve build number
+        id: number
+        if: steps.check.outputs.published != 'true'
+        shell: bash
+        run: |
+          # Match the numeric base version, excluding the OpenStore suffix assignment.
+          base=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([0-9]+(\.[0-9]+)*)"[[:space:]]*$/\1/p' app/build.gradle.kts)
+          [[ "$base" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "::error::Could not read the base versionName."; exit 1; }
+          last=$(git tag --list 'v*-openstore.*' | grep -vxF "$GITHUB_REF_NAME" |
+            sed -nE 's/^v[0-9]+(\.[0-9]+)*-openstore\.([0-9]+)$/\2/p' | sort -n | tail -1)
+          last=${last:-0}
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+(\.[0-9]+)*)-openstore\.([1-9][0-9]*)$ ]]; then
+              echo "::error::Tag $GITHUB_REF_NAME must be named v$base-openstore.$((last + 1))."
+              exit 1
+            fi
+            if [[ "${BASH_REMATCH[1]}" != "$base" ]]; then
+              echo "::error::Tag base ${BASH_REMATCH[1]} does not match versionName $base."
+              exit 1
+            fi
+            number=${BASH_REMATCH[3]}
+            if (( number != last + 1 )); then
+              echo "::error::Tag $GITHUB_REF_NAME must use the next build number, $((last + 1))."
+              exit 1
+            fi
+            git rev-parse --verify --quiet refs/remotes/origin/custom > /dev/null ||
+              { echo "::error::Could not read origin/custom."; exit 1; }
+            if ! git merge-base --is-ancestor HEAD refs/remotes/origin/custom; then
+              echo "::error::Tag $GITHUB_REF_NAME points to $GITHUB_SHA, which is not on custom."
+              exit 1
+            fi
           else
-            last=$(git tag --list 'v*-openstore.*' | sed -nE 's/^.*-openstore\.([0-9]+)$/\1/p' | sort -n | tail -1)
-            if (( GITHUB_RUN_NUMBER <= ${last:-0} )); then
+            number=$GITHUB_RUN_NUMBER
+            if (( number <= last )); then
               echo "::error::Start a new workflow run to allocate a newer Android version code."
               exit 1
             fi
           fi
+          echo "Build number: $number"
+          echo "build-number=$number" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: steps.check.outputs.published != 'true'
@@ -119,49 +120,42 @@ jobs:
       - name: Build release APK
         if: steps.check.outputs.published != 'true'
         shell: bash
+        env:
+          BUILD_NUMBER: ${{ steps.number.outputs.build-number }}
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-37.1"
-          ./gradlew assembleRelease -PopenstoreBuildNumber="$GITHUB_RUN_NUMBER"
+          ./gradlew assembleRelease -PopenstoreBuildNumber="$BUILD_NUMBER"
 
       - name: Generate release notes
         if: steps.check.outputs.published != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          STABLE_BASE: ${{ steps.check.outputs.stable-base }}
+          BUILD_NUMBER: ${{ steps.number.outputs.build-number }}
+          # Last Droid-ify release included before the hard fork.
+          FORK_VERSION: 0.7.8
+          FORK_COMMIT: ff1453ed957f3b2382abce9a7eb9a9db8def3a3a
         run: |
-          if [[ -n "$STABLE_BASE" ]]; then
-            upstream=$STABLE_BASE
-          else
-            git fetch --no-tags https://github.com/Droid-ify/client.git HEAD
-            upstream=$(git rev-parse FETCH_HEAD)
-          fi
-          base=$(git merge-base HEAD "$upstream")
-          version=$(git show "${base}:app/build.gradle.kts" | sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p')
-          : "${version:?Could not read the upstream version}"
           previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
             --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' |
             sed -nE 's/^(v.*-openstore\.([0-9]+))$/\2 \1/p' | sort -nr | sed -n '1s/^[0-9]* //p')
 
           mkdir -p "$RUNNER_TEMP/release-input"
           notes="$RUNNER_TEMP/release-input/release-notes.md"
-          printf 'Based on Droid-ify **%s** ([%s](https://github.com/Droid-ify/client/commit/%s)).\n' \
-            "$version" "${base:0:8}" "$base" > "$notes"
-          if [[ -n "$previous" ]]; then
-            printf '\n### OpenStore changes since %s\n\n' "$previous" >> "$notes"
-            changes=$(git cherry -v "$previous" HEAD "$base" | sed -nE 's/^\+ ([0-9a-f]+) (.*)$/- \2 (\1)/p')
-            old_base=$(git merge-base "$previous" "$upstream")
-            removed=$(git cherry -v HEAD "$previous" "$old_base" | sed -nE 's/^\+ [0-9a-f]+ (.*)$/- Previous patch removed or replaced: \1/p')
-            if [[ -z "$changes$removed" ]]; then
-              echo 'No OpenStore-specific changes.' >> "$notes"
-            else
-              printf '%s\n' "$changes" "$removed" | sed '/^$/d' >> "$notes"
-            fi
+          printf 'Hard fork of Droid-ify **%s** ([%s](https://github.com/Droid-ify/client/commit/%s)).\n' \
+            "$FORK_VERSION" "${FORK_COMMIT:0:8}" "$FORK_COMMIT" > "$notes"
+          if [[ -n "$previous" ]] && git merge-base --is-ancestor "$previous" HEAD; then
+            printf '\n### Changes since %s\n\n' "$previous" >> "$notes"
+            changes=$(git log --no-merges --reverse --format='- %s (%h)' "$previous..HEAD")
+            printf '%s\n' "${changes:-No changes.}" >> "$notes"
+          elif [[ -n "$previous" ]]; then
+            echo "::warning::$previous is not an ancestor of this commit. Listing no changes."
+            printf '\n### Changes\n\nThe previous release %s is not an ancestor of this commit.\n' "$previous" >> "$notes"
           else
-            printf '\n### Initial OpenStore release\n\n' >> "$notes"
-            git log --reverse --format='- %s (%h)' "$base..HEAD" >> "$notes"
+            printf '\n### Changes since Droid-ify %s\n\n' "$FORK_VERSION" >> "$notes"
+            git log --no-merges --reverse --format='- %s (%h)' "$FORK_COMMIT..HEAD" >> "$notes"
           fi
-          printf '\nBuilt from %s with openstoreBuildNumber=%s.\n' "$(git rev-parse HEAD)" "$GITHUB_RUN_NUMBER" >> "$notes"
+          printf '\nBuilt from %s with openstoreBuildNumber=%s.\n' "$(git rev-parse HEAD)" "$BUILD_NUMBER" >> "$notes"
 
       - name: Stage unsigned APK
         if: steps.check.outputs.published != 'true'
@@ -196,6 +190,8 @@ jobs:
       - name: Validate release APK
         id: validate
         shell: bash
+        env:
+          BUILD_NUMBER: ${{ needs.build.outputs.build-number }}
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
           sdk="$ANDROID_HOME/build-tools/36.0.0"
@@ -203,8 +199,9 @@ jobs:
           "$sdk/zipalign" -c -P 16 4 "$input"
           badging=$("$sdk/aapt" dump badging "$input")
           package=${badging%%$'\n'*}
-          expected_code=$((1000000 + GITHUB_RUN_NUMBER))
-          pattern="^package: name='com[.]dado[.]openstore' versionCode='$expected_code' versionName='([0-9]+([.][0-9]+)*-openstore[.]$GITHUB_RUN_NUMBER)'"
+          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          expected_code=$((1000000 + BUILD_NUMBER))
+          pattern="^package: name='com[.]dado[.]openstore' versionCode='$expected_code' versionName='([0-9]+([.][0-9]+)*-openstore[.]$BUILD_NUMBER)'"
           [[ "$package" =~ $pattern ]]
           echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
 
@@ -245,6 +242,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SOURCE_SHA: ${{ needs.build.outputs.source-sha }}
+          BUILD_NUMBER: ${{ needs.build.outputs.build-number }}
           TAG: ${{ steps.sign.outputs.tag }}
           APK: ${{ steps.sign.outputs.apk }}
         run: |
@@ -253,7 +251,7 @@ jobs:
           highest_published=$(gh api --paginate "repos/$GH_REPO/releases" \
             --jq '.[] | select(.draft == false) | .tag_name' |
             sed -nE 's/^v[0-9]+(\.[0-9]+)*-openstore\.([1-9][0-9]*)$/\2/p' | sort -n | tail -1)
-          if (( GITHUB_RUN_NUMBER < ${highest_published:-0} )); then
+          if (( BUILD_NUMBER < ${highest_published:-0} )); then
             echo "::error::Cannot publish $TAG: OpenStore build $highest_published is already published."
             exit 1
           fi
@@ -261,6 +259,14 @@ jobs:
             [[ $(gh release view "$TAG" --json targetCommitish --jq .targetCommitish) == "$SOURCE_SHA" ]]
             gh release upload "$TAG" "$APK" --clobber
             gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-input/release-notes.md" --draft=false --latest
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # The pushed tag must still point to the commit that was built.
+            if [[ $(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha) != "$SOURCE_SHA" ]]; then
+              echo "::error::Tag $TAG no longer points to $SOURCE_SHA."
+              exit 1
+            fi
+            gh release create "$TAG" "$APK" --verify-tag --title "OpenStore ${TAG#v}" \
+              --notes-file "$RUNNER_TEMP/release-input/release-notes.md" --latest
           else
             gh release create "$TAG" "$APK" --target "$SOURCE_SHA" --title "OpenStore ${TAG#v}" \
               --notes-file "$RUNNER_TEMP/release-input/release-notes.md" --latest
