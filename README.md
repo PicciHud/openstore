@@ -2,7 +2,9 @@
 
 # OpenStore
 
-OpenStore is an Android client for F-Droid repositories, forked from **[Droid-ify](https://github.com/Droid-ify/client)** and maintained by dado. Explore, Installed and Updates are within thumb’s reach in the bottom navigation bar. OpenStore installs alongside **Droid-ify** and can import its settings.
+OpenStore is an Android client for F-Droid repositories. It is an independent hard fork of **[Droid-ify](https://github.com/Droid-ify/client)**, started from Droid-ify **0.7.8** plus the Droid-ify development commits up to [`1e1550ba`](https://github.com/Droid-ify/client/commit/1e1550ba5b88a6be3025c732aada6434c5aff227) (2026-10-23), and is maintained by dado. It does not track Droid-ify releases.
+
+OpenStore uses the application ID `com.dado.openstore`, so it installs alongside Droid-ify. Its settings and repository backup format is the one inherited from Droid-ify: backups exported there can be imported from **Settings → Backup and restore**.
 
 > [!Warning]
 > **Free and Open-Source Android is under threat.**
@@ -11,21 +13,27 @@ OpenStore is an Android client for F-Droid repositories, forked from **[Droid-if
 >
 > [**Keep Android Open**](https://keepandroidopen.org/).
 
-## 📥 Download
+## Differences from Droid-ify
+
+- **Bottom navigation:** Explore, Installed and Updates are in a bottom bar. **Show more** (⋮) opens Favourites, Repositories and Settings, and Back returns to the selected tab.
+- **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again.
+- **Search button:** a floating button opens search in Explore and Installed. Updates keeps the **Update all** button instead.
+- **Scroll to top:** in Explore, an up arrow returns to the first row.
+- **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Repositories → Force sync repositories** fetches fresh indexes for all enabled repositories.
+- **Identity:** OpenStore name, launcher icon, Android TV banner, application ID and release signing key.
+
+The full list, with the affected files, is in [Changes from Droid-ify](docs/CHANGES.md).
+
+## Download
 
 <a href="https://github.com/PicciHud/openstore/releases/latest"><img src="https://raw.githubusercontent.com/vadret/android/master/assets/get-github.png" height="50" alt="Get OpenStore on GitHub"></a>
 <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FPicciHud%2Fopenstore"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="50" alt="Add OpenStore to Obtainium"></a>
 <a href="https://tern.munzzyy.dev/add/#url=https://github.com/PicciHud/openstore"><img src="https://tern.munzzyy.dev/badge.png" height="50" alt="Add OpenStore to Tern"></a>
 
-Download the signed APK from GitHub Releases. To track updates with Obtainium or Tern, tap the badge for the app you use on your Android device. You can also paste `https://github.com/PicciHud/openstore` into Obtainium’s **Add App** screen.
+- **GitHub Releases:** download `OpenStore-<version>.apk` from the [latest release](https://github.com/PicciHud/openstore/releases/latest) and install it.
+- **Obtainium:** tap the Obtainium badge on your Android device, or paste `https://github.com/PicciHud/openstore` into Obtainium's **Add App** screen. Tern works the same way with its badge.
 
-## Navigation
-
-- Switch between **Explore**, **Installed** and **Updates** in the bottom bar. Scroll down to hide the bar and up to show it again.
-- Tap **Show more** (⋮) for Favourites, Repositories or Settings. Back returns to the selected tab.
-- Use the floating search button in Explore or Installed. In Updates, tap **Update all** to install available updates.
-- In Explore, tap the up arrow to return to the top of the list.
-- Pull down at the top of Explore to refresh repositories. The animated Material 3 Expressive indicator disappears when sync finishes. To fetch fresh indexes for all enabled repositories, open **Repositories** and choose **Force sync repositories** from the toolbar menu.
+Releases are named `<version>-openstore.<N>`. Each release's notes list the changes since the previous release. OpenStore is not available on F-Droid.
 
 ## Screenshots
 
@@ -36,7 +44,7 @@ Download the signed APK from GitHub Releases. To track updates with Obtainium or
 
 ## Why this fork?
 
-I started OpenStore out of curiosity. I already loved using **Droid-ify** and wanted to try a few small changes on my own phone. Moving the tabs to the bottom made it easier to switch lists with one hand.
+I started OpenStore to try a few changes to **Droid-ify** on my own phone. Moving the tabs to the bottom made it easier to switch lists with one hand.
 
 If you enjoy OpenStore and would like to give something back, please support **LooKeR**, the developer behind **Droid-ify** who made this fork possible.
 
@@ -46,7 +54,12 @@ I developed OpenStore with help from two AI assistants, Astra and Claude.
 
 ## Build from source
 
-With JDK 21 and the Android SDK installed, run:
+Prerequisites, matching the release workflow:
+
+- JDK 21
+- Android SDK with platform `android-37.1` and build tools `36.0.0`, located through `ANDROID_HOME` or `sdk.dir` in `local.properties`
+
+The Gradle wrapper downloads Gradle itself.
 
 ```sh
 git clone --branch custom https://github.com/PicciHud/openstore.git
@@ -54,11 +67,11 @@ cd openstore
 ./gradlew assembleDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. It uses the application ID `com.dado.openstore.debug` and keeps its own data, so it installs next to a release build.
 
-## Origin, credits and license
+`./gradlew assembleRelease` builds an unsigned release APK in `app/build/outputs/apk/release/`. No signing key is needed or stored in the repository: the maintainer signs official releases in CI.
 
-OpenStore is a hard fork of **Droid-ify 0.7.8** ([`ff1453ed`](https://github.com/Droid-ify/client/commit/ff1453ed957f3b2382abce9a7eb9a9db8def3a3a)) and no longer follows Droid-ify releases. Development happens on the `custom` branch. Each release is named `<version>-openstore.<N>` and its notes list the changes since the previous OpenStore release. See [Changes from Droid-ify](docs/CHANGES.md) for what OpenStore changed.
+## License and credits
 
 Credit for the original app goes to **LooKeR** and the Droid-ify contributors. **Droid-ify** is developed on [Codeberg](https://codeberg.org/droidify/client) and mirrored on [GitHub](https://github.com/Droid-ify/client). **Droid-ify** is based on [FoxyDroid](https://github.com/kitsunyan/foxy-droid). OpenStore is distributed under the [GNU General Public License, version 3 or later](LICENSE).
 
