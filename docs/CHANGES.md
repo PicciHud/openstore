@@ -1,6 +1,6 @@
-# Patches vs upstream (Droid-ify)
+# Changes from Droid-ify
 
-Update this file with every change. It is the checklist of what to preserve when resolving rebase conflicts.
+OpenStore is a hard fork of [Droid-ify 0.7.8](https://github.com/Droid-ify/client/commit/ff1453ed957f3b2382abce9a7eb9a9db8def3a3a). This file records what OpenStore changed and the behavior to preserve. Update it with every functional change.
 
 ## Approved changes
 
@@ -13,7 +13,7 @@ Update this file with every change. It is the checklist of what to preserve when
 | Refresh | Pull down at the top of Explore to trigger manual sync. While the service is connecting, queue one request from the gesture or accessibility action. The activity retains it across navigation and restores an undelivered request from saved state. AndroidX shows drag feedback. A separate Material 3 Expressive indicator covers the wait and the sync, and clears on completion or binding failure. Keep the sync action out of the navigation. | `recycler_view_with_fab.xml`, `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt`, `MainActivity.kt`, `service/ManualRefreshViewModel.kt`, `service/Connection.kt`, `service/SyncService.kt` |
 | Force sync | The Repositories toolbar menu restores upstream's force-sync command. Clear the RB log and download statistics timestamps and the repository index validators (read and reset in one database transaction) before requesting a forced sync of enabled repositories. | `ui/repository/RepositoriesFragment.kt`, `Droidify.kt`, `database/Database.kt`, `service/SyncService.kt` |
 
-Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` shares upstream selection, search and restore logic: expect conflicts there after upstream changes.
+Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` keeps the Droid-ify selection, search and restore logic.
 
 ## Files changed for name and applicationId
 
@@ -32,9 +32,11 @@ Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenS
 
 ## Release checks
 
-The release workflow pins the source to the dispatch commit or the commit recorded after sync. After a release, check the upstream base in its notes and verify that updates through Obtainium and Tern retain settings. For submission status, see the [F-Droid record](FDROID.md).
+The release workflow builds the dispatch commit or the pushed tag's commit on `custom`. After a release, check the commit list in its notes and verify that updates through Obtainium and Tern retain settings. For submission status, see the [F-Droid record](FDROID.md).
 
 ## Review closed on 2026-12-08
+
+This review predates the hard fork, when releases followed the upstream sync.
 
 Seven findings were fixed. Dado accepted automatic signing of APKs built from synced upstream code.
 
