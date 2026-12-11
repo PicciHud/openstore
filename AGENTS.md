@@ -22,6 +22,7 @@ OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositor
 - The project is free software under the GPL v3 license inherited from upstream (GPL-3.0-or-later). Never change or weaken it. Keep LICENSE, copyright notices and the original credits in the README and app settings.
 - Use only free/open-source code and libraries with licenses compatible with GPL v3 (e.g. Apache-2.0, MIT, BSD, LGPL, GPL). Do NOT add proprietary or closed-source components: no Google Play Services or Firebase, no proprietary SDKs, analytics, ads or crash reporters, no new proprietary binaries.
 - Before adding or upgrading any dependency, state its license and ask dado. Prefer no new dependency.
+- Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Gradle and GitHub Actions on `custom`. Dado reviews and merges them. Updated actions keep the full commit SHA pin and its tag comment.
 - Do not copy code from sources with an incompatible or unknown license.
 - Everything must build from source with free tools.
 
