@@ -19,6 +19,7 @@ import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.index.RepositoryUpdater
+import com.looker.droidify.index.SyncMetrics
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
 import com.looker.droidify.network.DataSize
@@ -515,6 +516,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
     private fun handleNextTask(isIndexModified: Boolean, settings: Settings) {
         if (currentTask != null) return
         if (tasks.isEmpty()) {
+            SyncMetrics.queueFinished()
             if (started != Started.NO) {
                 lifecycleScope.launch {
                     handleUpdates(settings)
@@ -537,6 +539,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             handleSetStarted()
         }
         val initialState = State.Connecting(repository!!.name)
+        SyncMetrics.queueTaskStarted()
         publishForegroundState(true, initialState)
         lifecycleScope.launch {
             val downloadJob = downloadFile(

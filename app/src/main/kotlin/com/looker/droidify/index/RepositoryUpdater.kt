@@ -1,6 +1,7 @@
 package com.looker.droidify.index
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.core.net.toUri
 import com.looker.droidify.data.model.fingerprint
 import com.looker.droidify.database.Database
@@ -96,13 +97,30 @@ object RepositoryUpdater {
         repository: Repository,
         unstable: Boolean,
         callback: (Stage, Long, Long?) -> Unit,
-    ) = update(
-        context = context,
-        repository = repository,
-        unstable = unstable,
-        indexTypes = listOf(IndexType.INDEX_V1),
-        callback = callback,
-    )
+    ): Result<Boolean> {
+        val metrics = SyncMetrics(repository.id)
+        var outcome = "cancelled"
+        try {
+            return update(
+                context = context,
+                repository = repository,
+                unstable = unstable,
+                indexTypes = listOf(IndexType.INDEX_V1),
+                callback = callback,
+                metrics = metrics,
+            ).also { result ->
+                outcome = when (result) {
+                    is Result.Success -> if (result.data) "updated" else "unchanged"
+                    is Result.Error -> "error:${result.exception?.javaClass?.simpleName}"
+                }
+            }
+        } catch (e: Exception) {
+            outcome = "exception:${e.javaClass.simpleName}"
+            throw e
+        } finally {
+            metrics.log(outcome)
+        }
+    }
 
     private suspend fun update(
         context: Context,
@@ -110,9 +128,17 @@ object RepositoryUpdater {
         unstable: Boolean,
         indexTypes: List<IndexType>,
         callback: (Stage, Long, Long?) -> Unit,
+        metrics: SyncMetrics? = null,
     ): Result<Boolean> = withContext(Dispatchers.IO) {
         val indexType = indexTypes[0]
-        when (val request = downloadIndex(context, repository, indexType, callback)) {
+        val request = metrics.measure("download") {
+            downloadIndex(context, repository, indexType, callback)
+        }
+        if (metrics != null && request is Result.Success) {
+            metrics.statusCode = request.data.statusCode
+            metrics.bytes = request.data.file.length()
+        }
+        when (request) {
             is Result.Error -> {
                 val result = request.data
                     ?: return@withContext Result.Error(request.exception, false)
@@ -125,6 +151,7 @@ object RepositoryUpdater {
                         indexTypes = indexTypes.subList(1, indexTypes.size),
                         unstable = unstable,
                         callback = callback,
+                        metrics = metrics,
                     )
                 } else {
                     Result.Error(
@@ -151,6 +178,7 @@ object RepositoryUpdater {
                             lastModified = request.data.lastModified,
                             entityTag = request.data.entityTag,
                             callback = callback,
+                            metrics = metrics,
                         )
                         Result.Success(isFileParsedSuccessfully)
                     } catch (e: UpdateException) {
@@ -231,9 +259,12 @@ object RepositoryUpdater {
         lastModified: String,
         entityTag: String,
         callback: (Stage, Long, Long?) -> Unit,
+        metrics: SyncMetrics? = null,
     ): Boolean {
         var rollback = true
+        val lockWaitStart = SystemClock.elapsedRealtimeNanos()
         return synchronized(updaterLock) {
+            metrics?.add("lockWait", SystemClock.elapsedRealtimeNanos() - lockWaitStart)
             try {
                 val jarFile = JarFile(file, true)
                 val indexEntry = jarFile.getEntry(indexType.contentName) as JarEntry
@@ -251,54 +282,57 @@ object RepositoryUpdater {
                         jarFile.getInputStream(indexEntry).getProgress {
                             callback(Stage.PROCESS, it, total)
                         }.use { entryStream ->
-                            IndexV1Parser.parse(
-                                repository.id,
-                                entryStream,
-                                object : IndexV1Parser.Callback {
-                                    override fun onRepository(
-                                        mirrors: List<String>,
-                                        name: String,
-                                        description: String,
-                                        version: Int,
-                                        timestamp: Long,
-                                    ) {
-                                        changedRepository = repository.update(
-                                            mirrors,
-                                            name,
-                                            description,
-                                            version,
-                                            lastModified,
-                                            entityTag,
-                                            timestamp,
-                                        )
-                                    }
+                            // Reading the entry also verifies the jar signature.
+                            metrics.measure("parse") {
+                                IndexV1Parser.parse(
+                                    repository.id,
+                                    entryStream,
+                                    object : IndexV1Parser.Callback {
+                                        override fun onRepository(
+                                            mirrors: List<String>,
+                                            name: String,
+                                            description: String,
+                                            version: Int,
+                                            timestamp: Long,
+                                        ) {
+                                            changedRepository = repository.update(
+                                                mirrors,
+                                                name,
+                                                description,
+                                                version,
+                                                lastModified,
+                                                entityTag,
+                                                timestamp,
+                                            )
+                                        }
 
-                                    override fun onProduct(product: Product) {
-                                        if (Thread.interrupted()) {
-                                            throw InterruptedException()
+                                        override fun onProduct(product: Product) {
+                                            if (Thread.interrupted()) {
+                                                throw InterruptedException()
+                                            }
+                                            unmergedProducts += product
+                                            if (unmergedProducts.size >= 50) {
+                                                indexMerger.addProducts(unmergedProducts)
+                                                unmergedProducts.clear()
+                                            }
                                         }
-                                        unmergedProducts += product
-                                        if (unmergedProducts.size >= 50) {
-                                            indexMerger.addProducts(unmergedProducts)
-                                            unmergedProducts.clear()
-                                        }
-                                    }
 
-                                    override fun onReleases(
-                                        packageName: String,
-                                        releases: List<Release>,
-                                    ) {
-                                        if (Thread.interrupted()) {
-                                            throw InterruptedException()
+                                        override fun onReleases(
+                                            packageName: String,
+                                            releases: List<Release>,
+                                        ) {
+                                            if (Thread.interrupted()) {
+                                                throw InterruptedException()
+                                            }
+                                            unmergedReleases += Pair(packageName, releases)
+                                            if (unmergedReleases.size >= 50) {
+                                                indexMerger.addReleases(unmergedReleases)
+                                                unmergedReleases.clear()
+                                            }
                                         }
-                                        unmergedReleases += Pair(packageName, releases)
-                                        if (unmergedReleases.size >= 50) {
-                                            indexMerger.addReleases(unmergedReleases)
-                                            unmergedReleases.clear()
-                                        }
-                                    }
-                                },
-                            )
+                                    },
+                                )
+                            }
 
                             if (Thread.interrupted()) {
                                 throw InterruptedException()
@@ -312,20 +346,22 @@ object RepositoryUpdater {
                                 unmergedReleases.clear()
                             }
                             var progress = 0
-                            indexMerger.forEach(repository.id, 50) { products, totalCount ->
-                                if (Thread.interrupted()) {
-                                    throw InterruptedException()
-                                }
-                                progress += products.size
-                                callback(
-                                    Stage.MERGE,
-                                    progress.toLong(),
-                                    totalCount.toLong(),
-                                )
-                                Database.UpdaterAdapter.putTemporary(
-                                    products
-                                        .map { transformProduct(it, features, unstable) },
-                                )
+                            metrics.measure("merge") {
+                                indexMerger.forEach(repository.id, 50) { products, totalCount ->
+                                    if (Thread.interrupted()) {
+                                        throw InterruptedException()
+                                    }
+                                    progress += products.size
+                                    callback(
+                                        Stage.MERGE,
+                                        progress.toLong(),
+                                        totalCount.toLong(),
+                                    )
+                                    Database.UpdaterAdapter.putTemporary(
+                                        products
+                                            .map { transformProduct(it, features, unstable) },
+                                    )
+                            }
                             }
                         }
                     }
@@ -368,8 +404,10 @@ object RepositoryUpdater {
                     throw InterruptedException()
                 }
                 callback(Stage.COMMIT, 0, null)
-                synchronized(cleanupLock) {
-                    Database.UpdaterAdapter.finishTemporary(commitRepository, true)
+                metrics.measure("commit") {
+                    synchronized(cleanupLock) {
+                        Database.UpdaterAdapter.finishTemporary(commitRepository, true)
+                    }
                 }
                 rollback = false
                 true
