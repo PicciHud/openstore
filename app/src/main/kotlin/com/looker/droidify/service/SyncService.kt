@@ -48,6 +48,7 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
@@ -325,9 +326,13 @@ class SyncService : ConnectionService<SyncService.Binder>() {
     private fun cancelCurrentTask(condition: ((CurrentTask) -> Boolean)): CurrentTask? {
         return currentTask?.let {
             if (condition(it)) {
+                // Do not wait for the cancelled job here: this runs on the main thread and the job
+                // can hold the updater lock for many seconds. The job stops at its next
+                // cancellation check, rolls back its temporary tables, and never commits a
+                // repository that was disabled or deleted meanwhile. Its completion does not
+                // touch the next task because currentTask no longer points to it.
                 currentTask = null
                 it.job.cancel()
-                RepositoryUpdater.await()
                 it
             } else {
                 null
@@ -541,15 +546,15 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         val initialState = State.Connecting(repository!!.name)
         SyncMetrics.queueTaskStarted()
         publishForegroundState(true, initialState)
-        lifecycleScope.launch {
-            val downloadJob = downloadFile(
-                task = task,
-                repository = repository,
-                isIndexModified = isIndexModified,
-                settings = settings,
-            )
-            currentTask = CurrentTask(task, downloadJob, isIndexModified, initialState)
-        }
+        // Register the task before its job can run, so the job's completion always finds it.
+        val downloadJob = lifecycleScope.downloadFile(
+            task = task,
+            repository = repository,
+            isIndexModified = isIndexModified,
+            settings = settings,
+        )
+        currentTask = CurrentTask(task, downloadJob, isIndexModified, initialState)
+        downloadJob.start()
     }
 
     private fun CoroutineScope.downloadFile(
@@ -557,7 +562,8 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         repository: Repository,
         isIndexModified: Boolean,
         settings: Settings,
-    ): CoroutinesJob = launch(Dispatchers.Default) {
+    ): CoroutinesJob = launch(Dispatchers.Default, start = CoroutineStart.LAZY) {
+        val thisJob = coroutineContext[CoroutinesJob]
         var isNewlyModified = isIndexModified
         try {
             val response = RepositoryUpdater.update(
@@ -589,8 +595,12 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             }
         } finally {
             withContext(NonCancellable) {
-                lock.withLock { currentTask = null }
-                handleNextTask(isNewlyModified, settings)
+                // A cancelled job is no longer the current task: whoever cancelled it has
+                // already moved the queue on.
+                val isCurrent = lock.withLock {
+                    (currentTask?.job === thisJob).also { if (it) currentTask = null }
+                }
+                if (isCurrent) handleNextTask(isNewlyModified, settings)
             }
         }
     }

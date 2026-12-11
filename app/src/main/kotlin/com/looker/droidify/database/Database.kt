@@ -888,9 +888,20 @@ object Database {
             }
         }
 
-        fun finishTemporary(repository: Repository, success: Boolean) {
-            if (success) {
-                db.transaction {
+        /**
+         * Replaces the repository's products with the temporary tables when [success] is true,
+         * then drops the temporary tables.
+         *
+         * The commit happens only if the repository is still enabled and not deleted, checked
+         * inside the same transaction. A repository that the user disabled or deleted while it
+         * was syncing is therefore never brought back by a late commit.
+         *
+         * @return true when the products were committed.
+         */
+        fun finishTemporary(repository: Repository, success: Boolean): Boolean {
+            val committed = success && db.transaction {
+                val active = isActiveRepository(repository.id)
+                if (active) {
                     db.delete(
                         Schema.Product.name,
                         "${Schema.Product.ROW_REPOSITORY_ID} = ?",
@@ -913,6 +924,9 @@ object Database {
                     db.execSQL("DROP TABLE IF EXISTS ${Schema.Product.temporaryName}")
                     db.execSQL("DROP TABLE IF EXISTS ${Schema.Category.temporaryName}")
                 }
+                active
+            }
+            if (committed) {
                 notifyChanged(
                     Subject.Repositories,
                     Subject.Repository(repository.id),
@@ -922,7 +936,18 @@ object Database {
                 db.execSQL("DROP TABLE IF EXISTS ${Schema.Product.temporaryName}")
                 db.execSQL("DROP TABLE IF EXISTS ${Schema.Category.temporaryName}")
             }
+            return committed
         }
+
+        private fun isActiveRepository(id: Long): Boolean = db.query(
+            Schema.Repository.name,
+            columns = arrayOf(Schema.Repository.ROW_ID),
+            selection = Pair(
+                "${Schema.Repository.ROW_ID} = ? AND ${Schema.Repository.ROW_ENABLED} != 0 AND " +
+                    "${Schema.Repository.ROW_DELETED} == 0",
+                arrayOf(id.toString()),
+            ),
+        ).use { it.count > 0 }
     }
 
     object RBLogAdapter {

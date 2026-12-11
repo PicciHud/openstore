@@ -20,7 +20,10 @@ import com.looker.droidify.utility.common.result.Result
 import com.looker.droidify.utility.extension.android.Android
 import com.looker.droidify.utility.getProgress
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -86,10 +89,6 @@ object RepositoryUpdater {
                 .filter { it.isNotEmpty() }
                 .collect(Database.RepositoryAdapter::cleanup)
         }
-    }
-
-    fun await() {
-        synchronized(updaterLock) { }
     }
 
     suspend fun update(
@@ -179,6 +178,7 @@ object RepositoryUpdater {
                             entityTag = request.data.entityTag,
                             callback = callback,
                             metrics = metrics,
+                            job = coroutineContext[Job],
                         )
                         Result.Success(isFileParsedSuccessfully)
                     } catch (e: UpdateException) {
@@ -260,6 +260,7 @@ object RepositoryUpdater {
         entityTag: String,
         callback: (Stage, Long, Long?) -> Unit,
         metrics: SyncMetrics? = null,
+        job: Job? = null,
     ): Boolean {
         var rollback = true
         val lockWaitStart = SystemClock.elapsedRealtimeNanos()
@@ -307,9 +308,7 @@ object RepositoryUpdater {
                                         }
 
                                         override fun onProduct(product: Product) {
-                                            if (Thread.interrupted()) {
-                                                throw InterruptedException()
-                                            }
+                                            job?.ensureActive()
                                             unmergedProducts += product
                                             if (unmergedProducts.size >= 50) {
                                                 indexMerger.addProducts(unmergedProducts)
@@ -321,9 +320,7 @@ object RepositoryUpdater {
                                             packageName: String,
                                             releases: List<Release>,
                                         ) {
-                                            if (Thread.interrupted()) {
-                                                throw InterruptedException()
-                                            }
+                                            job?.ensureActive()
                                             unmergedReleases += Pair(packageName, releases)
                                             if (unmergedReleases.size >= 50) {
                                                 indexMerger.addReleases(unmergedReleases)
@@ -334,9 +331,7 @@ object RepositoryUpdater {
                                 )
                             }
 
-                            if (Thread.interrupted()) {
-                                throw InterruptedException()
-                            }
+                            job?.ensureActive()
                             if (unmergedProducts.isNotEmpty()) {
                                 indexMerger.addProducts(unmergedProducts)
                                 unmergedProducts.clear()
@@ -348,9 +343,7 @@ object RepositoryUpdater {
                             var progress = 0
                             metrics.measure("merge") {
                                 indexMerger.forEach(repository.id, 50) { products, totalCount ->
-                                    if (Thread.interrupted()) {
-                                        throw InterruptedException()
-                                    }
+                                    job?.ensureActive()
                                     progress += products.size
                                     callback(
                                         Stage.MERGE,
@@ -400,20 +393,19 @@ object RepositoryUpdater {
                 } else {
                     workRepository
                 }
-                if (Thread.interrupted()) {
-                    throw InterruptedException()
-                }
+                job?.ensureActive()
                 callback(Stage.COMMIT, 0, null)
-                metrics.measure("commit") {
+                // False when the repository was disabled or deleted during the sync.
+                val committed = metrics.measure("commit") {
                     synchronized(cleanupLock) {
                         Database.UpdaterAdapter.finishTemporary(commitRepository, true)
                     }
                 }
                 rollback = false
-                true
+                committed
             } catch (e: Exception) {
                 throw when (e) {
-                    is UpdateException, is InterruptedException -> e
+                    is UpdateException, is InterruptedException, is CancellationException -> e
                     else -> UpdateException(ErrorType.PARSING, "Error parsing index", e)
                 }
             } finally {
