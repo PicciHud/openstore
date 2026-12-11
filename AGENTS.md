@@ -1,8 +1,8 @@
 # OpenStore maintenance guide
 
-OpenStore is dado's fork of Droid-ify (Android client for F-Droid repositories). Goal: keep upstream behavior and settings compatibility, with bottom navigation for one-handed use. Maintain the fork as a small series of replayable commits so it rebases cleanly on upstream.
+OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositories), started from Droid-ify 0.7.8. It no longer syncs with upstream. Goal: keep settings compatibility with Droid-ify, with bottom navigation for one-handed use.
 
-- [Fork patches](docs/PATCHES.md) documents the functional changes, expected behavior and affected files.
+- [Fork patches](docs/PATCHES.md) records the functional changes, expected behavior and affected files.
 - [Release signing](docs/SIGNING.md) documents the maintainer’s key setup.
 
 ## Working with dado
@@ -12,10 +12,10 @@ OpenStore is dado's fork of Droid-ify (Android client for F-Droid repositories).
 - If a material requirement is ambiguous, ask ONE focused question.
 - Do not run local builds or delete files yourself: give dado the exact command and wait for the result. Distinguish device tests reported by dado from checks you performed.
 - One focused Conventional Commit per working step. For functional changes, wait for a successful debug build before committing.
-- Ask for explicit confirmation before file deletions and destructive Git operations (hard reset, force push). Push only on explicit instruction. The scheduled sync workflow has its own scoped push.
+- Ask for explicit confirmation before file deletions and destructive Git operations (hard reset, force push). Push only on explicit instruction.
 - Preserve unrelated work. No incidental refactors, dependency upgrades or package renames.
 - Keep builds reproducible from source and credentials out of the repo.
-- At the end of every task, update the docs that the change affects: `docs/PATCHES.md` (fork changes), `docs/FDROID.md` (MR status, releases), and this file (commands, rules, Code map paths). After an upstream sync, check that the paths in Code map still exist.
+- At the end of every task, update the docs that the change affects: `docs/PATCHES.md` (fork changes), `docs/FDROID.md` (submission status), and this file (commands, rules, Code map paths).
 
 ## License and dependencies
 
@@ -34,7 +34,7 @@ Run from the project root (dado runs them):
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper. Re-check them after every upstream sync.
+Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper.
 
 Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the signed GitHub release for update tests with Obtainium and Tern. To reproduce the unsigned CI APK, run `./gradlew assembleRelease -PopenstoreBuildNumber=N` (replace N with the integer run number from the release notes).
 
@@ -43,15 +43,15 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 - Display name: **OpenStore**. Release applicationId: `com.dado.openstore` (debug: `.debug`). Installs alongside Droid-ify.
 - Keep the Android TV banner in `app/src/main/res/drawable/tv_banner.xml` aligned with the OpenStore launcher artwork.
 - Kotlin namespace, class names and imports stay under `com.looker.droidify`. Never rename the package.
-- App-specific provider authorities and the private copy-error intent action derive from the applicationId. Preserve upstream deep links, OEM repo directories, database formats and backup import.
+- App-specific provider authorities and the private copy-error intent action derive from the applicationId. Preserve Droid-ify deep links, OEM repo directories, database formats and backup import.
 - Credits identify dado and acknowledge Droid-ify and FoxyDroid.
 - README badge: keep the percent-encoding of the nested `r` URL (decoded: `obtainium://add/https://github.com/PicciHud/openstore`).
 - For any identity change, list every file touched.
 
-## Branches and upstream
+## Branches
 
-- Fork and release source: `https://github.com/PicciHud/openstore`. Work on `custom` (default branch, target of the sync and release workflows). The fork's `main` is unused for publishing.
-- Upstream: `https://github.com/Droid-ify/client` (GitHub mirror of Codeberg). Sync uses the tag from GitHub’s latest published stable release.
+- Repository and release source: `https://github.com/PicciHud/openstore`. Work on `custom` (default branch, release source). The fork's `main` is unused for publishing.
+- Droid-ify (`https://github.com/Droid-ify/client`, mirror of Codeberg) is the historical base. The fork no longer syncs with it.
 
 ## Android architecture
 
@@ -73,15 +73,12 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 ## CI/CD
 
 - Pin external actions to a verified full commit SHA and include the release tag in a comment.
-- Keep the upstream notification workflow at `.github/workflows/notify.yml.disabled` to prevent upstream notifications and Codeberg publication.
-- `.github/workflows/sync-upstream.yml`: Daily at 04:17 UTC and on manual dispatch. Rebase `custom` onto the stable release commit when needed. A conflict fails the job and lists the paths. Push uses an explicit lease on the previous remote SHA. On conflict, propose a local resolution and obtain dado’s approval before changing remote history.
-- `.github/workflows/build-release.yml`: After a successful sync, build only if the stable release lacks a corresponding OpenStore release. Check again after a failed build, even if the next sync has nothing to rebase. Manual dispatch on `custom` can publish fork-only changes. For a tagged commit, skip only after verifying that each OpenStore release is published with its expected APK. Fail if verification fails. Manual builds use the dispatch SHA. Automatic builds use the commit recorded by the successful sync run and attempt, including when a job is retried. A plain push does not publish.
-- Before the first automatic build for a stable tag, check that the fork's numeric base `versionName` matches that tag. The separate assignment that appends the OpenStore suffix must not enter this comparison.
-- The maintainer has chosen automatic signing and publication after a successful stable sync and build. This trusts the upstream application code included in the release.
+- Keep the inherited Droid-ify notification workflow at `.github/workflows/notify.yml.disabled` so it never runs.
+- `.github/workflows/build-release.yml` runs on manual dispatch from `custom` and on a pushed `v*` tag. A dispatch uses the run number as build number. A tag must be named `v<versionName>-openstore.<N>`, with N equal to the highest existing OpenStore build number plus one, and point to a commit on `custom`. For a commit or tag that already has a release, skip only after verifying that each release is published with its expected APK. Fail if verification fails.
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
-- Release scheme (keep it): version name `<upstream version>-openstore.<run number>`, tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + run number`. Never break the increasing counter.
+- Release scheme (keep it): version name `<versionName>-openstore.<N>`, where `<versionName>` is the numeric base in `app/build.gradle.kts` (0.7.8 at the fork), tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + N`. Never break the increasing counter.
 - Immediately before publishing, check all published OpenStore release numbers. Fail a stale retry before creating a release or modifying a draft if a higher number is already public.
-- Release notes state the upstream base version/commit and list fork patches vs the previous OpenStore release (patches replayed by rebase appear once; if only upstream changed, say so).
+- Release notes name the Droid-ify release the fork started from and list the commits since the previous OpenStore release.
 
 ## Signing (rules)
 
@@ -92,7 +89,4 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 
 ## F-Droid
 
-- Maintain `metadata/com.dado.openstore.yml` in the separate fdroiddata checkout. See the [submission record](docs/FDROID.md) for the status of the “New app: OpenStore” MR.
-- The recipe detects tags matching `v<upstream>-openstore.N`, computes versionCode as `1000000 + N` and passes N to Gradle via `openstoreBuildNumber` to reproduce the release. Obtain dado’s approval before changing this scheme, the signing identity, or anything affecting reproducibility, including the Gradle wrapper, toolchain and build configuration.
-- Reopen the existing MR once [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control) is satisfied. Answer reviewer feedback in the existing MR.
-- While the MR is closed, intermediate releases can wait. Before reopening it, run `fdroid checkupdates --auto com.dado.openstore` in fdroiddata and ensure the MR contains the recipe for the latest published OpenStore release.
+Submission is suspended. See the [submission record](docs/FDROID.md). Do not reopen the MR or change the fdroiddata recipe without dado's approval.
