@@ -1,6 +1,5 @@
 package com.looker.droidify.database
 
-import androidx.test.core.app.ApplicationProvider
 import com.looker.droidify.model.Repository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,7 +23,7 @@ class UpdaterCommitTest {
 
     @Before
     fun setUp() {
-        Database.init(ApplicationProvider.getApplicationContext())
+        initLegacyDatabase()
         repository = Database.RepositoryAdapter.put(
             Repository.newRepository(
                 address = "https://example.org/commit/repo",

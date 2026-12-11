@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.viewModels
@@ -18,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.R as MaterialR
 import com.looker.droidify.data.model.toPackageName
 import com.looker.droidify.database.CursorOwner
+import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.extension.getThemeRes
 import com.looker.droidify.datastore.extension.isAmoledTheme
@@ -36,10 +38,12 @@ import com.looker.droidify.ui.settings.SettingsFragment
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.DeeplinkType
 import com.looker.droidify.utility.common.SdkCheck
+import com.looker.droidify.utility.common.cache.Cache
 import com.looker.droidify.utility.common.deeplinkType
 import com.looker.droidify.utility.common.extension.homeAsUp
 import com.looker.droidify.utility.common.extension.inputManager
 import com.looker.droidify.utility.common.getInstallPackageName
+import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.requestNotificationPermission
 import com.looker.droidify.utility.getParcelableArrayListCompat
 import dagger.hilt.EntryPoint
@@ -48,10 +52,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 
 @AndroidEntryPoint
@@ -279,11 +285,23 @@ class MainActivity : AppCompatActivity() {
                 if (!packageName.isNullOrEmpty()) {
                     navigateProduct(packageName)
                     val cacheFile = intent.getStringExtra(EXTRA_CACHE_FILE_NAME) ?: return
-                    val installItem = InstallItem(
-                        packageName = packageName.toPackageName(),
-                        installFileName = cacheFile,
-                    )
-                    lifecycleScope.launch { installer install installItem }
+                    // This activity is exported, so any app can send this intent. Install only a
+                    // downloaded release of this package, never an arbitrary path (R-20).
+                    lifecycleScope.launch {
+                        val isKnownRelease = withContext(Dispatchers.IO) {
+                            Cache.isReleaseFileName(cacheFile) &&
+                                Database.ProductAdapter.hasReleaseFile(packageName, cacheFile)
+                        }
+                        if (isKnownRelease) {
+                            val installItem = InstallItem(
+                                packageName = packageName.toPackageName(),
+                                installFileName = cacheFile,
+                            )
+                            installer install installItem
+                        } else {
+                            log("Ignored install request for $packageName", "MainActivity", Log.WARN)
+                        }
+                    }
                 }
             }
 

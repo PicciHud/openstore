@@ -1,7 +1,22 @@
 package com.looker.droidify.database
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import com.looker.droidify.model.Product
 import com.looker.droidify.model.Release
+
+/**
+ * Makes the legacy database available to a test.
+ *
+ * Under Robolectric the app class (Droidify) opens the database for every test and starts
+ * collectors on it, so tests must use that connection: opening or closing another one makes
+ * SQLite report "database busy" or breaks those collectors.
+ */
+internal fun initLegacyDatabase() {
+    if (!Database.isInitialized) {
+        Database.init(ApplicationProvider.getApplicationContext<Context>())
+    }
+}
 
 /** Minimal model objects for tests of the legacy database. */
 internal fun testRelease(versionCode: Long, signature: String) = Release(

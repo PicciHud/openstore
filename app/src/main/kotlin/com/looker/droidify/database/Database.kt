@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.os.CancellationSignal
+import androidx.annotation.VisibleForTesting
 import androidx.core.database.sqlite.transaction
 import com.fasterxml.jackson.core.JsonGenerator
 import com.fasterxml.jackson.core.JsonParser
@@ -49,6 +50,10 @@ object Database {
     }
 
     private lateinit var db: SQLiteDatabase
+
+    @VisibleForTesting
+    internal val isInitialized: Boolean
+        get() = ::db.isInitialized
 
     object Schema {
         object Repository : Table {
@@ -541,6 +546,12 @@ object Database {
                 signal = signal,
             ).use { it.asSequence().map(::transform).toList() }
         }
+
+        /** True if a stored release of [packageName] downloads to [cacheFileName]. */
+        fun hasReleaseFile(packageName: String, cacheFileName: String): Boolean =
+            get(packageName, null).any { product ->
+                product.releases.any { it.cacheFileName == cacheFileName }
+            }
 
         fun getArchivedApp(packageName: String): List<Product> {
             return db.query(

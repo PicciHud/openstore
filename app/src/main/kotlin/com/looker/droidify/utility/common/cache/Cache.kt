@@ -63,6 +63,15 @@ object Cache {
         return File(ensureCacheDir(context, PARTIAL_DIR), cacheFileName)
     }
 
+    private val RELEASE_FILE_NAME = Regex("[A-Za-z0-9._+=-]+\\.apk")
+
+    /**
+     * True for a single file name ending in `.apk`, like the names built by
+     * `Release.cacheFileName`. Use it before passing a name that comes from outside the app to
+     * [getReleaseFile], which would otherwise follow `..` and path separators.
+     */
+    fun isReleaseFileName(name: String): Boolean = RELEASE_FILE_NAME.matches(name)
+
     fun getReleaseFile(context: Context, cacheFileName: String): File {
         return File(ensureCacheDir(context, RELEASE_DIR), cacheFileName).apply {
             sdkAbove(Build.VERSION_CODES.N) {

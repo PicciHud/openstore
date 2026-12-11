@@ -1,6 +1,5 @@
 package com.looker.droidify.database
 
-import androidx.test.core.app.ApplicationProvider
 import com.looker.droidify.model.InstalledItem
 import com.looker.droidify.model.Product
 import com.looker.droidify.model.Release
@@ -25,7 +24,7 @@ class ProductUpdatesQueryTest {
 
     @Before
     fun setUp() {
-        Database.init(ApplicationProvider.getApplicationContext())
+        initLegacyDatabase()
         repository = Database.RepositoryAdapter.put(
             Repository.newRepository(
                 address = "https://example.org/fdroid/repo",
