@@ -2,6 +2,7 @@ package com.looker.droidify.compose.settings
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +35,7 @@ import com.looker.droidify.utility.common.extension.asStateFlow
 import com.looker.droidify.utility.common.extension.updateAsMutable
 import com.looker.droidify.work.CleanUpWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -242,28 +244,42 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun exportSettings(uri: Uri) {
-        viewModelScope.launch {
+        launchFileAction(R.string.io_error_DESC) {
             settingsRepository.export(uri)
         }
     }
 
     fun importSettings(uri: Uri) {
-        viewModelScope.launch {
+        launchFileAction(R.string.file_format_error_DESC) {
             settingsRepository.import(uri)
         }
     }
 
     fun exportRepos(uri: Uri) {
-        viewModelScope.launch {
+        launchFileAction(R.string.io_error_DESC) {
             val repos = Database.RepositoryAdapter.getAll()
             repositoryExporter.export(repos, uri)
         }
     }
 
     fun importRepos(uri: Uri) {
-        viewModelScope.launch {
+        launchFileAction(R.string.file_format_error_DESC) {
             val repos = repositoryExporter.import(uri)
             Database.RepositoryAdapter.importRepos(repos)
+        }
+    }
+
+    /** Runs a file import or export and shows [errorRes] instead of crashing when it fails (R-22). */
+    private fun launchFileAction(@StringRes errorRes: Int, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("SettingsViewModel", "File import or export failed", e)
+                showSnackbar(errorRes)
+            }
         }
     }
 

@@ -7,6 +7,7 @@ import android.os.Parcelable
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,6 +38,7 @@ import com.looker.droidify.ui.repository.RepositoryFragment
 import com.looker.droidify.ui.settings.SettingsFragment
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.DeeplinkType
+import com.looker.droidify.utility.common.InvalidDeeplink
 import com.looker.droidify.utility.common.SdkCheck
 import com.looker.droidify.utility.common.cache.Cache
 import com.looker.droidify.utility.common.deeplinkType
@@ -306,7 +308,15 @@ class MainActivity : AppCompatActivity() {
             }
 
             Intent.ACTION_VIEW -> {
-                when (val deeplink = intent.deeplinkType()) {
+                // A malformed link from another app must not crash OpenStore (R-21).
+                val deeplink = try {
+                    intent.deeplinkType()
+                } catch (e: InvalidDeeplink) {
+                    log("Ignored invalid link: ${e.message}", "MainActivity", Log.WARN)
+                    Toast.makeText(this, R.string.cannot_open_link, Toast.LENGTH_SHORT).show()
+                    null
+                }
+                when (deeplink) {
                     is DeeplinkType.AppDetail -> {
                         val fragment = currentFragment
                         if (fragment !is AppDetailFragment) {

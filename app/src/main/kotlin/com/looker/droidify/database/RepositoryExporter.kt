@@ -55,7 +55,9 @@ class RepositoryExporter @Inject constructor(
 
     override suspend fun import(target: Uri): List<Repository> = withContext(ioDispatcher) {
         val list = mutableListOf<Repository>()
-        val stream = context.contentResolver.openInputStream(target)
+        val stream = checkNotNull(context.contentResolver.openInputStream(target)) {
+            "Null input stream for import file"
+        }
         Json.factory.createParser(stream).use { generator ->
             generator?.parseDictionary {
                 forEachKey {

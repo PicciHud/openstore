@@ -79,13 +79,7 @@ fun SettingsScreen(
 
     val importSettingsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.importSettings(uri)
-        } else {
-            viewModel.showSnackbar(R.string.file_format_error_DESC)
-        }
-    }
+    ) { uri -> uri?.let { viewModel.importSettings(it) } }
 
     val exportReposLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE),
@@ -93,13 +87,7 @@ fun SettingsScreen(
 
     val importReposLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.importRepos(uri)
-        } else {
-            viewModel.showSnackbar(R.string.file_format_error_DESC)
-        }
-    }
+    ) { uri -> uri?.let { viewModel.importRepos(it) } }
 
     val exportCustomButtonsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE),
@@ -107,13 +95,7 @@ fun SettingsScreen(
 
     val importCustomButtonsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.importCustomButtons(uri)
-        } else {
-            viewModel.showSnackbar(R.string.file_format_error_DESC)
-        }
-    }
+    ) { uri -> uri?.let { viewModel.importCustomButtons(it) } }
 
     Scaffold(
         topBar = {
