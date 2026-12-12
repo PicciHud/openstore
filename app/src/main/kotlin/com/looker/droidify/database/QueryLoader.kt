@@ -4,10 +4,18 @@ import android.content.Context
 import android.database.Cursor
 import android.os.CancellationSignal
 import android.os.OperationCanceledException
+import android.os.SystemClock
 import androidx.loader.content.AsyncTaskLoader
 
-class QueryLoader(context: Context, private val query: (CancellationSignal) -> Cursor?) :
-    AsyncTaskLoader<Cursor>(context) {
+/**
+ * Loads a cursor in the background. [onTimed], when set, receives the row count (null when the
+ * load was cancelled) and the time spent running the query and filling the first window.
+ */
+class QueryLoader(
+    context: Context,
+    private val onTimed: ((rows: Int?, nanos: Long) -> Unit)? = null,
+    private val query: (CancellationSignal) -> Cursor?,
+) : AsyncTaskLoader<Cursor>(context) {
     private val observer = ForceLoadContentObserver()
     private var cancellationSignal: CancellationSignal? = null
     private var cursor: Cursor? = null
@@ -21,6 +29,7 @@ class QueryLoader(context: Context, private val query: (CancellationSignal) -> C
             this.cancellationSignal = cancellationSignal
             cancellationSignal
         }
+        val startNanos = SystemClock.elapsedRealtimeNanos()
         try {
             val cursor = query(cancellationSignal)
             if (cursor != null) {
@@ -32,7 +41,11 @@ class QueryLoader(context: Context, private val query: (CancellationSignal) -> C
                     throw e
                 }
             }
+            onTimed?.invoke(cursor?.count ?: 0, SystemClock.elapsedRealtimeNanos() - startNanos)
             return cursor
+        } catch (e: OperationCanceledException) {
+            onTimed?.invoke(null, SystemClock.elapsedRealtimeNanos() - startNanos)
+            throw e
         } finally {
             synchronized(this) {
                 this.cancellationSignal = null

@@ -77,7 +77,7 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
 
     override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
         val request = activeRequests[id]!!.request
-        return QueryLoader(requireContext()) {
+        return QueryLoader(requireContext(), onTimed = searchTimer(request)) {
             when (request) {
                 is Request.Available ->
                     Database.ProductAdapter
@@ -116,6 +116,23 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
                         )
 
                 is Request.Repositories -> Database.RepositoryAdapter.query(it)
+            }
+        }
+    }
+
+    private fun searchTimer(request: Request): ((Int?, Long) -> Unit)? {
+        val (list, searchQuery) = when (request) {
+            is Request.Available -> "available" to request.searchQuery
+            is Request.Installed -> "installed" to request.searchQuery
+            is Request.Updates -> "updates" to request.searchQuery
+            Request.Repositories -> return null
+        }
+        if (searchQuery.isEmpty()) return null
+        return { rows, nanos ->
+            if (rows == null) {
+                SearchMetrics.cancelled(list, searchQuery.length, nanos)
+            } else {
+                SearchMetrics.log(list, searchQuery.length, rows, nanos)
             }
         }
     }

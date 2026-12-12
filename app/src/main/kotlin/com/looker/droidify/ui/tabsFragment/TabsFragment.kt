@@ -45,6 +45,7 @@ import com.looker.droidify.service.Connection
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.ui.ScreenFragment
 import com.looker.droidify.ui.appList.AppListFragment
+import com.looker.droidify.utility.common.Debouncer
 import com.looker.droidify.utility.common.device.Huawei
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getMutatedIcon
@@ -83,6 +84,7 @@ class TabsFragment : ScreenFragment() {
         private const val STATE_PAGE = "homePage"
         private const val STATE_SEARCH_FOCUSED = "searchFocused"
         private const val STATE_SEARCH_QUERY = "searchQuery"
+        private const val SEARCH_DEBOUNCE_MILLIS = 300L
         private const val STATE_SHOW_SECTIONS = "showSections"
     }
 
@@ -116,6 +118,7 @@ class TabsFragment : ScreenFragment() {
 
     private var searchQuery = ""
     private var pendingSearchQuery: String? = null
+    private val searchDebouncer by lazy { Debouncer(lifecycleScope, SEARCH_DEBOUNCE_MILLIS) }
 
     internal val refreshInProgress
         get() = combine(mainActivity.manualRefresh.pending, SyncService.isSyncing) { pending, syncing ->
@@ -176,12 +179,18 @@ class TabsFragment : ScreenFragment() {
                 object : SearchView.OnQueryTextListener {
                     override fun onQueryTextSubmit(query: String?): Boolean {
                         clearFocus()
+                        if (isResumed) searchDebouncer.now { setSearchQuery(query) }
                         return true
                     }
 
                     override fun onQueryTextChange(newText: String?): Boolean {
                         if (isResumed) {
-                            setSearchQuery(newText)
+                            // One search per pause in typing; clearing the search is immediate.
+                            if (newText.isNullOrEmpty()) {
+                                searchDebouncer.now { setSearchQuery(newText) }
+                            } else {
+                                searchDebouncer.submit { if (isResumed) setSearchQuery(newText) }
+                            }
                         }
                         return true
                     }

@@ -608,11 +608,13 @@ object Database {
         product.${Schema.Product.ROW_DATA_ITEM},"""
 
             if (searchQuery.isNotEmpty()) {
-                builder += """(((product.${Schema.Product.ROW_NAME} LIKE ? OR
-          product.${Schema.Product.ROW_SUMMARY} LIKE ?) * 7) |
-          ((product.${Schema.Product.ROW_PACKAGE_NAME} LIKE ?) * 3) |
-          (product.${Schema.Product.ROW_DESCRIPTION} LIKE ?)) AS ${Schema.Synthetic.ROW_MATCH_RANK},"""
-                builder %= List(4) { "%$searchQuery%" }
+                builder += """(((product.${Schema.Product.ROW_NAME} LIKE ? ESCAPE '\' OR
+          product.${Schema.Product.ROW_SUMMARY} LIKE ? ESCAPE '\') * 7) |
+          ((product.${Schema.Product.ROW_PACKAGE_NAME} LIKE ? ESCAPE '\') * 3) |
+          (product.${Schema.Product.ROW_DESCRIPTION} LIKE ? ESCAPE '\')) AS ${Schema.Synthetic.ROW_MATCH_RANK},"""
+                // Typed % and _ are plain characters, not wildcards (R-36).
+                val pattern = "%${escapeLike(searchQuery)}%"
+                builder %= List(4) { pattern }
             } else {
                 builder += "0 AS ${Schema.Synthetic.ROW_MATCH_RANK},"
             }
@@ -1064,5 +1066,13 @@ object Database {
             put(Schema.DownloadStats.ROW_TIMESTAMP, timestamp)
             put(Schema.DownloadStats.ROW_DOWNLOADS, downloads)
         }
+    }
+}
+
+/** Escapes [text] for a LIKE pattern with `ESCAPE '\'`, so that it only matches itself. */
+internal fun escapeLike(text: String): String = buildString(text.length) {
+    for (char in text) {
+        if (char == '\\' || char == '%' || char == '_') append('\\')
+        append(char)
     }
 }
