@@ -207,6 +207,8 @@
     <string name="source_code">Source code</string>
     <string name="source_code_no_longer_available">Source code no longer available</string>
     <string name="special_credits">Special credits</string>
+    <string name="third_party_licenses">Third-party licenses</string>
+    <string name="third_party_licenses_summary">Libraries included in OpenStore and their licenses</string>
     <string name="suggested">Suggested</string>
     <string name="switch_to_default_installer">Switch to default</string>
 

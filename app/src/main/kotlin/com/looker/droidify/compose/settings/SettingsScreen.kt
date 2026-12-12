@@ -16,7 +16,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -30,6 +33,7 @@ import com.looker.droidify.compose.settings.SettingsViewModel.Companion.cleanUpI
 import com.looker.droidify.compose.settings.SettingsViewModel.Companion.localeCodesList
 import com.looker.droidify.compose.settings.components.ActionSettingItem
 import com.looker.droidify.compose.settings.components.CustomButtonsSettingItem
+import com.looker.droidify.compose.settings.components.LicensesDialog
 import com.looker.droidify.compose.settings.components.SelectionSettingItem
 import com.looker.droidify.compose.settings.components.SettingHeader
 import com.looker.droidify.compose.settings.components.SwitchSettingItem
@@ -383,6 +387,18 @@ fun SettingsScreen(
                     description = "LooKeR",
                     onClick = { context.openLink(DROID_IFY_URL) },
                 )
+            }
+
+            item {
+                var showLicenses by rememberSaveable { mutableStateOf(false) }
+                ActionSettingItem(
+                    title = stringResource(R.string.third_party_licenses),
+                    description = stringResource(R.string.third_party_licenses_summary),
+                    onClick = { showLicenses = true },
+                )
+                if (showLicenses) {
+                    LicensesDialog(onDismiss = { showLicenses = false })
+                }
             }
         }
     }

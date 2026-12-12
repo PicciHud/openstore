@@ -210,6 +210,8 @@
     <string name="proxy_port_error_not_int">La porta proxy può essere solo un numero intero</string>
     <string name="repository_not_found">Il repository non è stato trovato</string>
     <string name="special_credits">Menzioni speciali</string>
+    <string name="third_party_licenses">Licenze di terze parti</string>
+    <string name="third_party_licenses_summary">Librerie incluse in OpenStore e relative licenze</string>
     <string name="shizuku_not_installed">Shizuku/Sui non è installato</string>
     <string name="home_screen_swiping">Cambio di pagina</string>
     <string name="home_screen_swiping_DESC">Scorrere a sinistra o a destra per cambiare la pagina</string>
