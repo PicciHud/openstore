@@ -247,7 +247,6 @@
     <string name="total">Total</string>
     <string name="by_client">Oleh Klien</string>
     <string name="monthly">Bulanan</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="delete_apk_on_install">Hapus APK saat instalasi</string>
     <string name="delete_apk_on_install_summary">Otomatis menghapus file APK setelah penginstalan berhasil</string>
     <string name="requires_authentication">Membutuhkan autentikasi?</string>

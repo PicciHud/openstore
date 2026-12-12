@@ -242,7 +242,6 @@
     <string name="action_sync_repo">Синхронизиране</string>
     <string name="action_enable_repo">Активиране</string>
     <string name="repository_not_found_by_id">Хранилището не е намерено</string>
-    <string name="title_activity_main_compose">Основна дейност по съставяне</string>
     <string name="rb_badge">Значка за възпроизводима компилация</string>
     <string name="rb_info">Ако дадена компилация е възпроизводима, това означава, че даденият apk файл е компилиран от предоставения изходен код</string>
     <string name="total_downloads">Общо изтегляния</string>

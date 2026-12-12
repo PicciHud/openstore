@@ -250,7 +250,6 @@
     <string name="copy_error_details">Αντιγραφή λεπτομερειών σφάλματος</string>
     <string name="copied_to_clipboard">Αντιγράφηκε</string>
     <string name="tap_to_resume_updates">Ανοίξτε την εφαρμογή για να συνεχίσετε τις ενημερώσεις</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">Ένδειξη αναπαράξιμης δομής</string>
     <string name="rb_badge_verified">Επαληθευμένη αναπαράξιμη δομή</string>
     <string name="rb_badge_non_reproducible">Μη αναπαράξιμη δομή</string>

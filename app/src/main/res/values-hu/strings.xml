@@ -242,7 +242,6 @@
     <string name="action_sync_repo">Szinkronizálás</string>
     <string name="action_enable_repo">Engedélyezés</string>
     <string name="repository_not_found_by_id">Tároló nem található</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">Reprodukálható összeállítási jelvény</string>
     <string name="rb_info">Ha egy összeállítás reprodukálható, az azt jelenti, hogy az adott apk a megadott forrásból lett összeállítva</string>
     <string name="total_downloads">Összes letöltés</string>

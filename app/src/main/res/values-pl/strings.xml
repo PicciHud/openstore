@@ -254,7 +254,6 @@
     <string name="force_sync_repositories">Wymuś synchronizację repozytoriów</string>
     <string name="copy_error_details">Skopiuj szczegóły błędu</string>
     <string name="copied_to_clipboard">Skopiowano</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">Odznaka odtwarzalnej kompilacji</string>
     <string name="custom_button_add">Dodaj przycisk</string>
     <string name="custom_button_edit">Edytuj przycisk</string>

@@ -247,7 +247,6 @@
     <string name="label_sdk_version">対象: Android %1$s | 最小: Android %2$s</string>
     <string name="always_choose">常に選択</string>
     <string name="select_installer">インストーラーを選択</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">再現可能なビルドのバッジ</string>
     <string name="rb_badge_verified">再現可能なビルドとして検証済み</string>
     <string name="rb_badge_non_reproducible">再現不可能なビルド</string>

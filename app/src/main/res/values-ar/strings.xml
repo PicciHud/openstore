@@ -254,7 +254,6 @@
     <string name="action_sync_repo">زامن</string>
     <string name="action_enable_repo">فعِّل</string>
     <string name="repository_not_found_by_id">المستودع غير موجود</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">شارة البناء المضمون تطابقه</string>
     <string name="rb_info">إذا كان البناء مضمون تطابقه، فهذا يعني أن ملف apk المحدّد بُنيَ من المصدر المقدم</string>
     <string name="total_downloads">إجمالي التنزيلات</string>

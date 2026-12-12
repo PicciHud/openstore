@@ -245,7 +245,6 @@
     <string name="action_sync_repo">Sincronizare</string>
     <string name="action_enable_repo">Activați</string>
     <string name="repository_not_found_by_id">Depozitul nu a fost găsit</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">Insignă build reproductibil</string>
     <string name="rb_info">Dacă o generare este reproductibilă, atunci înseamnă că APK-ul primit a fost generat din codul sursă furnizat</string>
     <string name="total_downloads">Descărcări totale</string>

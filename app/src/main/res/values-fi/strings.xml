@@ -238,7 +238,6 @@
     <string name="select_installer">Valitse asentaja</string>
     <string name="legacyInstallerComponent">Legacy-asennuskomponentti</string>
     <string name="delete_apk_on_install">Poista APK asennuksessa</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="total_downloads">Latauksia yhteensä</string>
     <string name="download_stats">Lataustilastot</string>
     <string name="download_stats_from_izzy">Lähde: IzzyOnDroid</string>

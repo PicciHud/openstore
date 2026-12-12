@@ -250,7 +250,6 @@
     <string name="label_sdk_version">Celita versio: Android %1$s | Minimuma: Android %2$s</string>
     <string name="always_choose">Ĉiam elekti</string>
     <string name="select_installer">Elekti instalilon</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">Etikedo de reproduktebla kunmetaĵo</string>
     <string name="rb_badge_verified">Konfirmita reproduktebla kunmetaĵo</string>
     <string name="rb_badge_non_reproducible">Nereproduktebla kunmetaĵo</string>

@@ -274,7 +274,6 @@
     <string name="custom_buttons">Eigene Schaltflächen</string>
     <string name="custom_buttons_imported">Eigene Schaltflächen importiert</string>
     <string name="copied_to_clipboard">Kopiert</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="proxy_restart_required">Neustart erforderlich, damit die Änderungen wirksam werden.</string>
     <string name="tap_to_resume_updates">Die App öffnen, um die Updates fortzusetzen</string>
     <string name="rb_badge_unknown">Unbekannter Status</string>

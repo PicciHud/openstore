@@ -255,7 +255,6 @@
     <string name="monthly">Mensuel</string>
     <string name="downloading_rb_logs">Téléchargement des logs de reproducibilité</string>
     <string name="downloading_download_stats">Téléchargement des statistiques de téléchargements</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="delete_apk_on_install">Supprimer APK après installation</string>
     <string name="delete_apk_on_install_summary">Supprimer automatiquement les fichiers APK après une installation réussie</string>
     <string name="requires_authentication">Requiert authentification ?</string>

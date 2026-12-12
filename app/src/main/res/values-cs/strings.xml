@@ -248,7 +248,6 @@
     <string name="action_sync_repo">Synchronizovat</string>
     <string name="action_enable_repo">Povolit</string>
     <string name="repository_not_found_by_id">Repozitář nenalezen</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">Odznak reprodukovatelného sestavení</string>
     <string name="rb_info">Pokud je sestavení reprodukovatelné, znamená to, že je daný soubor APK sestaven z poskytnutého zdroje</string>
     <string name="total_downloads">Celkem stažení</string>

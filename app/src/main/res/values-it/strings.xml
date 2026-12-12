@@ -253,7 +253,6 @@
     <string name="copied_to_clipboard">Copiato</string>
     <string name="label_sdk_version">Punta a: Android %1$s | Minimo: Android %2$s</string>
     <string name="always_choose">Scegli sempre</string>
-    <string name="title_activity_main_compose">MainComposeActivity</string>
     <string name="rb_badge">Badge di build riproducibile</string>
     <string name="rb_info">Se una build è riproducibile, significa che l’apk dato è compilato dalla sorgente fornita</string>
     <string name="total_downloads">Download totali</string>

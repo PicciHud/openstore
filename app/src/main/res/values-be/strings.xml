@@ -290,7 +290,6 @@
     <string name="custom_buttons_import">Імпартаваць кнопкі</string>
     <string name="custom_buttons_imported">Карыстальніцкія кнопкі імпартаваны</string>
     <string name="force_sync_repositories">Прымусова сінхранізаваць рэпазіторыі</string>
-    <string name="title_activity_main_compose">Галоўны экран</string>
     <string name="scan_qr_code">Адсканаваць QR-код</string>
     <string name="qr_camera_permission_required">Для сканавання QR-кодаў патрабуецца дазвол на доступ да камеры</string>
     <string name="qr_scan_failed">Не ўдалося адсканаваць QR-код</string>
