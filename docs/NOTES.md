@@ -17,9 +17,12 @@ Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first.
 | `1cd2f77a` | S1: install requests accepted only for known release files | Tests, device |
 | `d82b59da` | S2: enforce the index signer on downloaded APKs | Tests, device (installs and updates from F-Droid and IzzyOnDroid) |
 | `04ba6df9` | Unique repository ids in legacy database tests (fixes a flaky test) | Tests |
+| `268e0341` | L9: an invalid proxy blocks network access instead of connecting directly | Tests, device |
 | `cc86c4fb`, `09565cc5` | Docs: review fixes, work notes, rule on complete commands | Read |
 | `2ce45232` | Unit tests run with a plain Application (fixes random failures caused by app background work) | Tests 3 times in a row |
-| `268e0341` | L9: an invalid proxy blocks network access instead of connecting directly | Tests, device |
+| `f1c31347` | Docs: test setup notes | Read |
+| `aa818420` | S4: JitPack serves only PhotoView, StfalconImageViewer, QuickieExtended and libsu. No dependency verification metadata, by dado's decision (Dependabot would need a manual update for every PR) | `--refresh-dependencies`, tests, lint, debug and release builds, device (screenshot viewer, QR scanner) |
+| `2e7aa449` | S3: the repository database is excluded from cloud backup and kept for device-to-device transfer | Tests, lint, build, device backup and restore with the local transport (settings restored, database not) |
 
 Final check with S2 and L9 together (dado, 2026-12-12): 101 unit tests green three times in a row, lint green, debug build installed on the phone.
 
@@ -29,14 +32,14 @@ Baseline M-0 (debug build, median of 3 runs, 2 repositories): cold sync 21.3 s, 
 
 In the agreed order. Each item follows the same cycle: characterization tests, change, debug build and device check by dado, commit, then wait for "avanti".
 
-1. S4: dependency repository content filters and Gradle dependency verification metadata.
-2. S3: backup rules. Decision taken: the repository database is excluded from cloud backup only, kept in device-to-device transfer, and settings stay in the backup.
-3. L3, L4, L6, L7, L8, L5: small correctness fixes. L4 changes the stored signer format, needs a one-time index revalidation and must flip the test `multi signer product misses the first signer today` in `ProductUpdatesQueryTest`. L6 also covers recovering an install that never gets a result and offering the install when an already downloaded app's page is opened.
-4. X1: rest of the sync service rework (R-29, R-05, R-04, R-30, R-31).
-5. L11 and X3: search performance.
-6. X4 (dead code removal, with L12) and X8 (build hygiene and deprecation warnings).
-7. X5, X7, L10.
-8. Final docs update (AGENTS.md, docs/CHANGES.md, README).
+1. L3, L4, L6, L7, L8, L5: small correctness fixes. L4 changes the stored signer format, needs a one-time index revalidation and must flip the test `multi signer product misses the first signer today` in `ProductUpdatesQueryTest`. L6 also covers recovering an install that never gets a result and offering the install when an already downloaded app's page is opened.
+2. X1: rest of the sync service rework (R-29, R-05, R-04, R-30, R-31).
+3. L11 and X3: search performance.
+4. X4 (dead code removal, with L12) and X8 (build hygiene and deprecation warnings).
+5. X5, X7, L10.
+6. Final docs update (AGENTS.md, docs/CHANGES.md, README).
+
+Not tested: device-to-device transfer of S3, because the phone has no device-to-device test transport. [DA CONFERMARE]
 
 Not planned: X2 (parallel downloads), because downloads are only about 17% of a cold sync. R-56 (one large third-party repository fails to sync), by dado's decision.
 
@@ -48,7 +51,7 @@ Not planned: X2 (parallel downloads), because downloads are only about 17% of a 
 
 ## Next step
 
-S4 (dependency repository content filters and verification metadata), after dado's "avanti".
+L3: a missing `return` in `SyncService.handleNextTask` lets a queued repository that was deleted or disabled during a sync crash the service or start a second sync.
 
 ## Commands
 
@@ -56,14 +59,28 @@ Rule: every step that dado runs comes with its complete commands, ready to paste
 
 Align a local clone with a review bundle (dado runs these; the bundle is delivered next to the project):
 
+First check the bundle and the local state. Continue only if the hash printed by `list-heads` is the one Claude gave and the working tree holds only the bundle:
+
 ```sh
 cd ~/git/openstore
-git stash push -u -m local -- app
+git bundle list-heads review-phase4.bundle
+git log --oneline -1
+git status --short
+git stash list
+```
+
+Then fast-forward:
+
+```sh
+cd ~/git/openstore
 git fetch ./review-phase4.bundle chore/review-and-cleanup
 git merge --ff-only FETCH_HEAD
-git stash drop
+git log --oneline -2
 rm review-phase4.bundle
+git status --short
 ```
+
+If local uncommitted copies of the same change are present, stash them first (`git stash push -u -m local -- app docs`) and drop the stash only after checking that the merged commit contains them.
 
 Checks before each commit, then install on the phone:
 
