@@ -20,9 +20,18 @@ OpenStore uses the application ID `com.dado.openstore`, so it installs alongside
 - **Search button:** a floating button opens search in Explore and Installed. Updates keeps the **Update all** button instead.
 - **Scroll to top:** in Explore, an up arrow returns to the first row.
 - **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Repositories → Force sync repositories** fetches fresh indexes for all enabled repositories.
-- **Search:** from three characters, search ignores case, accents and punctuation ("fdroid" finds F-Droid) and tolerates a typo.
+- **Fuzzy search:** from three characters, search ignores case, accents and punctuation ("fdroid" finds F-Droid) and still finds an app with a typo ("signak" finds Signal). Results appear a moment after you stop typing.
 - **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the libraries in the app and their licenses.
 - **Identity:** OpenStore name, launcher icon, Android TV banner, application ID and release signing key.
+
+### Fixes from the 2026 code review
+
+- **Safer installs:** OpenStore installs only APK files that a repository lists as a release of that app, and only if the APK is signed by the key that the repository index declares.
+- **Updates:** apps released with more than one signing key show their updates again.
+- **Privacy:** an invalid proxy blocks network access instead of connecting without it. The repository database, which holds repository credentials, is left out of cloud backups.
+- **Stability:** cancelling a sync or asking for the Shizuku permission no longer freezes the app. Malformed links and import files show an error instead of crashing. A repository disabled or deleted during a sync stays that way. Downloads and installs no longer get stuck in the queue.
+- **Less data and smoother scrolling:** unchanged repository indexes are revalidated instead of downloaded again, and Force sync no longer downloads every month of download statistics again. The bottom bar slides without stutter.
+- **Cleanup:** unused code and libraries inherited from Droid-ify are removed, and the data they left on the device is deleted at start-up.
 
 The full list, with the affected files, is in [Changes from Droid-ify](docs/CHANGES.md).
 
