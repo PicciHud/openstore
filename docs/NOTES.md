@@ -23,6 +23,8 @@ Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first.
 | `f1c31347` | Docs: test setup notes | Read |
 | `aa818420` | S4: JitPack serves only PhotoView, StfalconImageViewer, QuickieExtended and libsu. No dependency verification metadata, by dado's decision (Dependabot would need a manual update for every PR) | `--refresh-dependencies`, tests, lint, debug and release builds, device (screenshot viewer, QR scanner) |
 | `2e7aa449` | S3: the repository database is excluded from cloud backup and kept for device-to-device transfer | Tests, lint, build, device backup and restore with the local transport (settings restored, database not) |
+| `7ca36420` | Docs: S3, S4 and safer bundle alignment | Read |
+| `aed2b866` | L3: a queued repository deleted or disabled during a sync is skipped instead of crashing the service or being synced anyway | Tests, device (force sync with a repository disabled mid-sync) |
 
 Final check with S2 and L9 together (dado, 2026-12-12): 101 unit tests green three times in a row, lint green, debug build installed on the phone.
 
@@ -32,7 +34,7 @@ Baseline M-0 (debug build, median of 3 runs, 2 repositories): cold sync 21.3 s, 
 
 In the agreed order. Each item follows the same cycle: characterization tests, change, debug build and device check by dado, commit, then wait for "avanti".
 
-1. L3, L4, L6, L7, L8, L5: small correctness fixes. L4 changes the stored signer format, needs a one-time index revalidation and must flip the test `multi signer product misses the first signer today` in `ProductUpdatesQueryTest`. L6 also covers recovering an install that never gets a result and offering the install when an already downloaded app's page is opened.
+1. L4, L6, L7, L8, L5: small correctness fixes. L4 changes the stored signer format, needs a one-time index revalidation and must flip the test `multi signer product misses the first signer today` in `ProductUpdatesQueryTest`. L6 also covers recovering an install that never gets a result and offering the install when an already downloaded app's page is opened.
 2. X1: rest of the sync service rework (R-29, R-05, R-04, R-30, R-31).
 3. L11 and X3: search performance.
 4. X4 (dead code removal, with L12) and X8 (build hygiene and deprecation warnings).
@@ -51,7 +53,7 @@ Not planned: X2 (parallel downloads), because downloads are only about 17% of a 
 
 ## Next step
 
-L3: a missing `return` in `SyncService.handleNextTask` lets a queued repository that was deleted or disabled during a sync crash the service or start a second sync.
+L4: updates of apps whose releases have more than one signer are detected only for the last signer, because the stored signer list uses the wrong separator. Fix the separator and decide how existing rows get rewritten (at the next index change of each repository, or with a one-time forced sync).
 
 ## Commands
 
@@ -82,12 +84,14 @@ git status --short
 
 If local uncommitted copies of the same change are present, stash them first (`git stash push -u -m local -- app docs`) and drop the stash only after checking that the merged commit contains them.
 
-Checks before each commit, then install on the phone:
+Checks before each commit, installing on the phone in the same run:
 
 ```sh
-./gradlew testDebugUnitTest --rerun && ./gradlew lintDebug assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+cd ~/git/openstore
+./gradlew testDebugUnitTest lintDebug installDebug
 ```
+
+While fixing a failure, run only the affected test class, for example `./gradlew testDebugUnitTest --tests '*NextSyncTaskTest'`. Add `--rerun` only to check a test for flakiness.
 
 Sync timings from a debug build:
 

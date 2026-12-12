@@ -42,10 +42,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Checks before every commit of a code change:
 
 ```sh
-./gradlew lintDebug testDebugUnitTest assembleDebug
+./gradlew testDebugUnitTest lintDebug installDebug
 ```
 
-Add `--rerun` to `testDebugUnitTest` to run the tests again without other changes. If Gradle reports "Failed to load cache entry" after an interrupted build, run `./gradlew --stop` and delete `~/.gradle/caches/build-cache-1`.
+`installDebug` builds the debug APK and installs it on the connected phone. While fixing a failure, run only the affected test class with `--tests '*ClassName'`. Add `--rerun` only to check a test for flakiness: Gradle already reruns tests when the code changes. If Gradle reports "Failed to load cache entry" after an interrupted build, run `./gradlew --stop` and delete `~/.gradle/caches/build-cache-1`.
 
 Tests of the legacy database (`app/src/test/kotlin/com/looker/droidify/database/`) run under Robolectric with a plain `Application` (`app/src/test/resources/robolectric.properties`), so `Droidify.onCreate` and its background work never run in unit tests. Use `initLegacyDatabase()` (a fresh database per test) and `putTestRepository()` from `LegacyDbFixtures.kt`.
 
