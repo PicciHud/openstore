@@ -520,7 +520,9 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
     private fun handleNextTask(isIndexModified: Boolean, settings: Settings) {
         if (currentTask != null) return
-        if (tasks.isEmpty()) {
+        // Skips tasks whose repository was deleted or disabled after it was queued.
+        val next = takeNextRunnableTask(tasks) { Database.RepositoryAdapter.get(it.repositoryId) }
+        if (next == null) {
             SyncMetrics.queueFinished()
             if (started != Started.NO) {
                 lifecycleScope.launch {
@@ -529,9 +531,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             }
             return
         }
-        val task = tasks.removeAt(0)
-        val repository = Database.RepositoryAdapter.get(task.repositoryId)
-        if (repository == null || !repository.enabled) handleNextTask(isIndexModified, settings)
+        val (task, repository) = next
         val lastStarted = started
         val newStarted = if (task.manual || lastStarted == Started.MANUAL) {
             Started.MANUAL
@@ -543,7 +543,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             startServiceCompat()
             handleSetStarted()
         }
-        val initialState = State.Connecting(repository!!.name)
+        val initialState = State.Connecting(repository.name)
         SyncMetrics.queueTaskStarted()
         publishForegroundState(true, initialState)
         // Register the task before its job can run, so the job's completion always finds it.
@@ -745,4 +745,20 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             }
         }
     }
+}
+
+/**
+ * Removes tasks from the front of [tasks] until one has an enabled repository, and returns it
+ * with that repository. Returns null, with [tasks] empty, when no task can run.
+ */
+internal fun <T> takeNextRunnableTask(
+    tasks: MutableList<T>,
+    repositoryOf: (T) -> Repository?,
+): Pair<T, Repository>? {
+    while (tasks.isNotEmpty()) {
+        val task = tasks.removeAt(0)
+        val repository = repositoryOf(task)
+        if (repository != null && repository.enabled) return task to repository
+    }
+    return null
 }
