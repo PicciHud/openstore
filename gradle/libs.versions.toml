@@ -31,11 +31,9 @@ test-core = "1.7.0"
 arch-core-testing = "2.2.0"
 mockk = "1.14.11"
 turbine = "1.2.1"
-compose-bom = "2026.02.00"
-compose-material = "1.5.0-alpha15"
-# Compose UI and Foundation above the BOM, as material3 1.5.0-alpha15 needs: they were pulled
-# in by coil-compose before it was removed, and must stay aligned (NoSuchMethodError otherwise).
-compose-core = "1.12.0"
+# The BOM sets every Compose version (ui, foundation, material3 1.5.0 stable): keep them aligned
+# through it, as a mismatch fails at run time with NoSuchMethodError (seen with X4a).
+compose-bom = "2026.11.01"
 quickieFoss = "1.18.1"
 desugar_jdk_libs = "2.1.5"
 
@@ -94,13 +92,13 @@ desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref 
 
 # Compose dependencies
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
-compose-ui = { group = "androidx.compose.ui", name = "ui", version.ref = "compose-core" }
-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "compose-core" }
+compose-ui = { group = "androidx.compose.ui", name = "ui" }
+compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "compose-material" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 compose-activity = { group = "androidx.activity", name = "activity-compose", version.ref = "activity" }
 compose-lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 

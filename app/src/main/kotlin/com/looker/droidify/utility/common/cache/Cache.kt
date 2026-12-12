@@ -164,7 +164,7 @@ object Cache {
             }.unzip()
             return MatrixCursor(columns.first.toTypedArray()).apply {
                 addRow(
-                    columns.second.toTypedArray(),
+                    columns.second.toTypedArray<Any>(),
                 )
             }
         }

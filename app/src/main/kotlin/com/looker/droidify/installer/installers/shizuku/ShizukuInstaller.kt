@@ -80,6 +80,9 @@ class ShizukuInstaller(private val context: Context) : Installer {
 
     private data class ShellResult(val resultCode: Int, val out: String)
 
+    // Shizuku 13 deprecates newProcess in favour of a bound UserService, but still ships it.
+    // Moving to UserService is a separate change; this call is the one place that needs it.
+    @Suppress("DEPRECATION")
     private fun exec(command: String, stdin: InputStream? = null): ShellResult {
         val process = rikka.shizuku.Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
         if (stdin != null) {

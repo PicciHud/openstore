@@ -1,5 +1,3 @@
-import com.android.build.gradle.internal.tasks.factory.dependsOn
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
@@ -19,11 +17,12 @@ android {
 
     defaultConfig {
         applicationId = "com.dado.openstore"
-        minSdk = 23
+        minSdk = 24
         versionName = "0.7.8"
         versionCode = 780
 
         testInstrumentationRunner = "com.looker.droidify.TestRunner"
+        buildConfigField("String[]", "DETECTED_LOCALES", detectedLocales())
 
         providers.gradleProperty("openstoreBuildNumber").orNull?.let { number ->
             versionName = "$versionName-openstore.$number"
@@ -162,22 +161,12 @@ dependencies {
     debugImplementation(libs.leakcanary)
 }
 
-// using a task as a preBuild dependency instead of a function that takes some time insures that it runs
-// in /res are (almost) all languages that have a translated string is saved. this is safer and saves some time
-task("detectAndroidLocals") {
-    val langsList: MutableSet<String> = HashSet()
-
-    // in /res are (almost) all languages that have a translated string is saved. this is safer and saves some time
-    fileTree("src/main/res").visit {
-        if (this.file.path.endsWith("strings.xml") &&
-            this.file.canonicalFile.readText().contains("<string")
-        ) {
-            var languageCode = this.file.parentFile.name.replace("values-", "")
-            languageCode = if (languageCode == "values") "en" else languageCode
-            langsList.add(languageCode)
-        }
-    }
-    val langsListString = "{${langsList.sorted().joinToString(",") { "\"${it}\"" }}}"
-    android.defaultConfig.buildConfigField("String[]", "DETECTED_LOCALES", langsListString)
-}
-tasks.preBuild.dependsOn("detectAndroidLocals")
+// Languages with at least one translated string in src/main/res ("values" is English), exposed as
+// BuildConfig.DETECTED_LOCALES for the language setting. It runs while Gradle configures the
+// project, as the old detectAndroidLocals task body did, without the deprecated task() API.
+fun detectedLocales(): String = fileTree("src/main/res") { include("values*/strings.xml") }
+    .filter { it.readText().contains("<string") }
+    .map { it.parentFile.name.removePrefix("values").removePrefix("-").ifEmpty { "en" } }
+    .distinct()
+    .sorted()
+    .joinToString(separator = ",", prefix = "{", postfix = "}") { "\"$it\"" }

@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity() {
     private fun popFragment(): Boolean {
         return fragmentStack.isNotEmpty() && run {
             val stackItem = fragmentStack.removeAt(fragmentStack.size - 1)
-            val fragment = Class.forName(stackItem.className).newInstance() as Fragment
+            val fragment = Class.forName(stackItem.className).getDeclaredConstructor().newInstance() as Fragment
             stackItem.arguments?.let(fragment::setArguments)
             stackItem.savedState?.let(fragment::setInitialSavedState)
             replaceFragment(fragment, false)
