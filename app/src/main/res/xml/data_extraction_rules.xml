@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12 and later. The repository database holds repository credentials, so it never goes
+    to cloud backup. Settings and other files still do. Device-to-device transfer has no rules,
+    so it keeps everything, the database included.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="droidify" />
+        <exclude domain="database" path="droidify-journal" />
+        <exclude domain="database" path="droidify-wal" />
+        <exclude domain="database" path="droidify-shm" />
+        <exclude domain="database" path="droidify_room" />
+        <exclude domain="database" path="droidify_room-journal" />
+        <exclude domain="database" path="droidify_room-wal" />
+        <exclude domain="database" path="droidify_room-shm" />
+    </cloud-backup>
+</data-extraction-rules>

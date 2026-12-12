@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 9 to 11. Settings and files are always backed up. The repository database, which holds
+    repository credentials, is backed up only for device-to-device transfer.
+    With include rules, anything not listed here is not backed up.
+-->
+<full-backup-content>
+    <include domain="file" path="." />
+    <include domain="sharedpref" path="." />
+    <include domain="database" path="droidify" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="droidify-journal" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="droidify-wal" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="droidify-shm" requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

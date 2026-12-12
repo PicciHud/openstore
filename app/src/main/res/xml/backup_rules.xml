@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 8.1 and earlier: backups cannot tell cloud backup from device-to-device transfer, so
+    the repository database, which holds repository credentials, is never backed up.
+    Android 9 to 11 use xml-v28/backup_rules.xml; Android 12 and later use data_extraction_rules.xml.
+-->
+<full-backup-content>
+    <exclude domain="database" path="droidify" />
+    <exclude domain="database" path="droidify-journal" />
+    <exclude domain="database" path="droidify-wal" />
+    <exclude domain="database" path="droidify-shm" />
+    <exclude domain="database" path="droidify_room" />
+    <exclude domain="database" path="droidify_room-journal" />
+    <exclude domain="database" path="droidify_room-wal" />
+    <exclude domain="database" path="droidify_room-shm" />
+</full-backup-content>
