@@ -93,11 +93,6 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-    arg("room.generateKotlin", "true")
-}
-
 kotlin {
     compilerOptions {
         optIn.add("kotlin.RequiresOptIn")
@@ -113,7 +108,6 @@ dependencies {
     implementation(libs.lifecycle.viewModel)
     implementation(libs.recyclerview)
     implementation(libs.swipe.refresh)
-    implementation(libs.sqlite.ktx)
 
     implementation(libs.image.viewer)
     implementation(libs.bundles.coil)
@@ -135,8 +129,6 @@ dependencies {
     implementation(libs.serialization)
 
     implementation(libs.okhttp)
-    implementation(libs.bundles.room)
-    ksp(libs.room.compiler)
 
     implementation(libs.work.ktx)
 
@@ -153,7 +145,6 @@ dependencies {
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.bundles.test.unit)
-    testImplementation(libs.room.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.arch.core.testing)
     testImplementation(libs.test.core)
@@ -165,7 +156,6 @@ dependencies {
     testRuntimeOnly(libs.junit.vintage.engine)
     kspTest(libs.hilt.compiler)
     androidTestImplementation(libs.hilt.test)
-    androidTestImplementation(libs.room.test)
     androidTestImplementation(libs.bundles.test.android)
     kspAndroidTest(libs.hilt.compiler)
 

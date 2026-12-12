@@ -3,7 +3,10 @@ package com.looker.droidify
 import android.app.Application
 import android.content.Intent
 import android.content.IntentFilter
+import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import coil3.ImageLoader
@@ -20,6 +23,7 @@ import coil3.request.SuccessResult
 import coil3.request.crossfade
 import com.looker.droidify.content.ProductPreferences
 import com.looker.droidify.database.Database
+import com.looker.droidify.database.deleteLegacyRoomData
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.get
 import com.looker.droidify.index.RepositoryUpdater
@@ -29,11 +33,13 @@ import com.looker.droidify.receivers.InstalledAppReceiver
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.utility.common.cache.Cache
 import com.looker.droidify.utility.common.extension.getDrawableCompat
+import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.extension.getInstalledPackagesCompat
 import com.looker.droidify.utility.extension.toInstalledItem
 import com.looker.droidify.work.CleanUpWorker
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -65,6 +71,9 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
+    @Inject
+    lateinit var preferences: DataStore<Preferences>
+
     override fun onCreate() {
         super.onCreate()
 
@@ -75,6 +84,14 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
         checkLanguage()
         updatePreference()
         appScope.launch { installer() }
+        appScope.launch {
+            try {
+                deleteLegacyRoomData(this@Droidify, preferences)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                log("Legacy Room cleanup failed: $e", "Droidify", Log.WARN)
+            }
+        }
         if (databaseUpdated) {
             appScope.launch {
                 SyncService.forceSyncAll(applicationContext)

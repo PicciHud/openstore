@@ -7,9 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.looker.droidify.database.Database
 import com.looker.droidify.model.Repository
 import com.looker.droidify.sync.FakeDownloader
-import com.looker.droidify.sync.common.Izzy
 import com.looker.droidify.sync.common.benchmark
-import com.looker.droidify.sync.common.downloadIndex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -52,7 +50,8 @@ class RepositoryUpdaterTest {
     fun processFile() = runTest {
         val output = benchmark(1) {
             val mergerFile = File.createTempFile("index", "merger")
-            val index = FakeDownloader.downloadIndex(context, Izzy, "index", "index-v1.jar")
+            val index = File.createTempFile("index", ".jar")
+            FakeDownloader.downloadToFile(url = "index-v1.jar", target = index)
             process(index, mergerFile)
         }
         println(output)

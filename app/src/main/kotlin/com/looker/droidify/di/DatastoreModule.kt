@@ -7,7 +7,6 @@ import androidx.datastore.dataStoreFile
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
-import com.looker.droidify.data.encryption.EncryptionStorage
 import com.looker.droidify.datastore.PreferenceSettingsRepository
 import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
@@ -71,13 +70,6 @@ object DatastoreModule {
             prettyPrint = true
         },
     )
-
-    @Singleton
-    @Provides
-    fun provideEncryptionStorage(
-        dataStore: DataStore<Preferences>,
-        @IoDispatcher dispatcher: CoroutineDispatcher,
-    ): EncryptionStorage = EncryptionStorage(dataStore, dispatcher)
 
     @Singleton
     @Provides
