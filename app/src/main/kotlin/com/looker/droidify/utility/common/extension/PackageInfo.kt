@@ -25,6 +25,26 @@ val PackageInfo.singleSignature: Signature?
 
 fun Signature.calculateHash() = sha256(toByteArray()).hex()
 
+/**
+ * SHA-256 hashes of the certificates that may sign this package: the current signer and, on
+ * Android 9 and later, the earlier signers in its key rotation lineage. Empty when the package
+ * has several signers, which the app does not support.
+ */
+val PackageInfo.signerHashes: List<String>
+    get() = if (SdkCheck.isPie) {
+        val signingInfo = signingInfo
+        if (signingInfo == null || signingInfo.hasMultipleSigners()) {
+            emptyList()
+        } else {
+            buildList<Signature> {
+                signingInfo.apkContentsSigners?.let { addAll(it) }
+                signingInfo.signingCertificateHistory?.let { addAll(it) }
+            }.map { it.calculateHash() }.distinct()
+        }
+    } else {
+        listOfNotNull(singleSignature?.calculateHash())
+    }
+
 @Suppress("DEPRECATION")
 val PackageInfo.versionCodeCompat: Long
     get() = if (SdkCheck.isPie) longVersionCode else versionCode.toLong()

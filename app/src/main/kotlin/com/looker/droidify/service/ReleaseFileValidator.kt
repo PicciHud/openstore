@@ -7,9 +7,8 @@ import com.looker.droidify.data.model.hex
 import com.looker.droidify.model.Release
 import com.looker.droidify.network.validation.FileValidator
 import com.looker.droidify.network.validation.ValidationResult
-import com.looker.droidify.utility.common.extension.calculateHash
 import com.looker.droidify.utility.common.extension.getPackageArchiveInfoCompat
-import com.looker.droidify.utility.common.extension.singleSignature
+import com.looker.droidify.utility.common.extension.signerHashes
 import com.looker.droidify.utility.common.extension.versionCodeCompat
 import java.io.File
 import com.looker.droidify.R.string as strings
@@ -33,10 +32,9 @@ class ReleaseFileValidator(
             return invalid(strings.invalid_metadata_error_DESC)
         }
 
-        packageInfo.singleSignature
-            ?.calculateHash()
-            ?.takeIf { it.isNotBlank() || it == release.signature }
-            ?: return invalid(strings.invalid_signature_error_DESC)
+        if (!isSignerAccepted(release.signature, packageInfo.signerHashes)) {
+            return invalid(strings.invalid_signature_error_DESC)
+        }
 
         val permissions = packageInfo.permissions
             ?.map { it.name }
@@ -50,4 +48,16 @@ class ReleaseFileValidator(
 
     private fun invalid(@StringRes id: Int): ValidationResult.Invalid =
         ValidationResult.Invalid(context.getString(id))
+}
+
+/**
+ * True when the APK has a usable signer and, if the index names the release signer, the APK is
+ * signed by it or by a later key in the same rotation lineage. An index without a signer only
+ * requires a usable signer, as before (R-02).
+ */
+internal fun isSignerAccepted(expectedSigner: String, apkSigners: Collection<String>): Boolean {
+    val signers = apkSigners.filter { it.isNotBlank() }
+    if (signers.isEmpty()) return false
+    if (expectedSigner.isBlank()) return true
+    return signers.any { it.equals(expectedSigner, ignoreCase = true) }
 }
