@@ -44,6 +44,7 @@ import com.looker.droidify.utility.notifications.createInstallNotification
 import com.looker.droidify.utility.notifications.installNotification
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
@@ -469,7 +470,16 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                         this@DownloadService,
                         task.release.cacheFileName,
                     )
-                    target.renameTo(releaseFile)
+                    if (!moveFile(target, releaseFile)) {
+                        target.delete()
+                        updateCurrentState(State.Error(task.packageName))
+                        showErrorNotification(
+                            task,
+                            could_not_download_FORMAT,
+                            getString(io_error_DESC),
+                        )
+                        return@launch
+                    }
                     publishSuccess(task)
                 }
 
@@ -515,5 +525,21 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         _downloadState.update { state ->
             state.copy(queue = state.queue.updateAsMutable(block))
         }
+    }
+}
+
+/**
+ * Moves [source] to [destination], replacing it. Falls back to copy and delete when a rename is
+ * not possible. Returns false if [destination] could not be written.
+ */
+internal fun moveFile(source: File, destination: File): Boolean {
+    if (source.renameTo(destination)) return true
+    return try {
+        source.copyTo(destination, overwrite = true)
+        source.delete()
+        true
+    } catch (e: IOException) {
+        destination.delete()
+        false
     }
 }

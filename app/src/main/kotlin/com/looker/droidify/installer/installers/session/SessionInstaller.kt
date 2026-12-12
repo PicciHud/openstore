@@ -57,22 +57,33 @@ class SessionInstaller(private val context: Context) : Installer {
 
         installer.registerSessionCallback(callback, Handler(Looper.getMainLooper()))
 
-        val session = installer.openSession(id)
+        try {
+            val session = installer.openSession(id)
 
-        session.use { activeSession ->
-            val sizeBytes = cacheFile.length()
-            cacheFile.inputStream().use { fileStream ->
-                activeSession.openWrite(cacheFile.name, 0, sizeBytes).use { outputStream ->
-                    if (cont.isActive) {
-                        fileStream.copyTo(outputStream)
-                        activeSession.fsync(outputStream)
+            session.use { activeSession ->
+                val sizeBytes = cacheFile.length()
+                cacheFile.inputStream().use { fileStream ->
+                    activeSession.openWrite(cacheFile.name, 0, sizeBytes).use { outputStream ->
+                        if (cont.isActive) {
+                            fileStream.copyTo(outputStream)
+                            activeSession.fsync(outputStream)
+                        }
                     }
                 }
+
+                val pendingIntent = PendingIntent.getBroadcast(context, id, intent, flags)
+
+                if (cont.isActive) activeSession.commit(pendingIntent.intentSender)
             }
-
-            val pendingIntent = PendingIntent.getBroadcast(context, id, intent, flags)
-
-            if (cont.isActive) activeSession.commit(pendingIntent.intentSender)
+        } catch (e: Exception) {
+            // Do not leave the session open: the caller reports the failure.
+            installer.unregisterSessionCallback(callback)
+            try {
+                installer.abandonSession(id)
+            } catch (abandonError: SecurityException) {
+                e.addSuppressed(abandonError)
+            }
+            throw e
         }
     }
 

@@ -83,53 +83,58 @@ class InstallManager(
                 }
             }
         }.consumeEach { item ->
-            if (state.value.containsKey(item.packageName)) {
-                updateState { put(item.packageName, InstallState.Installing) }
-                notificationManager?.installNotification(
-                    packageName = item.packageName.name,
-                    notification = context.createInstallNotification(
-                        appName = item.packageName.name,
-                        state = InstallState.Installing,
-                    ),
-                )
-                val settings = settingsRepository.getInitial()
-                val installer = currentInstaller(settings)
-
-                val result = try {
-                    withContext(Dispatchers.IO) { installer.install(item) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.e(
-                        "InstallManager",
-                        "Install failed for ${item.packageName.name}",
-                        e,
+            // Always release the package, also when its state was removed before it was
+            // processed, or later installs of the package would be ignored.
+            try {
+                if (state.value.containsKey(item.packageName)) {
+                    updateState { put(item.packageName, InstallState.Installing) }
+                    notificationManager?.installNotification(
+                        packageName = item.packageName.name,
+                        notification = context.createInstallNotification(
+                            appName = item.packageName.name,
+                            state = InstallState.Installing,
+                        ),
                     )
-                    InstallState.Failed
-                }
-                if (result == InstallState.Installed && installer !is LegacyInstaller) {
-                    if (settings.deleteApkOnInstall) {
-                        val apkFile = Cache.getReleaseFile(context, item.installFileName)
-                        apkFile.delete()
+                    val settings = settingsRepository.getInitial()
+                    val installer = currentInstaller(settings)
+
+                    val result = try {
+                        withContext(Dispatchers.IO) { installer.install(item) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.e(
+                            "InstallManager",
+                            "Install failed for ${item.packageName.name}",
+                            e,
+                        )
+                        InstallState.Failed
                     }
-                }
-                if (result == InstallState.Installed && SyncService.autoUpdating) {
-                    val updates = Database.ProductAdapter.getUpdates(settings.ignoreSignature)
-                    when {
-                        updates.isEmpty() -> {
-                            SyncService.autoUpdating = false
-                            notificationManager?.cancel(Constants.NOTIFICATION_ID_UPDATES)
-                        }
-                        updates.map { it.packageName } != SyncService.autoUpdateStartedFor -> {
-                            notificationManager?.notify(
-                                Constants.NOTIFICATION_ID_UPDATES,
-                                updatesAvailableNotification(context, updates),
-                            )
+                    if (result == InstallState.Installed && installer !is LegacyInstaller) {
+                        if (settings.deleteApkOnInstall) {
+                            val apkFile = Cache.getReleaseFile(context, item.installFileName)
+                            apkFile.delete()
                         }
                     }
+                    if (result == InstallState.Installed && SyncService.autoUpdating) {
+                        val updates = Database.ProductAdapter.getUpdates(settings.ignoreSignature)
+                        when {
+                            updates.isEmpty() -> {
+                                SyncService.autoUpdating = false
+                                notificationManager?.cancel(Constants.NOTIFICATION_ID_UPDATES)
+                            }
+                            updates.map { it.packageName } != SyncService.autoUpdateStartedFor -> {
+                                notificationManager?.notify(
+                                    Constants.NOTIFICATION_ID_UPDATES,
+                                    updatesAvailableNotification(context, updates),
+                                )
+                            }
+                        }
+                    }
+                    notificationManager?.removeInstallNotification(item.packageName.name)
+                    updateState { put(item.packageName, result) }
                 }
-                notificationManager?.removeInstallNotification(item.packageName.name)
-                updateState { put(item.packageName, result) }
+            } finally {
                 currentQueue.remove(item.packageName.name)
             }
         }
