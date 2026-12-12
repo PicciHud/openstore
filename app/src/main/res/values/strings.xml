@@ -178,6 +178,7 @@
     <string name="proxy_host">Proxy host</string>
     <string name="proxy_port">Proxy port</string>
     <string name="proxy_port_error_not_int">The proxy port can only be an integer</string>
+    <string name="proxy_port_error_range">The proxy port must be between 1 and 65535</string>
     <string name="proxy_type">Proxy type</string>
     <string name="recently_updated">Recently updated</string>
     <string name="repositories">Repositories</string>

@@ -1,5 +1,6 @@
 package com.looker.droidify.di
 
+import android.util.Log
 import com.looker.droidify.BuildConfig.BUILD_TYPE
 import com.looker.droidify.BuildConfig.VERSION_NAME
 import com.looker.droidify.datastore.SettingsRepository
@@ -15,6 +16,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
@@ -28,8 +30,17 @@ object NetworkModule {
     @Provides
     fun provideHttpClient(settingsRepository: SettingsRepository): OkHttpClient {
         val proxyPreference = runBlocking { settingsRepository.getInitial().proxy }
+        val proxy = proxyPreference.toProxy()
         return OkHttpClient.Builder()
-            .proxy(proxyPreference.toProxy())
+            .apply {
+                if (proxy != null) {
+                    proxy(proxy)
+                } else {
+                    // Fail closed: a broken proxy setting must never turn into a direct connection.
+                    log("Invalid proxy configuration, blocking all requests", "NetworkModule", Log.WARN)
+                    addInterceptor { throw IOException("Invalid proxy configuration") }
+                }
+            }
             .connectTimeout(30_000L, TimeUnit.MILLISECONDS)
             .readTimeout(15_000L, TimeUnit.MILLISECONDS)
             .writeTimeout(15_000L, TimeUnit.MILLISECONDS)
@@ -55,22 +66,18 @@ object NetworkModule {
     )
 }
 
-private fun ProxyPreference.toProxy(): Proxy {
-    val socketAddress = when (type) {
-        ProxyType.DIRECT -> null
-        ProxyType.HTTP, ProxyType.SOCKS -> {
-            try {
-                InetSocketAddress.createUnresolved(host, port)
-            } catch (e: IllegalArgumentException) {
-                log(e)
-                null
-            }
-        }
-    }
-    val androidProxyType = when (type) {
-        ProxyType.DIRECT -> Proxy.Type.DIRECT
+/**
+ * Returns the [Proxy] for this preference, [Proxy.NO_PROXY] for a direct connection, or null when
+ * an HTTP or SOCKS proxy is configured with an unusable host or port.
+ */
+internal fun ProxyPreference.toProxy(): Proxy? {
+    val proxyType = when (type) {
+        ProxyType.DIRECT -> return Proxy.NO_PROXY
         ProxyType.HTTP -> Proxy.Type.HTTP
         ProxyType.SOCKS -> Proxy.Type.SOCKS
     }
-    return socketAddress?.let { Proxy(androidProxyType, it) } ?: Proxy.NO_PROXY
+    if (host.isBlank() || !isValidProxyPort(port)) return null
+    return Proxy(proxyType, InetSocketAddress.createUnresolved(host.trim(), port))
 }
+
+internal fun isValidProxyPort(port: Int): Boolean = port in 1..65535

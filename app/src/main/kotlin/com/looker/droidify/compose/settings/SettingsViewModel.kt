@@ -23,6 +23,7 @@ import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
 import com.looker.droidify.datastore.model.Theme
+import com.looker.droidify.di.isValidProxyPort
 import com.looker.droidify.installer.installers.initSui
 import com.looker.droidify.installer.installers.isMagiskGranted
 import com.looker.droidify.installer.installers.isShizukuAlive
@@ -231,6 +232,8 @@ class SettingsViewModel @Inject constructor(
             val portInt = port.toIntOrNull()
             if (portInt == null) {
                 showSnackbar(R.string.proxy_port_error_not_int)
+            } else if (!isValidProxyPort(portInt)) {
+                showSnackbar(R.string.proxy_port_error_range)
             } else {
                 settingsRepository.setProxyPort(portInt)
                 showSnackbar(R.string.proxy_restart_required)
