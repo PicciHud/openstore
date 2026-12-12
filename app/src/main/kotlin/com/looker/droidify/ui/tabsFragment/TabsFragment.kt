@@ -135,7 +135,6 @@ class TabsFragment : ScreenFragment() {
         },
     )
 
-    private var navigationAnimator: ValueAnimator? = null
     private var navigationHidden = false
 
     private var sectionsAnimator: ValueAnimator? = null
@@ -424,11 +423,10 @@ class TabsFragment : ScreenFragment() {
 
         searchMenuItem = null
         sortOrderMenu = null
+        layout?.navigation?.animate()?.cancel()
         layout = null
         sectionsList = null
         sectionsAdapter = null
-        navigationAnimator?.cancel()
-        navigationAnimator = null
         navigationHidden = false
         viewPager?.unregisterOnPageChangeCallback(pageChangeCallback)
         viewPager = null
@@ -579,19 +577,27 @@ class TabsFragment : ScreenFragment() {
         navigationHidden = hidden
         productFragments.forEach { it.setSearchFabVisible(!hidden) }
 
-        // Release the bar's space as it slides, keeping the list above the system inset.
-        navigationAnimator?.cancel()
-        val margin = (bar.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
-        navigationAnimator = ValueAnimator.ofInt(margin, if (hidden) -bar.height else 0).apply {
-            duration = resources.getInteger(android.R.integer.config_shortAnimTime).toLong()
-            interpolator = DecelerateInterpolator()
-            addUpdateListener { animation ->
-                bar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                    bottomMargin = animation.animatedValue as Int
+        // Slide with translationY, which redraws without a layout pass per frame (R-43). The
+        // list gets the bar's space once the bar is out, and gives it back before it slides in.
+        val animator = bar.animate()
+        animator.cancel()
+        if (!hidden && (bar.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin != 0) {
+            bar.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = 0 }
+            bar.translationY = bar.height.toFloat()
+        }
+        animator
+            .translationY(if (hidden) bar.height.toFloat() else 0f)
+            .setDuration(resources.getInteger(android.R.integer.config_shortAnimTime).toLong())
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                if (navigationHidden) {
+                    bar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        bottomMargin = -bar.height
+                    }
+                    bar.translationY = 0f
                 }
             }
-            start()
-        }
+            .start()
     }
 
     internal fun openSearch() {
