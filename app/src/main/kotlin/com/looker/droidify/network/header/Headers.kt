@@ -13,8 +13,9 @@ inline fun Headers.Builder.addIfNotBlank(name: String, value: String?): Headers.
     return this
 }
 
-fun Headers.Builder.etag(etagString: String): Headers.Builder =
-    addIfNotBlank("ETag", etagString)
+/** Asks the server to answer 304 when the resource still has this ETag (R-07). */
+fun Headers.Builder.ifNoneMatch(etagString: String): Headers.Builder =
+    addIfNotBlank("If-None-Match", etagString)
 
 fun Headers.Builder.ifModifiedSince(date: Date): Headers.Builder =
     addIfNotBlank("If-Modified-Since", date.toFormattedString())

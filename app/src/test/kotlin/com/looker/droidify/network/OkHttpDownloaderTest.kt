@@ -2,6 +2,7 @@ package com.looker.droidify.network
 
 import com.looker.droidify.network.header.authentication
 import com.looker.droidify.network.header.ifModifiedSince
+import com.looker.droidify.network.header.ifNoneMatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
@@ -37,6 +38,11 @@ class OkHttpDownloaderTest {
                     "/notfound" -> MockResponse(code = 404)
                     "/notmodified" -> MockResponse(code = 304)
                     "/authenticate" -> MockResponse(code = 401)
+                    "/etag" -> if (request.headers["If-None-Match"] == CURRENT_ETAG) {
+                        MockResponse(code = 304)
+                    } else {
+                        MockResponse(code = 200, body = "fresh")
+                    }
                     else -> TODO("Not implemented for: ${request.url.encodedPath}")
                 }
         }
@@ -111,6 +117,30 @@ class OkHttpDownloaderTest {
     }
 
     @Test
+    fun `unchanged etag is not downloaded again`() = runTest {
+        val file = File.createTempFile("test", "etag")
+        val response = downloader.downloadToFile(
+            url("/etag"),
+            target = file,
+            headers = { ifNoneMatch(CURRENT_ETAG) },
+        )
+        assertIs<NetworkResponse.Success>(response)
+        assertEquals("", file.readText())
+    }
+
+    @Test
+    fun `changed etag is downloaded`() = runTest {
+        val file = File.createTempFile("test", "etag")
+        val response = downloader.downloadToFile(
+            url("/etag"),
+            target = file,
+            headers = { ifNoneMatch("\"old\"") },
+        )
+        assertIs<NetworkResponse.Success>(response)
+        assertEquals("fresh", file.readText())
+    }
+
+    @Test
     fun `save text to file with wrong authentication`() = runTest {
         val file = File.createTempFile("test", "success")
         val response = downloader.downloadToFile(
@@ -124,5 +154,9 @@ class OkHttpDownloaderTest {
             },
         )
         assertIs<NetworkResponse.Error.Http>(response)
+    }
+
+    private companion object {
+        const val CURRENT_ETAG = "\"73ff6c74615547729ecedd240ad9f01d\""
     }
 }
