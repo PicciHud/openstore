@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.looker.droidify.model.Product
 import com.looker.droidify.model.Release
+import com.looker.droidify.model.Repository
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Makes the legacy database available to a test.
@@ -17,6 +19,20 @@ internal fun initLegacyDatabase() {
         Database.init(ApplicationProvider.getApplicationContext<Context>())
     }
 }
+
+private val nextRepositoryId = AtomicLong(10_000)
+
+/**
+ * Stores a new enabled repository with an id that no other test in this JVM uses.
+ *
+ * Every test gets a fresh database, so auto-increment ids repeat, while the cleanup collectors
+ * started by earlier tests keep running. A late cleanup for a repository disabled in an earlier
+ * test would otherwise delete the products of the current test's repository.
+ */
+internal fun putTestRepository(address: String): Repository = Database.RepositoryAdapter.put(
+    Repository.newRepository(address = address, fingerprint = "", authentication = "")
+        .copy(id = nextRepositoryId.getAndIncrement()),
+)
 
 /** Minimal model objects for tests of the legacy database. */
 internal fun testRelease(versionCode: Long, signature: String) = Release(

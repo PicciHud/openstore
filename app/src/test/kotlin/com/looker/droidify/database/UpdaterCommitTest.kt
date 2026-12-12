@@ -24,13 +24,7 @@ class UpdaterCommitTest {
     @Before
     fun setUp() {
         initLegacyDatabase()
-        repository = Database.RepositoryAdapter.put(
-            Repository.newRepository(
-                address = "https://example.org/commit/repo",
-                fingerprint = "",
-                authentication = "",
-            ),
-        )
+        repository = putTestRepository("https://example.org/commit/repo")
     }
 
     /** Runs the updater's database steps; [meanwhile] runs between parsing and commit. */

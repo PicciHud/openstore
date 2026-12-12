@@ -1,6 +1,5 @@
 package com.looker.droidify.database
 
-import com.looker.droidify.model.Repository
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -19,9 +18,7 @@ class ReleaseFileLookupTest {
     @Before
     fun setUp() {
         initLegacyDatabase()
-        val repository = Database.RepositoryAdapter.put(
-            Repository.newRepository("https://example.org/lookup/repo", "", ""),
-        )
+        val repository = putTestRepository("https://example.org/lookup/repo")
         Database.UpdaterAdapter.createTemporaryTable()
         Database.UpdaterAdapter.putTemporary(
             listOf(testProduct(repository.id, "com.example.lookup", listOf(release))),

@@ -25,13 +25,7 @@ class ProductUpdatesQueryTest {
     @Before
     fun setUp() {
         initLegacyDatabase()
-        repository = Database.RepositoryAdapter.put(
-            Repository.newRepository(
-                address = "https://example.org/fdroid/repo",
-                fingerprint = "",
-                authentication = "",
-            ),
-        )
+        repository = putTestRepository("https://example.org/fdroid/repo")
     }
 
     private fun release(versionCode: Long, signature: String) = Release(
