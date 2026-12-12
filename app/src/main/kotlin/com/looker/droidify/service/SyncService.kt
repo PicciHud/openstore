@@ -52,7 +52,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -60,12 +61,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import android.R as AndroidR
 import com.looker.droidify.R.string as stringRes
@@ -139,6 +139,9 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
     private enum class Started { NO, AUTO, MANUAL }
 
+    // started, tasks and currentTask are confined to the main thread: the binder methods and the
+    // service callbacks run there, and the sync jobs switch to it before touching the queue.
+
     private var started = Started.NO
         set(value) {
             field = value
@@ -151,7 +154,6 @@ class SyncService : ConnectionService<SyncService.Binder>() {
     private var updateNotificationBlockerFragment: WeakReference<Fragment>? = null
 
     private val downloadConnection = Connection(DownloadService::class.java)
-    private val lock = Mutex()
 
     enum class SyncRequest { AUTO, MANUAL, FORCE }
 
@@ -594,13 +596,13 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                 is Result.Success -> response.data || isIndexModified
             }
         } finally {
-            withContext(NonCancellable) {
+            withContext(NonCancellable + Dispatchers.Main.immediate) {
                 // A cancelled job is no longer the current task: whoever cancelled it has
                 // already moved the queue on.
-                val isCurrent = lock.withLock {
-                    (currentTask?.job === thisJob).also { if (it) currentTask = null }
+                if (currentTask?.job === thisJob) {
+                    currentTask = null
+                    handleNextTask(isNewlyModified, settings)
                 }
-                if (isCurrent) handleNextTask(isNewlyModified, settings)
             }
         }
     }
@@ -630,9 +632,10 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
             syncState.emit(State.Finish)
         } finally {
-            withContext(NonCancellable) {
-                lock.withLock { currentTask = null }
-                handleNextTask(false, settings)
+            withContext(NonCancellable + Dispatchers.Main.immediate) {
+                // Never clear currentTask here: a sync requested while the updates were being
+                // handled may already be running. Only start tasks that nobody started yet.
+                if (currentTask == null && tasks.isNotEmpty()) handleNextTask(false, settings)
             }
         }
     }
@@ -662,27 +665,38 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
     @SuppressLint("SpecifyJobSchedulerIdRange")
     class Job : JobService() {
-        private val jobScope = CoroutineScope(Dispatchers.Default)
+        // Main thread: the binder must be called there, and the collector below starts at once.
+        private val jobScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private var syncParams: JobParameters? = null
+
+        private fun finishJob(connection: Connection<SyncService.Binder, SyncService>) {
+            val params = syncParams ?: return
+            syncParams = null
+            connection.unbind(this)
+            jobFinished(params, false)
+        }
+
         private val syncConnection =
             Connection(
                 SyncService::class.java,
                 onBind = { connection, binder ->
                     jobScope.launch {
-                        binder.state.filterIsInstance<State.Finish>().collect {
-                            val params = syncParams
-                            if (params != null) {
-                                syncParams = null
-                                connection.unbind(this@Job)
-                                jobFinished(params, false)
-                            }
-                        }
+                        // Start the sync only once the collector is subscribed, so that a fast
+                        // sync cannot emit Finish before anyone listens (R-31).
+                        binder.state.awaitFirstAfter(
+                            start = {
+                                binder.sync(SyncRequest.AUTO)
+                                // Nothing to sync (no enabled repository): no Finish will come.
+                                if (!isSyncing.value) finishJob(connection)
+                            },
+                            predicate = { it is State.Finish },
+                        )
+                        finishJob(connection)
                     }
-                    binder.sync(SyncRequest.AUTO)
                 },
                 onUnbind = { _, binder ->
                     binder.cancelAuto()
-                    jobScope.cancel()
+                    jobScope.coroutineContext.cancelChildren()
                     val params = syncParams
                     if (params != null) {
                         syncParams = null
@@ -699,7 +713,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
         override fun onStopJob(params: JobParameters): Boolean {
             syncParams = null
-            jobScope.cancel()
+            jobScope.coroutineContext.cancelChildren()
             val reschedule = syncConnection.binder?.cancelAuto() == true
             syncConnection.unbind(this)
             return reschedule
@@ -762,3 +776,12 @@ internal fun <T> takeNextRunnableTask(
     }
     return null
 }
+
+/**
+ * Subscribes to this flow, then calls [start], and returns the first value matching [predicate].
+ * Values emitted by [start] itself are not lost, unlike subscribing after calling it.
+ */
+internal suspend fun <T> SharedFlow<T>.awaitFirstAfter(
+    start: () -> Unit,
+    predicate: (T) -> Boolean,
+): T = onSubscription { start() }.first(predicate)
