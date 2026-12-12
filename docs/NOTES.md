@@ -50,6 +50,8 @@ Wait for dado's result of the final build with S2 and L9, then start S4 after "a
 
 ## Commands
 
+Rule: every step that dado runs comes with its complete commands, ready to paste, and the expected output after each block (see AGENTS.md).
+
 Align a local clone with a review bundle (dado runs these; the bundle is delivered next to the project):
 
 ```sh

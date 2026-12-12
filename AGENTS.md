@@ -11,7 +11,8 @@ OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositor
 - Explain each step briefly in Italian (dado is a first-time Android developer). Repository code, comments, docs and commit messages are in English.
 - Work in small, independently testable steps. After each step report: files changed, verification result, next step. Wait for "avanti" before the next one.
 - If a material requirement is ambiguous, ask ONE focused question.
-- Do not run local builds or delete files yourself: give dado the exact command and wait for the result. Distinguish device tests reported by dado from checks you performed.
+- Do not run local builds or delete files yourself: give dado the exact command and wait for the result.
+- Every step that needs dado's action must include the complete commands, ready to paste, one block at a time from `cd ~/git/openstore` onward, each followed by its expected output. Never reference commands from an earlier message or leave out a step. Distinguish device tests reported by dado from checks you performed.
 - One focused Conventional Commit per working step. For functional changes, wait for a successful debug build before committing.
 - Ask for explicit confirmation before file deletions and destructive Git operations (hard reset, force push). Push only on explicit instruction.
 - Preserve unrelated work. No incidental refactors, dependency upgrades or package renames.
