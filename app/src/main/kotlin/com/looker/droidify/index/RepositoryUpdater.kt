@@ -263,11 +263,12 @@ object RepositoryUpdater {
         job: Job? = null,
     ): Boolean {
         var rollback = true
+        var openedJar: JarFile? = null
         val lockWaitStart = SystemClock.elapsedRealtimeNanos()
         return synchronized(updaterLock) {
             metrics?.add("lockWait", SystemClock.elapsedRealtimeNanos() - lockWaitStart)
             try {
-                val jarFile = JarFile(file, true)
+                val jarFile = JarFile(file, true).also { openedJar = it }
                 val indexEntry = jarFile.getEntry(indexType.contentName) as JarEntry
                 val total = indexEntry.size
                 Database.UpdaterAdapter.createTemporaryTable()
@@ -409,6 +410,8 @@ object RepositoryUpdater {
                     else -> UpdateException(ErrorType.PARSING, "Error parsing index", e)
                 }
             } finally {
+                // Close the index jar now instead of leaving its file descriptor to the GC (R-08).
+                openedJar?.let { runCatching { it.close() } }
                 file.delete()
                 if (rollback) {
                     Database.UpdaterAdapter.finishTemporary(repository, false)

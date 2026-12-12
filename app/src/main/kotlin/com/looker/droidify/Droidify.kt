@@ -102,7 +102,8 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
     fun forceRepositorySync() {
         appScope.launch {
             settingsRepository.clearRbLogLastModified()
-            settingsRepository.clearDownloadStatsLastModified()
+            // Download stats are kept: the next run already fetches the months since the last
+            // download, and clearing them would fetch every month since December 2024 (R-33).
             SyncService.forceSyncAll(applicationContext)
         }
     }

@@ -8,6 +8,8 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
+import android.util.Log
 import android.view.ContextThemeWrapper
 import androidx.core.app.NotificationCompat
 import androidx.fragment.app.Fragment
@@ -35,6 +37,7 @@ import com.looker.droidify.utility.common.extension.notificationManager
 import com.looker.droidify.utility.common.extension.startForegroundSafe
 import com.looker.droidify.utility.common.extension.startServiceCompat
 import com.looker.droidify.utility.common.extension.stopForegroundCompat
+import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.result.Result
 import com.looker.droidify.utility.extension.startUpdate
 import com.looker.droidify.utility.notifications.updatesAvailableNotification
@@ -77,6 +80,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         private const val MAX_PROGRESS = 100
 
         private const val NOTIFICATION_UPDATE_SAMPLING = 400L
+        private const val PROGRESS_INTERVAL = 100L
 
         private const val ACTION_CANCEL = "${BuildConfig.APPLICATION_ID}.intent.action.CANCEL"
 
@@ -95,7 +99,13 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                     binder.sync(SyncRequest.FORCE)
                     connection.unbind(context)
                 },
-            ).bind(context)
+            ).let { connection ->
+                // A failed bind still holds the connection, and nothing syncs (R-34).
+                if (!connection.bind(context)) {
+                    runCatching { connection.unbind(context) }
+                    log("Force sync: cannot bind SyncService", "SyncService", Log.WARN)
+                }
+            }
         }
     }
 
@@ -566,11 +576,13 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         try {
             // Read here, off the main thread, so the binder never blocks on DataStore (R-30).
             val settings = settingsRepository.getInitial()
+            val throttle = ProgressThrottle<RepositoryUpdater.Stage>(PROGRESS_INTERVAL)
             val response = RepositoryUpdater.update(
                 this@SyncService,
                 repository,
                 settings.unstableUpdate,
             ) { stage, progress, total ->
+                if (!throttle.shouldEmit(stage, SystemClock.elapsedRealtime())) return@update
                 launch {
                     syncState.emit(
                         State.Syncing(

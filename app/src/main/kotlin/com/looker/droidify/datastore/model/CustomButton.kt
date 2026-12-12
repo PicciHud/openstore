@@ -16,13 +16,15 @@ data class CustomButton(
         authorName: String,
         sourceCode: String,
     ): String {
+        // Package names come from repository indexes: encode them like the other fields (R-27).
+        val encodedPackageName = Uri.encode(packageName)
         val encodedAppName = Uri.encode(appName)
         val encodedAuthorName = Uri.encode(authorName)
         val encodedSourceCode = Uri.encode(sourceCode)
 
         return urlTemplate
-            .replace("{{package_name}}", packageName)
-            .replace("{{ package_name }}", packageName)
+            .replace("{{package_name}}", encodedPackageName)
+            .replace("{{ package_name }}", encodedPackageName)
             .replace("{{app_name}}", encodedAppName)
             .replace("{{ app_name }}", encodedAppName)
             .replace("{{author_name}}", encodedAuthorName)
