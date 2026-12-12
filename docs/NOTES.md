@@ -36,7 +36,7 @@ In the agreed order. Each item follows the same cycle: characterization tests, c
 
 1. L4, L6, L7, L8, L5: small correctness fixes. L4 changes the stored signer format, needs a one-time index revalidation and must flip the test `multi signer product misses the first signer today` in `ProductUpdatesQueryTest`. L6 also covers recovering an install that never gets a result and offering the install when an already downloaded app's page is opened.
 2. X1: rest of the sync service rework (R-29, R-05, R-04, R-30, R-31).
-3. L11 and X3: search performance.
+3. L11 and X3: faster search with fuzzy matching.
 4. X4 (dead code removal, with L12) and X8 (build hygiene and deprecation warnings).
 5. X5, X7, L10.
 6. Final docs update (AGENTS.md, docs/CHANGES.md, README).
@@ -45,10 +45,15 @@ Not tested: device-to-device transfer of S3, because the phone has no device-to-
 
 Not planned: X2 (parallel downloads), because downloads are only about 17% of a cold sync. R-56 (one large third-party repository fails to sync), by dado's decision.
 
+## Decisions
+
+- Security fixes are not reported to Droid-ify (dado, 2026-12-12).
+- After all review patches: merge `chore/review-and-cleanup` into `custom`, then publish a release (dado, 2026-12-12). Push, merge and tag stay dado's actions.
+- L11 and X3 must add fuzzy search, not only a faster search (dado, 2026-12-12). Android's bundled SQLite has FTS but no fuzzy matching, so the design will be proposed before that step. [DA CONFERMARE]
+
 ## Open decisions
 
-- Whether to report the security findings fixed here to Droid-ify before pushing this branch, since the commits describe them. [DA CONFERMARE]
-- When and how to merge `chore/review-and-cleanup` into `custom` and publish a release. [DA CONFERMARE]
+- L4: rewrite stored signer lists at each repository's next index change, or force a one-time full sync with a database version bump.
 - Memory and network measurements for M-0 (optional).
 
 ## Next step
