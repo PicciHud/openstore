@@ -413,21 +413,27 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                     MessageDialog(Message.InsufficientStorage).show(childFragmentManager)
                     return
                 }
-                val shizukuState = viewModel.shizukuState(requireContext())
-                if (shizukuState != null && shizukuState.check) {
-                    shizukuDialog(
-                        context = requireContext(),
-                        shizukuState = shizukuState,
-                        openShizuku = { launchShizuku(requireContext()) },
-                        switchInstaller = { viewModel.setDefaultInstaller() },
-                    ).show()
-                    return
+                val context = requireContext()
+                val installedItem = installed?.installedItem
+                val currentProducts = products
+                // The Shizuku permission request waits for the user: never block the main thread.
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val shizukuState = viewModel.shizukuState(context)
+                    if (shizukuState != null && shizukuState.check) {
+                        shizukuDialog(
+                            context = context,
+                            shizukuState = shizukuState,
+                            openShizuku = { launchShizuku(context) },
+                            switchInstaller = { viewModel.setDefaultInstaller() },
+                        ).show()
+                        return@launch
+                    }
+                    downloadConnection.startUpdate(
+                        packageName = viewModel.packageName,
+                        installedItem = installedItem,
+                        products = currentProducts,
+                    )
                 }
-                downloadConnection.startUpdate(
-                    packageName = viewModel.packageName,
-                    installedItem = installed?.installedItem,
-                    products = products,
-                )
             }
 
             AppDetailAdapter.Action.LAUNCH -> {

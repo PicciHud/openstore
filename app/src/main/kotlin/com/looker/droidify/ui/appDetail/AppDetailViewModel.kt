@@ -31,7 +31,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 @HiltViewModel
 class AppDetailViewModel @Inject constructor(
@@ -82,9 +81,8 @@ class AppDetailViewModel @Inject constructor(
             )
         }.asStateFlow(AppDetailUiState())
 
-    fun shizukuState(context: Context): ShizukuState? {
-        val isSelected =
-            runBlocking { settingsRepository.getInitial().installerType == InstallerType.SHIZUKU }
+    suspend fun shizukuState(context: Context): ShizukuState? {
+        val isSelected = settingsRepository.getInitial().installerType == InstallerType.SHIZUKU
         if (!isSelected) return null
         val isAlive = isShizukuAlive()
         val isSuiAvailable = isSuiAvailable()
@@ -94,7 +92,7 @@ class AppDetailViewModel @Inject constructor(
             if (isShizukuGranted()) {
                 true
             } else {
-                runBlocking { requestPermissionListener() }
+                requestPermissionListener()
             }
         } else {
             false
