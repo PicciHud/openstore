@@ -44,6 +44,7 @@ object Database {
     fun init(context: Context): Boolean {
         val helper = DatabaseHelper(context)
         db = helper.writableDatabase
+        SearchIndex.invalidate()
         RepositoryAdapter.removeDuplicates()
         return helper.created || helper.updated
     }
@@ -236,6 +237,7 @@ object Database {
     }.flowOn(Dispatchers.IO)
 
     private fun notifyChanged(vararg subjects: Subject) {
+        if (Subject.Products in subjects) SearchIndex.invalidate()
         synchronized(observers) {
             subjects.asSequence().mapNotNull { observers[it] }.flatten().forEach { it() }
         }
@@ -607,16 +609,36 @@ object Database {
         AS ${Schema.Synthetic.ROW_CAN_UPDATE}, product.${Schema.Product.ROW_COMPATIBLE},
         product.${Schema.Product.ROW_DATA_ITEM},"""
 
-            if (searchQuery.isNotEmpty()) {
-                builder += """(((product.${Schema.Product.ROW_NAME} LIKE ? ESCAPE '\' OR
-          product.${Schema.Product.ROW_SUMMARY} LIKE ? ESCAPE '\') * 7) |
-          ((product.${Schema.Product.ROW_PACKAGE_NAME} LIKE ? ESCAPE '\') * 3) |
-          (product.${Schema.Product.ROW_DESCRIPTION} LIKE ? ESCAPE '\')) AS ${Schema.Synthetic.ROW_MATCH_RANK},"""
-                // Typed % and _ are plain characters, not wildcards (R-36).
-                val pattern = "%${escapeLike(searchQuery)}%"
-                builder %= List(4) { pattern }
+            // Typed % and _ are plain characters, not wildcards (R-36).
+            val pattern = "%${escapeLike(searchQuery)}%"
+            // From 3 characters: fuzzy ranking in memory, plus an exact match in the description.
+            val fuzzyMatches = if (searchQuery.length >= MIN_FUZZY_QUERY_LENGTH) {
+                SearchIndex.rank(searchQuery) { searchEntries() }
+                    .filter { (packageName, _) -> packageName.matches(packageNameRegex) }
             } else {
-                builder += "0 AS ${Schema.Synthetic.ROW_MATCH_RANK},"
+                null
+            }
+            when {
+                searchQuery.isEmpty() -> builder += "0 AS ${Schema.Synthetic.ROW_MATCH_RANK},"
+                fuzzyMatches != null -> {
+                    val cases = fuzzyMatches.joinToString(separator = " ") { (packageName, rank) ->
+                        "WHEN '$packageName' THEN $rank"
+                    }
+                    val fuzzyRank = if (cases.isEmpty()) {
+                        "0"
+                    } else {
+                        "CASE product.${Schema.Product.ROW_PACKAGE_NAME} $cases ELSE 0 END"
+                    }
+                    builder += """MAX($fuzzyRank,
+          product.${Schema.Product.ROW_DESCRIPTION} LIKE ? ESCAPE '\') AS ${Schema.Synthetic.ROW_MATCH_RANK},"""
+                    builder %= pattern
+                }
+                else -> {
+                    builder += """(((product.${Schema.Product.ROW_NAME} LIKE ? ESCAPE '\' OR
+          product.${Schema.Product.ROW_SUMMARY} LIKE ? ESCAPE '\') * 7) |
+          ((product.${Schema.Product.ROW_PACKAGE_NAME} LIKE ? ESCAPE '\') * 3)) AS ${Schema.Synthetic.ROW_MATCH_RANK},"""
+                    builder %= List(3) { pattern }
+                }
             }
 
             builder += """MAX((product.${Schema.Product.ROW_COMPATIBLE} AND
@@ -649,7 +671,13 @@ object Database {
                 builder %= section.id.toString()
             }
 
-            if (searchQuery.isNotEmpty()) {
+            if (fuzzyMatches != null) {
+                // Filter with the IN list first, so the ranking CASE runs only on matching rows.
+                val packages = fuzzyMatches.joinToString(separator = ",") { "'${it.first}'" }
+                builder += """AND (product.${Schema.Product.ROW_PACKAGE_NAME} IN ($packages) OR
+          product.${Schema.Product.ROW_DESCRIPTION} LIKE ? ESCAPE '\')"""
+                builder %= pattern
+            } else if (searchQuery.isNotEmpty()) {
                 builder += """AND ${Schema.Synthetic.ROW_MATCH_RANK} > 0"""
             }
 
@@ -672,6 +700,23 @@ object Database {
             builder += "product.${Schema.Product.ROW_NAME} COLLATE LOCALIZED ASC"
 
             return builder.query(db, signal).observable(Subject.Products)
+        }
+
+        /** Name, summary and package of every app in an enabled repository, for the search index. */
+        private fun searchEntries(): List<SearchEntry> = db.rawQuery(
+            """SELECT product.${Schema.Product.ROW_PACKAGE_NAME}, product.${Schema.Product.ROW_NAME},
+        product.${Schema.Product.ROW_SUMMARY} FROM ${Schema.Product.name} AS product
+        JOIN ${Schema.Repository.name} AS repository
+        ON product.${Schema.Product.ROW_REPOSITORY_ID} = repository.${Schema.Repository.ROW_ID}
+        WHERE repository.${Schema.Repository.ROW_ENABLED} != 0 AND
+        repository.${Schema.Repository.ROW_DELETED} == 0""",
+            null,
+        ).use { cursor ->
+            buildList(cursor.count) {
+                while (cursor.moveToNext()) {
+                    add(SearchEntry(cursor.getString(0), cursor.getString(1), cursor.getString(2)))
+                }
+            }
         }
 
         private fun transform(cursor: Cursor): Product {

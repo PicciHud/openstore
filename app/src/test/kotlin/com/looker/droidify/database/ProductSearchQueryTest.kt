@@ -10,8 +10,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Characterization tests for the app list search (Database.ProductAdapter.query). They record
- * today's results and ranking before the search changes.
+ * App list search (Database.ProductAdapter.query). The ranking tests were written before fuzzy
+ * search and still pass unchanged; the typo and punctuation tests are the fuzzy search (X3).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
@@ -35,6 +35,8 @@ class ProductSearchQueryTest {
                 product("com.example.free", "100% Free"),
                 product("com.example.top", "Top 100 apps"),
                 product("com.example.snake_case", "Snake"),
+                product("org.fdroid.fdroid", "F-Droid", summary = "App store"),
+                product("org.thoughtcrime.securesms", "Signal", summary = "Private chats"),
             ),
         )
         Database.UpdaterAdapter.finishTemporary(repository, true)
@@ -77,15 +79,35 @@ class ProductSearchQueryTest {
         assertEquals(emptyList<String>(), search("zzz"))
     }
 
-    // Today a typo finds nothing; fuzzy search will change this.
+    // Before fuzzy search a typo found nothing.
     @Test
-    fun `a typo finds nothing`() {
-        assertEquals(emptyList<String>(), search("mesenger"))
+    fun `a typo still finds the apps`() {
+        assertEquals(
+            listOf("com.example.lite", "com.example.pro", "com.example.notes", "org.messenger.app"),
+            search("mesenger"),
+        )
     }
 
     @Test
-    fun `percent sign is a plain character`() {
-        assertEquals(listOf("com.example.free"), search("100%"))
+    fun `fdroid finds F-Droid`() {
+        assertEquals(listOf("org.fdroid.fdroid"), search("fdroid"))
+    }
+
+    @Test
+    fun `signak finds Signal`() {
+        assertEquals(listOf("org.thoughtcrime.securesms"), search("signak"))
+    }
+
+    @Test
+    fun `description matches only from three characters`() {
+        assertEquals(listOf("com.example.alpha"), search("best"))
+        assertEquals(emptyList<String>(), search("be"))
+    }
+
+    // Punctuation is ignored from three characters, and % is never a wildcard.
+    @Test
+    fun `percent sign is not a wildcard`() {
+        assertEquals(listOf("com.example.free", "com.example.top"), search("100%"))
     }
 
     @Test
@@ -95,7 +117,7 @@ class ProductSearchQueryTest {
 
     @Test
     fun `empty search lists every app by name`() {
-        assertEquals(8, search("").size)
+        assertEquals(10, search("").size)
         assertEquals("com.example.free", search("").first())
     }
 }
