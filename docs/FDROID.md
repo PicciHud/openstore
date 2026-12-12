@@ -1,8 +1,8 @@
 # F-Droid submission
 
-**Status: suspended.** The [New app MR](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091) stays closed. It was closed until OpenStore meets [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control), and OpenStore has since become a hard fork of Droid-ify with its own release flow. Dado will decide whether to resubmit once the hard fork has a public development history. The record below documents the submission as it was.
+**Status: suspended.** The [New app MR](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091) stays closed. It was closed until OpenStore meets [Inclusion Policy, Quality Control §6](https://f-droid.org/docs/Inclusion_Policy/#quality-control), and OpenStore has since become a hard fork of Droid-ify with its own release flow. The maintainer will decide whether to resubmit once the hard fork has a public development history. The record below documents the submission as it was.
 
-Dado submitted [New app: OpenStore (!61091)](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091) from `dado94/fdroiddata:com.dado.openstore` to `fdroid/fdroiddata:master`. The [recipe](https://gitlab.com/dado94/fdroiddata/-/blob/com.dado.openstore/metadata/com.dado.openstore.yml) lives in the separate fdroiddata checkout. Dado confirmed that the fork is public, the source branch is unprotected and all pipelines passed, including the metadata formatting and lint checks. He checked both the fdroiddata and RFP issue trackers and found no related issues. The MR was closed. The [reviewer requested reopening it when ready](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091#note_4416103062).
+The maintainer submitted [New app: OpenStore (!61091)](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091) from the `com.dado.openstore` branch of the maintainer's fdroiddata fork to `fdroid/fdroiddata:master`. The recipe, `metadata/com.dado.openstore.yml`, lives in that fork. The maintainer confirmed that the fork is public, the source branch is unprotected and all pipelines passed, including the metadata formatting and lint checks. The maintainer checked both the fdroiddata and RFP issue trackers and found no related issues. The MR was closed. The [reviewer requested reopening it when ready](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61091#note_4416103062).
 
 The catalog icon in `metadata/en-US/images/icon.png` uses the OpenStore launcher artwork.
 
@@ -14,7 +14,7 @@ The catalog icon in `metadata/en-US/images/icon.png` uses the OpenStore launcher
 
 ## Before resubmitting
 
-- Get dado's approval to resume the submission.
+- Get the maintainer's approval to resume the submission.
 - Show active public development of the hard fork, or evidence for an applicable exception, such as public feedback from people using it.
 - Check that the recipe still detects tags `v<versionName>-openstore.N` and reproduces the latest published release. Run `fdroid checkupdates --auto com.dado.openstore` in fdroiddata.
 - Reopen !61091, answer reviewer feedback there and review outstanding checklist items and CI reports.

@@ -2,7 +2,7 @@
 
 # OpenStore
 
-OpenStore is an Android client for F-Droid repositories. It is an independent hard fork of **[Droid-ify](https://github.com/Droid-ify/client)**, started from Droid-ify **0.7.8** plus the Droid-ify development commits up to [`1e1550ba`](https://github.com/Droid-ify/client/commit/1e1550ba5b88a6be3025c732aada6434c5aff227) (2026-10-23), and is maintained by dado. It does not track Droid-ify releases.
+OpenStore is an Android client for F-Droid repositories. It is an independent hard fork of **[Droid-ify](https://github.com/Droid-ify/client)**, started from Droid-ify **0.7.8** plus the Droid-ify development commits up to [`1e1550ba`](https://github.com/Droid-ify/client/commit/1e1550ba5b88a6be3025c732aada6434c5aff227) (2026-10-23), and is maintained independently. It does not track Droid-ify releases.
 
 OpenStore uses the application ID `com.dado.openstore`, so it installs alongside Droid-ify. Its settings and repository backup format is the one inherited from Droid-ify: backups exported there can be imported from **Settings → Backup and restore**.
 
@@ -32,6 +32,8 @@ The full list, with the affected files, is in [Changes from Droid-ify](docs/CHAN
 
 - **GitHub Releases:** download `OpenStore-<version>.apk` from the [latest release](https://github.com/PicciHud/openstore/releases/latest) and install it.
 - **Obtainium:** tap the Obtainium badge on your Android device, or paste `https://github.com/PicciHud/openstore` into Obtainium's **Add App** screen. Tern works the same way with its badge.
+
+**Requirements:** Android 7.0 (API 24) or later. This applies from the first release after the 2026 code review. Earlier releases also run on Android 6.0, but receive no further updates there.
 
 Releases are named `<version>-openstore.<N>`. Each release's notes list the changes since the previous release. OpenStore is not available on F-Droid.
 

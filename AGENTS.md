@@ -1,18 +1,19 @@
 # OpenStore maintenance guide
 
-OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositories), started from Droid-ify 0.7.8 plus development commits up to `1e1550ba` (2026-10-23). It no longer syncs with upstream. Goal: keep settings compatibility with Droid-ify, with bottom navigation for one-handed use.
+OpenStore is the maintainer's hard fork of Droid-ify (Android client for F-Droid repositories), started from Droid-ify 0.7.8 plus development commits up to `1e1550ba` (2026-10-23). It no longer syncs with upstream. Goal: keep settings compatibility with Droid-ify, with bottom navigation for one-handed use.
 
 - [Changes from Droid-ify](docs/CHANGES.md) records the functional changes, expected behavior and affected files.
 - [Release signing](docs/SIGNING.md) documents the maintainer’s key setup.
 - [Work notes](docs/NOTES.md) record the state of the ongoing review and the next step.
 
-## Working with dado
+## Working with the maintainer
 
-- Explain each step briefly in Italian (dado is a first-time Android developer). Repository code, comments, docs and commit messages are in English.
+- Explain each step briefly in Italian (the maintainer is a first-time Android developer). Repository code, comments, docs and commit messages are in English.
 - Work in small, independently testable steps. After each step report: files changed, verification result, next step. Wait for "avanti" before the next one.
 - If a material requirement is ambiguous, ask ONE focused question.
-- Do not run local builds or delete files yourself: give dado the exact command and wait for the result.
-- Every step that needs dado's action must include the complete commands, ready to paste, one block at a time from `cd ~/git/openstore` onward, each followed by its expected output. Never reference commands from an earlier message or leave out a step. Distinguish device tests reported by dado from checks you performed.
+- Do not run local builds or delete files yourself: give the maintainer the exact command and wait for the result.
+- Every step that needs the maintainer's action must include the complete commands, ready to paste, one block at a time from `cd ~/git/openstore` onward, each followed by its expected output. Never reference commands from an earlier message or leave out a step. Distinguish device tests reported by the maintainer from checks you performed.
+- Keep personal data out of tracked files: refer to "the maintainer", and never write names, e-mail addresses, home paths, device models or host names in docs, tests, fixtures or logs. The application ID `com.dado.openstore` and the repository URL are identity and stay as they are.
 - One focused Conventional Commit per working step. For functional changes, wait for a successful debug build before committing.
 - Ask for explicit confirmation before file deletions and destructive Git operations (hard reset, force push). Push only on explicit instruction.
 - Preserve unrelated work. No incidental refactors, dependency upgrades or package renames.
@@ -24,15 +25,15 @@ OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositor
 
 - The project is free software under the GPL v3 license inherited from upstream (GPL-3.0-or-later). Never change or weaken it. Keep LICENSE, copyright notices and the original credits in the README and app settings.
 - Use only free/open-source code and libraries with licenses compatible with GPL v3 (e.g. Apache-2.0, MIT, BSD, LGPL, GPL). Do NOT add proprietary or closed-source components: no Google Play Services or Firebase, no proprietary SDKs, analytics, ads or crash reporters, no new proprietary binaries.
-- Before adding or upgrading any dependency, state its license and ask dado. Prefer no new dependency.
-- JitPack is limited to the groups listed in `settings.gradle.kts` (`exclusiveContent`). A new JitPack dependency needs its group added there, with dado's approval.
-- Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Gradle and GitHub Actions on `custom`. Dado reviews and merges them. Updated actions keep the full commit SHA pin and its tag comment.
+- Before adding or upgrading any dependency, state its license and ask the maintainer. Prefer no new dependency.
+- JitPack is limited to the groups listed in `settings.gradle.kts` (`exclusiveContent`). A new JitPack dependency needs its group added there, with the maintainer's approval.
+- Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Gradle and GitHub Actions on `custom`. The maintainer reviews and merges them. Updated actions keep the full commit SHA pin and its tag comment.
 - Do not copy code from sources with an incompatible or unknown license.
 - Everything must build from source with free tools.
 
 ## Build
 
-Run from the project root (dado runs them):
+Run from the project root (the maintainer runs them):
 
 ```sh
 ./gradlew assembleDebug
@@ -59,7 +60,7 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 - Keep the Android TV banner in `app/src/main/res/drawable/tv_banner.xml` aligned with the OpenStore launcher artwork.
 - Kotlin namespace, class names and imports stay under `com.looker.droidify`. Never rename the package.
 - App-specific provider authorities and the private copy-error intent action derive from the applicationId. Preserve Droid-ify deep links, OEM repo directories, database formats and backup import.
-- Credits identify dado and acknowledge Droid-ify and FoxyDroid.
+- Credits name the maintainer and acknowledge Droid-ify and FoxyDroid.
 - README badge: keep the percent-encoding of the nested `r` URL (decoded: `obtainium://add/https://github.com/PicciHud/openstore`).
 - For any identity change, list every file touched.
 
@@ -107,4 +108,4 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 
 ## F-Droid
 
-Submission is suspended. See the [submission record](docs/FDROID.md). Do not reopen the MR or change the fdroiddata recipe without dado's approval.
+Submission is suspended. See the [submission record](docs/FDROID.md). Do not reopen the MR or change the fdroiddata recipe without the maintainer's approval.

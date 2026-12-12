@@ -4,11 +4,11 @@ State of the 2026 code review on branch `chore/review-and-cleanup` (created from
 
 ## Done
 
-Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first. "Device" means dado checked the change on a phone with a debug build.
+Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first. "Device" means the maintainer checked the change on a phone with a debug build.
 
 | Commit | Item | Verification |
 | --- | --- | --- |
-| `7d6278e7` | README (phase 1) | Read by dado |
+| `7d6278e7` | README (phase 1) | Read by the maintainer |
 | `ab7a5504` | L1: record the real Droid-ify base commit `1e1550ba` in the release workflow and docs | actionlint |
 | `0acee8be` | L2: suppress a lint false positive in `tabs_toolbar.xml` | lint, tests, build |
 | `8cdaf1a3` | M-0: debug-only sync timing metrics (`SyncMetrics`) | Tests, device baseline measurement |
@@ -21,18 +21,18 @@ Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first.
 | `cc86c4fb`, `09565cc5` | Docs: review fixes, work notes, rule on complete commands | Read |
 | `2ce45232` | Unit tests run with a plain Application (fixes random failures caused by app background work) | Tests 3 times in a row |
 | `f1c31347` | Docs: test setup notes | Read |
-| `aa818420` | S4: JitPack serves only PhotoView, StfalconImageViewer, QuickieExtended and libsu. No dependency verification metadata, by dado's decision (Dependabot would need a manual update for every PR) | `--refresh-dependencies`, tests, lint, debug and release builds, device (screenshot viewer, QR scanner) |
+| `aa818420` | S4: JitPack serves only PhotoView, StfalconImageViewer, QuickieExtended and libsu. No dependency verification metadata, by the maintainer's decision (Dependabot would need a manual update for every PR) | `--refresh-dependencies`, tests, lint, debug and release builds, device (screenshot viewer, QR scanner) |
 | `2e7aa449` | S3: the repository database is excluded from cloud backup and kept for device-to-device transfer | Tests, lint, build, device backup and restore with the local transport (settings restored, database not) |
 | `7ca36420` | Docs: S3, S4 and safer bundle alignment | Read |
 | `aed2b866` | L3: a queued repository deleted or disabled during a sync is skipped instead of crashing the service or being synced anyway | Tests, device (force sync with a repository disabled mid-sync) |
 
-Final check with S2 and L9 together (dado, 2026-12-12): 101 unit tests green three times in a row, lint green, debug build installed on the phone.
+Final check with S2 and L9 together (maintainer, 2026-12-12): 101 unit tests green three times in a row, lint green, debug build installed on the phone.
 
 Baseline M-0 (debug build, median of 3 runs, 2 repositories): cold sync 21.3 s, of which downloads are about 17%. Parsing, merging and committing dominate. Warm sync (HTTP 304) takes 0.2-0.5 s. Memory and network use are not measured yet.
 
 ## Still to do
 
-In the agreed order. Each item follows the same cycle: characterization tests, change, debug build and device check by dado, commit, then wait for "avanti".
+In the agreed order. Each item follows the same cycle: characterization tests, change, debug build and device check by the maintainer, commit, then wait for "avanti".
 
 1. L4, L6, L7, L8, L5: small correctness fixes. L4 changes the stored signer format, needs a one-time index revalidation and must flip the test `multi signer product misses the first signer today` in `ProductUpdatesQueryTest`. L6 also covers recovering an install that never gets a result and offering the install when an already downloaded app's page is opened.
 2. X1: rest of the sync service rework (R-29, R-05, R-04, R-30, R-31).
@@ -43,13 +43,16 @@ In the agreed order. Each item follows the same cycle: characterization tests, c
 
 Not tested: device-to-device transfer of S3, because the phone has no device-to-device test transport. [DA CONFERMARE]
 
-Not planned: X2 (parallel downloads), because downloads are only about 17% of a cold sync. R-56 (one large third-party repository fails to sync), by dado's decision.
+Not planned: X2 (parallel downloads), because downloads are only about 17% of a cold sync. R-56 (one large third-party repository fails to sync), by the maintainer's decision.
 
 ## Decisions
 
-- Security fixes are not reported to Droid-ify (dado, 2026-12-12).
-- After all review patches: merge `chore/review-and-cleanup` into `custom`, then publish a release (dado, 2026-12-12). Push, merge and tag stay dado's actions.
-- L11 and X3 must add fuzzy search, not only a faster search (dado, 2026-12-12). Android's bundled SQLite has FTS but no fuzzy matching, so the design will be proposed before that step. [DA CONFERMARE]
+- Security fixes are not reported to Droid-ify (maintainer, 2026-12-12).
+- After all review patches: merge `chore/review-and-cleanup` into `custom`, then publish a release (maintainer, 2026-12-12). Push, merge and tag stay the maintainer's actions.
+- Minimum Android raised to 7.0 (API 24), because Compose 1.13 with the stable Material 3 1.5.0 requires it (maintainer, 2026-12-12).
+- Later work, not in this review: an FTS index on app descriptions, with a database migration and its tests, to speed up searches of 3 or more characters (maintainer, 2026-12-12).
+- Docs name no person: "the maintainer" replaces the name (maintainer, 2026-12-12).
+- L11 and X3 must add fuzzy search, not only a faster search (maintainer, 2026-12-12). Android's bundled SQLite has FTS but no fuzzy matching, so the design will be proposed before that step. [DA CONFERMARE]
 
 ## Open decisions
 
@@ -62,9 +65,9 @@ L4: updates of apps whose releases have more than one signer are detected only f
 
 ## Commands
 
-Rule: every step that dado runs comes with its complete commands, ready to paste, and the expected output after each block (see AGENTS.md).
+Rule: every step that the maintainer runs comes with its complete commands, ready to paste, and the expected output after each block (see AGENTS.md).
 
-Align a local clone with a review bundle (dado runs these; the bundle is delivered next to the project):
+Align a local clone with a review bundle (the maintainer runs these; the bundle is delivered next to the project):
 
 First check the bundle and the local state. Continue only if the hash printed by `list-heads` is the one Claude gave and the working tree holds only the bundle:
 

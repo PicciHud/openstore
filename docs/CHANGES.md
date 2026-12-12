@@ -23,6 +23,7 @@ OpenStore is a hard fork of Droid-ify 0.7.8 plus the Droid-ify development commi
 | Proxy | An HTTP or SOCKS proxy with a blank host or a port outside 1-65535 blocks every request of the shared HTTP client (indexes, APKs, images, statistics) instead of connecting directly. Settings reject out-of-range ports. | `di/NetworkModule.kt`, `compose/settings/SettingsViewModel.kt` |
 | Backup | The repository database (`droidify`, which holds repository credentials) and the unused Room database are excluded from cloud backup. Settings, product preferences and other files stay in it. Device-to-device transfer keeps the repository database on Android 9 and later. Android 8.1 and earlier never back it up. After a cloud restore, repositories return to the defaults: use repository export and import to move custom repositories. | `AndroidManifest.xml`, `app/src/main/res/xml/data_extraction_rules.xml`, `app/src/main/res/xml/backup_rules.xml`, `app/src/main/res/xml-v28/backup_rules.xml` |
 | Sync metrics | Debug builds log per-repository sync phases (download, lock wait, parse, merge, commit) under the `SyncMetrics` tag and add trace sections on Android 10 and later. Release builds log nothing. | `index/SyncMetrics.kt`, `index/RepositoryUpdater.kt`, `service/SyncService.kt` |
+| Minimum Android | Android 7.0 (API 24) or later, from the first release after the 2026 code review. Compose 1.13, which brings the stable Material 3 1.5.0 used by Settings, requires API 24. Android 6.0 devices keep the last earlier release, without further updates. | `app/build.gradle.kts`, `gradle/libs.versions.toml` |
 
 Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` keeps the Droid-ify selection, search and restore logic.
 
@@ -49,8 +50,8 @@ The release workflow builds the dispatch commit or the pushed tag's commit on `c
 
 This review predates the hard fork, when releases followed the upstream sync.
 
-Seven findings were fixed. Dado accepted automatic signing of APKs built from synced upstream code.
+Seven findings were fixed. The maintainer accepted automatic signing of APKs built from synced upstream code.
 
-- Dado confirmed a successful GitHub build and successful updates through Obtainium and Tern. On device, he also confirmed that forcing a repository sync refreshed the app list and that dragging the fast scroller hid the bottom bar on descent and restored it as soon as he scrolled back up.
+- The maintainer confirmed a successful GitHub build and successful updates through Obtainium and Tern. On device, the maintainer also confirmed that forcing a repository sync refreshed the app list and that dragging the fast scroller hid the bottom bar on descent and restored it as soon as the list scrolled back up.
 - Local workflow simulations covered a new stable tag without an OpenStore release and a stale publication retry. The new stable passed the version check, and retrying build 12 after build 13 was published left build 13 marked latest.
 - The certificate check accepted the historical OpenStore release APK and rejected a valid debug signature. The queued refresh passed code review and a debug build. The Android TV banner was checked in a rendered preview and passed a debug build.
