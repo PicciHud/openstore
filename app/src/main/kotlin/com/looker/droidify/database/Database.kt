@@ -5,7 +5,6 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.os.CancellationSignal
-import androidx.annotation.VisibleForTesting
 import androidx.core.database.sqlite.transaction
 import com.fasterxml.jackson.core.JsonGenerator
 import com.fasterxml.jackson.core.JsonParser
@@ -50,10 +49,6 @@ object Database {
     }
 
     private lateinit var db: SQLiteDatabase
-
-    @VisibleForTesting
-    internal val isInitialized: Boolean
-        get() = ::db.isInitialized
 
     object Schema {
         object Repository : Table {

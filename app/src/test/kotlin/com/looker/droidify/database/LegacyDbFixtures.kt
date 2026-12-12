@@ -8,27 +8,18 @@ import com.looker.droidify.model.Repository
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Makes the legacy database available to a test.
+ * Opens a fresh legacy database for a test.
  *
- * Under Robolectric the app class (Droidify) opens the database for every test and starts
- * collectors on it, so tests must use that connection: opening or closing another one makes
- * SQLite report "database busy" or breaks those collectors.
+ * Unit tests run with a plain Application (see robolectric.properties), so nothing else opens
+ * the database or listens to it, and each test gets its own database file.
  */
 internal fun initLegacyDatabase() {
-    if (!Database.isInitialized) {
-        Database.init(ApplicationProvider.getApplicationContext<Context>())
-    }
+    Database.init(ApplicationProvider.getApplicationContext<Context>())
 }
 
 private val nextRepositoryId = AtomicLong(10_000)
 
-/**
- * Stores a new enabled repository with an id that no other test in this JVM uses.
- *
- * Every test gets a fresh database, so auto-increment ids repeat, while the cleanup collectors
- * started by earlier tests keep running. A late cleanup for a repository disabled in an earlier
- * test would otherwise delete the products of the current test's repository.
- */
+/** Stores a new enabled repository with an id that no other test in this JVM uses. */
 internal fun putTestRepository(address: String): Repository = Database.RepositoryAdapter.put(
     Repository.newRepository(address = address, fingerprint = "", authentication = "")
         .copy(id = nextRepositoryId.getAndIncrement()),
