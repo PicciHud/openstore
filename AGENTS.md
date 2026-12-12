@@ -46,7 +46,7 @@ Checks before every commit of a code change:
 
 Add `--rerun` to `testDebugUnitTest` to run the tests again without other changes. If Gradle reports "Failed to load cache entry" after an interrupted build, run `./gradlew --stop` and delete `~/.gradle/caches/build-cache-1`.
 
-Tests of the legacy database (`app/src/test/kotlin/com/looker/droidify/database/`) run under Robolectric, where the app class opens the database for every test. Use `initLegacyDatabase()` and `putTestRepository()` from `LegacyDbFixtures.kt`: never open or close a second connection, and never rely on auto-increment repository ids.
+Tests of the legacy database (`app/src/test/kotlin/com/looker/droidify/database/`) run under Robolectric with a plain `Application` (`app/src/test/resources/robolectric.properties`), so `Droidify.onCreate` and its background work never run in unit tests. Use `initLegacyDatabase()` (a fresh database per test) and `putTestRepository()` from `LegacyDbFixtures.kt`.
 
 Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper.
 

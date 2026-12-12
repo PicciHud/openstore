@@ -17,9 +17,11 @@ Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first.
 | `1cd2f77a` | S1: install requests accepted only for known release files | Tests, device |
 | `d82b59da` | S2: enforce the index signer on downloaded APKs | Tests, device (installs and updates from F-Droid and IzzyOnDroid) |
 | `04ba6df9` | Unique repository ids in legacy database tests (fixes a flaky test) | Tests |
+| `cc86c4fb`, `09565cc5` | Docs: review fixes, work notes, rule on complete commands | Read |
+| `2ce45232` | Unit tests run with a plain Application (fixes random failures caused by app background work) | Tests 3 times in a row |
 | `268e0341` | L9: an invalid proxy blocks network access instead of connecting directly | Tests, device |
 
-The full suite with S2 and L9 together (101 tests expected) and a device install of that build: [DA CONFERMARE].
+Final check with S2 and L9 together (dado, 2026-12-12): 101 unit tests green three times in a row, lint green, debug build installed on the phone.
 
 Baseline M-0 (debug build, median of 3 runs, 2 repositories): cold sync 21.3 s, of which downloads are about 17%. Parsing, merging and committing dominate. Warm sync (HTTP 304) takes 0.2-0.5 s. Memory and network use are not measured yet.
 
@@ -46,7 +48,7 @@ Not planned: X2 (parallel downloads), because downloads are only about 17% of a 
 
 ## Next step
 
-Wait for dado's result of the final build with S2 and L9, then start S4 after "avanti".
+S4 (dependency repository content filters and verification metadata), after dado's "avanti".
 
 ## Commands
 
