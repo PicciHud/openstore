@@ -121,7 +121,7 @@ class ProductUpdatesQueryTest {
         assertEquals(emptyList<String>(), updates())
     }
 
-    // R-35: with two signers the stored value is ".aaaa, .bbbb." so only the last signer matches.
+    // R-35: the signer list is stored as ".aaaa.bbbb.", so every signer matches.
     @Test
     fun `multi signer product matches the last signer`() {
         sync(product("com.example.multi", listOf(release(2, "aaaa"), release(2, "bbbb"))))
@@ -130,9 +130,16 @@ class ProductUpdatesQueryTest {
     }
 
     @Test
-    fun `multi signer product misses the first signer today`() {
+    fun `multi signer product matches the first signer`() {
         sync(product("com.example.multi", listOf(release(2, "aaaa"), release(2, "bbbb"))))
         install("com.example.multi", 1, "aaaa")
+        assertEquals(listOf("com.example.multi"), updates())
+    }
+
+    @Test
+    fun `part of a signer does not match`() {
+        sync(product("com.example.multi", listOf(release(2, "aaaa"), release(2, "bbbb"))))
+        install("com.example.multi", 1, "aa")
         assertEquals(emptyList<String>(), updates())
     }
 }
