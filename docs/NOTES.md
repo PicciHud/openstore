@@ -52,7 +52,7 @@ Baseline M-0 (debug build, median of 3 runs, 2 repositories): cold sync 21.3 s, 
 
 Not part of this review. Each item needs its own characterization tests and device check.
 
-- L6b: recover an install that never gets a result, and offer the install when the page of an app with an already downloaded APK is opened. Postponed because the stuck install was not reproduced.
+- L6b: recover an install that never gets a result, and offer the install when the page of an app with an already downloaded APK is opened. Postponed by the maintainer because the stuck install was not reproduced.
 - An FTS index on app descriptions, with a database migration and its tests, to speed up searches of 3 or more characters.
 - Replace the deprecated `Shizuku.newProcess` in `installer/installers/shizuku/ShizukuInstaller.kt` with a Shizuku UserService. The warning is suppressed there until then.
 - A Gradle plugin uses the deprecated `Configuration.setVisible`. Which plugin is not verified. [DA CONFERMARE]
@@ -61,7 +61,12 @@ Not part of this review. Each item needs its own characterization tests and devi
 
 Not tested: device-to-device transfer of S3, because the phone has no device-to-device test transport. [DA CONFERMARE]
 
-Not planned: X2 (parallel downloads), because downloads are only about 17% of a cold sync. R-56 (one large third-party repository fails to sync), by the maintainer's decision. R-42 (stable list item ids) needs no change: `CursorRecyclerAdapter` already has stable ids.
+Not done in this review:
+
+- X2 (parallel downloads of repository indexes), on Claude's recommendation, not a maintainer decision. Downloads are only about 17% of a cold sync (M-0), so overlapping them saves at most about 1.6 s (7%) on a 21 s cold sync, and nothing on a warm sync. It stays possible later work.
+- R-56 (one large third-party repository fails to sync), by the maintainer's decision.
+- Search memoization (ranking a query once and sharing it across the three app lists): tried and discarded by the maintainer.
+- R-42 (stable list item ids) needs no change: `CursorRecyclerAdapter` already has stable ids.
 
 ## Decisions
 
