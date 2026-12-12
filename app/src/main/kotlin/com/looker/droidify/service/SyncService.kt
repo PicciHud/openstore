@@ -15,7 +15,6 @@ import androidx.work.NetworkType
 import com.looker.droidify.BuildConfig
 import com.looker.droidify.R
 import com.looker.droidify.database.Database
-import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.index.RepositoryUpdater
@@ -65,7 +64,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import android.R as AndroidR
 import com.looker.droidify.R.string as stringRes
@@ -162,7 +160,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         val state: SharedFlow<State>
             get() = syncState.asSharedFlow()
 
-        private fun sync(ids: List<Long>, request: SyncRequest, settings: Settings) {
+        private fun sync(ids: List<Long>, request: SyncRequest) {
             val cancelledTask =
                 cancelCurrentTask { request == SyncRequest.FORCE && it.task?.repositoryId in ids }
             cancelTasks { !it.manual && it.repositoryId in ids }
@@ -172,7 +170,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                 it !in currentIds &&
                     it != currentTask?.task?.repositoryId
             }.map { Task(it, manual) }
-            handleNextTask(cancelledTask?.hasUpdates == true, settings)
+            handleNextTask(cancelledTask?.hasUpdates == true)
             if (request != SyncRequest.AUTO && started == Started.AUTO) {
                 started = Started.MANUAL
                 startServiceCompat()
@@ -182,21 +180,24 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         }
 
         fun sync(request: SyncRequest) {
-            val settings = runBlocking { settingsRepository.getInitial() }
-            if (settings.rbLogsEnabled) RBLogWorker.fetchRBLogs(applicationContext)
-            if (settings.dlStatsEnabled) DownloadStatsWorker.fetchDownloadStats(applicationContext)
+            lifecycleScope.launch {
+                val settings = settingsRepository.getInitial()
+                if (settings.rbLogsEnabled) RBLogWorker.fetchRBLogs(applicationContext)
+                if (settings.dlStatsEnabled) {
+                    DownloadStatsWorker.fetchDownloadStats(applicationContext)
+                }
+            }
 
             val ids = Database.RepositoryAdapter.getAll()
                 .filter { it.enabled }
                 .map { it.id }
 
-            sync(ids, request, settings)
+            sync(ids, request)
         }
 
         fun sync(repository: Repository) {
-            val settings = runBlocking { settingsRepository.getInitial() }
             if (repository.enabled) {
-                sync(listOf(repository.id), SyncRequest.FORCE, settings)
+                sync(listOf(repository.id), SyncRequest.FORCE)
             }
         }
 
@@ -215,20 +216,19 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
         fun setEnabled(repository: Repository, enabled: Boolean): Boolean {
             Database.RepositoryAdapter.put(repository.enable(enabled))
-            val settings = runBlocking { settingsRepository.getInitial() }
             if (enabled) {
                 val isRepoInTasks = repository.id != currentTask?.task?.repositoryId &&
                     !tasks.any { it.repositoryId == repository.id }
                 if (isRepoInTasks) {
                     tasks += Task(repository.id, true)
-                    handleNextTask(false, settings)
+                    handleNextTask(false)
                 }
             } else {
                 cancelTasks { it.repositoryId == repository.id }
                 val cancelledTask = cancelCurrentTask {
                     it.task?.repositoryId == repository.id
                 }
-                handleNextTask(cancelledTask?.hasUpdates == true, settings)
+                handleNextTask(cancelledTask?.hasUpdates == true)
             }
             return true
         }
@@ -247,10 +247,9 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         }
 
         fun cancelAuto(): Boolean {
-            val settings = runBlocking { settingsRepository.getInitial() }
             val removed = cancelTasks { !it.manual }
             val currentTask = cancelCurrentTask { it.task?.manual == false }
-            handleNextTask(currentTask?.hasUpdates == true, settings)
+            handleNextTask(currentTask?.hasUpdates == true)
             return removed || currentTask != null
         }
     }
@@ -298,11 +297,10 @@ class SyncService : ConnectionService<SyncService.Binder>() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val settings = runBlocking { settingsRepository.getInitial() }
         if (intent?.action == ACTION_CANCEL) {
             tasks.clear()
             val cancelledTask = cancelCurrentTask { it.task != null }
-            handleNextTask(cancelledTask?.hasUpdates == true, settings)
+            handleNextTask(cancelledTask?.hasUpdates == true)
             stopSelf()
         } else {
             val promoted = startForegroundSafe(
@@ -520,7 +518,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         stateNotificationBuilder.setWhen(System.currentTimeMillis())
     }
 
-    private fun handleNextTask(isIndexModified: Boolean, settings: Settings) {
+    private fun handleNextTask(isIndexModified: Boolean) {
         if (currentTask != null) return
         // Skips tasks whose repository was deleted or disabled after it was queued.
         val next = takeNextRunnableTask(tasks) { Database.RepositoryAdapter.get(it.repositoryId) }
@@ -528,7 +526,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             SyncMetrics.queueFinished()
             if (started != Started.NO) {
                 lifecycleScope.launch {
-                    handleUpdates(settings)
+                    handleUpdates()
                 }
             }
             return
@@ -553,7 +551,6 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             task = task,
             repository = repository,
             isIndexModified = isIndexModified,
-            settings = settings,
         )
         currentTask = CurrentTask(task, downloadJob, isIndexModified, initialState)
         downloadJob.start()
@@ -563,11 +560,12 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         task: Task,
         repository: Repository,
         isIndexModified: Boolean,
-        settings: Settings,
     ): CoroutinesJob = launch(Dispatchers.Default, start = CoroutineStart.LAZY) {
         val thisJob = coroutineContext[CoroutinesJob]
         var isNewlyModified = isIndexModified
         try {
+            // Read here, off the main thread, so the binder never blocks on DataStore (R-30).
+            val settings = settingsRepository.getInitial()
             val response = RepositoryUpdater.update(
                 this@SyncService,
                 repository,
@@ -601,20 +599,22 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                 // already moved the queue on.
                 if (currentTask?.job === thisJob) {
                     currentTask = null
-                    handleNextTask(isNewlyModified, settings)
+                    handleNextTask(isNewlyModified)
                 }
             }
         }
     }
 
-    suspend fun handleUpdates(settings: Settings) {
+    private suspend fun handleUpdates() {
         try {
-            val blocked = updateNotificationBlockerFragment?.get()?.isAdded == true
-            val updates = Database.ProductAdapter.getUpdates(settings.ignoreSignature)
-
+            // Leave the started state before suspending, so a sync requested meanwhile starts anew.
             val needStop = started == Started.MANUAL
             started = Started.NO
             if (needStop) stopForegroundCompat()
+
+            val settings = settingsRepository.getInitial()
+            val blocked = updateNotificationBlockerFragment?.get()?.isAdded == true
+            val updates = Database.ProductAdapter.getUpdates(settings.ignoreSignature)
 
             if (!blocked && updates.isNotEmpty()) {
                 if (settings.notifyUpdate) {
@@ -635,7 +635,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             withContext(NonCancellable + Dispatchers.Main.immediate) {
                 // Never clear currentTask here: a sync requested while the updates were being
                 // handled may already be running. Only start tasks that nobody started yet.
-                if (currentTask == null && tasks.isNotEmpty()) handleNextTask(false, settings)
+                if (currentTask == null && tasks.isNotEmpty()) handleNextTask(false)
             }
         }
     }

@@ -19,6 +19,9 @@ import okhttp3.OkHttpClient
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
@@ -28,31 +31,10 @@ object NetworkModule {
 
     @Singleton
     @Provides
-    fun provideHttpClient(settingsRepository: SettingsRepository): OkHttpClient {
-        val proxyPreference = runBlocking { settingsRepository.getInitial().proxy }
-        val proxy = proxyPreference.toProxy()
-        return OkHttpClient.Builder()
-            .apply {
-                if (proxy != null) {
-                    proxy(proxy)
-                } else {
-                    // Fail closed: a broken proxy setting must never turn into a direct connection.
-                    log("Invalid proxy configuration, blocking all requests", "NetworkModule", Log.WARN)
-                    addInterceptor { throw IOException("Invalid proxy configuration") }
-                }
-            }
-            .connectTimeout(30_000L, TimeUnit.MILLISECONDS)
-            .readTimeout(15_000L, TimeUnit.MILLISECONDS)
-            .writeTimeout(15_000L, TimeUnit.MILLISECONDS)
-            .addInterceptor { chain ->
-                chain.proceed(
-                    chain.request().newBuilder()
-                        .header("User-Agent", "OpenStore/${VERSION_NAME}-${BUILD_TYPE}")
-                        .build(),
-                )
-            }
-            .build()
-    }
+    fun provideHttpClient(settingsRepository: SettingsRepository): OkHttpClient =
+        // The client is created on the main thread at app start: read the proxy setting lazily,
+        // on the thread of the first request (R-30).
+        buildHttpClient { runBlocking { settingsRepository.getInitial().proxy }.toProxy() }
 
     @Singleton
     @Provides
@@ -64,6 +46,53 @@ object NetworkModule {
         client = httpClient,
         dispatcher = dispatcher,
     )
+}
+
+/**
+ * Builds the app's HTTP client. [readProxy] runs once, at the first request, never here; a null
+ * proxy blocks every request.
+ */
+internal fun buildHttpClient(readProxy: () -> Proxy?): OkHttpClient {
+    val proxySelector = SettingsProxySelector(readProxy)
+    return OkHttpClient.Builder()
+        .proxySelector(proxySelector)
+        .addInterceptor { chain ->
+            // Fail closed: a broken proxy setting must never turn into a direct connection.
+            if (proxySelector.proxy == null) {
+                throw IOException("Invalid proxy configuration")
+            }
+            chain.proceed(chain.request())
+        }
+        .connectTimeout(30_000L, TimeUnit.MILLISECONDS)
+        .readTimeout(15_000L, TimeUnit.MILLISECONDS)
+        .writeTimeout(15_000L, TimeUnit.MILLISECONDS)
+        .addInterceptor { chain ->
+            chain.proceed(
+                chain.request().newBuilder()
+                    .header("User-Agent", "OpenStore/${VERSION_NAME}-${BUILD_TYPE}")
+                    .build(),
+            )
+        }
+        .build()
+}
+
+/**
+ * Selects the proxy given by [readProxy], read once on first use; changes need a restart. A null
+ * proxy means an invalid configuration: the caller must block the request.
+ */
+internal class SettingsProxySelector(readProxy: () -> Proxy?) : ProxySelector() {
+
+    val proxy: Proxy? by lazy {
+        readProxy().also {
+            if (it == null) {
+                log("Invalid proxy configuration, blocking all requests", "NetworkModule", Log.WARN)
+            }
+        }
+    }
+
+    override fun select(uri: URI?): List<Proxy> = listOf(proxy ?: Proxy.NO_PROXY)
+
+    override fun connectFailed(uri: URI?, address: SocketAddress?, exception: IOException?) = Unit
 }
 
 /**

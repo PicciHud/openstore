@@ -4,6 +4,8 @@ import com.looker.droidify.network.header.authentication
 import com.looker.droidify.network.header.ifModifiedSince
 import com.looker.droidify.network.header.ifNoneMatch
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -15,8 +17,10 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class OkHttpDownloaderTest {
 
@@ -37,6 +41,7 @@ class OkHttpDownloaderTest {
                     "/success" -> MockResponse(code = 200, body = "success")
                     "/notfound" -> MockResponse(code = 404)
                     "/notmodified" -> MockResponse(code = 304)
+                    "/large" -> MockResponse(code = 200, body = "x".repeat(LARGE_BODY_SIZE))
                     "/authenticate" -> MockResponse(code = 401)
                     "/etag" -> if (request.headers["If-None-Match"] == CURRENT_ETAG) {
                         MockResponse(code = 304)
@@ -156,7 +161,25 @@ class OkHttpDownloaderTest {
         assertIs<NetworkResponse.Error.Http>(response)
     }
 
+    @Test
+    fun `cancelling stops the download at the next chunk`() = runTest {
+        val file = File.createTempFile("test", "cancel")
+        val progressCalls = AtomicInteger()
+        val job = launch(Dispatchers.IO) {
+            val self = coroutineContext.job
+            downloader.downloadToFile(url("/large"), target = file) { _, _ ->
+                progressCalls.incrementAndGet()
+                self.cancel()
+            }
+        }
+        job.join()
+        assertTrue(job.isCancelled)
+        assertEquals(1, progressCalls.get())
+        assertTrue(file.length() < LARGE_BODY_SIZE)
+    }
+
     private companion object {
         const val CURRENT_ETAG = "\"73ff6c74615547729ecedd240ad9f01d\""
+        const val LARGE_BODY_SIZE = 1024 * 1024
     }
 }

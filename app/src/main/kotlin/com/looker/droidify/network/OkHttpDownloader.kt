@@ -8,6 +8,7 @@ import java.net.HttpURLConnection.HTTP_NOT_MODIFIED
 import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Headers
 import okhttp3.OkHttpClient
@@ -80,6 +81,8 @@ internal class OkHttpDownloader(
     ) = withContext(dispatcher) {
         var totalRead = 0L
         while (true) {
+            // Stop at the next chunk when the sync is cancelled, not at the end of the file (R-04).
+            ensureActive()
             val read = read(sink.buffer, DEFAULT_BUFFER_SIZE.toLong())
             if (read == -1L) break
             sink.emitCompleteSegments()
