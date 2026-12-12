@@ -11,7 +11,17 @@ dependencyResolutionManagement {
 	repositories {
 		google()
 		mavenCentral()
-		maven(url = "https://jitpack.io")
+		// JitPack builds artifacts from mutable git tags: allow it only for the groups that need it,
+		// and never let it serve anything else.
+		exclusiveContent {
+			forRepository { maven(url = "https://jitpack.io") }
+			filter {
+				includeGroup("com.github.chrisbanes")
+				includeGroup("com.github.stfalcon-studio")
+				includeGroup("com.github.T8RIN.QuickieExtended")
+				includeGroup("com.github.topjohnwu.libsu")
+			}
+		}
 	}
 }
 
