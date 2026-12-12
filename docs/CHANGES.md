@@ -13,6 +13,16 @@ OpenStore is a hard fork of Droid-ify 0.7.8 plus the Droid-ify development commi
 | Refresh | Pull down at the top of Explore to trigger manual sync. While the service is connecting, queue one request from the gesture or accessibility action. The activity retains it across navigation and restores an undelivered request from saved state. AndroidX shows drag feedback. A separate Material 3 Expressive indicator covers the wait and the sync, and clears on completion or binding failure. Keep the sync action out of the navigation. | `recycler_view_with_fab.xml`, `ui/appList/AppListFragment.kt`, `ui/tabsFragment/TabsFragment.kt`, `MainActivity.kt`, `service/ManualRefreshViewModel.kt`, `service/Connection.kt`, `service/SyncService.kt` |
 | Force sync | The Repositories toolbar menu restores upstream's force-sync command. Clear the RB log and download statistics timestamps and the repository index validators (read and reset in one database transaction) before requesting a forced sync of enabled repositories. | `ui/repository/RepositoriesFragment.kt`, `Droidify.kt`, `database/Database.kt`, `service/SyncService.kt` |
 
+### Fixes from the 2026 code review
+
+| Area | Behavior to preserve | Main files |
+| --- | --- | --- |
+| Sync cancellation | Cancelling or replacing a sync never blocks the main thread. The updater stops cooperatively through its coroutine job. The temporary tables are committed only if the repository is still enabled and not deleted, checked inside the commit transaction. Otherwise they are dropped, so a repository disabled or deleted during its sync stays that way and gets no products. | `service/SyncService.kt`, `index/RepositoryUpdater.kt`, `database/Database.kt` |
+| Install requests | An install request that reaches `MainActivity` is accepted only for an APK file name that the database lists as a release of that package. Other requests are logged and ignored. | `MainActivity.kt`, `utility/common/cache/Cache.kt`, `database/Database.kt` |
+| APK signer | A downloaded APK is accepted only if it has a single signer whose certificate hash, or an earlier certificate in its key rotation lineage (Android 9 and later), matches the signer that the repository index declares. If the index declares no signer, any single signer is accepted. | `service/ReleaseFileValidator.kt`, `utility/common/extension/PackageInfo.kt` |
+| Proxy | An HTTP or SOCKS proxy with a blank host or a port outside 1-65535 blocks every request of the shared HTTP client (indexes, APKs, images, statistics) instead of connecting directly. Settings reject out-of-range ports. | `di/NetworkModule.kt`, `compose/settings/SettingsViewModel.kt` |
+| Sync metrics | Debug builds log per-repository sync phases (download, lock wait, parse, merge, commit) under the `SyncMetrics` tag and add trace sections on Android 10 and later. Release builds log nothing. | `index/SyncMetrics.kt`, `index/RepositoryUpdater.kt`, `service/SyncService.kt` |
+
 Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` keeps the Droid-ify selection, search and restore logic.
 
 ## Files changed for name and applicationId

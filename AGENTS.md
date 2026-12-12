@@ -4,6 +4,7 @@ OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositor
 
 - [Changes from Droid-ify](docs/CHANGES.md) records the functional changes, expected behavior and affected files.
 - [Release signing](docs/SIGNING.md) documents the maintainer’s key setup.
+- [Work notes](docs/NOTES.md) record the state of the ongoing review and the next step.
 
 ## Working with dado
 
@@ -15,6 +16,7 @@ OpenStore is dado's hard fork of Droid-ify (Android client for F-Droid repositor
 - Ask for explicit confirmation before file deletions and destructive Git operations (hard reset, force push). Push only on explicit instruction.
 - Preserve unrelated work. No incidental refactors, dependency upgrades or package renames.
 - Keep builds reproducible from source and credentials out of the repo.
+- The repository is public. Keep security review findings that are not yet fixed out of commits, docs and issues: they stay in the private, untracked report `REVIEW-PRIVATE.md` in the project root. That file, `measure/` and `*.log` are excluded through `.git/info/exclude`, not `.gitignore`.
 - At the end of every task, update the docs that the change affects: `docs/CHANGES.md` (fork changes), `docs/FDROID.md` (submission status), and this file (commands, rules, Code map paths).
 
 ## License and dependencies
@@ -34,6 +36,16 @@ Run from the project root (dado runs them):
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Checks before every commit of a code change:
+
+```sh
+./gradlew lintDebug testDebugUnitTest assembleDebug
+```
+
+Add `--rerun` to `testDebugUnitTest` to run the tests again without other changes. If Gradle reports "Failed to load cache entry" after an interrupted build, run `./gradlew --stop` and delete `~/.gradle/caches/build-cache-1`.
+
+Tests of the legacy database (`app/src/test/kotlin/com/looker/droidify/database/`) run under Robolectric, where the app class opens the database for every test. Use `initLegacyDatabase()` and `putTestRepository()` from `LegacyDbFixtures.kt`: never open or close a second connection, and never rely on auto-increment repository ids.
 
 Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper.
 
@@ -70,6 +82,9 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Repository sync runs in `service/SyncService.kt`. `service/ManualRefreshViewModel.kt` owns the pending manual request for `MainActivity.kt`.
 - The force-sync command in `ui/repository/RepositoriesFragment.kt` calls `Droidify.kt` to reset the privacy data timestamps before forcing a repository sync.
 - Settings and credits live in `compose/settings/SettingsScreen.kt`.
+- `index/RepositoryUpdater.kt` downloads and parses an index into temporary tables. `Database.UpdaterAdapter.finishTemporary` commits them only for an enabled, non-deleted repository. `index/SyncMetrics.kt` logs sync timings in debug builds (logcat tag `SyncMetrics`).
+- `service/ReleaseFileValidator.kt` checks a downloaded APK (hash, package name, version, signer, permissions) before installation.
+- `di/NetworkModule.kt` builds the shared HTTP client and its proxy. An invalid proxy blocks all requests.
 
 ## CI/CD
 
