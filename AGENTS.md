@@ -26,6 +26,7 @@ OpenStore is the maintainer's hard fork of Droid-ify (Android client for F-Droid
 - The project is free software under the GPL v3 license inherited from upstream (GPL-3.0-or-later). Never change or weaken it. Keep LICENSE, copyright notices and the original credits in the README and app settings.
 - Use only free/open-source code and libraries with licenses compatible with GPL v3 (e.g. Apache-2.0, MIT, BSD, LGPL, GPL). Do NOT add proprietary or closed-source components: no Google Play Services or Firebase, no proprietary SDKs, analytics, ads or crash reporters, no new proprietary binaries.
 - Before adding or upgrading any dependency, state its license and ask the maintainer. Prefer no new dependency.
+- When a bundled library is added, removed or changes license, update `app/src/main/res/raw/third_party_notices.txt` (shown in Settings → Credits → Third-party licenses): list entry, full license text and the copyright lines that MIT and BSD require. `ThirdPartyNoticesTest` checks the texts. Debug-only libraries are not listed.
 - JitPack is limited to the groups listed in `settings.gradle.kts` (`exclusiveContent`). A new JitPack dependency needs its group added there, with the maintainer's approval.
 - Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Gradle and GitHub Actions on `custom`. The maintainer reviews and merges them. Updated actions keep the full commit SHA pin and its tag comment.
 - Do not copy code from sources with an incompatible or unknown license.
@@ -50,7 +51,7 @@ Checks before every commit of a code change:
 
 Tests of the legacy database (`app/src/test/kotlin/com/looker/droidify/database/`) run under Robolectric with a plain `Application` (`app/src/test/resources/robolectric.properties`), so `Droidify.onCreate` and its background work never run in unit tests. Use `initLegacyDatabase()` (a fresh database per test) and `putTestRepository()` from `LegacyDbFixtures.kt`.
 
-Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper.
+Toolchain versions: see `app/build.gradle.kts`, `gradle/libs.versions.toml` and the Gradle wrapper. minSdk is 24 (Android 7.0): Compose 1.13 requires it. Compose libraries take their versions from the Compose BOM; do not pin them one by one.
 
 Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the signed GitHub release for update tests with Obtainium and Tern. To reproduce the unsigned CI APK, run `./gradlew assembleRelease -PopenstoreBuildNumber=N` (replace N with the integer run number from the release notes).
 
@@ -71,7 +72,7 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 
 ## Android architecture
 
-Kotlin, Views/XML with View Binding, Compose in some screens. `MainActivity` manages the Fragment stack; `TabsFragment` hosts the ViewPager2 and child `AppListFragment`s. Preserve the pager, swipe preference, list position, search state, back navigation and notification entry into Updates.
+Kotlin, Views/XML with View Binding, Compose only in Settings. `MainActivity` manages the Fragment stack; `TabsFragment` hosts the ViewPager2 and child `AppListFragment`s. Preserve the pager, swipe preference, list position, search state, back navigation and notification entry into Updates.
 
 After UI changes check: light/dark, portrait/landscape, narrow screens, gesture navigation, insets, keyboard. Use a scrollable catalog: FAB clears the bar, last row reachable, active list preserved after scrolling or returning from details. For sync changes test a successful refresh and an offline failure.
 
@@ -84,7 +85,9 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Fast-scroller gestures in `widget/RecyclerFastScroller.kt` report their direction to the active app list.
 - Repository sync runs in `service/SyncService.kt`. `service/ManualRefreshViewModel.kt` owns the pending manual request for `MainActivity.kt`.
 - The force-sync command in `ui/repository/RepositoriesFragment.kt` calls `Droidify.kt` to reset the privacy data timestamps before forcing a repository sync.
-- Settings and credits live in `compose/settings/SettingsScreen.kt`.
+- Settings and credits live in `compose/settings/SettingsScreen.kt`. It is the only Compose screen. The third-party licenses dialog is `compose/settings/components/LicensesDialog.kt`.
+- Search: `database/Database.kt` builds the queries, `database/FuzzySearch.kt` ranks name, summary and package name from 3 characters, and `database/SearchMetrics.kt` logs query times in debug builds (logcat tag `SearchMetrics`).
+- The app's only database is the SQLiteOpenHelper database `droidify` (`database/Database.kt`). `database/LegacyRoomCleanup.kt` deletes the leftover Room database `droidify_room` at start-up.
 - `index/RepositoryUpdater.kt` downloads and parses an index into temporary tables. `Database.UpdaterAdapter.finishTemporary` commits them only for an enabled, non-deleted repository. `index/SyncMetrics.kt` logs sync timings in debug builds (logcat tag `SyncMetrics`).
 - `service/ReleaseFileValidator.kt` checks a downloaded APK (hash, package name, version, signer, permissions) before installation.
 - `di/NetworkModule.kt` builds the shared HTTP client and its proxy. An invalid proxy blocks all requests.

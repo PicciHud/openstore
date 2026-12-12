@@ -20,6 +20,8 @@ OpenStore uses the application ID `com.dado.openstore`, so it installs alongside
 - **Search button:** a floating button opens search in Explore and Installed. Updates keeps the **Update all** button instead.
 - **Scroll to top:** in Explore, an up arrow returns to the first row.
 - **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Repositories → Force sync repositories** fetches fresh indexes for all enabled repositories.
+- **Search:** from three characters, search ignores case, accents and punctuation ("fdroid" finds F-Droid) and tolerates a typo.
+- **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the libraries in the app and their licenses.
 - **Identity:** OpenStore name, launcher icon, Android TV banner, application ID and release signing key.
 
 The full list, with the affected files, is in [Changes from Droid-ify](docs/CHANGES.md).

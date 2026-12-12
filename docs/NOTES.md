@@ -1,6 +1,6 @@
 # Work notes
 
-State of the 2026 code review on branch `chore/review-and-cleanup` (created from `custom`). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+State of the 2026 code review on branch `chore/review-and-cleanup` (created from `custom`). All planned items are done; the branch waits for the merge into `custom` and a release. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -25,43 +25,58 @@ Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first.
 | `2e7aa449` | S3: the repository database is excluded from cloud backup and kept for device-to-device transfer | Tests, lint, build, device backup and restore with the local transport (settings restored, database not) |
 | `7ca36420` | Docs: S3, S4 and safer bundle alignment | Read |
 | `aed2b866` | L3: a queued repository deleted or disabled during a sync is skipped instead of crashing the service or being synced anyway | Tests, device (force sync with a repository disabled mid-sync) |
+| `297cc30f`, `126fdd2a` | Docs: L3, faster check command, maintainer decisions | Read |
+| `ebf153ac` | L4: updates are detected for every signer of a multi-signer app. Stored rows are rewritten at each repository's next index change, or at once with Force sync (no database version bump, by the maintainer's decision) | 107 tests, lint, device |
+| `4279353c` | L6: a skipped install no longer blocks later installs of the package; a failed move of the downloaded APK is reported; a failed install session is abandoned | Tests, device (install, update, reinstall) |
+| `d4b0abcb` | L7: malformed links and import files show an error instead of crashing; cancelling the file picker shows nothing | Tests, device (bad `market://` link, malformed settings and repository files, cancelled picker) |
+| `fa8ac2f6` | L8: the Shizuku permission is requested without blocking the main thread, and its listener is removed after the answer | Device with Shizuku (grant and deny) |
+| `9a65cc1f` | L5: index revalidation sends the stored ETag as `If-None-Match` | Tests, device (200 on force sync, 304 on refresh) |
+| `f92691a0` | X1a: the sync queue lives on the main thread; the periodic job cannot miss the end of a fast sync | Tests, device |
+| `8070bcd3` | X1b: no `runBlocking` settings reads on the main thread; the proxy is read lazily; a cancelled download stops at the next chunk | Tests, device |
+| `c1a1123d` | L11: search runs 300 ms after the last key; typed `%` and `_` are literal; debug builds log search times (`SearchMetrics`) | Tests, device timings |
+| `b5dcd49e` | X3: fuzzy search on name, summary and package name from 3 characters (ignores case, accents and punctuation, tolerates typos); the description is matched exactly, from 3 characters | Tests, device |
+| `6008e672` | L12: drop the unused `kotlinx-coroutines-guava` | Tests, build |
+| `bfeca49a` | X4a: remove the unreachable Compose screens and their dependencies; Settings stays | Tests, lint, device (Settings) |
+| `b9fb37ce` | X4b: remove the unused Room database and v2 sync stack; at start-up delete the leftover `droidify_room` database and `encryption_secret_key` preference | 151 tests, lint, device (no `droidify_room` after start) |
+| `3e1df121` | X8: stable Material 3 through the Compose BOM, minSdk 24, no Kotlin deprecation warnings | 151 tests, lint, release manifest merge, device (languages, Shizuku install, app details) |
+| `83aa4d3d` | Docs: Android 7.0 minimum, no personal data in docs | Read |
+| `532a2735` | X5: the bottom bar slides with `translationY` instead of animating its margin | Tests, lint, device gfxinfo (one run each): janky frames 9.85% to 0.11%, 90th percentile 32 ms to 19 ms |
+| `ecdd1b49` | X7: third-party license notices in Settings, Credits | 154 tests, lint, device (dialog, rotation) |
+| `ef9359f9` | L10: `{{package_name}}` encoded in custom buttons; sync progress throttled to one update per 100 ms; index `JarFile` closed; a failed service bind on force sync is released and logged; force sync keeps the download statistics timestamp; the battery banner updates on return from the system dialog | 160 tests, lint, device (download statistics fetch 1 monthly file after force sync, sync progress bar, Exodus button, battery banner) |
 
 Final check with S2 and L9 together (maintainer, 2026-12-12): 101 unit tests green three times in a row, lint green, debug build installed on the phone.
 
 Baseline M-0 (debug build, median of 3 runs, 2 repositories): cold sync 21.3 s, of which downloads are about 17%. Parsing, merging and committing dominate. Warm sync (HTTP 304) takes 0.2-0.5 s. Memory and network use are not measured yet.
 
-## Still to do
+## Later work
 
-In the agreed order. Each item follows the same cycle: characterization tests, change, debug build and device check by the maintainer, commit, then wait for "avanti".
+Not part of this review. Each item needs its own characterization tests and device check.
 
-1. L4, L6, L7, L8, L5: small correctness fixes. L4 changes the stored signer format, needs a one-time index revalidation and must flip the test `multi signer product misses the first signer today` in `ProductUpdatesQueryTest`. L6 also covers recovering an install that never gets a result and offering the install when an already downloaded app's page is opened.
-2. X1: rest of the sync service rework (R-29, R-05, R-04, R-30, R-31).
-3. L11 and X3: faster search with fuzzy matching.
-4. X4 (dead code removal, with L12) and X8 (build hygiene and deprecation warnings).
-5. X5, X7, L10.
-6. Final docs update (AGENTS.md, docs/CHANGES.md, README).
+- L6b: recover an install that never gets a result, and offer the install when the page of an app with an already downloaded APK is opened. Postponed because the stuck install was not reproduced.
+- An FTS index on app descriptions, with a database migration and its tests, to speed up searches of 3 or more characters.
+- Replace the deprecated `Shizuku.newProcess` in `installer/installers/shizuku/ShizukuInstaller.kt` with a Shizuku UserService. The warning is suppressed there until then.
+- A Gradle plugin uses the deprecated `Configuration.setVisible`. Which plugin is not verified. [DA CONFERMARE]
+- Memory and network measurements for M-0 (optional).
+- Other findings stay in the private report until they are fixed, because the repository is public.
 
 Not tested: device-to-device transfer of S3, because the phone has no device-to-device test transport. [DA CONFERMARE]
 
-Not planned: X2 (parallel downloads), because downloads are only about 17% of a cold sync. R-56 (one large third-party repository fails to sync), by the maintainer's decision.
+Not planned: X2 (parallel downloads), because downloads are only about 17% of a cold sync. R-56 (one large third-party repository fails to sync), by the maintainer's decision. R-42 (stable list item ids) needs no change: `CursorRecyclerAdapter` already has stable ids.
 
 ## Decisions
 
 - Security fixes are not reported to Droid-ify (maintainer, 2026-12-12).
 - After all review patches: merge `chore/review-and-cleanup` into `custom`, then publish a release (maintainer, 2026-12-12). Push, merge and tag stay the maintainer's actions.
+- L4: existing signer rows are rewritten at the next index change of each repository, without a database version bump (maintainer, 2026-12-12).
+- Search is fuzzy, not only faster. The description is searched only from 3 characters (maintainer, 2026-12-12).
+- The leftover Room database `droidify_room` is deleted at start-up (maintainer, 2026-12-12).
 - Minimum Android raised to 7.0 (API 24), because Compose 1.13 with the stable Material 3 1.5.0 requires it (maintainer, 2026-12-12).
 - Later work, not in this review: an FTS index on app descriptions, with a database migration and its tests, to speed up searches of 3 or more characters (maintainer, 2026-12-12).
 - Docs name no person: "the maintainer" replaces the name (maintainer, 2026-12-12).
-- L11 and X3 must add fuzzy search, not only a faster search (maintainer, 2026-12-12). Android's bundled SQLite has FTS but no fuzzy matching, so the design will be proposed before that step. [DA CONFERMARE]
-
-## Open decisions
-
-- L4: rewrite stored signer lists at each repository's next index change, or force a one-time full sync with a database version bump.
-- Memory and network measurements for M-0 (optional).
 
 ## Next step
 
-L4: updates of apps whose releases have more than one signer are detected only for the last signer, because the stored signer list uses the wrong separator. Fix the separator and decide how existing rows get rewritten (at the next index change of each repository, or with a one-time forced sync).
+Merge `chore/review-and-cleanup` into `custom`, push `custom`, then release with the next build number. The commands are below.
 
 ## Commands
 
@@ -108,3 +123,64 @@ adb logcat -c
 # run a sync on the phone, then:
 adb logcat -d -v time -s SyncMetrics
 ```
+
+## Merge and release
+
+The maintainer runs these after the last review commit, one block at a time. Stop and report the output if a result differs from the expected one.
+
+1. Check the local state and the remote:
+
+```sh
+cd ~/git/openstore
+git fetch origin --tags
+git status --short
+git log --oneline -1 chore/review-and-cleanup
+git log --oneline -1 origin/custom
+git merge-base --is-ancestor origin/custom chore/review-and-cleanup && echo FF-OK
+git tag --list 'v*-openstore.*' | sed -nE 's/^v[0-9.]+-openstore\.([0-9]+)$/\1/p' | sort -n | tail -1
+```
+
+Expected: empty status (the excluded files do not appear), the last review commit, `FF-OK`, and the highest published build number. Without `FF-OK`, `custom` moved on GitHub (for example a Dependabot merge): do not continue.
+
+2. Fast-forward `custom` to the review branch:
+
+```sh
+cd ~/git/openstore
+git switch custom
+git merge --ff-only origin/custom
+git merge --ff-only chore/review-and-cleanup
+git log --oneline -1
+```
+
+Expected: `Fast-forward`, and the last review commit at the top.
+
+3. Push `custom`:
+
+```sh
+cd ~/git/openstore
+git push origin custom
+```
+
+Expected: `<old>..<new>  custom -> custom`. The push of `custom` alone starts no release.
+
+4. Compute the next tag and check it:
+
+```sh
+cd ~/git/openstore
+BASE=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([0-9.]+)"[[:space:]]*$/\1/p' app/build.gradle.kts)
+LAST=$(git tag --list 'v*-openstore.*' | sed -nE 's/^v[0-9.]+-openstore\.([0-9]+)$/\1/p' | sort -n | tail -1)
+TAG="v$BASE-openstore.$((LAST + 1))"
+echo "$TAG"
+```
+
+Expected: `v<versionName>-openstore.<highest number + 1>`.
+
+5. Tag `custom` and push the tag, which starts the release workflow:
+
+```sh
+cd ~/git/openstore
+git tag "$TAG" custom
+git push origin "$TAG"
+```
+
+Expected: `* [new tag]  <tag> -> <tag>`. Run this block in the same terminal as block 4, which sets `TAG`. Then follow the run under GitHub Actions, "Build OpenStore release". When it ends, the release page lists `OpenStore-<version>.apk`, and its notes list the commits since the previous release. Check the update over the previous release with Obtainium or Tern (settings kept).
