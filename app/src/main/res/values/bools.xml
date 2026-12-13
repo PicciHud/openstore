@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Large title above the Explore and Installed lists: only on screens at least 480dp high. -->
+    <bool name="list_title_visible">false</bool>
+</resources>

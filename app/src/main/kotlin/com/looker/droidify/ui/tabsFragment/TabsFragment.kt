@@ -30,7 +30,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationBarView
+import com.google.android.material.navigationrail.NavigationRailView
 import com.google.android.material.elevation.SurfaceColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -88,7 +89,7 @@ class TabsFragment : ScreenFragment() {
         private const val STATE_SHOW_SECTIONS = "showSections"
     }
 
-    private class Layout(view: TabsToolbarBinding, val navigation: BottomNavigationView) {
+    private class Layout(view: TabsToolbarBinding, val navigation: NavigationBarView) {
         val sectionLayout = view.sectionLayout
         val sectionChange = view.sectionChange
         val sectionName = view.sectionName
@@ -247,7 +248,9 @@ class TabsFragment : ScreenFragment() {
         toolbarExtra.addView(tabsBinding.root)
         val home = TabsContentBinding.inflate(layoutInflater, fragmentBinding.fragmentContent, true)
         val content = home.pageContent
-        val navigation = home.bottomNavigation
+        // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
+        val navigation = home.root.findViewById<NavigationBarView>(R.id.bottom_navigation)
+        val rail = navigation is NavigationRailView
         val layout = Layout(tabsBinding, navigation)
         this.layout = layout
 
@@ -288,13 +291,20 @@ class TabsFragment : ScreenFragment() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val bottomInsetTypes = WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()
+            // The rail takes the side system bar inset, so the list does not add it again.
+            fun startInset(insets: WindowInsetsCompat): Int =
+                if (rail) insets.getInsets(WindowInsetsCompat.Type.systemBars()).left else 0
             ViewCompat.getRootWindowInsets(mainActivity.window.decorView)?.let { insets ->
-                home.root.updatePadding(bottom = insets.getInsets(bottomInsetTypes).bottom)
+                home.root.updatePadding(
+                    left = startInset(insets),
+                    bottom = insets.getInsets(bottomInsetTypes).bottom,
+                )
             }
             ViewCompat.setOnApplyWindowInsetsListener(home.root) { root, insets ->
+                val left = startInset(insets)
                 val bottom = insets.getInsets(bottomInsetTypes).bottom
-                root.updatePadding(bottom = bottom)
-                insets.inset(0, 0, 0, bottom)
+                root.updatePadding(left = left, bottom = bottom)
+                insets.inset(left, 0, 0, bottom)
             }
         }
 
@@ -586,7 +596,8 @@ class TabsFragment : ScreenFragment() {
     }
 
     private fun setNavigationHidden(hidden: Boolean) {
-        val bar = layout?.navigation ?: return
+        // The rail never hides: it takes no height from the list.
+        val bar = layout?.navigation?.takeIf { it !is NavigationRailView } ?: return
         if (hidden == navigationHidden || bar.height == 0) return
         navigationHidden = hidden
         productFragments.forEach { it.setSearchFabVisible(!hidden) }

@@ -219,8 +219,10 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 1. Theme foundations (done).
 2. Font (done).
 3. Repositories screen (done). The Sync action was removed on the maintainer's request: a normal sync is the pull to refresh of Explore. No code was left that only that action used (checked 2026-12-13).
-4. Updates screen and changelog in the list.
-5. App details screen.
-6. Explore and Installed.
+4. Updates screen and changelog in the list (done).
+5. App details screen (done).
+6. Explore and Installed. 6a lists and sort header (done); in landscape a navigation rail replaces the bottom bar and the large title is hidden below 480dp of height. 6b top area: search bar, category chips, repository filter, and a top bar that scrolls away (on the maintainer's request, for landscape).
+   - Landscape, open issue (tests by the maintainer, 2026-12-13): at the top of Explore the list neither scrolls nor opens apps; away from the top it works, and Installed works. The view hierarchy (`dumpsys activity`) shows no view over the rows. With pull to refresh disabled (during a sync) taps work but scrolling still does not, so the pull to refresh `SwipeRefreshLayout` takes the taps and something else in the nested scrolling chain (`CoordinatorLayout`, app bar) takes the scroll. Not yet checked: whether the release build before the redesign has the same issue.
 7. Independent features: signer change notice, permission diff, auto-update exclusions, background install check, installer declaration fix.
 8. Advanced search filters with the database migration.
+9. Landscape, last (maintainer, 2026-12-13): the Explore issue above, the category menu (hidden or scrolling away), and App details, where the content has little room and the buttons are too large.

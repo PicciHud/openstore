@@ -2,6 +2,7 @@ package com.looker.droidify.ui.appList
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.R
 import com.looker.droidify.databinding.ListHeaderBinding
@@ -37,6 +38,8 @@ class ListHeaderAdapter(
         val inflater = LayoutInflater.from(parent.context)
         return ViewHolder(ListHeaderBinding.inflate(inflater, parent, false)).apply {
             binding.seeAll.setOnClickListener { onSortClick() }
+            // On short screens (phones in landscape) the title only repeats the selected tab.
+            binding.listTitle.isVisible = parent.resources.getBoolean(R.bool.list_title_visible)
         }
     }
 
