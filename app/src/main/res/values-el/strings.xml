@@ -16,7 +16,6 @@
     <string name="cancel">Ακύρωση</string>
     <string name="cant_edit_sync_DESC">Δεν μπορείτε να τροποποιήσετε το αποθετήριο καθώς συγχρονίζεται</string>
     <string name="changelog">Λίστα αλλαγών</string>
-    <string name="changes">Αλλαγές</string>
     <string name="checking_repository">Έλεγχος αποθετηρίου…</string>
     <string name="compiled_for_debugging">Μεταγλωττίστηκε για αποσφαλμάτωση</string>
     <string name="confirmation">Επιβεβαίωση</string>
@@ -141,7 +140,6 @@
     <string name="upstream_source_code_is_not_free">Ο upstream πηγαίος κώδικας είναι μη ελεύθερος</string>
     <string name="username">Όνομα χρήστη</string>
     <string name="username_missing">Απουσία ονόματος χρήστη</string>
-    <string name="version">Έκδοση</string>
     <string name="version_FORMAT">Έκδοση %s</string>
     <string name="versions">Εκδόσεις</string>
     <string name="waiting_to_start_download">Αναμονή για λήψη…</string>

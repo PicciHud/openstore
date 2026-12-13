@@ -21,7 +21,6 @@
     <string name="cannot_open_link">لنک نہیں کھول سکتا</string>
     <string name="cant_edit_sync_DESC">مطابقت پذیری کے دوران ذخیرہ میں ترمیم نہیں کی جا سکتی</string>
     <string name="changelog">چینج لاگ</string>
-    <string name="changes">تبدیلیاں</string>
     <string name="checking_repository">ذخیرہ کی جانچ ہو رہی ہے…</string>
     <string name="cleanup_title">APK کلین اپ وقفہ</string>
     <string name="compiled_for_debugging">ڈیبگنگ کے لیے مرتب کیا گیا</string>

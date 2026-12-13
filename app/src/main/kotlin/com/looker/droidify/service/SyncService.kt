@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment
 import androidx.work.NetworkType
 import com.looker.droidify.BuildConfig
 import com.looker.droidify.R
+import com.looker.droidify.content.ProductPreferences
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.AutoSync
@@ -215,6 +216,14 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             val skipSignature = settingsRepository.getInitial().ignoreSignature
             val updates = Database.ProductAdapter.getUpdates(skipSignature)
             updateAllAppsInternal(updates)
+        }
+
+        /** Updates one app of the Updates list, as Update all does for every app. */
+        suspend fun updateApp(packageName: String) = withContext(Dispatchers.IO) {
+            val skipSignature = settingsRepository.getInitial().ignoreSignature
+            val update = Database.ProductAdapter.getUpdates(skipSignature)
+                .filter { it.packageName == packageName }
+            updateAllAppsInternal(update)
         }
 
         fun setUpdateNotificationBlocker(fragment: Fragment?) {
@@ -635,10 +644,14 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                         updatesAvailableNotification(this, updates),
                     )
                 }
-                if (settings.autoUpdate) {
+                // Apps excluded from automatic updates are notified above, not updated.
+                val automatic = updates.filterNot {
+                    ProductPreferences[it.packageName].excludeFromAutoUpdate
+                }
+                if (settings.autoUpdate && automatic.isNotEmpty()) {
                     autoUpdating = true
-                    autoUpdateStartedFor = updates.map { it.packageName }
-                    updateAllAppsInternal(updates)
+                    autoUpdateStartedFor = automatic.map { it.packageName }
+                    updateAllAppsInternal(automatic)
                 }
             }
 

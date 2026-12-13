@@ -89,7 +89,6 @@
     <string name="amoled">Đen</string>
     <string name="anti_features">Tính năng không mong muốn</string>
     <string name="application">Ứng dụng</string>
-    <string name="changes">Thay đổi</string>
     <string name="contains_non_free_media">Chứa phương tiện không tự do</string>
     <string name="file_format_error_DESC">Định dạng sai</string>
     <string name="delete">Xóa</string>
@@ -151,7 +150,6 @@
     <string name="proxy">Proxy</string>
     <string name="socks_proxy">SOCKS</string>
     <string name="tap_to_install_DESC">Nhấp để cài</string>
-    <string name="version">Phiên bản</string>
     <string name="prefs_personalization">Cá nhân hóa</string>
     <string name="system">Hệ thống</string>
     <string name="uninstall">Gỡ cài đặt</string>

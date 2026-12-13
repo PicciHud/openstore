@@ -323,7 +323,9 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
             else -> primaryAction.adapterAction
         }
 
-        (recyclerView?.adapter as? AppDetailAdapter)?.action = adapterAction
+        val listAdapter = recyclerView?.adapter as? AppDetailAdapter
+        listAdapter?.canUninstall = canUninstall
+        listAdapter?.action = adapterAction
 
         for (action in sequenceOf(
             Action.INSTALL,
@@ -349,6 +351,10 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
             if (isActionVisible && primaryAction != null) {
                 remove(primaryAction)
             }
+            // Uninstall is a button beside the main action; the source code is a link in the
+            // details.
+            remove(Action.UNINSTALL)
+            remove(Action.SOURCE)
             if (size >= 4 && resources.configuration.screenWidthDp < 400) {
                 remove(Action.DETAILS)
             }

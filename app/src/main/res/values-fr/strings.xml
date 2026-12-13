@@ -14,7 +14,6 @@
     <string name="cancel">Annuler</string>
     <string name="cant_edit_sync_DESC">Impossible de modifier un dépôt en cours de synchronisation</string>
     <string name="changelog">Journal des modifications</string>
-    <string name="changes">Changements</string>
     <string name="checking_repository">Vérification du dépôt…</string>
     <string name="confirmation">Confirmation</string>
     <string name="connecting">Connexion…</string>
@@ -72,7 +71,6 @@
     <string name="unknown">Inconnu</string>
     <string name="always">Toujours</string>
     <string name="application">Application</string>
-    <string name="version">Version</string>
     <string name="version_FORMAT">Version %s</string>
     <string name="versions">Versions</string>
     <string name="waiting_to_start_download">Téléchargement en attente…</string>

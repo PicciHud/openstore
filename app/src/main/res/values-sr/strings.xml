@@ -97,7 +97,6 @@
     <string name="only_compatible_with_FORMAT">Компатибилно само са %s</string>
     <string name="socket_error_DESC">Сервер није успео да обезбеди нови пакет</string>
     <string name="unstable_updates_summary">Предлаже инсталирање нестабилних верзија апликација</string>
-    <string name="version">Верзија</string>
     <string name="ok">У реду</string>
     <string name="io_error_DESC">Није могуће извршити одређене радње</string>
     <string name="prefs_personalization">Персонализација</string>
@@ -186,7 +185,6 @@
     <string name="repository_not_found">Репозиторијум није пронађен</string>
     <string name="special_credits">Посебне заслуге</string>
     <string name="share">Дели</string>
-    <string name="changes">Промене</string>
     <string name="invalid_username_format">Неважећи формат корисничког имена</string>
     <string name="notify_about_updates">Обавештење за ажурирања</string>
     <string name="provided_by_FORMAT">Обезбеђује %s</string>

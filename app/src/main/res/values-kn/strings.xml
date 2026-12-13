@@ -15,7 +15,6 @@
     <string name="bug_tracker">ಬಗ್ ಟ್ರ್ಯಾಕರ್</string>
     <string name="cancel">ರದ್ದುಮಾಡು</string>
     <string name="changelog">ಬದಲಾವಣೆಗಳ ಟಿಪ್ಪಣಿ</string>
-    <string name="changes">ಬದಲಾವಣೆಗಳು</string>
     <string name="cleanup_title">APK cleanup interval</string>
     <string name="compiled_for_debugging">ಡೀಬಗ್ ಮಾಡಲು ಸಂಕಲಿಸಲಾಗಿದೆ</string>
     <string name="confirmation">ದೃಢೀಕರಣ</string>
@@ -146,7 +145,6 @@
     <string name="unknown_FORMAT">ಅಜ್ಞಾತ: %s</string>
     <string name="update">ನವೀಕರಿಸಿ</string>
     <string name="updates">ನವೀಕರಣಗಳು</string>
-    <string name="version">ಆವೃತ್ತಿ</string>
     <string name="username">ಬಳಕೆದಾರ ಹೆಸರು</string>
     <string name="username_missing">ಬಳಕೆದಾರಹೆಸರು ಕಾಣೆಯಾಗಿದೆ</string>
     <string name="validation_index_error_DESC">ಸೂಚ್ಯಂಕವನ್ನು ಮೌಲ್ಯೀಕರಿಸಲಾಗಲಿಲ್ಲ.</string>

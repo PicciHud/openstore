@@ -18,7 +18,6 @@
     <string name="cancel">İptal et</string>
     <string name="cant_edit_sync_DESC">Depo şuan senkronize edildiği için düzenlenemiyor</string>
     <string name="changelog">Değişim Günlüğü</string>
-    <string name="changes">Değişiklikler</string>
     <string name="checking_repository">Depo denetleniyor…</string>
     <string name="compiled_for_debugging">Hata ayıklama için derlendi</string>
     <string name="confirmation">Onay</string>
@@ -153,7 +152,6 @@
     <string name="username">Kullanıcı adı</string>
     <string name="username_missing">Kullanıcı adı yok</string>
     <string name="validation_index_error_DESC">Dizin doğrulanamadı</string>
-    <string name="version">Sürüm</string>
     <string name="version_FORMAT">Sürüm %s</string>
     <string name="versions">Sürümler</string>
     <string name="waiting_to_start_download">İndirme sıraya alındı…</string>

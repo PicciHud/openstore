@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toolbar action of the Repositories screen: force sync. A normal sync is the pull to refresh
+     of Explore. The insets are removed so the 48 dp button fits in the toolbar. -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="?attr/materialButtonStyle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="8dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:minHeight="48dp"
+    android:text="@string/force_sync"
+    app:icon="@drawable/ic_sync" />

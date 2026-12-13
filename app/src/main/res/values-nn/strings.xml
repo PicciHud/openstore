@@ -114,7 +114,6 @@
     <string name="prefs_language_title">Skriftmål</string>
     <string name="whats_new">Nytt</string>
     <string name="waiting_to_start_download">Ventar på å hente…</string>
-    <string name="version">Utgåve</string>
     <string name="version_FORMAT">Utgåve %s</string>
     <string name="versions">Utgåver</string>
     <string name="prefs_personalization">Stell til</string>
@@ -143,7 +142,6 @@
     <string name="available">Gransk</string>
     <string name="cant_edit_sync_DESC">Kan ikkje brigde samlinga, då ho synkroniserer no.</string>
     <string name="changelog">Brigdelogg</string>
-    <string name="changes">Brigde</string>
     <string name="compiled_for_debugging">Kompilert for lysking</string>
     <string name="could_not_sync_FORMAT">Kunne ikkje synkronisera %s</string>
     <string name="could_not_download_FORMAT">Kunne ikkje hente %s</string>

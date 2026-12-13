@@ -1,156 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Header of the app details: icon on a scalloped shape, name, author and chips, then three
+     tiles (size, last update, minimum Android). -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
-    android:layout_marginTop="12dp"
-    android:layout_marginBottom="8dp"
-    android:backgroundTint="?colorSurfaceContainer"
-    android:background="@drawable/background_border">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="16dp">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/app_icon"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
-        android:layout_margin="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
+    <FrameLayout
+        android:id="@+id/app_icon_container"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:shapeAppearanceOverlay="@style/Shape.Medium" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <TextView
-        android:id="@+id/app_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxLines="2"
-        android:paddingHorizontal="12dp"
-        android:textAlignment="center"
-        android:textAppearance="?textAppearanceHeadlineMedium"
-        android:textIsSelectable="true"
-        app:layout_constraintTop_toBottomOf="@id/app_icon" />
-
-    <TextSwitcher
-        android:id="@+id/author_package_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/app_name">
-
-        <TextView
-            android:id="@+id/author_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:singleLine="true"
-            android:textAlignment="center"
-            android:textAppearance="?textAppearanceBodyMedium"
-            android:textColor="?attr/colorOutline"
-            android:textIsSelectable="true" />
-
-        <TextView
-            android:id="@+id/package_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:singleLine="true"
-            android:textAlignment="center"
-            android:textAppearance="?textAppearanceBodyMedium"
-            android:textColor="?attr/colorOutline"
-            android:textIsSelectable="true" />
-    </TextSwitcher>
-
-
-    <LinearLayout
-        android:id="@+id/release_info"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingTop="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/author_package_name">
-
-        <LinearLayout
-            android:id="@+id/version_block"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/version"
-                android:textAppearance="?textAppearanceTitleSmall" />
-
-            <TextView
-                android:id="@+id/version"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:singleLine="true"
-                android:textAppearance="?textAppearanceBodyMedium" />
-        </LinearLayout>
-
-        <com.google.android.material.divider.MaterialDivider
-            android:layout_width="2dp"
-            android:layout_height="match_parent"
-            android:layout_marginVertical="12dp" />
-
-        <LinearLayout
-            android:id="@+id/size_block"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/size"
-                android:textAppearance="?textAppearanceTitleSmall" />
-
-            <TextView
-                android:id="@+id/size"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:singleLine="true"
-                android:textAppearance="?textAppearanceBodyMedium" />
-        </LinearLayout>
-
-        <com.google.android.material.divider.MaterialDivider
-            android:id="@+id/downloads_block_divider"
-            android:layout_width="2dp"
-            android:layout_height="match_parent"
-            android:layout_marginVertical="12dp" />
-
-        <LinearLayout
-            android:id="@+id/downloads_block"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Downloads"
-                android:textAppearance="?textAppearanceTitleSmall" />
-
-            <TextView
-                android:id="@+id/downloads"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:singleLine="true"
-                android:textAppearance="?textAppearanceBodyMedium" />
-        </LinearLayout>
-    </LinearLayout>
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/app_icon"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:shapeAppearanceOverlay="@style/Shape.Large" />
+    </FrameLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/favourite"
@@ -158,8 +32,127 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:checkable="true"
-        android:padding="16dp"
+        android:contentDescription="@string/favourites"
         app:icon="@drawable/favourite_icon"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/app_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:textAppearance="?textAppearanceHeadlineMedium"
+        android:textIsSelectable="true"
+        app:layout_constraintEnd_toStartOf="@id/favourite"
+        app:layout_constraintStart_toEndOf="@id/app_icon_container"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="NewPipe" />
+
+    <TextSwitcher
+        android:id="@+id/author_package_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/app_name"
+        app:layout_constraintTop_toBottomOf="@id/app_name">
+
+        <TextView
+            android:id="@+id/author_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:textAppearance="?textAppearanceBodyLarge"
+            android:textColor="?colorOnSurfaceVariant"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:id="@+id/package_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:textAppearance="?textAppearanceBodyLarge"
+            android:textColor="?colorOnSurfaceVariant"
+            android:textIsSelectable="true" />
+    </TextSwitcher>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/header_bottom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="app_icon_container,author_package_name" />
+
+    <!-- Version (highlighted when an update is available), repository, licenses, downloads:
+         one row across the screen that scrolls sideways when it is too long. -->
+    <HorizontalScrollView
+        android:id="@+id/app_chips_scroll"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header_bottom">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/app_chips"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true" />
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:id="@+id/release_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/app_chips_scroll">
+
+        <LinearLayout
+            style="@style/Widget.OpenStore.InfoTile"
+            android:layout_marginEnd="8dp">
+
+            <TextView
+                android:id="@+id/size"
+                style="@style/Widget.OpenStore.InfoTile.Value"
+                tools:text="12.0 MB" />
+
+            <TextView
+                style="@style/Widget.OpenStore.InfoTile.Label"
+                android:text="@string/size" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.OpenStore.InfoTile"
+            android:layout_marginEnd="8dp">
+
+            <TextView
+                android:id="@+id/updated"
+                style="@style/Widget.OpenStore.InfoTile.Value"
+                tools:text="3 days ago" />
+
+            <TextView
+                style="@style/Widget.OpenStore.InfoTile.Label"
+                android:text="@string/last_updated" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.OpenStore.InfoTile">
+
+            <TextView
+                android:id="@+id/min_android"
+                style="@style/Widget.OpenStore.InfoTile.Value"
+                tools:text="5.0+" />
+
+            <TextView
+                style="@style/Widget.OpenStore.InfoTile.Label"
+                android:text="@string/android_label" />
+        </LinearLayout>
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

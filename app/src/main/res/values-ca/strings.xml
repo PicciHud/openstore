@@ -13,7 +13,6 @@
     <string name="available">Explorar</string>
     <string name="cancel">Anul·la</string>
     <string name="cant_edit_sync_DESC">No pot editar el repositori des d\'ell perquè està sincronitzant ara mateix.</string>
-    <string name="changes">Canvis</string>
     <string name="checking_repository">Comprovant repositori…</string>
     <string name="cleanup_title">Interval de neteja de l\'APK</string>
     <string name="compiled_for_debugging">Compilat per a depuració</string>
@@ -117,7 +116,6 @@
     <string name="username">Nom d\'usuari</string>
     <string name="username_missing">Falta el nom d\'usuari</string>
     <string name="validation_index_error_DESC">L\'índex no va poder ser validat.</string>
-    <string name="version">Versió</string>
     <string name="version_FORMAT">Versió %s</string>
     <string name="versions">Versions</string>
     <string name="website">Lloc web</string>

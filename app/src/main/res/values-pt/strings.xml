@@ -23,7 +23,6 @@
     <string name="promotes_non_free_software">Promove add-ons não livres</string>
     <string name="username">Nome de utilizador</string>
     <string name="username_missing">Nome de utilizador em falta</string>
-    <string name="version">Versão</string>
     <string name="project_website">Site</string>
     <string name="updates">Atualizações</string>
     <string name="whats_new">Novidades</string>
@@ -50,7 +49,6 @@
     <string name="http_error_DESC">Resposta inválida do servidor: %s</string>
     <string name="anti_features">Anti-funcionalidades</string>
     <string name="application">Aplicação</string>
-    <string name="changes">Alterações</string>
     <string name="contains_non_free_media">Contém multimédia não livre</string>
     <string name="could_not_sync_FORMAT">Não foi possível sincronizar %s</string>
     <string name="file_format_error_DESC">Formato de ficheiro inválido</string>

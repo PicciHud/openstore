@@ -169,36 +169,66 @@ internal const val MAX_FUZZY_MATCHES = 500
 internal val packageNameRegex = Regex("[A-Za-z0-9._]+")
 
 /**
- * The search index of the legacy database, built on the first search and dropped whenever the
- * products change. Thread safe: the app lists search in parallel.
+ * The search index of the legacy database, built on the first search (or when the search opens)
+ * and dropped whenever the products change. Thread safe: the app lists search in parallel, so the
+ * index is built once and each query is ranked once for all of them.
  */
 internal object SearchIndex {
     private val lock = Any()
+    private val buildLock = Any()
+    private val rankLock = Any()
     private var entries: List<SearchEntry>? = null
     private var generation = 0
+    private var lastRank: RankResult? = null
+
+    private class RankResult(
+        val generation: Int,
+        val query: String,
+        val matches: List<Pair<String, Int>>,
+    )
 
     fun invalidate() {
         synchronized(lock) {
             generation++
             entries = null
+            lastRank = null
         }
     }
 
+    /** Builds the index ahead of the first search, so typing does not wait for it. */
+    fun warm(load: () -> List<SearchEntry>) {
+        entries(load)
+    }
+
     fun rank(query: String, load: () -> List<SearchEntry>): List<Pair<String, Int>> =
-        rankSearch(query, entries(load), MAX_FUZZY_MATCHES)
+        // The lists ask for the same query at the same time: the first ranks, the others reuse it.
+        synchronized(rankLock) {
+            val current = synchronized(lock) { generation }
+            lastRank?.takeIf { it.generation == current && it.query == query }?.let {
+                return it.matches
+            }
+            val matches = rankSearch(query, entries(load), MAX_FUZZY_MATCHES)
+            synchronized(lock) {
+                if (generation == current) lastRank = RankResult(current, query, matches)
+            }
+            matches
+        }
 
     private fun entries(load: () -> List<SearchEntry>): List<SearchEntry> {
-        val builtFor = synchronized(lock) {
-            entries?.let { return it }
-            generation
+        synchronized(lock) { entries?.let { return it } }
+        // One build at a time; the others wait for it instead of building their own. Never hold
+        // [lock] while reading the database: a writer that holds a transaction calls invalidate().
+        synchronized(buildLock) {
+            val builtFor = synchronized(lock) {
+                entries?.let { return it }
+                generation
+            }
+            val built = load()
+            synchronized(lock) {
+                // Keep the result only if the products did not change while it was being built.
+                if (builtFor == generation && entries == null) entries = built
+            }
+            return built
         }
-        // Never hold the lock while reading the database: a writer that holds a transaction
-        // calls invalidate(). Parallel first searches may each build the index once.
-        val built = load()
-        synchronized(lock) {
-            // Keep the result only if the products did not change while it was being built.
-            if (builtFor == generation && entries == null) entries = built
-        }
-        return built
     }
 }

@@ -1,52 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Below the toolbar of the tabs: the search bar and the category chips of Explore
+     (TabsFragment), then the sync progress. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
+    <!-- Height is set at runtime by TabsFragment while swiping between tabs: this area shows on
+         Explore only. Its child keeps a fixed height. -->
     <FrameLayout
         android:id="@+id/section_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="?android:attr/selectableItemBackground"
         tools:ignore="Suspicious0dp">
 
-        <!-- Height is animated at runtime by TabsFragment (section expand/collapse). -->
-
         <LinearLayout
-            android:id="@+id/section_change"
+            android:id="@+id/section_content"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            tools:ignore="UselessParent">
+            android:layout_height="@dimen/explore_header_full"
+            android:orientation="vertical">
 
+            <!-- Opens the search of the toolbar, like the search button; shows the query. Hidden
+                 while that search is open (TabsFragment.setSearchBarShown). -->
             <TextView
-                android:id="@+id/section_name"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_weight="1"
+                android:id="@+id/search_bar"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/background_search_bar"
+                android:drawablePadding="16dp"
+                android:ellipsize="end"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:textSize="16sp" />
+                android:hint="@string/search_apps"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:textAppearance="?textAppearanceBodyLarge"
+                android:textColor="?colorOnSurface"
+                android:textColorHint="?colorOnSurfaceVariant"
+                app:drawableStartCompat="@drawable/ic_search"
+                app:drawableTint="?colorOnSurfaceVariant" />
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/section_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="20dp"
-                android:src="@drawable/ic_arrow_down"
-                tools:ignore="ContentDescription" />
+            <!-- Chips as a list: only the visible ones are created (TabsFragment). -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/section_chips"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
+                android:scrollbars="none"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
         </LinearLayout>
     </FrameLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/sync_state"
-        android:visibility="gone"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
 </LinearLayout>

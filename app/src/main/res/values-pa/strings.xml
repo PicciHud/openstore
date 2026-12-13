@@ -30,7 +30,6 @@
     <string name="author_email">ਲੇਖਕ ਈ-ਮੇਲ</string>
     <string name="bug_tracker">ਬੱਗ ਟਰੈਕਰ</string>
     <string name="changelog">ਬਦਲਾਅ-ਲੇਖਾ</string>
-    <string name="changes">ਬਦਲਾਅ</string>
     <string name="checking_repository">ਰਿਪੋਜ਼ਟਰੀ ਦੀ ਜਾਂਚ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…</string>
     <string name="cleanup_title">APK ਕਲੀਨਅੱਪ ਅੰਤਰਾਲ</string>
     <string name="compiled_for_debugging">ਡੀਬੱਗਿੰਗ ਲਈ ਕੰਪਾਇਲ ਕੀਤਾ</string>
@@ -155,7 +154,6 @@
     <string name="upstream_source_code_is_not_free">ਅੱਪਸਟ੍ਰੀਮ ਸਰੋਤ ਕੋਡ ਮੁਫ਼ਤ ਨਹੀਂ ਹੈ</string>
     <string name="username">ਵਰਤੋਂਕਾਰ ਦਾ ਨਾਮ</string>
     <string name="username_missing">ਵਰਤੋਂਕਾਰ ਨਾਮ ਗੁੰਮ ਹੈ</string>
-    <string name="version">ਸੰਸਕਰਣ</string>
     <string name="version_FORMAT">ਸੰਸਕਰਣ %s</string>
     <string name="versions">ਸੰਸਕਰਣਾਂ</string>
     <string name="whats_new">ਨਵਾਂ ਕੀ ਹੈ</string>

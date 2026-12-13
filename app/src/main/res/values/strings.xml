@@ -23,7 +23,6 @@
     <string name="cannot_open_link">Can\'t open link</string>
     <string name="cant_edit_sync_DESC">Can\'t edit repository while it\'s syncing</string>
     <string name="changelog">Changelog</string>
-    <string name="changes">Changes</string>
     <string name="checking_repository">Checking repository…</string>
     <string name="cleanup_title">APK cleanup interval</string>
     <string name="compiled_for_debugging">Compiled for debugging</string>
@@ -244,7 +243,6 @@
     <string name="username">Username</string>
     <string name="username_missing">Username missing</string>
     <string name="validation_index_error_DESC">Index couldn\'t be validated</string>
-    <string name="version">Version</string>
     <string name="version_FORMAT">Version %s</string>
     <string name="versions">Versions</string>
     <string name="waiting_to_start_download">Download queued…</string>
@@ -300,4 +298,47 @@
     <string name="qr_camera_permission_required">Camera permission is required to scan QR codes</string>
     <string name="qr_scan_failed">Failed to scan QR code</string>
     <string name="scroll_to_top">Scroll to top</string>
+    <string name="force_sync">Force sync</string>
+    <plurals name="repositories_active">
+        <item quantity="one">%d active</item>
+        <item quantity="other">%d active</item>
+    </plurals>
+    <plurals name="updates_summary">
+        <item quantity="one">%1$d available · %2$s</item>
+        <item quantity="other">%1$d available · %2$s</item>
+    </plurals>
+    <string name="queued">Queued</string>
+    <plurals name="updating_apps">
+        <item quantity="one">Updating %d app</item>
+        <item quantity="other">Updating %d apps</item>
+    </plurals>
+    <string name="last_updated">Updated</string>
+    <string name="android_label" translatable="false">Android</string>
+    <!-- Main button of the app details, e.g. "Install 0.28.0" -->
+    <string name="action_with_version">%1$s %2$s</string>
+    <plurals name="downloads_count">
+        <item quantity="one">%s download</item>
+        <item quantity="other">%s downloads</item>
+    </plurals>
+    <!-- A label with a number, e.g. "Permissions (6)" -->
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="see_all">See all</string>
+    <string name="all_repositories">All repositories</string>
+    <string name="search_apps">Search apps</string>
+    <string name="signer_changed_body">Signed with a different key than the installed app: %1$s. Android cannot install these over the current version.</string>
+    <plurals name="signer_changed_title">
+        <item quantity="one">%d update hidden</item>
+        <item quantity="other">%d updates hidden</item>
+    </plurals>
+    <string name="new_permissions">New permissions: %1$s</string>
+    <string name="exclude_from_auto_update">Skip in automatic updates</string>
+    <string name="manual_update">Manual</string>
+    <string name="auto_update_exclusions">Apps skipped in automatic updates</string>
+    <string name="auto_update_exclusions_none">None: every app with an update is updated</string>
+    <plurals name="auto_update_exclusions_count">
+        <item quantity="one">%d app, updated by hand</item>
+        <item quantity="other">%d apps, updated by hand</item>
+    </plurals>
+    <string name="auto_update_exclusions_hint">Untick an app to update it automatically again.</string>
+    <string name="needs_confirmation">Asks to confirm</string>
 </resources>

@@ -42,7 +42,6 @@
     <string name="themes">Teme</string>
     <string name="unstable_updates_summary">Predloži instalaciju nestabilnih inačica aplikacija</string>
     <string name="username">Korisničko ime</string>
-    <string name="version">Inačica</string>
     <string name="validation_index_error_DESC">Nije bilo moguće potvrditi indeks</string>
     <string name="versions">Inačice</string>
     <string name="website">Internet stranica projekta</string>
@@ -62,7 +61,6 @@
     <string name="cancel">Otkaži</string>
     <string name="cant_edit_sync_DESC">Nije moguće urediti repozitorij dok se sinkronizira</string>
     <string name="changelog">Popis promjena</string>
-    <string name="changes">Promjene</string>
     <string name="checking_repository">Provjeravam repozitorij…</string>
     <string name="cleanup_title">APK interval čišćenja</string>
     <string name="compiled_for_debugging">Stvoreno za ispravljanje pogrešaka</string>

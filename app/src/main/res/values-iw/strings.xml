@@ -13,7 +13,6 @@
     <string name="bug_tracker">מעקב באגים</string>
     <string name="cant_edit_sync_DESC">לא ניתן לערוך מאגר בזמן שהוא מסתנכרן</string>
     <string name="changelog">יומן שינויים</string>
-    <string name="changes">שינויים</string>
     <string name="checking_repository">בודק מאגר…</string>
     <string name="cleanup_title">מרווח ניקוי APK</string>
     <string name="confirmation">אישורים</string>
@@ -151,7 +150,6 @@
     <string name="integrity_check_error_DESC">לא ניתן היה לבדוק תקינות</string>
     <string name="invalid_fingerprint_format">פורמט טביעת אצבע לא חוקי</string>
     <string name="show_older_versions">הצג גירסאות ישנות</string>
-    <string name="version">גירסא</string>
     <string name="network_error_DESC">שגיאת רשת</string>
     <string name="never">אף פעם</string>
     <string name="settings">הגדרות</string>

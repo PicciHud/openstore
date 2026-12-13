@@ -10,7 +10,6 @@
     <string name="incompatible_features_DESC">Відсутні функції</string>
     <string name="all_applications">Усі програми</string>
     <string name="cancel">Скасувати</string>
-    <string name="changes">Зміни</string>
     <string name="checking_repository">Перевірка репозиторія…</string>
     <string name="application">Застосунок</string>
     <string name="always">Завжди</string>
@@ -161,7 +160,6 @@
     <string name="source_code_no_longer_available">Вихідний код більше не доступний</string>
     <string name="system">Як у системі</string>
     <string name="tap_to_install_DESC">Натисніть, щоб встановити</string>
-    <string name="version">Версія</string>
     <string name="waiting_to_start_download">Завантаження в черзі…</string>
     <string name="show_less">Показати менше</string>
     <string name="update_all">Оновити все</string>

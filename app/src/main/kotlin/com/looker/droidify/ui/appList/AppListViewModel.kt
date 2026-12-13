@@ -8,7 +8,9 @@ import com.looker.droidify.database.CursorOwner.Request.Updates
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.get
+import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.SortOrder
+import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.ProductItem.Section.All
 import com.looker.droidify.utility.common.extension.asStateFlow
@@ -18,14 +20,19 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 class AppListViewModel
 @Inject constructor(
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
+    installManager: InstallManager,
 ) : ViewModel() {
+
+    /** Install state of every app being installed, for the Updates list. */
+    val installStates = installManager.state
 
     private val skipSignatureStream = settingsRepository
         .get { ignoreSignature }
@@ -59,6 +66,26 @@ class AppListViewModel
             .getUpdatesStream(skip)
             .map { it.isNotEmpty() }
     }.asStateFlow(false)
+
+    /**
+     * Automatic updates run with the session installer: an update that would ask for confirmation
+     * stops there, so the Updates list points those out.
+     */
+    val checkSilentUpdates = combine(
+        settingsRepository.get { autoUpdate },
+        settingsRepository.get { installerType },
+    ) { autoUpdate, installer -> autoUpdate && installer == InstallerType.SESSION }
+        .asStateFlow(false)
+
+    /** Updates hidden because the signer changed; none when signatures are ignored. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val signerMismatches = skipSignatureStream.flatMapLatest { skip ->
+        if (skip) flowOf(emptyList()) else Database.ProductAdapter.getSignerMismatchesStream()
+    }.asStateFlow(emptyList())
+
+    fun setSortOrder(sortOrder: SortOrder) {
+        viewModelScope.launch { settingsRepository.setSortOrder(sortOrder) }
+    }
 
     fun setSection(newSection: ProductItem.Section) {
         viewModelScope.launch {

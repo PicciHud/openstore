@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Parcelable
 import android.text.SpannableStringBuilder
+import android.text.format.DateUtils
 import android.text.method.LinkMovementMethod
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
@@ -37,10 +38,12 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL
+import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
 import coil3.load
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -78,7 +81,9 @@ import com.looker.droidify.utility.extension.android.Android
 import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.utility.extension.resources.sizeScaled
 import com.looker.droidify.utility.text.formatHtml
+import com.looker.droidify.widget.ScallopDrawable
 import com.looker.droidify.widget.StableRecyclerAdapter
+import java.text.NumberFormat
 import java.util.*
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -93,6 +98,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
 
     companion object {
         private const val MAX_RELEASE_ITEMS = 5
+        private const val CHANGES_LINES = 8
         private const val RB_DEFINITION_URL = "https://reproducible-builds.org/docs/definition/"
     }
 
@@ -143,19 +149,21 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         PERMISSIONS,
         RELEASE,
         EMPTY,
+        ANTI_FEATURES_BANNER,
+        CHANGES_CARD,
+        QUICK_LINKS,
     }
 
     private enum class SwitchType(val titleResId: Int) {
         IGNORE_ALL_UPDATES(stringRes.ignore_all_updates),
         IGNORE_THIS_UPDATE(stringRes.ignore_this_update),
+        EXCLUDE_AUTO_UPDATE(stringRes.exclude_from_auto_update),
     }
 
     private enum class SectionType(
         val titleResId: Int,
         val colorAttrResId: Int = android.R.attr.colorPrimary,
     ) {
-        ANTI_FEATURES(stringRes.anti_features, R.attr.colorError),
-        CHANGES(stringRes.changes),
         LINKS(stringRes.links),
         DONATE(stringRes.donate),
         PERMISSIONS(stringRes.permissions),
@@ -167,7 +175,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         LINKS, DONATES, PERMISSIONS, VERSIONS
     }
 
-    private enum class TextType { DESCRIPTION, ANTI_FEATURES, CHANGES }
+    private enum class TextType { DESCRIPTION }
 
     private enum class LinkType(
         val iconResId: Int,
@@ -385,7 +393,101 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             override val viewType: ViewType
                 get() = ViewType.EMPTY
         }
+
+        /** Bulleted list of the anti-features, shown as a warning banner. */
+        class AntiFeaturesItem(val text: CharSequence) : Item() {
+            override val descriptor: String
+                get() = "anti_features"
+
+            override val viewType: ViewType
+                get() = ViewType.ANTI_FEATURES_BANNER
+        }
+
+        /** What's new in the latest version, and the changelog link of the app if any. */
+        class ChangesItem(val text: CharSequence, val changelog: Uri?) : Item() {
+            override val descriptor: String
+                get() = "changes"
+
+            override val viewType: ViewType
+                get() = ViewType.CHANGES_CARD
+        }
+
+        /** Buttons for the permissions (the ones this device knows) and the source code. */
+        class QuickLinksItem(val permissions: List<String>, val source: Uri?) : Item() {
+            override val descriptor: String
+                get() = "quick_links"
+
+            override val viewType: ViewType
+                get() = ViewType.QUICK_LINKS
+        }
     }
+
+    private var attachedList: RecyclerView? = null
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        attachedList = recyclerView
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+        attachedList = null
+    }
+
+    /** Shows the items of a collapsed section under it. */
+    private fun expandSection(position: Int) {
+        val sectionItem = items[position] as Item.SectionItem
+        if (sectionItem.items.isEmpty()) return
+        expanded += sectionItem.expandType
+        items[position] = Item.SectionItem(
+            sectionItem.sectionType,
+            sectionItem.expandType,
+            emptyList(),
+            sectionItem.items.size + sectionItem.collapseCount,
+        )
+        notifyItemChanged(position)
+        items.addAll(position + 1, sectionItem.items)
+        notifyItemRangeInserted(position + 1, sectionItem.items.size)
+    }
+
+    /** Opens the Permissions section and scrolls it to the top of the screen. */
+    private fun showPermissions() {
+        val position = items.indexOfFirst {
+            it is Item.SectionItem && it.sectionType == SectionType.PERMISSIONS
+        }
+        if (position < 0) return
+        expandSection(position)
+        val list = attachedList ?: return
+        val scroller = object : LinearSmoothScroller(list.context) {
+            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+        }
+        scroller.targetPosition = position
+        list.layoutManager?.startSmoothScroll(scroller)
+    }
+
+    /** The anti-features of an app, in the words of the app details. */
+    private fun antiFeatureTexts(context: Context, antiFeatures: List<String>): List<String> =
+        antiFeatures.map {
+            when (it) {
+                "Ads" -> context.getString(stringRes.has_advertising)
+                "ApplicationDebuggable" -> context.getString(stringRes.compiled_for_debugging)
+                "DisabledAlgorithm" -> context.getString(stringRes.signed_using_unsafe_algorithm)
+                "KnownVuln" -> context.getString(stringRes.has_security_vulnerabilities)
+                "NoSourceSince" -> context.getString(stringRes.source_code_no_longer_available)
+                "NonFreeAdd" -> context.getString(stringRes.promotes_non_free_software)
+                "NonFreeAssets" -> context.getString(stringRes.contains_non_free_media)
+                "NonFreeDep" -> context.getString(stringRes.has_non_free_dependencies)
+                "NonFreeNet" -> context.getString(stringRes.promotes_non_free_network_services)
+                "NSFW" -> context.getString(stringRes.contains_nsfw)
+                "Tracking" -> context.getString(stringRes.tracks_or_reports_your_activity)
+                "UpstreamNonFree" -> context.getString(stringRes.upstream_source_code_is_not_free)
+                // special tag (https://floss.social/@IzzyOnDroid/110815951568369581)
+                // apps include non-free libraries
+                "NonFreeComp" -> context.getString(stringRes.has_non_free_components)
+                "TetheredNet" -> context.getString(stringRes.has_tethered_network)
+                else -> context.getString(stringRes.unknown_FORMAT, it)
+            }
+        }
 
     private class Measurement<T : Any> {
         private var density = 0f
@@ -415,6 +517,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
     private var isFavourite: Boolean = false
 
     private class AppInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val iconContainer = itemView.findViewById<View>(R.id.app_icon_container)!!
         val icon = itemView.findViewById<ShapeableImageView>(R.id.app_icon)!!
         val name = itemView.findViewById<TextView>(R.id.app_name)!!
         val authorName = itemView.findViewById<TextView>(R.id.author_name)!!
@@ -426,14 +529,26 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             textSwitcher.setOutAnimation(itemView.context!!, R.anim.slide_right_fade_out)
         }
 
-        val version = itemView.findViewById<TextView>(R.id.version)!!
+        val chips = itemView.findViewById<ChipGroup>(R.id.app_chips)!!
         val size = itemView.findViewById<TextView>(R.id.size)!!
-        val downloadsBlockDividier =
-            itemView.findViewById<MaterialDivider>(R.id.downloads_block_divider)!!
-        val downloadsBlock = itemView.findViewById<LinearLayout>(R.id.downloads_block)!!
-        val downloads = itemView.findViewById<TextView>(R.id.downloads)!!
+        val updated = itemView.findViewById<TextView>(R.id.updated)!!
+        val minAndroid = itemView.findViewById<TextView>(R.id.min_android)!!
 
         val favouriteButton = itemView.findViewById<MaterialButton>(R.id.favourite)!!
+    }
+
+    private class AntiFeaturesViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val text = itemView.findViewById<TextView>(R.id.anti_features)!!
+    }
+
+    private class ChangesViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val changelog = itemView.findViewById<TextView>(R.id.changelog)!!
+        val changes = itemView.findViewById<TextView>(R.id.changes)!!
+    }
+
+    private class QuickLinksViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val permissions = itemView.findViewById<MaterialButton>(R.id.permissions)!!
+        val sourceCode = itemView.findViewById<MaterialButton>(R.id.source_code)!!
     }
 
     private class DownloadStatusViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -442,19 +557,19 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
     }
 
     private class InstallButtonViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val button = itemView.findViewById<MaterialButton>(R.id.action)!!
+        val installedActions = itemView.findViewById<View>(R.id.installed_actions)!!
+        val installedAction = itemView.findViewById<MaterialButton>(R.id.installed_action)!!
+        val uninstall = itemView.findViewById<MaterialButton>(R.id.uninstall)!!
+        val singleAction = itemView.findViewById<MaterialButton>(R.id.single_action)!!
         val incompatibleText = itemView.findViewById<TextView>(R.id.incompatible_text)!!
 
-        val actionTintNormal = button.context.getColorFromAttr(android.R.attr.colorPrimary)
-        val actionTintOnNormal = button.context.getColorFromAttr(MaterialR.attr.colorOnPrimary)
-        val actionTintCancel = button.context.getColorFromAttr(R.attr.colorError)
-        val actionTintOnCancel = button.context.getColorFromAttr(MaterialR.attr.colorOnError)
-        val actionTintDisabled = button.context.getColorFromAttr(MaterialR.attr.colorOutline)
-        val actionTintOnDisabled = button.context.getColorFromAttr(android.R.attr.colorBackground)
-
-        init {
-            button.height = itemView.resources.sizeScaled(48)
-        }
+        private val context = itemView.context
+        val actionTintNormal = context.getColorFromAttr(android.R.attr.colorPrimary)
+        val actionTintOnNormal = context.getColorFromAttr(MaterialR.attr.colorOnPrimary)
+        val actionTintCancel = context.getColorFromAttr(R.attr.colorError)
+        val actionTintOnCancel = context.getColorFromAttr(MaterialR.attr.colorOnError)
+        val actionTintDisabled = context.getColorFromAttr(MaterialR.attr.colorOutline)
+        val actionTintOnDisabled = context.getColorFromAttr(android.R.attr.colorBackground)
     }
 
     private class ScreenShotViewHolder(context: Context) :
@@ -462,6 +577,8 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
 
         val screenshotsRecycler: RecyclerView
             get() = itemView as RecyclerView
+
+        var boundKey: List<String>? = null
     }
 
     private class CustomButtonsViewHolder(context: Context) :
@@ -761,6 +878,12 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         items += Item.DownloadStatusItem
         items += Item.InstallButtonItem
 
+        val antiFeatureTexts = antiFeatureTexts(context, productRepository.first.antiFeatures)
+        if (antiFeatureTexts.isNotEmpty()) {
+            val bullets = antiFeatureTexts.joinToString(separator = "\n") { "\u2022 $it" }
+            items += Item.AntiFeaturesItem(bullets)
+        }
+
         if (customButtons.isNotEmpty()) {
             items += Item.CustomButtonsItem(
                 buttons = customButtons,
@@ -797,6 +920,13 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                     ),
                 )
             }
+            items.add(
+                Item.SwitchItem(
+                    SwitchType.EXCLUDE_AUTO_UPDATE,
+                    packageName,
+                    productRepository.first.versionCode,
+                ),
+            )
         }
 
         val textViewHolder = TextViewHolder(context)
@@ -890,51 +1020,26 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             }
         }
 
-        val antiFeatures = productRepository.first.antiFeatures.map {
-            when (it) {
-                "Ads" -> context.getString(stringRes.has_advertising)
-                "ApplicationDebuggable" -> context.getString(stringRes.compiled_for_debugging)
-                "DisabledAlgorithm" -> context.getString(stringRes.signed_using_unsafe_algorithm)
-                "KnownVuln" -> context.getString(stringRes.has_security_vulnerabilities)
-                "NoSourceSince" -> context.getString(stringRes.source_code_no_longer_available)
-                "NonFreeAdd" -> context.getString(stringRes.promotes_non_free_software)
-                "NonFreeAssets" -> context.getString(stringRes.contains_non_free_media)
-                "NonFreeDep" -> context.getString(stringRes.has_non_free_dependencies)
-                "NonFreeNet" -> context.getString(stringRes.promotes_non_free_network_services)
-                "NSFW" -> context.getString(stringRes.contains_nsfw)
-                "Tracking" -> context.getString(stringRes.tracks_or_reports_your_activity)
-                "UpstreamNonFree" -> context.getString(stringRes.upstream_source_code_is_not_free)
-                // special tag (https://floss.social/@IzzyOnDroid/110815951568369581)
-                // apps include non-free libraries
-                "NonFreeComp" -> context.getString(stringRes.has_non_free_components)
-                "TetheredNet" -> context.getString(stringRes.has_tethered_network)
-                else -> context.getString(stringRes.unknown_FORMAT, it)
-            }
-        }.joinToString(separator = "\n") { "\u2022 $it" }
-        if (antiFeatures.isNotEmpty()) {
-            items += Item.SectionItem(SectionType.ANTI_FEATURES)
-            items += Item.TextItem(TextType.ANTI_FEATURES, antiFeatures)
-        }
-
         val changes = productRepository.first.whatsNew
         if (changes.isNotEmpty()) {
-            items += Item.SectionItem(SectionType.CHANGES)
-            val cropped =
-                if (ExpandType.CHANGES !in expanded) {
-                    changes.lineCropped(12, 10)
-                } else {
-                    null
+            items += Item.ChangesItem(
+                text = changes,
+                changelog = productRepository.first.changelog.nullIfEmpty()?.toUri(),
+            )
+        }
+
+        val quickPermissions = productRepository.first.displayRelease?.permissions.orEmpty()
+            .filter {
+                try {
+                    context.packageManager.getPermissionInfo(it, 0)
+                    true
+                } catch (_: Exception) {
+                    false
                 }
-            val item = Item.TextItem(TextType.CHANGES, changes)
-            if (cropped != null) {
-                val croppedItem = Item.TextItem(TextType.CHANGES, cropped)
-                items += listOf(
-                    croppedItem,
-                    Item.ExpandItem(ExpandType.CHANGES, true, listOf(item, croppedItem)),
-                )
-            } else {
-                items += item
             }
+        val sourceUri = productRepository.first.source.nullIfEmpty()?.toUri()
+        if (quickPermissions.isNotEmpty() || sourceUri != null) {
+            items += Item.QuickLinksItem(quickPermissions, sourceUri)
         }
 
         val linkItems = mutableListOf<Item>()
@@ -1106,6 +1211,101 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         notifyDataSetChanged()
     }
 
+    /** True when the app is installed and can be uninstalled: the details show Uninstall. */
+    var canUninstall: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                val index = items.indexOf(Item.InstallButtonItem)
+                if (index > 0) notifyItemChanged(index)
+            }
+        }
+
+    /** Text, icon and colors of the main action; a disabled Cancel while installing. */
+    private fun bindActionButton(
+        holder: InstallButtonViewHolder,
+        button: MaterialButton,
+        action: Action?,
+    ) {
+        val context = button.context
+        button.isEnabled = action != null
+        if (action == null) {
+            button.icon = context.getDrawableCompat(drawableRes.ic_cancel)
+            button.setText(stringRes.cancel)
+            button.setTextColor(holder.actionTintOnDisabled)
+            button.backgroundTintList = holder.actionTintDisabled
+            button.iconTint = holder.actionTintOnDisabled
+            return
+        }
+        val isCancel = action == Action.CANCEL
+        button.icon = context.getDrawableCompat(action.iconResId)
+        val version = product?.version.orEmpty()
+        button.text = if ((action == Action.INSTALL || action == Action.UPDATE) &&
+            version.isNotEmpty()
+        ) {
+            context.getString(
+                stringRes.action_with_version,
+                context.getString(action.titleResId),
+                version,
+            )
+        } else {
+            context.getString(action.titleResId)
+        }
+        button.setTextColor(if (isCancel) holder.actionTintOnCancel else holder.actionTintOnNormal)
+        button.backgroundTintList =
+            if (isCancel) holder.actionTintCancel else holder.actionTintNormal
+        button.iconTint = if (isCancel) holder.actionTintOnCancel else holder.actionTintOnNormal
+    }
+
+    /** Chips under the author: version, repository, licenses and downloads. */
+    private fun bindChips(holder: AppInfoViewHolder, item: Item.AppInfoItem) {
+        val context = holder.itemView.context
+        holder.chips.removeAllViews()
+        fun chip(text: CharSequence, highlight: Boolean = false) {
+            holder.chips.addView(
+                Chip(context).apply {
+                    this.text = text
+                    isClickable = false
+                    isFocusable = false
+                    setEnsureMinTouchTargetSize(false)
+                    // Filled tonal chips, as in the mockup: no outline.
+                    chipStrokeWidth = 0f
+                    chipBackgroundColor = context.getColorFromAttr(
+                        if (highlight) {
+                            MaterialR.attr.colorTertiaryContainer
+                        } else {
+                            MaterialR.attr.colorSecondaryContainer
+                        },
+                    )
+                    setTextColor(
+                        context.getColorFromAttr(
+                            if (highlight) {
+                                MaterialR.attr.colorOnTertiaryContainer
+                            } else {
+                                MaterialR.attr.colorOnSecondaryContainer
+                            },
+                        ),
+                    )
+                },
+            )
+        }
+        val version = installedItem?.version ?: product?.version
+        if (!version.isNullOrEmpty()) {
+            chip(version, highlight = product?.canUpdate(installedItem) == true)
+        }
+        if (item.repository.name.isNotEmpty()) chip(item.repository.name)
+        item.product.licenses.forEach { chip(it) }
+        if (item.downloads > 0) {
+            chip(
+                context.resources.getQuantityString(
+                    R.plurals.downloads_count,
+                    item.downloads.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                    NumberFormat.getIntegerInstance().format(item.downloads),
+                ),
+            )
+        }
+    }
+
     var action: Action? = null
         set(value) {
             val index = items.indexOf(Item.InstallButtonItem)
@@ -1150,6 +1350,11 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             ViewType.APP_INFO -> AppInfoViewHolder(parent.inflate(R.layout.app_detail_header))
                 .apply {
                     favouriteButton.setOnClickListener { callbacks.onFavouriteClicked() }
+                    iconContainer.background = ScallopDrawable(
+                        parent.context.getColorFromAttr(
+                            MaterialR.attr.colorSecondaryContainer,
+                        ).defaultColor,
+                    )
                 }
 
             ViewType.DOWNLOAD_STATUS -> DownloadStatusViewHolder(
@@ -1159,7 +1364,9 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             ViewType.INSTALL_BUTTON -> InstallButtonViewHolder(
                 parent.inflate(R.layout.install_button),
             ).apply {
-                button.setOnClickListener { action?.let(callbacks::onActionClick) }
+                installedAction.setOnClickListener { action?.let(callbacks::onActionClick) }
+                singleAction.setOnClickListener { action?.let(callbacks::onActionClick) }
+                uninstall.setOnClickListener { callbacks.onActionClick(Action.UNINSTALL) }
             }
 
             ViewType.SCREENSHOT -> ScreenShotViewHolder(parent.context)
@@ -1188,8 +1395,19 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                                 )
                             }
                         }
+
+                        SwitchType.EXCLUDE_AUTO_UPDATE -> {
+                            ProductPreferences[switchItem.packageName].let {
+                                it.copy(excludeFromAutoUpdate = !it.excludeFromAutoUpdate)
+                            }
+                        }
                     }
                     ProductPreferences[switchItem.packageName] = productPreference
+                    // The other switches depend on this one (enabled or checked): bind them again.
+                    val position = absoluteAdapterPosition
+                    items.forEachIndexed { index, other ->
+                        if (other is Item.SwitchItem && index != position) notifyItemChanged(index)
+                    }
                     callbacks.onPreferenceChanged(productPreference)
                 }
             }
@@ -1199,16 +1417,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                     val position = absoluteAdapterPosition
                     val sectionItem = items[position] as Item.SectionItem
                     if (sectionItem.items.isNotEmpty()) {
-                        expanded += sectionItem.expandType
-                        items[position] = Item.SectionItem(
-                            sectionItem.sectionType,
-                            sectionItem.expandType,
-                            emptyList(),
-                            sectionItem.items.size + sectionItem.collapseCount,
-                        )
-                        notifyItemChanged(position)
-                        items.addAll(position + 1, sectionItem.items)
-                        notifyItemRangeInserted(position + 1, sectionItem.items.size)
+                        expandSection(position)
                     } else if (sectionItem.collapseCount > 0) {
                         expanded -= sectionItem.expandType
                         items[position] = Item.SectionItem(
@@ -1302,6 +1511,31 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 }
             }
 
+            ViewType.ANTI_FEATURES_BANNER ->
+                AntiFeaturesViewHolder(parent.inflate(R.layout.anti_features_banner))
+
+            ViewType.CHANGES_CARD -> ChangesViewHolder(parent.inflate(R.layout.changes_card))
+                .apply {
+                    changes.setOnClickListener {
+                        if (!expanded.remove(ExpandType.CHANGES)) expanded += ExpandType.CHANGES
+                        notifyItemChanged(absoluteAdapterPosition)
+                    }
+                    changelog.setOnClickListener {
+                        val item = items[absoluteAdapterPosition] as Item.ChangesItem
+                        item.changelog?.let { callbacks.onUriClick(it, false) }
+                    }
+                }
+
+            ViewType.QUICK_LINKS -> QuickLinksViewHolder(parent.inflate(R.layout.quick_links))
+                .apply {
+                    // Opens the Permissions section below, grouped with the category icons.
+                    permissions.setOnClickListener { showPermissions() }
+                    sourceCode.setOnClickListener {
+                        val item = items[absoluteAdapterPosition] as Item.QuickLinksItem
+                        item.source?.let { callbacks.onUriClick(it, false) }
+                    }
+                }
+
             ViewType.EMPTY -> EmptyViewHolder(parent.context).apply {
                 copyRepoAddress.setOnClickListener {
                     repoAddress.text?.let { link ->
@@ -1360,31 +1594,21 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 }
                 holder.name.text = item.product.name
 
-                holder.version.apply {
-                    text = installedItem?.version ?: product?.version
-                    if (product?.canUpdate(installedItem) == true) {
-                        if (background == null) {
-                            background = context.corneredBackground
-                            setPadding(8.dp, 4.dp, 8.dp, 4.dp)
-                            backgroundTintList =
-                                context.getColorFromAttr(MaterialR.attr.colorTertiaryContainer)
-                            setTextColor(context.getColorFromAttr(MaterialR.attr.colorOnTertiaryContainer))
-                        }
-                    } else {
-                        if (background != null) {
-                            setPadding(0, 0, 0, 0)
-                            setTextColor(
-                                context.getColorFromAttr(android.R.attr.colorControlNormal),
-                            )
-                            background = null
-                        }
-                    }
+                bindChips(holder, item)
+                val release = product?.displayRelease
+                holder.size.text = DataSize(release?.size ?: 0).toString()
+                holder.updated.text = if (item.product.updated > 0) {
+                    DateUtils.getRelativeTimeSpanString(
+                        item.product.updated,
+                        System.currentTimeMillis(),
+                        DateUtils.DAY_IN_MILLIS,
+                    )
+                } else {
+                    "-"
                 }
-                holder.size.text = DataSize(product?.displayRelease?.size ?: 0).toString()
-
-                holder.downloadsBlockDividier.isGone = item.downloads < 1
-                holder.downloadsBlock.isGone = item.downloads < 1
-                holder.downloads.text = item.downloads.toString()
+                holder.minAndroid.text = release?.minSdkVersion?.let { minSdk ->
+                    sdkName[minSdk]?.let { "$it+" } ?: "API $minSdk+"
+                } ?: "-"
                 holder.favouriteButton.isChecked = isFavourite
             }
 
@@ -1448,36 +1672,12 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 holder.incompatibleText.text = incompatibilityReason ?: ""
 
                 val action = action
-                holder.button.apply {
-                    isEnabled = action != null
-                    if (action != null) {
-                        icon = context.getDrawableCompat(action.iconResId)
-                        setText(action.titleResId)
-                        setTextColor(
-                            if (action == Action.CANCEL) {
-                                holder.actionTintOnCancel
-                            } else {
-                                holder.actionTintOnNormal
-                            },
-                        )
-                        backgroundTintList = if (action == Action.CANCEL) {
-                            holder.actionTintCancel
-                        } else {
-                            holder.actionTintNormal
-                        }
-                        iconTint = if (action == Action.CANCEL) {
-                            holder.actionTintOnCancel
-                        } else {
-                            holder.actionTintOnNormal
-                        }
-                    } else {
-                        icon = context.getDrawableCompat(drawableRes.ic_cancel)
-                        setText(stringRes.cancel)
-                        setTextColor(holder.actionTintOnDisabled)
-                        backgroundTintList = holder.actionTintDisabled
-                        iconTint = holder.actionTintOnDisabled
-                    }
-                }
+                val installedRow = action != null && action != Action.CANCEL &&
+                    action != Action.INSTALL && canUninstall
+                holder.installedActions.isVisible = installedRow
+                holder.singleAction.isVisible = !installedRow
+                val button = if (installedRow) holder.installedAction else holder.singleAction
+                bindActionButton(holder, button, action)
             }
 
             ViewType.SCREENSHOT -> {
@@ -1492,13 +1692,20 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                         setPadding(padding, padding, padding, padding)
                         layoutManager = LinearLayoutManager(context, HORIZONTAL, false)
                     }
-                    adapter = ScreenshotsAdapter(
-                        onScreenshotClick = callbacks::onScreenshotClick,
-                        onVideoClick = callbacks::onVideoClick,
-                        packageName = item.packageName,
-                        repository = item.repository,
-                        screenshots = item.screenshots,
-                    )
+                    // Rebinding the same screenshots (for example after the favourite button)
+                    // keeps the adapter, so the images do not load again and flash.
+                    val key = listOf(item.packageName, item.repository.id.toString()) +
+                        item.screenshots.map { it.identifier }
+                    if (holder.boundKey != key || adapter == null) {
+                        holder.boundKey = key
+                        adapter = ScreenshotsAdapter(
+                            onScreenshotClick = callbacks::onScreenshotClick,
+                            onVideoClick = callbacks::onVideoClick,
+                            packageName = item.packageName,
+                            repository = item.repository,
+                            screenshots = item.screenshots,
+                        )
+                    }
                 }
             }
 
@@ -1539,6 +1746,16 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                         Pair(
                             productPreference.ignoreUpdates ||
                                 productPreference.ignoreVersionCode == item.versionCode,
+                            !productPreference.ignoreUpdates,
+                        )
+                    }
+
+                    // Without updates there is nothing to update automatically.
+                    SwitchType.EXCLUDE_AUTO_UPDATE -> {
+                        val productPreference = ProductPreferences[item.packageName]
+                        Pair(
+                            productPreference.ignoreUpdates ||
+                                productPreference.excludeFromAutoUpdate,
                             !productPreference.ignoreUpdates,
                         )
                     }
@@ -1830,6 +2047,33 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 }
                 val enabled = status == Status.Idle
                 holder.statefulViews.forEach { it.isEnabled = enabled }
+            }
+
+            ViewType.ANTI_FEATURES_BANNER -> {
+                holder as AntiFeaturesViewHolder
+                item as Item.AntiFeaturesItem
+                holder.text.text = item.text
+            }
+
+            ViewType.CHANGES_CARD -> {
+                holder as ChangesViewHolder
+                item as Item.ChangesItem
+                holder.changes.text = item.text
+                holder.changes.maxLines =
+                    if (ExpandType.CHANGES in expanded) Int.MAX_VALUE else CHANGES_LINES
+                holder.changelog.isVisible = item.changelog != null
+            }
+
+            ViewType.QUICK_LINKS -> {
+                holder as QuickLinksViewHolder
+                item as Item.QuickLinksItem
+                holder.permissions.isVisible = item.permissions.isNotEmpty()
+                holder.permissions.text = context.getString(
+                    stringRes.label_with_count,
+                    context.getString(stringRes.permissions),
+                    item.permissions.size,
+                )
+                holder.sourceCode.isVisible = item.source != null
             }
 
             ViewType.EMPTY -> {

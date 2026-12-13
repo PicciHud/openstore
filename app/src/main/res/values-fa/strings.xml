@@ -15,7 +15,6 @@
     <string name="available">کاوش</string>
     <string name="bug_tracker">ردیاب مشکل</string>
     <string name="cancel">لغو</string>
-    <string name="changes">تغییرات</string>
     <string name="description">توضیحات</string>
     <string name="changelog">تغییرات</string>
     <string name="anti_features">پادویژگی‌ها</string>
@@ -176,7 +175,6 @@
     <string name="source_code_no_longer_available">کد منبع دیگر موجود نیست</string>
     <string name="syncing_FORMAT">در حال به‌روزرسانی %s …</string>
     <string name="updates">به‌روزرسانی ها</string>
-    <string name="version">نسخه</string>
     <string name="version_FORMAT">نسخه %s</string>
     <string name="io_error_DESC">قادر به انجام برخی اقدامات خاص نیست</string>
     <string name="material_you">Material You</string>

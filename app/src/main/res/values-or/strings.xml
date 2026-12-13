@@ -3,7 +3,6 @@
     <string name="address">ଠିକଣା</string>
     <string name="all_applications">ସମସ୍ତ ଆପ୍ଲିକେସନ୍ ଗୁଡିକ</string>
     <string name="application_not_found">ସେହି ଅନୁପ୍ରୟୋଗ ମିଳିଲା ନାହିଁ</string>
-    <string name="changes">ପରିବର୍ତ୍ତନ ଗୁଡିକ</string>
     <string name="dark">ଅନ୍ଧାର</string>
     <string name="fingerprint">ଆଙ୍ଗୁଠି ଛାପ</string>
     <string name="merging_FORMAT">%sମିଶ୍ରଣ ହେଉଛି</string>
@@ -24,7 +23,6 @@
     <string name="unknown">ଅଜଣା</string>
     <string name="username">ଉପଯୋଗକର୍ତ୍ତା ନାମ</string>
     <string name="username_missing">ଉପଯୋଗକର୍ତ୍ତା ନାମ ନିଖୋଜ</string>
-    <string name="version">ସଂସ୍କରଣ</string>
     <string name="website">ୱେବସାଇଟ୍</string>
     <string name="show_less">କମ୍ ଦେଖନ୍ତୁ</string>
     <string name="update_all">ସମସ୍ତଙ୍କର ଅଦ୍ୟତନ କରନ୍ତୁ</string>

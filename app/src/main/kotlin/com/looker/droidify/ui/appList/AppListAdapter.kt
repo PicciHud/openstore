@@ -10,6 +10,8 @@ import android.widget.FrameLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import androidx.recyclerview.widget.RecyclerView
 import coil3.load
 import com.google.android.material.imageview.ShapeableImageView
@@ -27,16 +29,25 @@ import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.nullIfEmpty
 import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.widget.CursorRecyclerAdapter
+import com.looker.droidify.widget.Segment
+import com.looker.droidify.widget.applySegment
+import com.looker.droidify.widget.showProgress
 import kotlin.system.measureTimeMillis
 import com.google.android.material.R as MaterialR
+
+private const val PAYLOAD_PROGRESS = "progress"
 
 class AppListAdapter(
     private val source: AppListFragment.Source,
     private val onClick: (packageName: String) -> Unit,
+    private val onUpdate: (packageName: String) -> Unit = {},
+    private val onCancel: (packageName: String) -> Unit = {},
 ) : CursorRecyclerAdapter<AppListAdapter.ViewType, RecyclerView.ViewHolder>() {
 
-    enum class ViewType { PRODUCT, LOADING, EMPTY }
+    // UPDATE is last, so the ordinals of the other types stay the same.
+    enum class ViewType { PRODUCT, LOADING, EMPTY, UPDATE }
 
+    // Positions inside this adapter: the Updates list also shows a header (ConcatAdapter).
     private inner class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val name = itemView.findViewById<TextView>(R.id.name)!!
         val status = itemView.findViewById<TextView>(R.id.status)!!
@@ -45,7 +56,107 @@ class AppListAdapter(
 
         init {
             itemView.setOnClickListener {
-                log(measureTimeMillis { onClick(getPackageName(absoluteAdapterPosition)) }, "Bench")
+                log(measureTimeMillis { onClick(getPackageName(bindingAdapterPosition)) }, "Bench")
+            }
+        }
+    }
+
+    private inner class UpdateViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val name = itemView.findViewById<TextView>(R.id.name)!!
+        val version = itemView.findViewById<TextView>(R.id.version)!!
+        val icon = itemView.findViewById<ShapeableImageView>(R.id.icon)!!
+        val update = itemView.findViewById<MaterialButton>(R.id.update)!!
+        val status = itemView.findViewById<TextView>(R.id.update_status)!!
+        val cancel = itemView.findViewById<MaterialButton>(R.id.cancel)!!
+        val progress = itemView.findViewById<LinearProgressIndicator>(R.id.progress)!!
+        val whatsNew = itemView.findViewById<TextView>(R.id.whats_new)!!
+        val newPermissions = itemView.findViewById<TextView>(R.id.new_permissions)!!
+
+        init {
+            itemView.setOnClickListener { onClick(getPackageName(bindingAdapterPosition)) }
+            update.setOnClickListener { onUpdate(getPackageName(bindingAdapterPosition)) }
+            cancel.setOnClickListener { onCancel(getPackageName(bindingAdapterPosition)) }
+            whatsNew.setOnClickListener {
+                val packageName = getPackageName(bindingAdapterPosition)
+                if (!expandedChanges.remove(packageName)) expandedChanges += packageName
+                notifyItemChanged(bindingAdapterPosition)
+            }
+        }
+    }
+
+    /** New version, size and changes of each update, by package name (Updates list only). */
+    var updateInfos: Map<String, UpdateInfo> = emptyMap()
+        @SuppressLint("NotifyDataSetChanged")
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
+    private val expandedChanges = mutableSetOf<String>()
+
+    /** Apps of the Updates list that are being updated, by package name. */
+    private var progress: Map<String, UpdateProgress> = emptyMap()
+
+    /** Rebinds only the progress part of the rows whose progress changed. */
+    fun setProgress(value: Map<String, UpdateProgress>) {
+        if (value == progress) return
+        val changed = (progress.keys + value.keys).filterTo(HashSet()) { progress[it] != value[it] }
+        progress = value
+        if (isEmpty || source != AppListFragment.Source.UPDATES) return
+        for (position in 0 until super.getItemCount()) {
+            if (getPackageName(position) in changed) notifyItemChanged(position, PAYLOAD_PROGRESS)
+        }
+    }
+
+    override fun onBindViewHolder(
+        holder: RecyclerView.ViewHolder,
+        position: Int,
+        payloads: MutableList<Any>,
+    ) {
+        if (holder is UpdateViewHolder && payloads.isNotEmpty() &&
+            payloads.all { it == PAYLOAD_PROGRESS }
+        ) {
+            bindProgress(holder, getProductItem(position))
+        } else {
+            onBindViewHolder(holder, position)
+        }
+    }
+
+    private fun bindProgress(holder: UpdateViewHolder, productItem: ProductItem) {
+        val info = updateInfos[productItem.packageName]
+        val state = progress[productItem.packageName]
+        val resources = holder.itemView.resources
+        holder.update.isVisible = state == null
+        holder.cancel.isVisible =
+            state == UpdateProgress.Queued || state is UpdateProgress.Downloading
+        holder.status.isVisible =
+            state == UpdateProgress.Queued || state == UpdateProgress.Installing
+        holder.status.text = when (state) {
+            UpdateProgress.Queued -> resources.getString(R.string.queued)
+            UpdateProgress.Installing -> resources.getString(R.string.installing)
+            else -> ""
+        }
+        when (state) {
+            is UpdateProgress.Downloading -> holder.progress.showProgress(state.percent)
+            UpdateProgress.Installing -> holder.progress.showProgress(null)
+            else -> holder.progress.isVisible = false
+        }
+        val installed = productItem.installedVersion
+        holder.version.text = when {
+            info == null -> productItem.version
+            state is UpdateProgress.Downloading && state.total != null ->
+                info.downloadLine(installed, state.read, state.total)
+
+            else -> {
+                val note = when {
+                    info.manual -> resources.getString(R.string.manual_update)
+                    info.needsConfirmation -> resources.getString(R.string.needs_confirmation)
+                    else -> null
+                }
+                val line = info.versionLine(installed)
+                if (note != null) "$line · $note" else line
             }
         }
     }
@@ -117,6 +228,7 @@ class AppListAdapter(
 
     override fun getItemEnumViewType(position: Int): ViewType {
         return when {
+            !isEmpty && source == AppListFragment.Source.UPDATES -> ViewType.UPDATE
             !isEmpty -> ViewType.PRODUCT
             cursor == null -> ViewType.LOADING
             else -> ViewType.EMPTY
@@ -137,6 +249,7 @@ class AppListAdapter(
     ): RecyclerView.ViewHolder {
         return when (viewType) {
             ViewType.PRODUCT -> ProductViewHolder(parent.inflate(R.layout.product_item))
+            ViewType.UPDATE -> UpdateViewHolder(parent.inflate(R.layout.update_item))
             ViewType.LOADING -> LoadingViewHolder(parent.context)
             ViewType.EMPTY -> EmptyViewHolder(parent.context)
         }
@@ -153,6 +266,7 @@ class AppListAdapter(
             ViewType.PRODUCT -> {
                 holder as ProductViewHolder
                 val productItem = getProductItem(position)
+                holder.itemView.applySegment(Segment.of(position, super.getItemCount()))
                 holder.name.text = productItem.name
                 holder.summary.text = productItem.summary
                 holder.summary.isVisible = productItem.summary.isNotEmpty() &&
@@ -217,6 +331,35 @@ class AppListAdapter(
                 holder.name.isEnabled = enabled
                 holder.status.isEnabled = enabled
                 holder.summary.isEnabled = enabled
+            }
+
+            ViewType.UPDATE -> {
+                holder as UpdateViewHolder
+                val productItem = getProductItem(position)
+                val info = updateInfos[productItem.packageName]
+                holder.itemView.applySegment(Segment.of(position, super.getItemCount()))
+                holder.name.text = productItem.name
+                bindProgress(holder, productItem)
+                val repository = repositories[productItem.repositoryId]
+                if (repository != null) {
+                    val iconUrl = productItem.icon(view = holder.icon, repository = repository)
+                    holder.icon.load(iconUrl) {
+                        authentication(repository.authentication)
+                    }
+                }
+                val newPermissions = info?.newPermissions.orEmpty()
+                holder.newPermissions.isVisible = newPermissions.isNotEmpty()
+                if (newPermissions.isNotEmpty()) {
+                    holder.newPermissions.text = holder.itemView.resources.getString(
+                        R.string.new_permissions,
+                        newPermissions.joinToString(", "),
+                    )
+                }
+                val whatsNew = info?.whatsNew.orEmpty()
+                holder.whatsNew.isVisible = whatsNew.isNotEmpty()
+                holder.whatsNew.text = whatsNew
+                holder.whatsNew.maxLines =
+                    if (productItem.packageName in expandedChanges) Int.MAX_VALUE else 3
             }
 
             ViewType.LOADING -> {

@@ -64,6 +64,10 @@ object ProductPreferences {
         }
     }
 
+    /** Package names kept out of automatic updates, in no particular order. */
+    fun excludedFromAutoUpdate(): List<String> =
+        preferences.all.keys.filter { this[it].excludeFromAutoUpdate }
+
     operator fun set(packageName: String, productPreference: ProductPreference) {
         val oldProductPreference = this[packageName]
         preferences.edit {

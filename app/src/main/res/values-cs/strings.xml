@@ -29,7 +29,6 @@
     <string name="already_exists">Již existuje</string>
     <string name="always">Vždy</string>
     <string name="cant_edit_sync_DESC">Repozitář nemůžete upravit, protože se právě synchronizuje</string>
-    <string name="changes">Změny</string>
     <string name="changelog">Seznam změn</string>
     <string name="checking_repository">Kontroluji repozitář…</string>
     <string name="confirmation">Potvrzení</string>
@@ -146,7 +145,6 @@
     <string name="username">Uživatelské jméno</string>
     <string name="username_missing">Chybí uživatelské jméno</string>
     <string name="validation_index_error_DESC">Index nemohl být ověřen</string>
-    <string name="version">Verze</string>
     <string name="version_FORMAT">Verze %s</string>
     <string name="versions">Verze</string>
     <string name="waiting_to_start_download">Stahování ve frontě…</string>

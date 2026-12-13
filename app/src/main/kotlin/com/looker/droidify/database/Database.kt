@@ -518,6 +518,22 @@ object Database {
             .map { getUpdates(skipSignatureCheck) }
             .flowOn(Dispatchers.IO)
 
+        /**
+         * Installed apps with a newer compatible release that Updates hides because its signer is
+         * not the signer of the installed app (or the index has no signer for it). Android would
+         * refuse to install it over the current version.
+         */
+        suspend fun getSignerMismatches(): List<ProductItem> {
+            val verified = getUpdates(skipSignatureCheck = false).mapTo(HashSet()) { it.packageName }
+            return getUpdates(skipSignatureCheck = true).filter { it.packageName !in verified }
+        }
+
+        fun getSignerMismatchesStream(): Flow<List<ProductItem>> = flowOf(Unit)
+            .onCompletion { if (it == null) emitAll(flowCollection(Subject.Products)) }
+            .onEach { delay(50) }
+            .map { getSignerMismatches() }
+            .flowOn(Dispatchers.IO)
+
         fun getAll(): List<Product> {
             return db.query(
                 Schema.Product.name,
@@ -608,6 +624,9 @@ object Database {
         COALESCE(installed.${Schema.Installed.ROW_VERSION_CODE}, 0xffffffff) AND $signatureMatches)
         AS ${Schema.Synthetic.ROW_CAN_UPDATE}, product.${Schema.Product.ROW_COMPATIBLE},
         product.${Schema.Product.ROW_DATA_ITEM},"""
+            // The Updates list shows the new version, its size and its changes from the full
+            // product. Only that list reads it, so other lists do not load the larger column.
+            if (updates) builder += "product.${Schema.Product.ROW_DATA},"
 
             // Typed % and _ are plain characters, not wildcards (R-36).
             val pattern = "%${escapeLike(searchQuery)}%"
@@ -702,6 +721,9 @@ object Database {
             return builder.query(db, signal).observable(Subject.Products)
         }
 
+        /** Builds the search index in the background, before the first search needs it. */
+        fun warmSearchIndex() = SearchIndex.warm { searchEntries() }
+
         /** Name, summary and package of every app in an enabled repository, for the search index. */
         private fun searchEntries(): List<SearchEntry> = db.rawQuery(
             """SELECT product.${Schema.Product.ROW_PACKAGE_NAME}, product.${Schema.Product.ROW_NAME},
@@ -729,6 +751,18 @@ object Database {
                             .getString(cursor.getColumnIndexOrThrow(Schema.Product.ROW_DESCRIPTION))
                     }
                 }
+        }
+
+        /** The full product of an Updates row, or null in lists without the product data. */
+        fun transformUpdateProduct(cursor: Cursor): Product? {
+            val index = cursor.getColumnIndex(Schema.Product.ROW_DATA)
+            if (index < 0) return null
+            return cursor.getBlob(index).jsonParse {
+                it.product().apply {
+                    this.repositoryId = cursor
+                        .getLong(cursor.getColumnIndexOrThrow(Schema.Product.ROW_REPOSITORY_ID))
+                }
+            }
         }
 
         fun transformPackageName(cursor: Cursor): String {

@@ -58,7 +58,6 @@
     <string name="no_proxy">Walang proxy</string>
     <string name="notify_about_updates">Abisuhan ang tungkol sa mga bagong bersyon ng mga application</string>
     <string name="changelog">Changelog</string>
-    <string name="changes">Mga pagbabago</string>
     <string name="checking_repository">Sinusuri ang repositoryo…</string>
     <string name="compiled_for_debugging">Naipon para sa pag-debug</string>
     <string name="confirmation">Kumpirmasyon</string>
@@ -174,7 +173,6 @@
     <string name="username">Username</string>
     <string name="username_missing">Nawawala ang username</string>
     <string name="validation_index_error_DESC">Hindi ma-validate ang index.</string>
-    <string name="version">Bersyon</string>
     <string name="version_FORMAT">Bersyon %s</string>
     <string name="versions">Mga bersyon</string>
     <string name="show_less">Magpakita ng Mas Kaunti</string>

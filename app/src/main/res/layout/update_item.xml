@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of the Updates list. Background, ripple and top gap are set per position by
+     widget/Segments.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/icon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginEnd="16dp"
+            android:importantForAccessibility="no"
+            app:shapeAppearanceOverlay="@style/Shape.Large"
+            tools:src="@mipmap/ic_launcher" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="?textAppearanceTitleMedium"
+                tools:text="AntennaPod" />
+
+            <TextView
+                android:id="@+id/version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="?textAppearanceBodyMedium"
+                android:textColor="?colorOnSurfaceVariant"
+                tools:text="3.5.2 → 3.6.0 · 14.0 MB" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/update"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="@string/update" />
+
+        <!-- While the update runs: "Queued" or "Installing" in place of the button. -->
+        <TextView
+            android:id="@+id/update_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:textAppearance="?textAppearanceLabelLarge"
+            android:textColor="?colorOnSurfaceVariant"
+            android:visibility="gone"
+            tools:text="Queued" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancel"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cancel"
+            android:visibility="gone"
+            app:icon="@drawable/ic_cancel" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progress"
+        style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:visibility="gone" />
+
+    <!-- Permissions that the update asks for and the installed version does not. -->
+    <TextView
+        android:id="@+id/new_permissions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:drawablePadding="8dp"
+        android:textAppearance="?textAppearanceBodyMedium"
+        android:textColor="?colorTertiary"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_gpp_maybe"
+        app:drawableTint="?colorTertiary"
+        tools:text="New permissions: Camera, Location"
+        tools:visibility="visible" />
+
+    <!-- What's new of the update: three lines, all of it after a tap. -->
+    <TextView
+        android:id="@+id/whats_new"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/background_changes"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:padding="12dp"
+        android:textAppearance="?textAppearanceBodyMedium"
+        tools:text="Faster sync, new widgets and fixes to the playback queue." />
+</LinearLayout>

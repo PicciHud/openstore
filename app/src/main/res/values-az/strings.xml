@@ -16,7 +16,6 @@
     <string name="cancel">Ləğv et</string>
     <string name="cant_edit_sync_DESC">Repozitoriya hal-hazırda sinxronizasiya edildiyi üçün düzənlənmir</string>
     <string name="changelog">Dəyişim günlüyü</string>
-    <string name="changes">Dəyişikliklər</string>
     <string name="cleanup_title">APK təmizləmə intervalı</string>
     <string name="compiled_for_debugging">Xəta tapmaq üçün kompayl edildi</string>
     <string name="confirmation">Təsdiq</string>
@@ -174,7 +173,6 @@
     <string name="updates">Yeniləmələr</string>
     <string name="username">İstifadəçi adı</string>
     <string name="username_missing">İstifadəçi adı yoxdur</string>
-    <string name="version">Versiya</string>
     <string name="version_FORMAT">Versiya %s</string>
     <string name="versions">Versiyalar</string>
     <string name="waiting_to_start_download">Endirməyə başlamaq gözlənilir…</string>

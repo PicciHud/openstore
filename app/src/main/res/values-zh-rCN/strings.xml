@@ -18,7 +18,6 @@
     <string name="cancel">取消</string>
     <string name="cant_edit_sync_DESC">存储库正在同步时无法编辑</string>
     <string name="changelog">更新日志</string>
-    <string name="changes">更新内容</string>
     <string name="checking_repository">检查存储库…</string>
     <string name="compiled_for_debugging">用于调试的版本</string>
     <string name="confirmation">确认</string>
@@ -152,7 +151,6 @@
     <string name="username">用户名</string>
     <string name="username_missing">缺少用户名</string>
     <string name="validation_index_error_DESC">无法验证索引</string>
-    <string name="version">版本</string>
     <string name="version_FORMAT">版本 %s</string>
     <string name="versions">版本</string>
     <string name="waiting_to_start_download">已请求下载…</string>

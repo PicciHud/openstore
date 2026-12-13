@@ -30,7 +30,6 @@
     <string name="changelog">سجلّ التغييرات</string>
     <string name="bug_tracker">متعقب العلل</string>
     <string name="cancel">ألغِ</string>
-    <string name="changes">التغييرات</string>
     <string name="checking_repository">جارٍ التحقق من المستودع…</string>
     <string name="compiled_for_debugging">جُمّع من أجل التصحيح</string>
     <string name="confirmation">تأكيد</string>
@@ -163,7 +162,6 @@
     <string name="username">اسم المستخدم</string>
     <string name="username_missing">اسم المستخدم مفقود</string>
     <string name="validation_index_error_DESC">تعذَّر التحقق من صحة الفهرس</string>
-    <string name="version">الإصدار</string>
     <string name="version_FORMAT">الإصدار %s</string>
     <string name="versions">الإصدارات</string>
     <string name="waiting_to_start_download">التنزيل قيد الانتظار…</string>

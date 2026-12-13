@@ -1,6 +1,8 @@
 package com.looker.droidify.ui.appList
 
+import android.content.pm.PackageManager
 import android.database.Cursor
+import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
@@ -13,20 +15,38 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.looker.droidify.R
+import com.looker.droidify.content.ProductPreferences
 import com.looker.droidify.database.CursorOwner
+import com.looker.droidify.installer.installers.session.canUpdateWithoutUserAction
+import com.looker.droidify.installer.installers.session.updateOwner
+import com.looker.droidify.database.Database
+import com.looker.droidify.datastore.extension.sortOrderName
+import com.looker.droidify.datastore.model.supportedSortOrders
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
+import com.looker.droidify.service.Connection
+import com.looker.droidify.service.DownloadService
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
+import com.looker.droidify.utility.common.extension.getPackageInfoCompat
 import com.looker.droidify.utility.common.extension.systemBarsMargin
 import com.looker.droidify.utility.common.extension.systemBarsPadding
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.utility.getParcelableCompat
 import com.looker.droidify.widget.RecyclerFastScroller
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import com.looker.droidify.R.string as stringRes
 
@@ -64,6 +84,18 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var appListAdapter: AppListAdapter
+    private var updatesHeader: UpdatesHeaderAdapter? = null
+
+    /** Last cursor of the Updates list, to read its rows again when a setting changes. */
+    private var updatesCursor: Cursor? = null
+    private var listHeader: ListHeaderAdapter? = null
+
+    // Updates list only: download and install progress of each row.
+    private val downloadConnection = Connection(
+        serviceClass = DownloadService::class.java,
+        onBind = { _, binder -> collectProgress(binder) },
+    )
+    private var progressJob: Job? = null
     private var scroller: Scroller? = null
     private var shortAnimationDuration: Int = 0
     private var layoutManagerState: Parcelable? = null
@@ -89,8 +121,23 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             isMotionEventSplittingEnabled = false
             setHasFixedSize(true)
             recycledViewPool.setMaxRecycledViews(AppListAdapter.ViewType.PRODUCT.ordinal, 30)
-            appListAdapter = AppListAdapter(source, mainActivity::navigateProduct)
-            adapter = appListAdapter
+            appListAdapter = AppListAdapter(
+                source = source,
+                onClick = mainActivity::navigateProduct,
+                onUpdate = { (parentFragment as? TabsFragment)?.updateApp(it) },
+                onCancel = { downloadConnection.binder?.cancel(it) },
+            )
+            adapter = if (source == Source.UPDATES) {
+                val header = UpdatesHeaderAdapter(::showSignerMismatches)
+                updatesHeader = header
+                ConcatAdapter(header, appListAdapter)
+            } else {
+                val header = ListHeaderAdapter(getString(source.titleResId), ::showSortOrders)
+                listHeader = header
+                // Shared view types keep the recycled view pool setting above for the rows.
+                val config = ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build()
+                ConcatAdapter(config, header, appListAdapter)
+            }
             systemBarsPadding()
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -155,6 +202,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
             }
         }
+        if (source == Source.UPDATES) downloadConnection.bind(requireContext())
         layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
         mainActivity.cursorOwner.attach(
             callback = this,
@@ -167,8 +215,23 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                         appListAdapter.repositories = repos.associateBy { it.id }
                     }
                 }
+                if (source == Source.UPDATES) {
+                    launch {
+                        viewModel.signerMismatches.collect { updatesHeader?.signerMismatches = it }
+                    }
+                    launch {
+                        // The settings arrive after the first rows: read the rows again.
+                        viewModel.checkSilentUpdates.collect {
+                            val cursor = updatesCursor
+                            if (cursor != null && !cursor.isClosed) {
+                                appListAdapter.updateInfos = cursor.readUpdateInfos()
+                            }
+                        }
+                    }
+                }
                 launch {
                     viewModel.state.collect {
+                        listHeader?.sortOrder = it.sortOrder
                         mainActivity.cursorOwner.attach(
                             callback = this@AppListFragment,
                             request = it.toRequest(source, searchQuery),
@@ -177,6 +240,20 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
             }
         }
+    }
+
+    /** The apps whose update is hidden because the signer changed; one opens its page. */
+    private fun showSignerMismatches(items: List<ProductItem>) {
+        if (items.isEmpty()) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(
+                resources.getQuantityString(R.plurals.signer_changed_title, items.size, items.size),
+            )
+            .setItems(items.map { it.name }.toTypedArray<CharSequence>()) { _, which ->
+                mainActivity.navigateProduct(items[which].packageName)
+            }
+            .setNegativeButton(stringRes.cancel, null)
+            .show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -190,12 +267,26 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (source == Source.UPDATES) {
+            progressJob?.cancel()
+            progressJob = null
+            downloadConnection.unbind(requireContext())
+        }
         _binding = null
+        updatesHeader = null
+        updatesCursor = null
+        listHeader = null
         scroller = null
         mainActivity.cursorOwner.detach(this)
     }
 
     override fun onCursorData(request: CursorOwner.Request, cursor: Cursor?) {
+        if (source == Source.UPDATES) {
+            updatesCursor = cursor
+            val infos = cursor?.readUpdateInfos().orEmpty()
+            appListAdapter.updateInfos = infos
+            updatesHeader?.summary = cursor?.let { infos.size to infos.values.sumOf { it.size } }
+        }
         appListAdapter.cursor = cursor
         appListAdapter.emptyText = when {
             cursor == null -> ""
@@ -212,6 +303,100 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         layoutManagerState?.let {
             layoutManagerState = null
             recyclerView.layoutManager?.onRestoreInstanceState(it)
+        }
+    }
+
+    @OptIn(FlowPreview::class)
+    private fun collectProgress(binder: DownloadService.Binder) {
+        val owner = viewLifecycleOwnerLiveData.value ?: return
+        progressJob?.cancel()
+        progressJob = owner.lifecycleScope.launch {
+            // Download progress changes many times a second: four updates a second are enough.
+            val downloads = binder.downloadState.sample(250)
+            combine(downloads, viewModel.installStates) { download, installs ->
+                updateProgress(download, installs)
+            }
+                .distinctUntilChanged()
+                .collect { progress ->
+                    appListAdapter.setProgress(progress)
+                    updatesHeader?.activity = UpdatesActivity.of(progress)
+                }
+        }
+    }
+
+    /** Choice of the sort order, from See all in the list header. */
+    private fun showSortOrders() {
+        val context = requireContext()
+        val orders = supportedSortOrders()
+        val current = orders.indexOf(viewModel.state.value.sortOrder)
+        MaterialAlertDialogBuilder(context)
+            .setTitle(stringRes.sorting_order)
+            .setSingleChoiceItems(
+                orders.map { context.sortOrderName(it) }.toTypedArray(),
+                current,
+            ) { dialog, which ->
+                viewModel.setSortOrder(orders[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(stringRes.cancel, null)
+            .show()
+    }
+
+    /** New version, size, changes and new permissions of every row of the Updates list. */
+    private fun Cursor.readUpdateInfos(): Map<String, UpdateInfo> {
+        val cursor = this
+        val packageManager = requireContext().packageManager
+        val checkSilent = viewModel.checkSilentUpdates.value
+        val self = requireContext().packageName
+        return buildMap {
+            for (position in 0 until cursor.count) {
+                cursor.moveToPosition(position)
+                val product = Database.ProductAdapter.transformUpdateProduct(cursor) ?: continue
+                val packageName = Database.ProductAdapter.transformPackageName(cursor)
+                val info = product.toUpdateInfo()
+                val manual = ProductPreferences[packageName].excludeFromAutoUpdate
+                val needsConfirmation = checkSilent && !manual && !canUpdateWithoutUserAction(
+                    sdk = Build.VERSION.SDK_INT,
+                    updateTargetSdk = product.displayRelease?.targetSdkVersion ?: 0,
+                    owner = packageManager.updateOwner(packageName),
+                    self = self,
+                )
+                put(
+                    packageName,
+                    info.copy(
+                        newPermissions = packageManager.newPermissionLabels(
+                            packageName,
+                            product.displayRelease?.permissions.orEmpty(),
+                        ),
+                        manual = manual,
+                        needsConfirmation = needsConfirmation,
+                    ),
+                )
+            }
+        }
+    }
+
+    /**
+     * Labels of the permissions that the release asks for and the installed version does not.
+     * Permissions that this device does not define (of other apps) have no label and are left out,
+     * as in the permissions of the app page.
+     */
+    private fun PackageManager.newPermissionLabels(
+        packageName: String,
+        release: List<String>,
+    ): List<String> {
+        if (release.isEmpty()) return emptyList()
+        val info = getPackageInfoCompat(packageName, PackageManager.GET_PERMISSIONS)
+            ?: return emptyList()
+        // An installed version without permissions has none to compare: all are new.
+        val installed = info.requestedPermissions.orEmpty().toSet()
+        return newPermissions(release, installed).mapNotNull { permission ->
+            try {
+                getPermissionInfo(permission, 0).loadLabel(this).toString()
+                    .replaceFirstChar { it.titlecase(Locale.getDefault()) }
+            } catch (_: PackageManager.NameNotFoundException) {
+                null
+            }
         }
     }
 

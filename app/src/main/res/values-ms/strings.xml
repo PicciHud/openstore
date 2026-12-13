@@ -15,7 +15,6 @@
     <string name="available">Teroka</string>
     <string name="bug_tracker">Penjejak pepijat</string>
     <string name="cancel">Batal</string>
-    <string name="changes">Perubahan</string>
     <string name="cleanup_title">Pembersihan APK berkala</string>
     <string name="compiled_for_debugging">Disusun untuk penyahpepijatan</string>
     <string name="confirmation">Pengesahan</string>
@@ -199,7 +198,6 @@
     <string name="username">Nama pengguna</string>
     <string name="username_missing">Nama pengguna tiada</string>
     <string name="validation_index_error_DESC">Indeks tidak dapat disahkan.</string>
-    <string name="version">Versi</string>
     <string name="versions">Versi-versi</string>
     <string name="version_FORMAT">Versi %s</string>
     <string name="waiting_to_start_download">Menunggu untuk mula memuat turun…</string>

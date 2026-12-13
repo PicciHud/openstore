@@ -6,7 +6,6 @@
     <string name="application_not_found">𐌽𐌹 𐌱𐌹𐌲𐌰𐍄 𐌰𐍀𐍀</string>
     <string name="cancel">𐌱𐌹𐍅𐌰𐌽𐌳𐌾𐌰𐌽</string>
     <string name="cannot_open_link">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐌲𐌰𐍅𐌹𐍃𐍃 𐌿𐍃𐌻𐌿𐌺𐌰𐌽</string>
-    <string name="changes">𐌹𐌽𐌼𐌰𐌹𐌳𐌴𐌹𐌽𐍉𐍃</string>
     <string name="dark">𐍂𐌹𐌵𐌹𐌶𐌴𐌹𐌽</string>
     <plurals name="days">
         <item quantity="one">%d 𐌳𐌰𐌲𐍃</item>
@@ -19,7 +18,6 @@
     <string name="prefs_language_title">𐍂𐌰𐌶𐌳𐌰</string>
     <string name="version_FORMAT">𐌿𐍃𐌼𐌴𐍂𐌹 %s</string>
     <string name="versions">𐌿𐍃𐌼𐌴𐍂𐌾𐌰</string>
-    <string name="version">𐌿𐍃𐌼𐌴𐍂𐌹</string>
     <string name="updates">𐌰𐌽𐌰𐌽𐌹𐌿𐌾𐌹𐌸𐍉𐍃</string>
     <string name="update">𐌰𐌽𐌰𐌽𐌹𐌿𐌾𐌹𐌸𐌰</string>
     <string name="show_less">𐌼𐌹𐌽𐌽𐌹𐌶𐍉 𐌱𐌰𐌽𐌳𐍅𐌾𐌰𐌽</string>

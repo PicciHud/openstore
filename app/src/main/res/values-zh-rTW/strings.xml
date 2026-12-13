@@ -46,7 +46,6 @@
     <string name="cancel">取消</string>
     <string name="cant_edit_sync_DESC">無法編輯正在同步的儲存庫</string>
     <string name="changelog">更新日誌</string>
-    <string name="changes">更新內容</string>
     <string name="checking_repository">檢查儲存庫……</string>
     <string name="compiled_for_debugging">為除錯而編譯構建</string>
     <string name="could_not_validate_FORMAT">無法驗證 %s</string>
@@ -157,7 +156,6 @@
     <string name="username">使用者名稱</string>
     <string name="username_missing">缺少使用者名稱</string>
     <string name="validation_index_error_DESC">無法驗證索引</string>
-    <string name="version">版本</string>
     <string name="version_FORMAT">版本 %s</string>
     <string name="versions">版本</string>
     <string name="waiting_to_start_download">下載已排入佇列……</string>

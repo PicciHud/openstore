@@ -18,7 +18,6 @@
     <string name="cancel">Annulla</string>
     <string name="cant_edit_sync_DESC">Non è possibile modificare il repository mentre è in corso la sincronizzazione</string>
     <string name="changelog">Registro delle modifiche</string>
-    <string name="changes">Cambiamenti</string>
     <string name="checking_repository">Controllo repository…</string>
     <string name="compiled_for_debugging">Compilato per il debug</string>
     <string name="confirmation">Convalida</string>
@@ -154,7 +153,6 @@
     <string name="username">Nome utente</string>
     <string name="username_missing">Nome utente mancante</string>
     <string name="validation_index_error_DESC">Non è stato possibile convalidare l’indice</string>
-    <string name="version">Versione</string>
     <string name="version_FORMAT">Versione %s</string>
     <string name="versions">Versioni</string>
     <string name="waiting_to_start_download">In attesa dell’inizio dello scaricamento…</string>
@@ -279,4 +277,50 @@
     <string name="custom_buttons_export">Esporta bottoni</string>
     <string name="custom_buttons_import">Importa bottoni</string>
     <string name="custom_buttons_imported">Bottoni personalizzati importati</string>
+    <string name="force_sync">Forza sync</string>
+    <plurals name="repositories_active">
+        <item quantity="one">%d attivo</item>
+        <item quantity="many">%d attivi</item>
+        <item quantity="other">%d attivi</item>
+    </plurals>
+    <plurals name="updates_summary">
+        <item quantity="one">%1$d disponibile · %2$s</item>
+        <item quantity="many">%1$d disponibili · %2$s</item>
+        <item quantity="other">%1$d disponibili · %2$s</item>
+    </plurals>
+    <string name="queued">In coda</string>
+    <plurals name="updating_apps">
+        <item quantity="one">Aggiornamento di %d app</item>
+        <item quantity="many">Aggiornamento di %d app</item>
+        <item quantity="other">Aggiornamento di %d app</item>
+    </plurals>
+    <string name="last_updated">Aggiornata</string>
+    <string name="action_with_version">%1$s %2$s</string>
+    <plurals name="downloads_count">
+        <item quantity="one">%s download</item>
+        <item quantity="many">%s download</item>
+        <item quantity="other">%s download</item>
+    </plurals>
+    <string name="label_with_count">%1$s (%2$d)</string>
+    <string name="see_all">Vedi tutte</string>
+    <string name="all_repositories">Tutti i repository</string>
+    <string name="search_apps">Cerca app</string>
+    <string name="signer_changed_body">Firmati con una chiave diversa da quella dell\'app installata: %1$s. Android non può installarli sopra la versione attuale.</string>
+    <plurals name="signer_changed_title">
+        <item quantity="one">%d aggiornamento nascosto</item>
+        <item quantity="many">%d aggiornamenti nascosti</item>
+        <item quantity="other">%d aggiornamenti nascosti</item>
+    </plurals>
+    <string name="new_permissions">Nuovi permessi: %1$s</string>
+    <string name="exclude_from_auto_update">Escludi dagli aggiornamenti automatici</string>
+    <string name="manual_update">Manuale</string>
+    <string name="auto_update_exclusions">App escluse dagli aggiornamenti automatici</string>
+    <string name="auto_update_exclusions_none">Nessuna: ogni app con un aggiornamento viene aggiornata</string>
+    <plurals name="auto_update_exclusions_count">
+        <item quantity="one">%d app, aggiornata a mano</item>
+        <item quantity="many">%d app, aggiornate a mano</item>
+        <item quantity="other">%d app, aggiornate a mano</item>
+    </plurals>
+    <string name="auto_update_exclusions_hint">Togli la spunta a un\'app per aggiornarla di nuovo in automatico.</string>
+    <string name="needs_confirmation">Chiede conferma</string>
 </resources>

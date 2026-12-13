@@ -189,3 +189,42 @@ git push origin "$TAG"
 ```
 
 Expected: `* [new tag]  <tag> -> <tag>`. Run this block in the same terminal as block 4, which sets `TAG`. Then follow the run under GitHub Actions, "Build OpenStore release". When it ends, the release page lists `OpenStore-<version>.apk`, and its notes list the commits since the previous release. Check the update over the previous release with Obtainium or Tern (settings kept).
+
+## Expressive redesign
+
+Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Material 3 Expressive and new features, planned in phases. The maintainer's mockups and the analysis report are kept outside the repository (`local/`, excluded through `.git/info/exclude`).
+
+### Baseline
+
+- Release APK (`assembleRelease`, unsigned, minified) before the redesign: 5,736,570 bytes (maintainer, 2026-12-13). The size is measured again at the end of the redesign, not at every phase (maintainer, 2026-12-13).
+- Characterization tests for theme selection and theme settings storage: `ThemeResolutionTest`, `ThemeSettingsCompatTest`.
+- Reference screenshots of the current screens, light and dark, taken by the maintainer (not tracked).
+
+### Decisions (maintainer, 2026-12-13)
+
+- Toolkit: Views with Material Components 1.14 Expressive styles. No migration to Compose, no new UI dependencies.
+- Explore keeps the full sortable catalog. Its header names the active sort order, and "See all" opens the sort choice. Chips filter by category; repositories move to a filter. The navigation bar follows the theme (light or dark). The search bar sits at the top and the floating search button stays, opening the search.
+- Installed keeps its own tab and list, restyled like Explore (no chips).
+- App details show "Update" when an update is available, as today.
+- Font: a reduced Roboto Flex (OFL-1.1) for titles only. Dropped if it adds more than about 150 KB to the APK. minSdk stays 24. Implemented as one static instance (width 118, weight 800), about 73 KB, the same on every Android version, so no fallback below Android 8.0 is needed.
+- Signature: a notice when an update is hidden because the signer changed, instead of a per-app pin.
+- Advanced search filters (license, repository, anti-features, minimum Android, size) use an additive database migration. Search history stays on the device only, in DataStore, with a clear button.
+- The installer confirmation prompt will stop declaring `com.android.vending` as installer (`SessionInstallerReceiver.kt`), in a separate small change.
+- Postponed: list-detail layout for tablets and foldables; shared element transitions reduced to `MaterialContainerTransform` and an icon shape change during installation.
+- Dropped: UnifiedPush (repositories have no push source), download pause and time remaining, user-selectable accent color.
+
+### Phases
+
+0. Baseline (done).
+1. Theme foundations (done).
+2. Font (done).
+3. Repositories screen (done). The Sync action was removed on the maintainer's request: a normal sync is the pull to refresh of Explore. No code was left that only that action used (checked 2026-12-13).
+4. Updates screen and changelog in the list (done).
+5. App details screen (done).
+6. Explore and Installed (done, landscape apart). 6a lists and sort header (done); in landscape a navigation rail replaces the bottom bar and the large title is hidden below 480dp of height. 6b-1 category chips and repository filter, sort menu removed from the toolbar (done). 6b-2 search bar at the top of Explore (done). The top bar that scrolls away moves to phase 9 (landscape).
+   - Landscape, open issue (tests by the maintainer, 2026-12-13): at the top of Explore the list neither scrolls nor opens apps; away from the top it works, and Installed works. The view hierarchy (`dumpsys activity`) shows no view over the rows. With pull to refresh disabled (during a sync) taps work but scrolling still does not, so the pull to refresh `SwipeRefreshLayout` takes the taps and something else in the nested scrolling chain (`CoordinatorLayout`, app bar) takes the scroll. Not yet checked: whether the release build before the redesign has the same issue.
+7. Independent features: installer declaration fix (done), signer change notice (done), permission diff (done), auto-update exclusions (7d-1 switch on the app page, done; 7d-2 list in the settings and Manual label in Updates, done), background install check (done). Phase 7 done.
+   - Performance checked on the device (debug build, 2026-12-13): fuzzy search 380-584 ms instead of 1464-1732 ms; returning from an app page no longer skips about 32 frames (one skip of 38 frames was still logged once, action not identified).
+8. Advanced search filters with the database migration, and the local search history. Postponed to a later cycle, after the merge of this branch (maintainer, 2026-12-13).
+9. Landscape, postponed to a later cycle, after the merge of this branch (maintainer, 2026-12-13): the Explore issue above, the category menu (hidden or scrolling away), and App details, where the content has little room and the buttons are too large.
+Closing: release APK (`assembleRelease`, unsigned, minified) 5,897,948 bytes, 161,378 bytes (2.8%) more than the baseline; the title font accounts for about 74 KB, the rest is new code and layouts (maintainer, 2026-12-13). Docs and README updated. Then unused resources and the merge into `custom` by the maintainer.
