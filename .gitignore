@@ -19,6 +19,7 @@ local.properties
 /core-datastore/build/
 /app/release/
 /.kotlin/
+/local/mockups/
 
 # Signing material
 *.p12
