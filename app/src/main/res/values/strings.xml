@@ -309,4 +309,9 @@
         <item quantity="one">%1$d available · %2$s</item>
         <item quantity="other">%1$d available · %2$s</item>
     </plurals>
+    <string name="queued">Queued</string>
+    <plurals name="updating_apps">
+        <item quantity="one">Updating %d app</item>
+        <item quantity="other">Updating %d apps</item>
+    </plurals>
 </resources>

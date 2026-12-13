@@ -25,4 +25,33 @@
         android:textAppearance="?textAppearanceBodyLarge"
         android:textColor="?colorOnSurfaceVariant"
         tools:text="5 available · 48.0 MB" />
+
+    <!-- Shown while updates are downloading or installing. -->
+    <LinearLayout
+        android:id="@+id/updates_activity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/background_updates_activity"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/updates_activity_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="?textAppearanceTitleMedium"
+            android:textColor="?colorOnPrimaryContainer"
+            tools:text="Updating 2 apps" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/updates_activity_progress"
+            style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
 </LinearLayout>

@@ -290,4 +290,10 @@
         <item quantity="many">%1$d disponibili · %2$s</item>
         <item quantity="other">%1$d disponibili · %2$s</item>
     </plurals>
+    <string name="queued">In coda</string>
+    <plurals name="updating_apps">
+        <item quantity="one">Aggiornamento di %d app</item>
+        <item quantity="many">Aggiornamento di %d app</item>
+        <item quantity="other">Aggiornamento di %d app</item>
+    </plurals>
 </resources>

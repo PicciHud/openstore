@@ -20,6 +20,8 @@ import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
+import com.looker.droidify.service.Connection
+import com.looker.droidify.service.DownloadService
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
@@ -29,6 +31,11 @@ import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.utility.getParcelableCompat
 import com.looker.droidify.widget.RecyclerFastScroller
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import com.looker.droidify.R.string as stringRes
 
@@ -67,6 +74,13 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private lateinit var recyclerView: RecyclerView
     private lateinit var appListAdapter: AppListAdapter
     private var updatesHeader: UpdatesHeaderAdapter? = null
+
+    // Updates list only: download and install progress of each row.
+    private val downloadConnection = Connection(
+        serviceClass = DownloadService::class.java,
+        onBind = { _, binder -> collectProgress(binder) },
+    )
+    private var progressJob: Job? = null
     private var scroller: Scroller? = null
     private var shortAnimationDuration: Int = 0
     private var layoutManagerState: Parcelable? = null
@@ -96,6 +110,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 source = source,
                 onClick = mainActivity::navigateProduct,
                 onUpdate = { (parentFragment as? TabsFragment)?.updateApp(it) },
+                onCancel = { downloadConnection.binder?.cancel(it) },
             )
             adapter = if (source == Source.UPDATES) {
                 val header = UpdatesHeaderAdapter()
@@ -168,6 +183,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
             }
         }
+        if (source == Source.UPDATES) downloadConnection.bind(requireContext())
         layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
         mainActivity.cursorOwner.attach(
             callback = this,
@@ -203,6 +219,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (source == Source.UPDATES) {
+            progressJob?.cancel()
+            progressJob = null
+            downloadConnection.unbind(requireContext())
+        }
         _binding = null
         updatesHeader = null
         scroller = null
@@ -231,6 +252,24 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         layoutManagerState?.let {
             layoutManagerState = null
             recyclerView.layoutManager?.onRestoreInstanceState(it)
+        }
+    }
+
+    @OptIn(FlowPreview::class)
+    private fun collectProgress(binder: DownloadService.Binder) {
+        val owner = viewLifecycleOwnerLiveData.value ?: return
+        progressJob?.cancel()
+        progressJob = owner.lifecycleScope.launch {
+            // Download progress changes many times a second: four updates a second are enough.
+            val downloads = binder.downloadState.sample(250)
+            combine(downloads, viewModel.installStates) { download, installs ->
+                updateProgress(download, installs)
+            }
+                .distinctUntilChanged()
+                .collect { progress ->
+                    appListAdapter.setProgress(progress)
+                    updatesHeader?.activity = UpdatesActivity.of(progress)
+                }
         }
     }
 

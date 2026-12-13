@@ -19,6 +19,14 @@ class UpdateInfoTest {
     }
 
     @Test
+    fun `shows the downloaded and the total size while downloading`() {
+        assertEquals(
+            "0.27.6 → 0.28.0 · 7.8 MB / 12.0 MB",
+            info.downloadLine("0.27.6", (7.8 * 1024 * 1024).toLong(), 12L * 1024 * 1024),
+        )
+    }
+
+    @Test
     fun `leaves out an unknown size`() {
         assertEquals("1 → 2", UpdateInfo("2", 0, "").versionLine("1"))
     }

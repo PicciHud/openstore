@@ -11,13 +11,20 @@ data class UpdateInfo(
 ) {
     /** "installed → new · size", or "new · size" when the installed version is unknown. */
     fun versionLine(installedVersion: String): String {
-        val versions = if (installedVersion.isBlank() || installedVersion == newVersion) {
+        val versions = versions(installedVersion)
+        return if (size > 0) "$versions · ${DataSize(size)}" else versions
+    }
+
+    /** "installed → new · read / total" while the update downloads. */
+    fun downloadLine(installedVersion: String, read: Long, total: Long): String =
+        "${versions(installedVersion)} · ${DataSize(read)} / ${DataSize(total)}"
+
+    private fun versions(installedVersion: String): String =
+        if (installedVersion.isBlank() || installedVersion == newVersion) {
             newVersion
         } else {
             "$installedVersion → $newVersion"
         }
-        return if (size > 0) "$versions · ${DataSize(size)}" else versions
-    }
 }
 
 fun Product.toUpdateInfo() = UpdateInfo(

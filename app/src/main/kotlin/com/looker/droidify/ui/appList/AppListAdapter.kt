@@ -11,6 +11,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import androidx.recyclerview.widget.RecyclerView
 import coil3.load
 import com.google.android.material.imageview.ShapeableImageView
@@ -30,13 +31,17 @@ import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.widget.CursorRecyclerAdapter
 import com.looker.droidify.widget.Segment
 import com.looker.droidify.widget.applySegment
+import com.looker.droidify.widget.showProgress
 import kotlin.system.measureTimeMillis
 import com.google.android.material.R as MaterialR
+
+private const val PAYLOAD_PROGRESS = "progress"
 
 class AppListAdapter(
     private val source: AppListFragment.Source,
     private val onClick: (packageName: String) -> Unit,
     private val onUpdate: (packageName: String) -> Unit = {},
+    private val onCancel: (packageName: String) -> Unit = {},
 ) : CursorRecyclerAdapter<AppListAdapter.ViewType, RecyclerView.ViewHolder>() {
 
     // UPDATE is last, so the ordinals of the other types stay the same.
@@ -61,11 +66,15 @@ class AppListAdapter(
         val version = itemView.findViewById<TextView>(R.id.version)!!
         val icon = itemView.findViewById<ShapeableImageView>(R.id.icon)!!
         val update = itemView.findViewById<MaterialButton>(R.id.update)!!
+        val status = itemView.findViewById<TextView>(R.id.update_status)!!
+        val cancel = itemView.findViewById<MaterialButton>(R.id.cancel)!!
+        val progress = itemView.findViewById<LinearProgressIndicator>(R.id.progress)!!
         val whatsNew = itemView.findViewById<TextView>(R.id.whats_new)!!
 
         init {
             itemView.setOnClickListener { onClick(getPackageName(bindingAdapterPosition)) }
             update.setOnClickListener { onUpdate(getPackageName(bindingAdapterPosition)) }
+            cancel.setOnClickListener { onCancel(getPackageName(bindingAdapterPosition)) }
             whatsNew.setOnClickListener {
                 val packageName = getPackageName(bindingAdapterPosition)
                 if (!expandedChanges.remove(packageName)) expandedChanges += packageName
@@ -85,6 +94,63 @@ class AppListAdapter(
         }
 
     private val expandedChanges = mutableSetOf<String>()
+
+    /** Apps of the Updates list that are being updated, by package name. */
+    private var progress: Map<String, UpdateProgress> = emptyMap()
+
+    /** Rebinds only the progress part of the rows whose progress changed. */
+    fun setProgress(value: Map<String, UpdateProgress>) {
+        if (value == progress) return
+        val changed = (progress.keys + value.keys).filterTo(HashSet()) { progress[it] != value[it] }
+        progress = value
+        if (isEmpty || source != AppListFragment.Source.UPDATES) return
+        for (position in 0 until super.getItemCount()) {
+            if (getPackageName(position) in changed) notifyItemChanged(position, PAYLOAD_PROGRESS)
+        }
+    }
+
+    override fun onBindViewHolder(
+        holder: RecyclerView.ViewHolder,
+        position: Int,
+        payloads: MutableList<Any>,
+    ) {
+        if (holder is UpdateViewHolder && payloads.isNotEmpty() &&
+            payloads.all { it == PAYLOAD_PROGRESS }
+        ) {
+            bindProgress(holder, getProductItem(position))
+        } else {
+            onBindViewHolder(holder, position)
+        }
+    }
+
+    private fun bindProgress(holder: UpdateViewHolder, productItem: ProductItem) {
+        val info = updateInfos[productItem.packageName]
+        val state = progress[productItem.packageName]
+        val resources = holder.itemView.resources
+        holder.update.isVisible = state == null
+        holder.cancel.isVisible =
+            state == UpdateProgress.Queued || state is UpdateProgress.Downloading
+        holder.status.isVisible =
+            state == UpdateProgress.Queued || state == UpdateProgress.Installing
+        holder.status.text = when (state) {
+            UpdateProgress.Queued -> resources.getString(R.string.queued)
+            UpdateProgress.Installing -> resources.getString(R.string.installing)
+            else -> ""
+        }
+        when (state) {
+            is UpdateProgress.Downloading -> holder.progress.showProgress(state.percent)
+            UpdateProgress.Installing -> holder.progress.showProgress(null)
+            else -> holder.progress.isVisible = false
+        }
+        val installed = productItem.installedVersion
+        holder.version.text = when {
+            info == null -> productItem.version
+            state is UpdateProgress.Downloading && state.total != null ->
+                info.downloadLine(installed, state.read, state.total)
+
+            else -> info.versionLine(installed)
+        }
+    }
 
     private class LoadingViewHolder(context: Context) :
         RecyclerView.ViewHolder(FrameLayout(context)) {
@@ -263,8 +329,7 @@ class AppListAdapter(
                 val info = updateInfos[productItem.packageName]
                 holder.itemView.applySegment(Segment.of(position, super.getItemCount()))
                 holder.name.text = productItem.name
-                holder.version.text = info?.versionLine(productItem.installedVersion)
-                    ?: productItem.version
+                bindProgress(holder, productItem)
                 val repository = repositories[productItem.repositoryId]
                 if (repository != null) {
                     val iconUrl = productItem.icon(view = holder.icon, repository = repository)
