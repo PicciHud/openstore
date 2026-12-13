@@ -11,6 +11,7 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.marginStart
@@ -192,6 +193,11 @@ class TabsFragment : ScreenFragment() {
         // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
         val navigation = home.root.findViewById<NavigationBarView>(R.id.bottom_navigation)
         val rail = navigation is NavigationRailView
+        // Material sizes the active indicator of each item one frame after the first layout, so
+        // the first frame shows icons and labels a few pixels higher. Show the items from the
+        // second frame: the container behind has the same color as the bar.
+        navigation.alpha = 0f
+        navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
         val layout = Layout(tabsBinding, navigation)
         this.layout = layout
         setSearchBarShown(!viewModel.isSearchActionItemExpanded.value)

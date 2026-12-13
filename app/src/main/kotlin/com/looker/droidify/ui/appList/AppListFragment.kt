@@ -85,6 +85,9 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private lateinit var recyclerView: RecyclerView
     private lateinit var appListAdapter: AppListAdapter
     private var updatesHeader: UpdatesHeaderAdapter? = null
+
+    /** Last cursor of the Updates list, to read its rows again when a setting changes. */
+    private var updatesCursor: Cursor? = null
     private var listHeader: ListHeaderAdapter? = null
 
     // Updates list only: download and install progress of each row.
@@ -216,6 +219,15 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     launch {
                         viewModel.signerMismatches.collect { updatesHeader?.signerMismatches = it }
                     }
+                    launch {
+                        // The settings arrive after the first rows: read the rows again.
+                        viewModel.checkSilentUpdates.collect {
+                            val cursor = updatesCursor
+                            if (cursor != null && !cursor.isClosed) {
+                                appListAdapter.updateInfos = cursor.readUpdateInfos()
+                            }
+                        }
+                    }
                 }
                 launch {
                     viewModel.state.collect {
@@ -262,6 +274,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         }
         _binding = null
         updatesHeader = null
+        updatesCursor = null
         listHeader = null
         scroller = null
         mainActivity.cursorOwner.detach(this)
@@ -269,6 +282,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onCursorData(request: CursorOwner.Request, cursor: Cursor?) {
         if (source == Source.UPDATES) {
+            updatesCursor = cursor
             val infos = cursor?.readUpdateInfos().orEmpty()
             appListAdapter.updateInfos = infos
             updatesHeader?.summary = cursor?.let { infos.size to infos.values.sumOf { it.size } }
