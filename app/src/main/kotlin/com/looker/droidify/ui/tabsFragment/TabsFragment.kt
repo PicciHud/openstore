@@ -1,7 +1,9 @@
 package com.looker.droidify.ui.tabsFragment
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -14,7 +16,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import androidx.core.view.marginStart
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -22,6 +23,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.chip.Chip
@@ -29,6 +31,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigationrail.NavigationRailView
 import com.looker.droidify.R
+import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.TabsContentBinding
 import com.looker.droidify.databinding.TabsToolbarBinding
 import com.looker.droidify.model.ProductItem
@@ -43,6 +46,7 @@ import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.widget.FocusSearchView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.looker.droidify.R.string as stringRes
@@ -72,12 +76,13 @@ class TabsFragment : ScreenFragment() {
         val sectionLayout = view.sectionLayout
         val sectionContent = view.sectionContent
         val searchBar = view.searchBar
-        val sectionScroll = view.sectionScroll
         val sectionChips = view.sectionChips
     }
 
     private var searchMenuItem: MenuItem? = null
     private var layout: Layout? = null
+    private var chipsAdapter: SectionChipsAdapter? = null
+    private var repositorySections: List<ProductItem.Section.Repository> = emptyList()
     private var viewPager: ViewPager2? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
 
@@ -169,6 +174,10 @@ class TabsFragment : ScreenFragment() {
                         override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = true
                             setSearchBarShown(false)
+                            // Typing three letters starts the fuzzy search: have its index ready.
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                Database.ProductAdapter.warmSearchIndex()
+                            }
                             return true
                         }
 
@@ -200,6 +209,12 @@ class TabsFragment : ScreenFragment() {
         navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
         val layout = Layout(tabsBinding, navigation)
         this.layout = layout
+        chipsAdapter = SectionChipsAdapter(
+            onSection = viewModel::setSection,
+            onRepositories = { showRepositoryFilter(repositorySections) },
+            sectionName = ::sectionName,
+            repositoriesLabel = getString(stringRes.repositories),
+        ).also { layout.sectionChips.adapter = it }
         setSearchBarShown(!viewModel.isSearchActionItemExpanded.value)
 
         for (source in AppListFragment.Source.entries) {
@@ -347,6 +362,7 @@ class TabsFragment : ScreenFragment() {
         searchMenuItem = null
         layout?.navigation?.animate()?.cancel()
         layout = null
+        chipsAdapter = null
         navigationHidden = false
         viewPager?.unregisterOnPageChangeCallback(pageChangeCallback)
         viewPager = null
@@ -428,66 +444,27 @@ class TabsFragment : ScreenFragment() {
 
     /**
      * Category chips (All first) and, when there are repositories, a repository filter chip that
-     * opens a choice. The current section is one category or one repository, as before.
+     * opens a choice. The current section is one category or one repository, as before. The chips
+     * are a list, so only the visible ones are created: there can be a hundred categories.
      */
     private fun updateSections(sections: List<ProductItem.Section>) {
-        val layout = layout ?: return
-        val group = layout.sectionChips
-        group.removeAllViews()
-        val inflater = layoutInflater
-        val repositories = sections.filterIsInstance<ProductItem.Section.Repository>()
-        if (repositories.isNotEmpty()) {
-            val chip = inflater.inflate(R.layout.section_repository_chip, group, false) as Chip
-            chip.id = R.id.section_repository_chip
-            chip.closeIconContentDescription = getString(stringRes.repositories)
-            chip.setOnClickListener { showRepositoryFilter(repositories) }
-            chip.setOnCloseIconClickListener { showRepositoryFilter(repositories) }
-            group.addView(chip)
-        }
-        sections.filter { it !is ProductItem.Section.Repository }.forEach { section ->
-            val chip = inflater.inflate(R.layout.section_chip, group, false) as Chip
-            chip.text = sectionName(section)
-            chip.tag = section
-            chip.setOnClickListener {
-                viewModel.setSection(section)
-                // A click toggles the chip: restore the state of the current section.
-                checkSectionChips(viewModel.currentSection.value)
-            }
-            group.addView(chip)
-        }
-        checkSectionChips(viewModel.currentSection.value)
+        repositorySections = sections.filterIsInstance<ProductItem.Section.Repository>()
+        chipsAdapter?.submit(
+            hasRepositories = repositorySections.isNotEmpty(),
+            sections = sections.filter { it !is ProductItem.Section.Repository },
+            current = viewModel.currentSection.value,
+        )
     }
 
     private fun updateSection(section: ProductItem.Section) {
-        checkSectionChips(section)
+        val adapter = chipsAdapter
+        if (adapter != null) {
+            adapter.current = section
+            // Bring the selected chip into view, for example after a restore or a deep link.
+            val position = adapter.positionOf(section)
+            if (position >= 0) layout?.sectionChips?.smoothScrollToPosition(position)
+        }
         productFragments.filter { it.source.sections }.forEach { it.setSection(section) }
-    }
-
-    private fun checkSectionChips(section: ProductItem.Section) {
-        val layout = layout ?: return
-        val group = layout.sectionChips
-        var selected: Chip? = null
-        for (index in 0 until group.childCount) {
-            val chip = group.getChildAt(index) as Chip
-            val checked = if (chip.id == R.id.section_repository_chip) {
-                chip.text = (section as? ProductItem.Section.Repository)?.name
-                    ?: getString(stringRes.repositories)
-                section is ProductItem.Section.Repository
-            } else {
-                chip.tag == section
-            }
-            chip.isChecked = checked
-            if (checked) selected = chip
-        }
-        // Bring the selected chip into view, for example after a restore or a deep link.
-        val scroll = layout.sectionScroll
-        selected?.let { chip ->
-            scroll.post {
-                if (chip.left < scroll.scrollX || chip.right > scroll.scrollX + scroll.width) {
-                    scroll.smoothScrollTo(chip.left - chip.marginStart, 0)
-                }
-            }
-        }
     }
 
     private fun showRepositoryFilter(repositories: List<ProductItem.Section.Repository>) {
@@ -506,7 +483,7 @@ class TabsFragment : ScreenFragment() {
                 dialog.dismiss()
             }
             .setNegativeButton(stringRes.cancel, null)
-            .setOnDismissListener { checkSectionChips(viewModel.currentSection.value) }
+            .setOnDismissListener { chipsAdapter?.refresh() }
             .show()
     }
 
@@ -638,6 +615,91 @@ class TabsFragment : ScreenFragment() {
             if (state == ViewPager2.SCROLL_STATE_IDLE) {
                 // onPageSelected can be called earlier than fragments created
                 updateUpdateNotificationBlocker(source)
+            }
+        }
+    }
+
+    /** The chips of [updateSections]: the repository filter first, when there is one. */
+    private class SectionChipsAdapter(
+        private val onSection: (ProductItem.Section) -> Unit,
+        private val onRepositories: () -> Unit,
+        private val sectionName: (ProductItem.Section) -> String,
+        private val repositoriesLabel: String,
+    ) : RecyclerView.Adapter<SectionChipsAdapter.ViewHolder>() {
+
+        class ViewHolder(val chip: Chip) : RecyclerView.ViewHolder(chip)
+
+        private var hasRepositories = false
+        private var sections: List<ProductItem.Section> = emptyList()
+
+        var current: ProductItem.Section = ProductItem.Section.All
+            set(value) {
+                if (field != value) {
+                    field = value
+                    refresh()
+                }
+            }
+
+        @SuppressLint("NotifyDataSetChanged")
+        fun submit(
+            hasRepositories: Boolean,
+            sections: List<ProductItem.Section>,
+            current: ProductItem.Section,
+        ) {
+            this.hasRepositories = hasRepositories
+            this.sections = sections
+            this.current = current
+            notifyDataSetChanged()
+        }
+
+        /** Binds the checked state again, also after a click on the chip already checked. */
+        fun refresh() = notifyItemRangeChanged(0, itemCount)
+
+        fun positionOf(section: ProductItem.Section): Int = when {
+            section is ProductItem.Section.Repository -> if (hasRepositories) 0 else -1
+            else -> sections.indexOf(section).let { if (it < 0) it else it + offset }
+        }
+
+        private val offset get() = if (hasRepositories) 1 else 0
+
+        override fun getItemCount(): Int = sections.size + offset
+
+        override fun getItemViewType(position: Int): Int =
+            if (hasRepositories && position == 0) {
+                R.layout.section_repository_chip
+            } else {
+                R.layout.section_chip
+            }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+            val chip = LayoutInflater.from(parent.context).inflate(viewType, parent, false) as Chip
+            return ViewHolder(chip).apply {
+                if (viewType == R.layout.section_repository_chip) {
+                    chip.closeIconContentDescription = repositoriesLabel
+                    chip.setOnClickListener { onRepositories() }
+                    chip.setOnCloseIconClickListener { onRepositories() }
+                } else {
+                    chip.setOnClickListener {
+                        val position = bindingAdapterPosition
+                        if (position == RecyclerView.NO_POSITION) return@setOnClickListener
+                        onSection(sections[position - offset])
+                        // A click toggles the chip: bind the state of the current section again.
+                        notifyItemChanged(position)
+                    }
+                }
+            }
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            val chip = holder.chip
+            if (getItemViewType(position) == R.layout.section_repository_chip) {
+                val repository = current as? ProductItem.Section.Repository
+                chip.text = repository?.name ?: repositoriesLabel
+                chip.isChecked = repository != null
+            } else {
+                val section = sections[position - offset]
+                chip.text = sectionName(section)
+                chip.isChecked = section == current
             }
         }
     }

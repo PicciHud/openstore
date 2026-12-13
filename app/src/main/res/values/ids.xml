@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Repository filter chip among the category chips of Explore -->
-    <item name="section_repository_chip" type="id" />
     <item name="divider_configuration" type="id" />
     <item name="fragment_pager" type="id" />
     <item name="main_content" type="id" />

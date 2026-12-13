@@ -2,6 +2,7 @@ package com.looker.droidify.database
 
 import android.database.Cursor
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.fragment.app.Fragment
 import androidx.loader.app.LoaderManager
 import androidx.loader.content.Loader
@@ -55,13 +56,17 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
             oldActiveRequest.callback.onCursorData(oldActiveRequest.request, null)
         }
         val cursor = if (oldActiveRequest?.request == request && oldActiveRequest.cursor != null) {
+            val start = SystemClock.elapsedRealtimeNanos()
             callback.onCursorData(request, oldActiveRequest.cursor)
+            val nanos = SystemClock.elapsedRealtimeNanos() - start
+            SearchMetrics.delivered(request.javaClass.simpleName, true, nanos)
             oldActiveRequest.cursor
         } else {
             null
         }
         activeRequests[request.id] = ActiveRequest(request, callback, cursor)
         if (cursor == null) {
+            SearchMetrics.reload(request.javaClass.simpleName, oldActiveRequest?.request != request)
             LoaderManager.getInstance(this).restartLoader(request.id, null, this)
         }
     }
@@ -127,7 +132,6 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
             is Request.Updates -> "updates" to request.searchQuery
             Request.Repositories -> return null
         }
-        if (searchQuery.isEmpty()) return null
         return { rows, nanos ->
             if (rows == null) {
                 SearchMetrics.cancelled(list, searchQuery.length, nanos)
@@ -141,7 +145,13 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
         val activeRequest = activeRequests[loader.id]
         if (activeRequest != null) {
             activeRequests[loader.id] = activeRequest.copy(cursor = data)
+            val start = SystemClock.elapsedRealtimeNanos()
             activeRequest.callback?.onCursorData(activeRequest.request, data)
+            SearchMetrics.delivered(
+                activeRequest.request.javaClass.simpleName,
+                false,
+                SystemClock.elapsedRealtimeNanos() - start,
+            )
         }
     }
 

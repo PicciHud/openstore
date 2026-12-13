@@ -106,4 +106,22 @@ class FuzzySearchTest {
     fun `query without letters or digits matches nothing`() {
         assertEquals(emptyList(), rankSearch("---", listOf(SearchEntry("a.b", "A-B", "")), 10))
     }
+
+    @Test
+    fun `the index is built once and a query is ranked once until the products change`() {
+        SearchIndex.invalidate()
+        var loads = 0
+        val load = {
+            loads++
+            listOf(SearchEntry("org.example.signal", "Signal", ""))
+        }
+        val first = SearchIndex.rank("signal", load)
+        SearchIndex.warm(load)
+        assertEquals(first, SearchIndex.rank("signal", load))
+        assertEquals(1, loads)
+        SearchIndex.invalidate()
+        SearchIndex.rank("signal", load)
+        assertEquals(2, loads)
+        SearchIndex.invalidate()
+    }
 }

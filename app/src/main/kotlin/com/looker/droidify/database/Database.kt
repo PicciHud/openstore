@@ -721,6 +721,9 @@ object Database {
             return builder.query(db, signal).observable(Subject.Products)
         }
 
+        /** Builds the search index in the background, before the first search needs it. */
+        fun warmSearchIndex() = SearchIndex.warm { searchEntries() }
+
         /** Name, summary and package of every app in an enabled repository, for the search index. */
         private fun searchEntries(): List<SearchEntry> = db.rawQuery(
             """SELECT product.${Schema.Product.ROW_PACKAGE_NAME}, product.${Schema.Product.ROW_NAME},

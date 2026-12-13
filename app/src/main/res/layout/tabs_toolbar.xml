@@ -46,23 +46,19 @@
                 app:drawableStartCompat="@drawable/ic_search"
                 app:drawableTint="?colorOnSurfaceVariant" />
 
-            <HorizontalScrollView
-                android:id="@+id/section_scroll"
+            <!-- Chips as a list: only the visible ones are created (TabsFragment). -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/section_chips"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:clipToPadding="false"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/section_chips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center_vertical"
-                    app:chipSpacingHorizontal="8dp"
-                    app:singleLine="true" />
-            </HorizontalScrollView>
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
+                android:scrollbars="none"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
         </LinearLayout>
     </FrameLayout>
 
