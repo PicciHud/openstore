@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
-import android.os.Build
 import com.looker.droidify.R
 import com.looker.droidify.data.model.toPackageName
 import com.looker.droidify.installer.InstallManager
@@ -32,12 +31,11 @@ class SessionInstallerReceiver : BroadcastReceiver() {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
 
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            // prompts user to enable unknown source
+            // The system confirmation prompt, unchanged: the app does not claim to be another
+            // installer or a known source.
             val promptIntent: Intent? = intent.getParcelableExtraCompat(Intent.EXTRA_INTENT)
 
             promptIntent?.let {
-                it.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
-                it.putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, "com.android.vending")
                 it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
                 context.startActivity(it)
