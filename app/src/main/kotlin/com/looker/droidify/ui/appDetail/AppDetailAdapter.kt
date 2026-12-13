@@ -157,6 +157,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
     private enum class SwitchType(val titleResId: Int) {
         IGNORE_ALL_UPDATES(stringRes.ignore_all_updates),
         IGNORE_THIS_UPDATE(stringRes.ignore_this_update),
+        EXCLUDE_AUTO_UPDATE(stringRes.exclude_from_auto_update),
     }
 
     private enum class SectionType(
@@ -919,6 +920,13 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                     ),
                 )
             }
+            items.add(
+                Item.SwitchItem(
+                    SwitchType.EXCLUDE_AUTO_UPDATE,
+                    packageName,
+                    productRepository.first.versionCode,
+                ),
+            )
         }
 
         val textViewHolder = TextViewHolder(context)
@@ -1387,8 +1395,19 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                                 )
                             }
                         }
+
+                        SwitchType.EXCLUDE_AUTO_UPDATE -> {
+                            ProductPreferences[switchItem.packageName].let {
+                                it.copy(excludeFromAutoUpdate = !it.excludeFromAutoUpdate)
+                            }
+                        }
                     }
                     ProductPreferences[switchItem.packageName] = productPreference
+                    // The other switches depend on this one (enabled or checked): bind them again.
+                    val position = absoluteAdapterPosition
+                    items.forEachIndexed { index, other ->
+                        if (other is Item.SwitchItem && index != position) notifyItemChanged(index)
+                    }
                     callbacks.onPreferenceChanged(productPreference)
                 }
             }
@@ -1727,6 +1746,16 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                         Pair(
                             productPreference.ignoreUpdates ||
                                 productPreference.ignoreVersionCode == item.versionCode,
+                            !productPreference.ignoreUpdates,
+                        )
+                    }
+
+                    // Without updates there is nothing to update automatically.
+                    SwitchType.EXCLUDE_AUTO_UPDATE -> {
+                        val productPreference = ProductPreferences[item.packageName]
+                        Pair(
+                            productPreference.ignoreUpdates ||
+                                productPreference.excludeFromAutoUpdate,
                             !productPreference.ignoreUpdates,
                         )
                     }

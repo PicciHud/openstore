@@ -333,4 +333,5 @@
         <item quantity="other">%d updates hidden</item>
     </plurals>
     <string name="new_permissions">New permissions: %1$s</string>
+    <string name="exclude_from_auto_update">Skip in automatic updates</string>
 </resources>

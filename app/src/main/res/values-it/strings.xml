@@ -314,4 +314,5 @@
         <item quantity="other">%d aggiornamenti nascosti</item>
     </plurals>
     <string name="new_permissions">Nuovi permessi: %1$s</string>
+    <string name="exclude_from_auto_update">Escludi dagli aggiornamenti automatici</string>
 </resources>
