@@ -1,6 +1,6 @@
 # Work notes
 
-State of the 2026 code review on branch `chore/review-and-cleanup` (created from `custom`). All planned items are done; the branch waits for the merge into `custom` and a release. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Current work: the Material 3 Expressive redesign on branch `feature/expressive-ui`, described in the section "Expressive redesign" at the end. The sections before it record the 2026 code review on branch `chore/review-and-cleanup`, which was already in `custom` when `feature/expressive-ui` was created from it. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -65,7 +65,7 @@ Not done in this review:
 
 - X2 (parallel downloads of repository indexes), on Claude's recommendation, not a maintainer decision. Downloads are only about 17% of a cold sync (M-0), so overlapping them saves at most about 1.6 s (7%) on a 21 s cold sync, and nothing on a warm sync. It stays possible later work.
 - R-56 (one large third-party repository fails to sync), by the maintainer's decision.
-- Search memoization (ranking a query once and sharing it across the three app lists): tried and discarded by the maintainer.
+- Search memoization (ranking a query once and sharing it across the three app lists): tried and discarded by the maintainer during the review. The Expressive redesign brought it back after measurements on the device, with the index built once and prepared when the search opens; the maintainer accepted the result (2026-12-13).
 - R-42 (stable list item ids) needs no change: `CursorRecyclerAdapter` already has stable ids.
 
 ## Decisions
@@ -81,7 +81,9 @@ Not done in this review:
 
 ## Next step
 
-Merge `chore/review-and-cleanup` into `custom`, push `custom`, then release with the next build number. The commands are below.
+Expressive redesign: check that `feature/expressive-ui` is merged into `custom` and pushed [DA CONFERMARE], then release from `custom` (manual run of the release workflow, commands in "Expressive redesign → Release"). After the release, the later cycle: phases 8 and 9 and the cleanup of resources that were unused before the redesign.
+
+The commands below, up to "Expressive redesign", are those of the 2026 code review.
 
 ## Commands
 
@@ -227,4 +229,32 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
    - Performance checked on the device (debug build, 2026-12-13): fuzzy search 380-584 ms instead of 1464-1732 ms; returning from an app page no longer skips about 32 frames (one skip of 38 frames was still logged once, action not identified).
 8. Advanced search filters with the database migration, and the local search history. Postponed to a later cycle, after the merge of this branch (maintainer, 2026-12-13).
 9. Landscape, postponed to a later cycle, after the merge of this branch (maintainer, 2026-12-13): the Explore issue above, the category menu (hidden or scrolling away), and App details, where the content has little room and the buttons are too large.
-Closing: release APK (`assembleRelease`, unsigned, minified) 5,897,948 bytes, 161,378 bytes (2.8%) more than the baseline; the title font accounts for about 74 KB, the rest is new code and layouts (maintainer, 2026-12-13). Docs and README updated. Then unused resources and the merge into `custom` by the maintainer.
+Closing (done unless marked): release APK (`assembleRelease`, unsigned, minified) 5,897,948 bytes, 161,378 bytes (2.8%) more than the baseline; the title font accounts for about 74 KB, the rest is new code and layouts (maintainer, 2026-12-13). Docs, README and screenshots updated (`assets/screenshots/`: explore, installed, app-details, app-details-update, updates; refresh, search and menu removed). Resources left unused by the redesign removed: `drawable/ic_sort.xml`, style `Shape.Small`, strings `changes` and `version` in every language; lint no longer reports them [DA CONFERMARE]. Merge of `feature/expressive-ui` into `custom` with `--no-ff` and push of `custom` by the maintainer [DA CONFERMARE].
+
+### Open items after the merge
+
+- Release: not published yet [DA CONFERMARE].
+- Phase 8 (advanced search filters, local search history) and phase 9 (landscape), postponed to a later cycle.
+- Resources unused already before the redesign (lint `UnusedResources`, for example `ic_gpp_good`, `ic_gpp_bad`, `ic_proxy`, the download statistics strings): a separate cleanup.
+- One "Skipped 38 frames" message after the performance fixes, action not identified [DA CONFERMARE].
+- Device checks not yet reported: the release APK installed over the previous release keeps settings, repositories and per-app choices [DA CONFERMARE].
+
+### Release
+
+Manual run of `.github/workflows/build-release.yml` from `custom`, after the push of `custom`. The build number is the run number; the workflow creates the tag and the release, with notes from the commits since the previous release.
+
+```sh
+cd ~/git/openstore
+gh workflow run build-release.yml --ref custom
+gh run list --workflow build-release.yml --limit 1
+```
+
+Expected: `Created workflow_dispatch event for build-release.yml at custom`, then a run `queued` or `in_progress`.
+
+```sh
+cd ~/git/openstore
+gh run watch
+gh release view --json tagName,assets --jq '.tagName, .assets[].name'
+```
+
+Expected: jobs `build` and `sign-release` completed, then the new tag and `OpenStore-<version>.apk`.
