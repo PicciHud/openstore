@@ -189,3 +189,38 @@ git push origin "$TAG"
 ```
 
 Expected: `* [new tag]  <tag> -> <tag>`. Run this block in the same terminal as block 4, which sets `TAG`. Then follow the run under GitHub Actions, "Build OpenStore release". When it ends, the release page lists `OpenStore-<version>.apk`, and its notes list the commits since the previous release. Check the update over the previous release with Obtainium or Tern (settings kept).
+
+## Expressive redesign
+
+Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Material 3 Expressive and new features, planned in phases. The maintainer's mockups and the analysis report are kept outside the repository (`local/`, excluded through `.git/info/exclude`).
+
+### Baseline
+
+- Release APK (`assembleRelease`, unsigned, minified) before the redesign: 5,736,570 bytes (maintainer, 2026-12-13). Every phase states its size change against this value.
+- Characterization tests for theme selection and theme settings storage: `ThemeResolutionTest`, `ThemeSettingsCompatTest`.
+- Reference screenshots of the current screens, light and dark, taken by the maintainer (not tracked).
+
+### Decisions (maintainer, 2026-12-13)
+
+- Toolkit: Views with Material Components 1.14 Expressive styles. No migration to Compose, no new UI dependencies.
+- Explore keeps the full sortable catalog. Its header names the active sort order, and "See all" opens the sort choice. Chips filter by category; repositories move to a filter. The navigation bar follows the theme (light or dark). The search bar sits at the top and the floating search button stays, opening the search.
+- Installed keeps its own tab and list, restyled like Explore (no chips).
+- App details show "Update" when an update is available, as today.
+- Font: a reduced Roboto Flex (OFL-1.1) for titles only, applied from Android 8.0 (API 26); older versions use the system Roboto. Dropped if it adds more than about 150 KB to the APK. minSdk stays 24.
+- Signature: a notice when an update is hidden because the signer changed, instead of a per-app pin.
+- Advanced search filters (license, repository, anti-features, minimum Android, size) use an additive database migration. Search history stays on the device only, in DataStore, with a clear button.
+- The installer confirmation prompt will stop declaring `com.android.vending` as installer (`SessionInstallerReceiver.kt`), in a separate small change.
+- Postponed: list-detail layout for tablets and foldables; shared element transitions reduced to `MaterialContainerTransform` and an icon shape change during installation.
+- Dropped: UnifiedPush (repositories have no push source), download pause and time remaining, user-selectable accent color.
+
+### Phases
+
+0. Baseline (done).
+1. Theme foundations.
+2. Font.
+3. Repositories screen.
+4. Updates screen and changelog in the list.
+5. App details screen.
+6. Explore and Installed.
+7. Independent features: signer change notice, permission diff, auto-update exclusions, background install check, installer declaration fix.
+8. Advanced search filters with the database migration.
