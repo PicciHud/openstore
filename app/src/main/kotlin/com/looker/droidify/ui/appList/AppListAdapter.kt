@@ -257,6 +257,7 @@ class AppListAdapter(
             ViewType.PRODUCT -> {
                 holder as ProductViewHolder
                 val productItem = getProductItem(position)
+                holder.itemView.applySegment(Segment.of(position, super.getItemCount()))
                 holder.name.text = productItem.name
                 holder.summary.text = productItem.summary
                 holder.summary.isVisible = productItem.summary.isNotEmpty() &&

@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class AppListViewModel
 @Inject constructor(
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
     installManager: InstallManager,
 ) : ViewModel() {
 
@@ -64,6 +64,10 @@ class AppListViewModel
             .getUpdatesStream(skip)
             .map { it.isNotEmpty() }
     }.asStateFlow(false)
+
+    fun setSortOrder(sortOrder: SortOrder) {
+        viewModelScope.launch { settingsRepository.setSortOrder(sortOrder) }
+    }
 
     fun setSection(newSection: ProductItem.Section) {
         viewModelScope.launch {

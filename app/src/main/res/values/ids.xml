@@ -6,5 +6,7 @@
     <item name="fragment_pager" type="id" />
     <item name="main_content" type="id" />
     <item name="toolbar_search" type="id" />
+    <!-- Segment a list row was last drawn for (widget/Segments.kt) -->
+    <item name="segment_tag" type="id" />
 
 </resources>

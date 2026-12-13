@@ -38,6 +38,10 @@ enum class Segment {
  * every row but the first.
  */
 fun View.applySegment(segment: Segment) {
+    // A recycled row that keeps its place in the group keeps its drawables: long lists do not
+    // allocate new ones at every bind.
+    if (getTag(R.id.segment_tag) == segment) return
+    setTag(R.id.segment_tag, segment)
     val outer = resources.getDimension(R.dimen.segment_corner_outer)
     val inner = resources.getDimension(R.dimen.segment_corner_inner)
     val top = if (segment.roundTop) outer else inner

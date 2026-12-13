@@ -16,8 +16,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.database.Database
+import com.looker.droidify.datastore.extension.sortOrderName
+import com.looker.droidify.datastore.model.supportedSortOrders
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.service.Connection
@@ -74,6 +77,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private lateinit var recyclerView: RecyclerView
     private lateinit var appListAdapter: AppListAdapter
     private var updatesHeader: UpdatesHeaderAdapter? = null
+    private var listHeader: ListHeaderAdapter? = null
 
     // Updates list only: download and install progress of each row.
     private val downloadConnection = Connection(
@@ -117,7 +121,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 updatesHeader = header
                 ConcatAdapter(header, appListAdapter)
             } else {
-                appListAdapter
+                val header = ListHeaderAdapter(getString(source.titleResId), ::showSortOrders)
+                listHeader = header
+                // Shared view types keep the recycled view pool setting above for the rows.
+                val config = ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build()
+                ConcatAdapter(config, header, appListAdapter)
             }
             systemBarsPadding()
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -198,6 +206,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
                 launch {
                     viewModel.state.collect {
+                        listHeader?.sortOrder = it.sortOrder
                         mainActivity.cursorOwner.attach(
                             callback = this@AppListFragment,
                             request = it.toRequest(source, searchQuery),
@@ -226,6 +235,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         }
         _binding = null
         updatesHeader = null
+        listHeader = null
         scroller = null
         mainActivity.cursorOwner.detach(this)
     }
@@ -271,6 +281,24 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     updatesHeader?.activity = UpdatesActivity.of(progress)
                 }
         }
+    }
+
+    /** Choice of the sort order, from See all in the list header. */
+    private fun showSortOrders() {
+        val context = requireContext()
+        val orders = supportedSortOrders()
+        val current = orders.indexOf(viewModel.state.value.sortOrder)
+        MaterialAlertDialogBuilder(context)
+            .setTitle(stringRes.sorting_order)
+            .setSingleChoiceItems(
+                orders.map { context.sortOrderName(it) }.toTypedArray(),
+                current,
+            ) { dialog, which ->
+                viewModel.setSortOrder(orders[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(stringRes.cancel, null)
+            .show()
     }
 
     /** New version, size and changes of every row of the Updates list. */
