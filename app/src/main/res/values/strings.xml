@@ -332,4 +332,5 @@
         <item quantity="one">%d update hidden</item>
         <item quantity="other">%d updates hidden</item>
     </plurals>
+    <string name="new_permissions">New permissions: %1$s</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.looker.droidify.ui.appList
 
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.os.Bundle
 import android.os.Parcelable
@@ -29,12 +30,14 @@ import com.looker.droidify.service.DownloadService
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
+import com.looker.droidify.utility.common.extension.getPackageInfoCompat
 import com.looker.droidify.utility.common.extension.systemBarsMargin
 import com.looker.droidify.utility.common.extension.systemBarsPadding
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.utility.getParcelableCompat
 import com.looker.droidify.widget.RecyclerFastScroller
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -321,14 +324,49 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             .show()
     }
 
-    /** New version, size and changes of every row of the Updates list. */
+    /** New version, size, changes and new permissions of every row of the Updates list. */
     private fun Cursor.readUpdateInfos(): Map<String, UpdateInfo> {
         val cursor = this
+        val packageManager = requireContext().packageManager
         return buildMap {
             for (position in 0 until cursor.count) {
                 cursor.moveToPosition(position)
                 val product = Database.ProductAdapter.transformUpdateProduct(cursor) ?: continue
-                put(Database.ProductAdapter.transformPackageName(cursor), product.toUpdateInfo())
+                val packageName = Database.ProductAdapter.transformPackageName(cursor)
+                val info = product.toUpdateInfo()
+                put(
+                    packageName,
+                    info.copy(
+                        newPermissions = packageManager.newPermissionLabels(
+                            packageName,
+                            product.displayRelease?.permissions.orEmpty(),
+                        ),
+                    ),
+                )
+            }
+        }
+    }
+
+    /**
+     * Labels of the permissions that the release asks for and the installed version does not.
+     * Permissions that this device does not define (of other apps) have no label and are left out,
+     * as in the permissions of the app page.
+     */
+    private fun PackageManager.newPermissionLabels(
+        packageName: String,
+        release: List<String>,
+    ): List<String> {
+        if (release.isEmpty()) return emptyList()
+        val info = getPackageInfoCompat(packageName, PackageManager.GET_PERMISSIONS)
+            ?: return emptyList()
+        // An installed version without permissions has none to compare: all are new.
+        val installed = info.requestedPermissions.orEmpty().toSet()
+        return newPermissions(release, installed).mapNotNull { permission ->
+            try {
+                getPermissionInfo(permission, 0).loadLabel(this).toString()
+                    .replaceFirstChar { it.titlecase(Locale.getDefault()) }
+            } catch (_: PackageManager.NameNotFoundException) {
+                null
             }
         }
     }

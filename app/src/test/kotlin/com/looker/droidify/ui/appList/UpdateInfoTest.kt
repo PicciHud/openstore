@@ -27,6 +27,33 @@ class UpdateInfoTest {
     }
 
     @Test
+    fun `new permissions are those the installed version does not request`() {
+        assertEquals(
+            listOf("android.permission.CAMERA"),
+            newPermissions(
+                listOf("android.permission.INTERNET", "android.permission.CAMERA"),
+                setOf("android.permission.INTERNET"),
+            ),
+        )
+    }
+
+    @Test
+    fun `no new permissions when the release asks for the same or fewer`() {
+        assertEquals(
+            emptyList<String>(),
+            newPermissions(listOf("android.permission.INTERNET"), setOf("android.permission.INTERNET", "android.permission.CAMERA")),
+        )
+    }
+
+    @Test
+    fun `a repeated permission is listed once`() {
+        assertEquals(
+            listOf("android.permission.CAMERA"),
+            newPermissions(listOf("android.permission.CAMERA", "android.permission.CAMERA"), emptySet()),
+        )
+    }
+
+    @Test
     fun `leaves out an unknown size`() {
         assertEquals("1 → 2", UpdateInfo("2", 0, "").versionLine("1"))
     }

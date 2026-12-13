@@ -3,11 +3,15 @@ package com.looker.droidify.ui.appList
 import com.looker.droidify.model.Product
 import com.looker.droidify.network.DataSize
 
-/** What a row of the Updates list shows besides the name: new version, size and changes. */
+/**
+ * What a row of the Updates list shows besides the name: new version, size, changes, and the
+ * labels of the permissions that the update asks for and the installed version does not.
+ */
 data class UpdateInfo(
     val newVersion: String,
     val size: Long,
     val whatsNew: String,
+    val newPermissions: List<String> = emptyList(),
 ) {
     /** "installed → new · size", or "new · size" when the installed version is unknown. */
     fun versionLine(installedVersion: String): String {
@@ -26,6 +30,10 @@ data class UpdateInfo(
             "$installedVersion → $newVersion"
         }
 }
+
+/** Permissions of the new release that the installed version does not request, in order. */
+fun newPermissions(release: List<String>, installed: Collection<String>): List<String> =
+    release.filter { it !in installed }.distinct()
 
 fun Product.toUpdateInfo() = UpdateInfo(
     newVersion = version,

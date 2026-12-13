@@ -313,4 +313,5 @@
         <item quantity="many">%d aggiornamenti nascosti</item>
         <item quantity="other">%d aggiornamenti nascosti</item>
     </plurals>
+    <string name="new_permissions">Nuovi permessi: %1$s</string>
 </resources>

@@ -70,6 +70,7 @@ class AppListAdapter(
         val cancel = itemView.findViewById<MaterialButton>(R.id.cancel)!!
         val progress = itemView.findViewById<LinearProgressIndicator>(R.id.progress)!!
         val whatsNew = itemView.findViewById<TextView>(R.id.whats_new)!!
+        val newPermissions = itemView.findViewById<TextView>(R.id.new_permissions)!!
 
         init {
             itemView.setOnClickListener { onClick(getPackageName(bindingAdapterPosition)) }
@@ -337,6 +338,14 @@ class AppListAdapter(
                     holder.icon.load(iconUrl) {
                         authentication(repository.authentication)
                     }
+                }
+                val newPermissions = info?.newPermissions.orEmpty()
+                holder.newPermissions.isVisible = newPermissions.isNotEmpty()
+                if (newPermissions.isNotEmpty()) {
+                    holder.newPermissions.text = holder.itemView.resources.getString(
+                        R.string.new_permissions,
+                        newPermissions.joinToString(", "),
+                    )
                 }
                 val whatsNew = info?.whatsNew.orEmpty()
                 holder.whatsNew.isVisible = whatsNew.isNotEmpty()
