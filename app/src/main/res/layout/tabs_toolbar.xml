@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Below the toolbar of the tabs: the category chips and the repository filter of Explore
-     (TabsFragment.updateSections), then the sync progress. -->
+<!-- Below the toolbar of the tabs: the search bar and the category chips of Explore
+     (TabsFragment), then the sync progress. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,31 +8,62 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- Height is set at runtime by TabsFragment while swiping between tabs: the chips show on
-         Explore only. The child keeps a fixed height. -->
+    <!-- Height is set at runtime by TabsFragment while swiping between tabs: this area shows on
+         Explore only. Its child keeps a fixed height. -->
     <FrameLayout
         android:id="@+id/section_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         tools:ignore="Suspicious0dp">
 
-        <HorizontalScrollView
-            android:id="@+id/section_scroll"
+        <LinearLayout
+            android:id="@+id/section_content"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:clipToPadding="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:scrollbars="none">
+            android:layout_height="@dimen/explore_header_full"
+            android:orientation="vertical">
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/section_chips"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_gravity="center_vertical"
-                app:chipSpacingHorizontal="8dp"
-                app:singleLine="true" />
-        </HorizontalScrollView>
+            <!-- Opens the search of the toolbar, like the search button; shows the query. Hidden
+                 while that search is open (TabsFragment.setSearchBarShown). -->
+            <TextView
+                android:id="@+id/search_bar"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/background_search_bar"
+                android:drawablePadding="16dp"
+                android:ellipsize="end"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:hint="@string/search_apps"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:textAppearance="?textAppearanceBodyLarge"
+                android:textColor="?colorOnSurface"
+                android:textColorHint="?colorOnSurfaceVariant"
+                app:drawableStartCompat="@drawable/ic_search"
+                app:drawableTint="?colorOnSurfaceVariant" />
+
+            <HorizontalScrollView
+                android:id="@+id/section_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:clipToPadding="false"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/section_chips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center_vertical"
+                    app:chipSpacingHorizontal="8dp"
+                    app:singleLine="true" />
+            </HorizontalScrollView>
+        </LinearLayout>
     </FrameLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator

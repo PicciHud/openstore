@@ -306,4 +306,5 @@
     <string name="label_with_count">%1$s (%2$d)</string>
     <string name="see_all">Vedi tutte</string>
     <string name="all_repositories">Tutti i repository</string>
+    <string name="search_apps">Cerca app</string>
 </resources>
