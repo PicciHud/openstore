@@ -307,4 +307,10 @@
     <string name="see_all">Vedi tutte</string>
     <string name="all_repositories">Tutti i repository</string>
     <string name="search_apps">Cerca app</string>
+    <string name="signer_changed_body">Firmati con una chiave diversa da quella dell\'app installata: %1$s. Android non può installarli sopra la versione attuale.</string>
+    <plurals name="signer_changed_title">
+        <item quantity="one">%d aggiornamento nascosto</item>
+        <item quantity="many">%d aggiornamenti nascosti</item>
+        <item quantity="other">%d aggiornamenti nascosti</item>
+    </plurals>
 </resources>

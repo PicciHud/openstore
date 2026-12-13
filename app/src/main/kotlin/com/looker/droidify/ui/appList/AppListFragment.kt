@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.looker.droidify.R
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.extension.sortOrderName
@@ -117,7 +118,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 onCancel = { downloadConnection.binder?.cancel(it) },
             )
             adapter = if (source == Source.UPDATES) {
-                val header = UpdatesHeaderAdapter()
+                val header = UpdatesHeaderAdapter(::showSignerMismatches)
                 updatesHeader = header
                 ConcatAdapter(header, appListAdapter)
             } else {
@@ -204,6 +205,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                         appListAdapter.repositories = repos.associateBy { it.id }
                     }
                 }
+                if (source == Source.UPDATES) {
+                    launch {
+                        viewModel.signerMismatches.collect { updatesHeader?.signerMismatches = it }
+                    }
+                }
                 launch {
                     viewModel.state.collect {
                         listHeader?.sortOrder = it.sortOrder
@@ -215,6 +221,20 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
             }
         }
+    }
+
+    /** The apps whose update is hidden because the signer changed; one opens its page. */
+    private fun showSignerMismatches(items: List<ProductItem>) {
+        if (items.isEmpty()) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(
+                resources.getQuantityString(R.plurals.signer_changed_title, items.size, items.size),
+            )
+            .setItems(items.map { it.name }.toTypedArray<CharSequence>()) { _, which ->
+                mainActivity.navigateProduct(items[which].packageName)
+            }
+            .setNegativeButton(stringRes.cancel, null)
+            .show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

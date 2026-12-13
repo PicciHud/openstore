@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -53,5 +54,42 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp" />
+    </LinearLayout>
+
+    <!-- Updates hidden because the signer changed: tap for the list of the apps. -->
+    <LinearLayout
+        android:id="@+id/signer_changed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/background_anti_features"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?selectableItemBackground"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/signer_changed_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
+            android:textAppearance="?textAppearanceTitleMedium"
+            android:textColor="?colorOnTertiaryContainer"
+            app:drawableStartCompat="@drawable/ic_gpp_maybe"
+            app:drawableTint="?colorOnTertiaryContainer"
+            tools:text="2 updates hidden" />
+
+        <TextView
+            android:id="@+id/signer_changed_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAppearance="?textAppearanceBodyMedium"
+            android:textColor="?colorOnTertiaryContainer"
+            tools:text="Signed with a different key than the installed app: App One, App Two." />
     </LinearLayout>
 </LinearLayout>

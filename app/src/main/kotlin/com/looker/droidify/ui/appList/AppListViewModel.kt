@@ -19,6 +19,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -64,6 +65,12 @@ class AppListViewModel
             .getUpdatesStream(skip)
             .map { it.isNotEmpty() }
     }.asStateFlow(false)
+
+    /** Updates hidden because the signer changed; none when signatures are ignored. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val signerMismatches = skipSignatureStream.flatMapLatest { skip ->
+        if (skip) flowOf(emptyList()) else Database.ProductAdapter.getSignerMismatchesStream()
+    }.asStateFlow(emptyList())
 
     fun setSortOrder(sortOrder: SortOrder) {
         viewModelScope.launch { settingsRepository.setSortOrder(sortOrder) }

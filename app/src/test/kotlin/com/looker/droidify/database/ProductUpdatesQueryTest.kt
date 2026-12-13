@@ -93,6 +93,31 @@ class ProductUpdatesQueryTest {
         Database.ProductAdapter.getUpdates(skipSignatureCheck).map { it.packageName }
     }
 
+    private fun signerMismatches(): List<String> = runBlocking {
+        Database.ProductAdapter.getSignerMismatches().map { it.packageName }
+    }
+
+    @Test
+    fun `newer release with another signer is a signer mismatch`() {
+        sync(product("com.example.other", listOf(release(2, "bbbb"))))
+        install("com.example.other", 1, "aaaa")
+        assertEquals(listOf("com.example.other"), signerMismatches())
+    }
+
+    @Test
+    fun `update with the installed signer is not a signer mismatch`() {
+        sync(product("com.example.single", listOf(release(2, "aaaa"))))
+        install("com.example.single", 1, "aaaa")
+        assertEquals(emptyList<String>(), signerMismatches())
+    }
+
+    @Test
+    fun `same version with another signer is not a signer mismatch`() {
+        sync(product("com.example.same", listOf(release(2, "bbbb"))))
+        install("com.example.same", 2, "aaaa")
+        assertEquals(emptyList<String>(), signerMismatches())
+    }
+
     @Test
     fun `newer release with the installed signer is an update`() {
         sync(product("com.example.single", listOf(release(2, "aaaa"))))

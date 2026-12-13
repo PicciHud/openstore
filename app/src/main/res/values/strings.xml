@@ -327,4 +327,9 @@
     <string name="see_all">See all</string>
     <string name="all_repositories">All repositories</string>
     <string name="search_apps">Search apps</string>
+    <string name="signer_changed_body">Signed with a different key than the installed app: %1$s. Android cannot install these over the current version.</string>
+    <plurals name="signer_changed_title">
+        <item quantity="one">%d update hidden</item>
+        <item quantity="other">%d updates hidden</item>
+    </plurals>
 </resources>

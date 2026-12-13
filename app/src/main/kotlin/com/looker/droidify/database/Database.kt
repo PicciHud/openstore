@@ -518,6 +518,22 @@ object Database {
             .map { getUpdates(skipSignatureCheck) }
             .flowOn(Dispatchers.IO)
 
+        /**
+         * Installed apps with a newer compatible release that Updates hides because its signer is
+         * not the signer of the installed app (or the index has no signer for it). Android would
+         * refuse to install it over the current version.
+         */
+        suspend fun getSignerMismatches(): List<ProductItem> {
+            val verified = getUpdates(skipSignatureCheck = false).mapTo(HashSet()) { it.packageName }
+            return getUpdates(skipSignatureCheck = true).filter { it.packageName !in verified }
+        }
+
+        fun getSignerMismatchesStream(): Flow<List<ProductItem>> = flowOf(Unit)
+            .onCompletion { if (it == null) emitAll(flowCollection(Subject.Products)) }
+            .onEach { delay(50) }
+            .map { getSignerMismatches() }
+            .flowOn(Dispatchers.IO)
+
         fun getAll(): List<Product> {
             return db.query(
                 Schema.Product.name,
