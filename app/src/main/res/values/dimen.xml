@@ -7,4 +7,10 @@
     <dimen name="shape_small_corner">4dp</dimen>
     <dimen name="shape_medium_corner">8dp</dimen>
     <dimen name="shape_large_corner">16dp</dimen>
+    <!-- Segmented lists (widget/Segments.kt) -->
+    <dimen name="segment_corner_outer">24dp</dimen>
+    <dimen name="segment_corner_inner">4dp</dimen>
+    <dimen name="segment_gap">2dp</dimen>
+    <!-- Room under the Repositories list for the two floating buttons -->
+    <dimen name="repositories_fab_space">152dp</dimen>
 </resources>

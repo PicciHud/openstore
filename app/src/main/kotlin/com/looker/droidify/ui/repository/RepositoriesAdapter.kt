@@ -1,19 +1,16 @@
 package com.looker.droidify.ui.repository
 
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import coil3.load
-import com.google.android.material.color.MaterialColors
-import com.looker.droidify.R
 import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.RepositoryItemBinding
 import com.looker.droidify.model.Repository
 import com.looker.droidify.utility.common.extension.authentication
 import com.looker.droidify.widget.CursorRecyclerAdapter
+import com.looker.droidify.widget.Segment
+import com.looker.droidify.widget.applySegment
 
 class RepositoriesAdapter(
     private val navigate: (Repository) -> Unit,
@@ -25,10 +22,8 @@ class RepositoriesAdapter(
         RecyclerView.ViewHolder(itemView.root) {
         val repoIcon = itemView.repositoryIcon
         val repoName = itemView.repositoryName
-        val repoDesc = itemView.repositoryDescription
+        val repoAddress = itemView.repositoryAddress
         val repoState = itemView.repositoryState
-
-        var isChecked = false
     }
 
     override val viewTypeClass: Class<ViewType>
@@ -53,13 +48,16 @@ class RepositoriesAdapter(
                 false,
             ),
         ).apply {
+            // Positions inside this adapter: the list also shows a header (ConcatAdapter).
             itemView.setOnClickListener {
-                navigate(getRepository(absoluteAdapterPosition))
+                navigate(getRepository(bindingAdapterPosition))
             }
 
             repoState.setOnClickListener {
-                isChecked = !isChecked
-                onSwitch(getRepository(absoluteAdapterPosition), isChecked)
+                val repository = getRepository(bindingAdapterPosition)
+                if (!onSwitch(repository, repoState.isChecked)) {
+                    repoState.isChecked = repository.enabled
+                }
             }
         }
     }
@@ -68,31 +66,20 @@ class RepositoriesAdapter(
         holder as ViewHolder
         val repository = getRepository(position)
 
+        holder.itemView.applySegment(Segment.of(position, itemCount))
         holder.repoName.text = repository.name
-        holder.repoDesc.text = repository.description.trim()
-
-        val colorOnSurface = MaterialColors.getColor(
-            holder.itemView,
-            com.google.android.material.R.attr.colorOnSurface,
-            Color.BLACK,
-        )
-        val colorSurfaceContainer = MaterialColors.getColor(
-            holder.itemView,
-            com.google.android.material.R.attr.colorSurfaceContainer,
-            Color.WHITE,
-        )
-
-        holder.isChecked = repository.enabled
-        if (holder.isChecked) {
-            holder.repoState.imageTintList = ColorStateList.valueOf(colorSurfaceContainer)
-            holder.repoState.backgroundTintList = ColorStateList.valueOf(colorOnSurface)
-        } else {
-            holder.repoState.imageTintList = ColorStateList.valueOf(colorOnSurface)
-            holder.repoState.backgroundTintList = ColorStateList.valueOf(colorSurfaceContainer)
-        }
+        holder.repoAddress.text = displayAddress(repository.address)
+        holder.repoState.isChecked = repository.enabled
+        holder.repoState.contentDescription = repository.name
 
         holder.repoIcon.load(repository.address + "/icons/icon.png") {
             authentication(repository.authentication)
         }
+    }
+
+    companion object {
+        /** The repository address without its scheme, as shown under the name. */
+        internal fun displayAddress(address: String): String =
+            address.removePrefix("https://").removePrefix("http://").trimEnd('/')
     }
 }

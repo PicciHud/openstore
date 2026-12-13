@@ -214,8 +214,19 @@
         <item name="android:textStyle">normal</item>
     </style>
 
+    <style name="TextAppearance.OpenStore.ScreenTitle" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/roboto_flex_title</item>
+        <item name="fontFamily">@font/roboto_flex_title</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
     <style name="Widget.OpenStore.Toolbar" parent="Widget.Material3Expressive.Toolbar">
         <item name="titleTextAppearance">@style/TextAppearance.OpenStore.ToolbarTitle</item>
+    </style>
+
+    <!-- Same size as the small extended FAB of the theme, tertiary colors to stand apart from it. -->
+    <style name="Widget.OpenStore.ExtendedFab.Tertiary" parent="Widget.Material3Expressive.ExtendedFloatingActionButton.Small">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Material3Expressive.FloatingActionButton.TertiaryContainer</item>
     </style>
 
     <style name="Theme.AppBarLayout" parent="Widget.Material3Expressive.AppBarLayout">
@@ -258,6 +269,10 @@
 
     <style name="Shape.Medium" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerSize">@dimen/shape_medium_corner</item>
+    </style>
+
+    <style name="Shape.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerSize">@dimen/shape_large_corner</item>
     </style>
 
     <style name="Shape.Circle" parent="">

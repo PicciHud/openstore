@@ -4,12 +4,17 @@ import android.database.Cursor
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.Menu
+import android.view.MenuItem
 import android.view.ViewGroup
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import com.looker.droidify.Droidify
 import com.looker.droidify.R
 import com.looker.droidify.database.CursorOwner
+import com.looker.droidify.database.Database
+import com.looker.droidify.databinding.RepositoriesSyncButtonBinding
 import com.looker.droidify.databinding.ScreenRepositoriesBinding
 import com.looker.droidify.service.Connection
 import com.looker.droidify.service.SyncService
@@ -18,7 +23,6 @@ import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.systemBarsMargin
 import com.looker.droidify.utility.common.extension.systemBarsPadding
 import com.looker.droidify.utility.extension.mainActivity
-import com.looker.droidify.widget.addDivider
 import io.github.g00fy2.quickie.QRResult
 import io.github.g00fy2.quickie.ScanQRCode
 
@@ -28,6 +32,8 @@ class RepositoriesFragment : ScreenFragment(), CursorOwner.Callback {
     private val binding get() = _binding!!
 
     private val syncConnection = Connection(SyncService::class.java)
+
+    private val headerAdapter = RepositoriesHeaderAdapter()
 
     private val scanQrCodeLauncher = registerForActivityResult(ScanQRCode()) { result ->
         when (result) {
@@ -83,21 +89,16 @@ class RepositoriesFragment : ScreenFragment(), CursorOwner.Callback {
                 layoutManager = LinearLayoutManager(context)
                 isMotionEventSplittingEnabled = false
                 setHasFixedSize(true)
-                adapter = RepositoriesAdapter(
+                val repositoriesAdapter = RepositoriesAdapter(
                     navigate = { mainActivity.navigateRepository(it.id) },
                 ) { repository, isEnabled ->
                     repository.enabled != isEnabled &&
                         syncConnection.binder?.setEnabled(repository, isEnabled) == true
                 }
-                addDivider { _, _, configuration ->
-                    configuration.set(
-                        needDivider = true,
-                        toTop = false,
-                        paddingStart = 16.dp,
-                        paddingEnd = 16.dp,
-                    )
-                }
-                systemBarsPadding()
+                adapter = ConcatAdapter(headerAdapter, repositoriesAdapter)
+                systemBarsPadding(
+                    fabPadding = resources.getDimensionPixelSize(R.dimen.repositories_fab_space),
+                )
             }
             fragmentBinding.fragmentContent.addView(binding.root)
         }
@@ -123,11 +124,19 @@ class RepositoriesFragment : ScreenFragment(), CursorOwner.Callback {
         syncConnection.bind(requireContext())
         mainActivity.cursorOwner.attach(this, CursorOwner.Request.Repositories)
         mainActivity.onToolbarCreated(toolbar)
-        toolbar.title = getString(R.string.repositories)
-        toolbar.menu.add(R.string.force_sync_repositories).setOnMenuItemClickListener {
+        // The list header shows the large title.
+        toolbar.title = null
+        addSyncButton()
+    }
+
+    private fun addSyncButton() {
+        val syncButton = RepositoriesSyncButtonBinding.inflate(LayoutInflater.from(toolbar.context))
+        syncButton.root.setOnClickListener {
             (requireActivity().application as Droidify).forceRepositorySync()
-            true
         }
+        toolbar.menu.add(Menu.NONE, Menu.NONE, Menu.NONE, R.string.force_sync_repositories)
+            .setActionView(syncButton.root)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
     }
 
     override fun onDestroyView() {
@@ -139,6 +148,14 @@ class RepositoriesFragment : ScreenFragment(), CursorOwner.Callback {
     }
 
     override fun onCursorData(request: CursorOwner.Request, cursor: Cursor?) {
-        (binding.recyclerView.adapter as RepositoriesAdapter).cursor = cursor
+        val concat = binding.recyclerView.adapter as ConcatAdapter
+        concat.adapters.filterIsInstance<RepositoriesAdapter>().single().cursor = cursor
+        headerAdapter.activeCount = cursor?.countEnabled()
     }
+
+    private fun Cursor.countEnabled(): Int =
+        (0 until count).count { position ->
+            moveToPosition(position)
+            Database.RepositoryAdapter.transform(this).enabled
+        }
 }

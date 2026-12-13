@@ -279,4 +279,10 @@
     <string name="custom_buttons_export">Esporta bottoni</string>
     <string name="custom_buttons_import">Importa bottoni</string>
     <string name="custom_buttons_imported">Bottoni personalizzati importati</string>
+    <string name="force_sync">Forza sync</string>
+    <plurals name="repositories_active">
+        <item quantity="one">%d attivo</item>
+        <item quantity="many">%d attivi</item>
+        <item quantity="other">%d attivi</item>
+    </plurals>
 </resources>
