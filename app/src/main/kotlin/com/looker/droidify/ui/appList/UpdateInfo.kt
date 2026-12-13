@@ -12,6 +12,10 @@ data class UpdateInfo(
     val size: Long,
     val whatsNew: String,
     val newPermissions: List<String> = emptyList(),
+    /** Kept out of automatic updates: installed only by hand. */
+    val manual: Boolean = false,
+    /** An automatic update would stop at the system confirmation (see SilentUpdate.kt). */
+    val needsConfirmation: Boolean = false,
 ) {
     /** "installed → new · size", or "new · size" when the installed version is unknown. */
     fun versionLine(installedVersion: String): String {

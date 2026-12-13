@@ -149,7 +149,15 @@ class AppListAdapter(
             state is UpdateProgress.Downloading && state.total != null ->
                 info.downloadLine(installed, state.read, state.total)
 
-            else -> info.versionLine(installed)
+            else -> {
+                val note = when {
+                    info.manual -> resources.getString(R.string.manual_update)
+                    info.needsConfirmation -> resources.getString(R.string.needs_confirmation)
+                    else -> null
+                }
+                val line = info.versionLine(installed)
+                if (note != null) "$line · $note" else line
+            }
         }
     }
 

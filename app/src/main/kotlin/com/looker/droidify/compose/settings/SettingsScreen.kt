@@ -33,6 +33,7 @@ import com.looker.droidify.compose.settings.SettingsViewModel.Companion.cleanUpI
 import com.looker.droidify.compose.settings.SettingsViewModel.Companion.localeCodesList
 import com.looker.droidify.compose.settings.components.ActionSettingItem
 import com.looker.droidify.compose.settings.components.CustomButtonsSettingItem
+import com.looker.droidify.compose.settings.components.AutoUpdateExclusionsItem
 import com.looker.droidify.compose.settings.components.LicensesDialog
 import com.looker.droidify.compose.settings.components.SelectionSettingItem
 import com.looker.droidify.compose.settings.components.SettingHeader
@@ -175,6 +176,8 @@ fun SettingsScreen(
                     onCheckedChange = viewModel::setAutoUpdate,
                 )
             }
+
+            item { AutoUpdateExclusionsItem(enabled = settings.autoUpdate) }
 
             item {
                 SwitchSettingItem(

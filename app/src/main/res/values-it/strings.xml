@@ -315,4 +315,14 @@
     </plurals>
     <string name="new_permissions">Nuovi permessi: %1$s</string>
     <string name="exclude_from_auto_update">Escludi dagli aggiornamenti automatici</string>
+    <string name="manual_update">Manuale</string>
+    <string name="auto_update_exclusions">App escluse dagli aggiornamenti automatici</string>
+    <string name="auto_update_exclusions_none">Nessuna: ogni app con un aggiornamento viene aggiornata</string>
+    <plurals name="auto_update_exclusions_count">
+        <item quantity="one">%d app, aggiornata a mano</item>
+        <item quantity="many">%d app, aggiornate a mano</item>
+        <item quantity="other">%d app, aggiornate a mano</item>
+    </plurals>
+    <string name="auto_update_exclusions_hint">Togli la spunta a un\'app per aggiornarla di nuovo in automatico.</string>
+    <string name="needs_confirmation">Chiede conferma</string>
 </resources>

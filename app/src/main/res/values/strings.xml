@@ -334,4 +334,13 @@
     </plurals>
     <string name="new_permissions">New permissions: %1$s</string>
     <string name="exclude_from_auto_update">Skip in automatic updates</string>
+    <string name="manual_update">Manual</string>
+    <string name="auto_update_exclusions">Apps skipped in automatic updates</string>
+    <string name="auto_update_exclusions_none">None: every app with an update is updated</string>
+    <plurals name="auto_update_exclusions_count">
+        <item quantity="one">%d app, updated by hand</item>
+        <item quantity="other">%d apps, updated by hand</item>
+    </plurals>
+    <string name="auto_update_exclusions_hint">Untick an app to update it automatically again.</string>
+    <string name="needs_confirmation">Asks to confirm</string>
 </resources>

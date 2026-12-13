@@ -2,6 +2,7 @@ package com.looker.droidify.ui.appList
 
 import android.content.pm.PackageManager
 import android.database.Cursor
+import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
@@ -19,7 +20,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.looker.droidify.R
+import com.looker.droidify.content.ProductPreferences
 import com.looker.droidify.database.CursorOwner
+import com.looker.droidify.installer.installers.session.canUpdateWithoutUserAction
+import com.looker.droidify.installer.installers.session.updateOwner
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.extension.sortOrderName
 import com.looker.droidify.datastore.model.supportedSortOrders
@@ -328,12 +332,21 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private fun Cursor.readUpdateInfos(): Map<String, UpdateInfo> {
         val cursor = this
         val packageManager = requireContext().packageManager
+        val checkSilent = viewModel.checkSilentUpdates.value
+        val self = requireContext().packageName
         return buildMap {
             for (position in 0 until cursor.count) {
                 cursor.moveToPosition(position)
                 val product = Database.ProductAdapter.transformUpdateProduct(cursor) ?: continue
                 val packageName = Database.ProductAdapter.transformPackageName(cursor)
                 val info = product.toUpdateInfo()
+                val manual = ProductPreferences[packageName].excludeFromAutoUpdate
+                val needsConfirmation = checkSilent && !manual && !canUpdateWithoutUserAction(
+                    sdk = Build.VERSION.SDK_INT,
+                    updateTargetSdk = product.displayRelease?.targetSdkVersion ?: 0,
+                    owner = packageManager.updateOwner(packageName),
+                    self = self,
+                )
                 put(
                     packageName,
                     info.copy(
@@ -341,6 +354,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                             packageName,
                             product.displayRelease?.permissions.orEmpty(),
                         ),
+                        manual = manual,
+                        needsConfirmation = needsConfirmation,
                     ),
                 )
             }
