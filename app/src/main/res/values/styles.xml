@@ -229,6 +229,39 @@
         <item name="materialThemeOverlay">@style/ThemeOverlay.Material3Expressive.FloatingActionButton.TertiaryContainer</item>
     </style>
 
+    <!-- Information tiles of the app details header. parent="" stops the dotted names from
+         inheriting from each other. -->
+    <style name="Widget.OpenStore.InfoTile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/background_tile</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <!-- paddingHorizontal and paddingVertical need API 26 in styles -->
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="Widget.OpenStore.InfoTile.Value" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textAppearance">?textAppearanceTitleMedium</item>
+    </style>
+
+    <style name="Widget.OpenStore.InfoTile.Label" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textAppearance">?textAppearanceLabelMedium</item>
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+    </style>
+
     <style name="Theme.AppBarLayout" parent="Widget.Material3Expressive.AppBarLayout">
         <item name="android:fitsSystemWindows">true</item>
     </style>
@@ -267,16 +300,8 @@
         <item name="cornerSize">@dimen/shape_small_corner</item>
     </style>
 
-    <style name="Shape.Medium" parent="ShapeAppearance.Material3.MediumComponent">
-        <item name="cornerSize">@dimen/shape_medium_corner</item>
-    </style>
-
     <style name="Shape.Large" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerSize">@dimen/shape_large_corner</item>
     </style>
 
-    <style name="Shape.Circle" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
 </resources>

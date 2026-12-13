@@ -296,4 +296,11 @@
         <item quantity="many">Aggiornamento di %d app</item>
         <item quantity="other">Aggiornamento di %d app</item>
     </plurals>
+    <string name="last_updated">Aggiornata</string>
+    <string name="action_with_version">%1$s %2$s</string>
+    <plurals name="downloads_count">
+        <item quantity="one">%s download</item>
+        <item quantity="many">%s download</item>
+        <item quantity="other">%s download</item>
+    </plurals>
 </resources>

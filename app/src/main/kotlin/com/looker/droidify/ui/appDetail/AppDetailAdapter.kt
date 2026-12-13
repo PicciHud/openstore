@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Parcelable
 import android.text.SpannableStringBuilder
+import android.text.format.DateUtils
 import android.text.method.LinkMovementMethod
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
@@ -40,7 +41,8 @@ import androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL
 import androidx.recyclerview.widget.RecyclerView
 import coil3.load
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -78,7 +80,9 @@ import com.looker.droidify.utility.extension.android.Android
 import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.utility.extension.resources.sizeScaled
 import com.looker.droidify.utility.text.formatHtml
+import com.looker.droidify.widget.ScallopDrawable
 import com.looker.droidify.widget.StableRecyclerAdapter
+import java.text.NumberFormat
 import java.util.*
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -415,6 +419,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
     private var isFavourite: Boolean = false
 
     private class AppInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val iconContainer = itemView.findViewById<View>(R.id.app_icon_container)!!
         val icon = itemView.findViewById<ShapeableImageView>(R.id.app_icon)!!
         val name = itemView.findViewById<TextView>(R.id.app_name)!!
         val authorName = itemView.findViewById<TextView>(R.id.author_name)!!
@@ -426,12 +431,10 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             textSwitcher.setOutAnimation(itemView.context!!, R.anim.slide_right_fade_out)
         }
 
-        val version = itemView.findViewById<TextView>(R.id.version)!!
+        val chips = itemView.findViewById<ChipGroup>(R.id.app_chips)!!
         val size = itemView.findViewById<TextView>(R.id.size)!!
-        val downloadsBlockDividier =
-            itemView.findViewById<MaterialDivider>(R.id.downloads_block_divider)!!
-        val downloadsBlock = itemView.findViewById<LinearLayout>(R.id.downloads_block)!!
-        val downloads = itemView.findViewById<TextView>(R.id.downloads)!!
+        val updated = itemView.findViewById<TextView>(R.id.updated)!!
+        val minAndroid = itemView.findViewById<TextView>(R.id.min_android)!!
 
         val favouriteButton = itemView.findViewById<MaterialButton>(R.id.favourite)!!
     }
@@ -442,19 +445,19 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
     }
 
     private class InstallButtonViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val button = itemView.findViewById<MaterialButton>(R.id.action)!!
+        val installedActions = itemView.findViewById<View>(R.id.installed_actions)!!
+        val installedAction = itemView.findViewById<MaterialButton>(R.id.installed_action)!!
+        val uninstall = itemView.findViewById<MaterialButton>(R.id.uninstall)!!
+        val singleAction = itemView.findViewById<MaterialButton>(R.id.single_action)!!
         val incompatibleText = itemView.findViewById<TextView>(R.id.incompatible_text)!!
 
-        val actionTintNormal = button.context.getColorFromAttr(android.R.attr.colorPrimary)
-        val actionTintOnNormal = button.context.getColorFromAttr(MaterialR.attr.colorOnPrimary)
-        val actionTintCancel = button.context.getColorFromAttr(R.attr.colorError)
-        val actionTintOnCancel = button.context.getColorFromAttr(MaterialR.attr.colorOnError)
-        val actionTintDisabled = button.context.getColorFromAttr(MaterialR.attr.colorOutline)
-        val actionTintOnDisabled = button.context.getColorFromAttr(android.R.attr.colorBackground)
-
-        init {
-            button.height = itemView.resources.sizeScaled(48)
-        }
+        private val context = itemView.context
+        val actionTintNormal = context.getColorFromAttr(android.R.attr.colorPrimary)
+        val actionTintOnNormal = context.getColorFromAttr(MaterialR.attr.colorOnPrimary)
+        val actionTintCancel = context.getColorFromAttr(R.attr.colorError)
+        val actionTintOnCancel = context.getColorFromAttr(MaterialR.attr.colorOnError)
+        val actionTintDisabled = context.getColorFromAttr(MaterialR.attr.colorOutline)
+        val actionTintOnDisabled = context.getColorFromAttr(android.R.attr.colorBackground)
     }
 
     private class ScreenShotViewHolder(context: Context) :
@@ -462,6 +465,8 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
 
         val screenshotsRecycler: RecyclerView
             get() = itemView as RecyclerView
+
+        var boundKey: List<String>? = null
     }
 
     private class CustomButtonsViewHolder(context: Context) :
@@ -1106,6 +1111,101 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         notifyDataSetChanged()
     }
 
+    /** True when the app is installed and can be uninstalled: the details show Uninstall. */
+    var canUninstall: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                val index = items.indexOf(Item.InstallButtonItem)
+                if (index > 0) notifyItemChanged(index)
+            }
+        }
+
+    /** Text, icon and colors of the main action; a disabled Cancel while installing. */
+    private fun bindActionButton(
+        holder: InstallButtonViewHolder,
+        button: MaterialButton,
+        action: Action?,
+    ) {
+        val context = button.context
+        button.isEnabled = action != null
+        if (action == null) {
+            button.icon = context.getDrawableCompat(drawableRes.ic_cancel)
+            button.setText(stringRes.cancel)
+            button.setTextColor(holder.actionTintOnDisabled)
+            button.backgroundTintList = holder.actionTintDisabled
+            button.iconTint = holder.actionTintOnDisabled
+            return
+        }
+        val isCancel = action == Action.CANCEL
+        button.icon = context.getDrawableCompat(action.iconResId)
+        val version = product?.version.orEmpty()
+        button.text = if ((action == Action.INSTALL || action == Action.UPDATE) &&
+            version.isNotEmpty()
+        ) {
+            context.getString(
+                stringRes.action_with_version,
+                context.getString(action.titleResId),
+                version,
+            )
+        } else {
+            context.getString(action.titleResId)
+        }
+        button.setTextColor(if (isCancel) holder.actionTintOnCancel else holder.actionTintOnNormal)
+        button.backgroundTintList =
+            if (isCancel) holder.actionTintCancel else holder.actionTintNormal
+        button.iconTint = if (isCancel) holder.actionTintOnCancel else holder.actionTintOnNormal
+    }
+
+    /** Chips under the author: version, repository, licenses and downloads. */
+    private fun bindChips(holder: AppInfoViewHolder, item: Item.AppInfoItem) {
+        val context = holder.itemView.context
+        holder.chips.removeAllViews()
+        fun chip(text: CharSequence, highlight: Boolean = false) {
+            holder.chips.addView(
+                Chip(context).apply {
+                    this.text = text
+                    isClickable = false
+                    isFocusable = false
+                    setEnsureMinTouchTargetSize(false)
+                    // Filled tonal chips, as in the mockup: no outline.
+                    chipStrokeWidth = 0f
+                    chipBackgroundColor = context.getColorFromAttr(
+                        if (highlight) {
+                            MaterialR.attr.colorTertiaryContainer
+                        } else {
+                            MaterialR.attr.colorSecondaryContainer
+                        },
+                    )
+                    setTextColor(
+                        context.getColorFromAttr(
+                            if (highlight) {
+                                MaterialR.attr.colorOnTertiaryContainer
+                            } else {
+                                MaterialR.attr.colorOnSecondaryContainer
+                            },
+                        ),
+                    )
+                },
+            )
+        }
+        val version = installedItem?.version ?: product?.version
+        if (!version.isNullOrEmpty()) {
+            chip(version, highlight = product?.canUpdate(installedItem) == true)
+        }
+        if (item.repository.name.isNotEmpty()) chip(item.repository.name)
+        item.product.licenses.forEach { chip(it) }
+        if (item.downloads > 0) {
+            chip(
+                context.resources.getQuantityString(
+                    R.plurals.downloads_count,
+                    item.downloads.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                    NumberFormat.getIntegerInstance().format(item.downloads),
+                ),
+            )
+        }
+    }
+
     var action: Action? = null
         set(value) {
             val index = items.indexOf(Item.InstallButtonItem)
@@ -1150,6 +1250,11 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             ViewType.APP_INFO -> AppInfoViewHolder(parent.inflate(R.layout.app_detail_header))
                 .apply {
                     favouriteButton.setOnClickListener { callbacks.onFavouriteClicked() }
+                    iconContainer.background = ScallopDrawable(
+                        parent.context.getColorFromAttr(
+                            MaterialR.attr.colorSecondaryContainer,
+                        ).defaultColor,
+                    )
                 }
 
             ViewType.DOWNLOAD_STATUS -> DownloadStatusViewHolder(
@@ -1159,7 +1264,9 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             ViewType.INSTALL_BUTTON -> InstallButtonViewHolder(
                 parent.inflate(R.layout.install_button),
             ).apply {
-                button.setOnClickListener { action?.let(callbacks::onActionClick) }
+                installedAction.setOnClickListener { action?.let(callbacks::onActionClick) }
+                singleAction.setOnClickListener { action?.let(callbacks::onActionClick) }
+                uninstall.setOnClickListener { callbacks.onActionClick(Action.UNINSTALL) }
             }
 
             ViewType.SCREENSHOT -> ScreenShotViewHolder(parent.context)
@@ -1360,31 +1467,21 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 }
                 holder.name.text = item.product.name
 
-                holder.version.apply {
-                    text = installedItem?.version ?: product?.version
-                    if (product?.canUpdate(installedItem) == true) {
-                        if (background == null) {
-                            background = context.corneredBackground
-                            setPadding(8.dp, 4.dp, 8.dp, 4.dp)
-                            backgroundTintList =
-                                context.getColorFromAttr(MaterialR.attr.colorTertiaryContainer)
-                            setTextColor(context.getColorFromAttr(MaterialR.attr.colorOnTertiaryContainer))
-                        }
-                    } else {
-                        if (background != null) {
-                            setPadding(0, 0, 0, 0)
-                            setTextColor(
-                                context.getColorFromAttr(android.R.attr.colorControlNormal),
-                            )
-                            background = null
-                        }
-                    }
+                bindChips(holder, item)
+                val release = product?.displayRelease
+                holder.size.text = DataSize(release?.size ?: 0).toString()
+                holder.updated.text = if (item.product.updated > 0) {
+                    DateUtils.getRelativeTimeSpanString(
+                        item.product.updated,
+                        System.currentTimeMillis(),
+                        DateUtils.DAY_IN_MILLIS,
+                    )
+                } else {
+                    "-"
                 }
-                holder.size.text = DataSize(product?.displayRelease?.size ?: 0).toString()
-
-                holder.downloadsBlockDividier.isGone = item.downloads < 1
-                holder.downloadsBlock.isGone = item.downloads < 1
-                holder.downloads.text = item.downloads.toString()
+                holder.minAndroid.text = release?.minSdkVersion?.let { minSdk ->
+                    sdkName[minSdk]?.let { "$it+" } ?: "API $minSdk+"
+                } ?: "-"
                 holder.favouriteButton.isChecked = isFavourite
             }
 
@@ -1448,36 +1545,12 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 holder.incompatibleText.text = incompatibilityReason ?: ""
 
                 val action = action
-                holder.button.apply {
-                    isEnabled = action != null
-                    if (action != null) {
-                        icon = context.getDrawableCompat(action.iconResId)
-                        setText(action.titleResId)
-                        setTextColor(
-                            if (action == Action.CANCEL) {
-                                holder.actionTintOnCancel
-                            } else {
-                                holder.actionTintOnNormal
-                            },
-                        )
-                        backgroundTintList = if (action == Action.CANCEL) {
-                            holder.actionTintCancel
-                        } else {
-                            holder.actionTintNormal
-                        }
-                        iconTint = if (action == Action.CANCEL) {
-                            holder.actionTintOnCancel
-                        } else {
-                            holder.actionTintOnNormal
-                        }
-                    } else {
-                        icon = context.getDrawableCompat(drawableRes.ic_cancel)
-                        setText(stringRes.cancel)
-                        setTextColor(holder.actionTintOnDisabled)
-                        backgroundTintList = holder.actionTintDisabled
-                        iconTint = holder.actionTintOnDisabled
-                    }
-                }
+                val installedRow = action != null && action != Action.CANCEL &&
+                    action != Action.INSTALL && canUninstall
+                holder.installedActions.isVisible = installedRow
+                holder.singleAction.isVisible = !installedRow
+                val button = if (installedRow) holder.installedAction else holder.singleAction
+                bindActionButton(holder, button, action)
             }
 
             ViewType.SCREENSHOT -> {
@@ -1492,13 +1565,20 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                         setPadding(padding, padding, padding, padding)
                         layoutManager = LinearLayoutManager(context, HORIZONTAL, false)
                     }
-                    adapter = ScreenshotsAdapter(
-                        onScreenshotClick = callbacks::onScreenshotClick,
-                        onVideoClick = callbacks::onVideoClick,
-                        packageName = item.packageName,
-                        repository = item.repository,
-                        screenshots = item.screenshots,
-                    )
+                    // Rebinding the same screenshots (for example after the favourite button)
+                    // keeps the adapter, so the images do not load again and flash.
+                    val key = listOf(item.packageName, item.repository.id.toString()) +
+                        item.screenshots.map { it.identifier }
+                    if (holder.boundKey != key || adapter == null) {
+                        holder.boundKey = key
+                        adapter = ScreenshotsAdapter(
+                            onScreenshotClick = callbacks::onScreenshotClick,
+                            onVideoClick = callbacks::onVideoClick,
+                            packageName = item.packageName,
+                            repository = item.repository,
+                            screenshots = item.screenshots,
+                        )
+                    }
                 }
             }
 

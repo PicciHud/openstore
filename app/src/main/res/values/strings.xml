@@ -314,4 +314,12 @@
         <item quantity="one">Updating %d app</item>
         <item quantity="other">Updating %d apps</item>
     </plurals>
+    <string name="last_updated">Updated</string>
+    <string name="android_label" translatable="false">Android</string>
+    <!-- Main button of the app details, e.g. "Install 0.28.0" -->
+    <string name="action_with_version">%1$s %2$s</string>
+    <plurals name="downloads_count">
+        <item quantity="one">%s download</item>
+        <item quantity="other">%s downloads</item>
+    </plurals>
 </resources>
