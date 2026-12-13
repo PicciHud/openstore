@@ -19,8 +19,13 @@ OpenStore uses the application ID `com.dado.openstore`, so it installs alongside
 - **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again.
 - **Search button:** a floating button opens search in Explore and Installed. Updates keeps the **Update all** button instead.
 - **Scroll to top:** in Explore, an up arrow returns to the first row.
-- **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Repositories → Force sync repositories** fetches fresh indexes for all enabled repositories.
+- **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
 - **Fuzzy search:** from three characters, search ignores case, accents and punctuation ("fdroid" finds F-Droid) and still finds an app with a typo ("signak" finds Signal). Results appear a moment after you stop typing.
+- **Material 3 Expressive look:** a new theme with Roboto Flex titles, large screen titles and rounded, grouped lists. In landscape the bottom bar becomes a side rail.
+- **Explore:** a search bar at the top, category chips, and a **Repositories** chip to show one repository. The active sort order heads the list, and **See all** changes it.
+- **App page:** the version, repository and license as chips; size, last update and minimum Android as tiles. **Install** and **Update** show the version, and **Uninstall** sits next to them. Anti-features, What's new, **Permissions** and **Source code** have their own cards and buttons.
+- **Updates:** the number of updates and their total size, a card while updates run, and for each app the versions, size, changes and any new permissions. A card lists updates hidden because the signing key changed.
+- **Automatic updates:** single apps can be kept out of them (switch on the app page, list in **Settings**). With automatic updates on, Updates marks the apps that Android will ask to confirm.
 - **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the libraries in the app and their licenses.
 - **Identity:** OpenStore name, launcher icon, Android TV banner, application ID and release signing key.
 
@@ -51,9 +56,11 @@ Releases are named `<version>-openstore.<N>`. Each release's notes list the chan
 ## Screenshots
 
 <a href="assets/screenshots/launcher.png"><img src="assets/screenshots/launcher.png" width="185" alt="OpenStore icon on the Android home screen"></a>
-<a href="assets/screenshots/refresh.png"><img src="assets/screenshots/refresh.png" width="185" alt="Explore syncing repositories with the animated refresh indicator"></a>
-<a href="assets/screenshots/search.png"><img src="assets/screenshots/search.png" width="185" alt="Search field and keyboard open in Explore"></a>
-<a href="assets/screenshots/menu.png"><img src="assets/screenshots/menu.png" width="185" alt="Show more menu with Favourites, Repositories and Settings"></a>
+<a href="assets/screenshots/explore.png"><img src="assets/screenshots/explore.png" width="185" alt="Explore with the search bar, category chips and the refresh indicator"></a>
+<a href="assets/screenshots/installed.png"><img src="assets/screenshots/installed.png" width="185" alt="Installed list with its large title and sort order"></a>
+<a href="assets/screenshots/app-details.png"><img src="assets/screenshots/app-details.png" width="185" alt="App page with chips, tiles, Install button, anti-features and What's new"></a>
+<a href="assets/screenshots/app-details-update.png"><img src="assets/screenshots/app-details-update.png" width="185" alt="Installed app page with Update and Uninstall buttons and the update switches"></a>
+<a href="assets/screenshots/updates.png"><img src="assets/screenshots/updates.png" width="185" alt="Updates with the total size and an update that asks for a new permission"></a>
 
 ## Why this fork?
 
