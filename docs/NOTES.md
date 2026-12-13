@@ -196,7 +196,7 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 
 ### Baseline
 
-- Release APK (`assembleRelease`, unsigned, minified) before the redesign: 5,736,570 bytes (maintainer, 2026-12-13). Every phase states its size change against this value.
+- Release APK (`assembleRelease`, unsigned, minified) before the redesign: 5,736,570 bytes (maintainer, 2026-12-13). The size is measured again at the end of the redesign, not at every phase (maintainer, 2026-12-13).
 - Characterization tests for theme selection and theme settings storage: `ThemeResolutionTest`, `ThemeSettingsCompatTest`.
 - Reference screenshots of the current screens, light and dark, taken by the maintainer (not tracked).
 
@@ -206,7 +206,7 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 - Explore keeps the full sortable catalog. Its header names the active sort order, and "See all" opens the sort choice. Chips filter by category; repositories move to a filter. The navigation bar follows the theme (light or dark). The search bar sits at the top and the floating search button stays, opening the search.
 - Installed keeps its own tab and list, restyled like Explore (no chips).
 - App details show "Update" when an update is available, as today.
-- Font: a reduced Roboto Flex (OFL-1.1) for titles only, applied from Android 8.0 (API 26); older versions use the system Roboto. Dropped if it adds more than about 150 KB to the APK. minSdk stays 24.
+- Font: a reduced Roboto Flex (OFL-1.1) for titles only. Dropped if it adds more than about 150 KB to the APK. minSdk stays 24. Implemented as one static instance (width 118, weight 800), about 73 KB, the same on every Android version, so no fallback below Android 8.0 is needed.
 - Signature: a notice when an update is hidden because the signer changed, instead of a per-app pin.
 - Advanced search filters (license, repository, anti-features, minimum Android, size) use an additive database migration. Search history stays on the device only, in DataStore, with a clear button.
 - The installer confirmation prompt will stop declaring `com.android.vending` as installer (`SessionInstallerReceiver.kt`), in a separate small change.
@@ -216,7 +216,7 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 ### Phases
 
 0. Baseline (done).
-1. Theme foundations.
+1. Theme foundations (done).
 2. Font.
 3. Repositories screen.
 4. Updates screen and changelog in the list.

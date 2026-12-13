@@ -91,6 +91,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - `index/RepositoryUpdater.kt` downloads and parses an index into temporary tables. `Database.UpdaterAdapter.finishTemporary` commits them only for an enabled, non-deleted repository. `index/SyncMetrics.kt` logs sync timings in debug builds (logcat tag `SyncMetrics`).
 - `service/ReleaseFileValidator.kt` checks a downloaded APK (hash, package name, version, signer, permissions) before installation.
 - `di/NetworkModule.kt` builds the shared HTTP client and its proxy. An invalid proxy blocks all requests.
+- Themes: View styles in `app/src/main/res/values/styles.xml` (Material 3 Expressive parents), Compose theme in `compose/theme/`. Titles use `app/src/main/res/font/roboto_flex_title.ttf`, rebuilt with `tools/make_title_font.py` (fontTools, a build tool that is not bundled).
 
 ## CI/CD
 

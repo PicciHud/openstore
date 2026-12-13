@@ -20,6 +20,7 @@ class ThirdPartyNoticesTest {
             "Mozilla Public License Version 2.0",
             "Permission is hereby granted, free of charge",
             "Redistribution and use in source and binary forms",
+            "SIL OPEN FONT LICENSE Version 1.1",
         ).forEach { assertTrue(it, it in notices) }
     }
 
@@ -33,6 +34,7 @@ class ThirdPartyNoticesTest {
             "Copyright (c) 2012-2023, Michael Angstadt",
             "Werner Randelshofer",
             "Raffaello Giulietti",
+            "Copyright 2011 The Roboto Flex Project Authors",
         ).forEach { assertTrue(it, it in notices) }
     }
 

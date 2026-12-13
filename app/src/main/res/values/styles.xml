@@ -62,6 +62,7 @@
         <item name="materialCardViewElevatedStyle">@style/Theme.Card.Elevated</item>
         <item name="textAppearanceHeadlineMedium">@style/HeadlineMedium</item>
         <item name="textAppearanceHeadlineSmall">@style/HeadlineSmall</item>
+        <item name="toolbarStyle">@style/Widget.OpenStore.Toolbar</item>
     </style>
 
     <style name="Theme.Main.Dark" parent="Theme.Material3Expressive.Dark.NoActionBar">
@@ -123,6 +124,7 @@
         <item name="materialCardViewElevatedStyle">@style/Theme.Card.Elevated</item>
         <item name="textAppearanceHeadlineMedium">@style/HeadlineMedium</item>
         <item name="textAppearanceHeadlineSmall">@style/HeadlineSmall</item>
+        <item name="toolbarStyle">@style/Widget.OpenStore.Toolbar</item>
     </style>
 
     <style name="Theme.Main.Amoled" parent="Theme.Material3Expressive.Dark.NoActionBar">
@@ -184,10 +186,14 @@
         <item name="materialCardViewElevatedStyle">@style/Theme.Card.Elevated</item>
         <item name="textAppearanceHeadlineMedium">@style/HeadlineMedium</item>
         <item name="textAppearanceHeadlineSmall">@style/HeadlineSmall</item>
+        <item name="toolbarStyle">@style/Widget.OpenStore.Toolbar</item>
     </style>
 
+    <!-- Titles use Roboto Flex, width 118 and weight 800 (res/font, built by tools/make_title_font.py). -->
     <style name="HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/roboto_flex_title</item>
+        <item name="fontFamily">@font/roboto_flex_title</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textSize">24sp</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">32sp</item>
@@ -200,6 +206,16 @@
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">32sp</item>
         <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/roboto_flex_title</item>
+        <item name="fontFamily">@font/roboto_flex_title</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="Widget.OpenStore.Toolbar" parent="Widget.Material3Expressive.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.OpenStore.ToolbarTitle</item>
     </style>
 
     <style name="Theme.AppBarLayout" parent="Widget.Material3Expressive.AppBarLayout">
