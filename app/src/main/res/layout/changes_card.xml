@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What's new in the latest version: eight lines, all of it after a tap. The text is 15sp, as the
+     description above it (TextViewHolder in AppDetailAdapter). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginTop="16dp"
+    android:background="@drawable/background_tile"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/whats_new"
+            android:textAppearance="?textAppearanceTitleLarge"
+            tools:ignore="UnusedAttribute" />
+
+        <!-- Opens the changelog link of the app, when it has one. -->
+        <TextView
+            android:id="@+id/changelog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?selectableItemBackground"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="8dp"
+            android:text="@string/changelog"
+            android:textAppearance="?textAppearanceLabelLarge"
+            android:textColor="?colorPrimary" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/changes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:textAppearance="?textAppearanceBodyMedium"
+        android:textSize="15sp"
+        tools:text="New player with gesture controls" />
+</LinearLayout>
