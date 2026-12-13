@@ -285,4 +285,9 @@
         <item quantity="many">%d attivi</item>
         <item quantity="other">%d attivi</item>
     </plurals>
+    <plurals name="updates_summary">
+        <item quantity="one">%1$d disponibile · %2$s</item>
+        <item quantity="many">%1$d disponibili · %2$s</item>
+        <item quantity="other">%1$d disponibili · %2$s</item>
+    </plurals>
 </resources>

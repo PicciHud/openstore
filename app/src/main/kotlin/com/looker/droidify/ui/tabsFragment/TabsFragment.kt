@@ -323,6 +323,16 @@ class TabsFragment : ScreenFragment() {
                     viewModel.currentSection.collect(::updateSection)
                 }
                 launch {
+                    viewModel.updatesCount.collect { count ->
+                        layout?.navigation
+                            ?.getOrCreateBadge(AppListFragment.Source.UPDATES.titleResId)
+                            ?.apply {
+                                isVisible = count > 0
+                                number = count
+                            }
+                    }
+                }
+                launch {
                     viewModel.allowHomeScreenSwiping.collect {
                         viewPager?.isUserInputEnabled = it
                     }
@@ -486,6 +496,10 @@ class TabsFragment : ScreenFragment() {
 
     internal fun updateAll() {
         lifecycleScope.launch { syncConnection.binder?.updateAllApps() }
+    }
+
+    internal fun updateApp(packageName: String) {
+        lifecycleScope.launch { syncConnection.binder?.updateApp(packageName) }
     }
 
     private fun updateUpdateNotificationBlocker(activeSource: AppListFragment.Source) {

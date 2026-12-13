@@ -217,6 +217,14 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             updateAllAppsInternal(updates)
         }
 
+        /** Updates one app of the Updates list, as Update all does for every app. */
+        suspend fun updateApp(packageName: String) = withContext(Dispatchers.IO) {
+            val skipSignature = settingsRepository.getInitial().ignoreSignature
+            val update = Database.ProductAdapter.getUpdates(skipSignature)
+                .filter { it.packageName == packageName }
+            updateAllAppsInternal(update)
+        }
+
         fun setUpdateNotificationBlocker(fragment: Fragment?) {
             updateNotificationBlockerFragment = fragment?.let(::WeakReference)
             if (fragment != null) {

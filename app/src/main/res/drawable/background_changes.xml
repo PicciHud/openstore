@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Box of the changes in an Updates row. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?colorSurfaceContainerLowest" />
+    <corners android:radius="@dimen/shape_large_corner" />
+</shape>

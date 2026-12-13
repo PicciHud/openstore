@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButton
 import androidx.recyclerview.widget.RecyclerView
 import coil3.load
 import com.google.android.material.imageview.ShapeableImageView
@@ -27,16 +28,21 @@ import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.nullIfEmpty
 import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.widget.CursorRecyclerAdapter
+import com.looker.droidify.widget.Segment
+import com.looker.droidify.widget.applySegment
 import kotlin.system.measureTimeMillis
 import com.google.android.material.R as MaterialR
 
 class AppListAdapter(
     private val source: AppListFragment.Source,
     private val onClick: (packageName: String) -> Unit,
+    private val onUpdate: (packageName: String) -> Unit = {},
 ) : CursorRecyclerAdapter<AppListAdapter.ViewType, RecyclerView.ViewHolder>() {
 
-    enum class ViewType { PRODUCT, LOADING, EMPTY }
+    // UPDATE is last, so the ordinals of the other types stay the same.
+    enum class ViewType { PRODUCT, LOADING, EMPTY, UPDATE }
 
+    // Positions inside this adapter: the Updates list also shows a header (ConcatAdapter).
     private inner class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val name = itemView.findViewById<TextView>(R.id.name)!!
         val status = itemView.findViewById<TextView>(R.id.status)!!
@@ -45,10 +51,40 @@ class AppListAdapter(
 
         init {
             itemView.setOnClickListener {
-                log(measureTimeMillis { onClick(getPackageName(absoluteAdapterPosition)) }, "Bench")
+                log(measureTimeMillis { onClick(getPackageName(bindingAdapterPosition)) }, "Bench")
             }
         }
     }
+
+    private inner class UpdateViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val name = itemView.findViewById<TextView>(R.id.name)!!
+        val version = itemView.findViewById<TextView>(R.id.version)!!
+        val icon = itemView.findViewById<ShapeableImageView>(R.id.icon)!!
+        val update = itemView.findViewById<MaterialButton>(R.id.update)!!
+        val whatsNew = itemView.findViewById<TextView>(R.id.whats_new)!!
+
+        init {
+            itemView.setOnClickListener { onClick(getPackageName(bindingAdapterPosition)) }
+            update.setOnClickListener { onUpdate(getPackageName(bindingAdapterPosition)) }
+            whatsNew.setOnClickListener {
+                val packageName = getPackageName(bindingAdapterPosition)
+                if (!expandedChanges.remove(packageName)) expandedChanges += packageName
+                notifyItemChanged(bindingAdapterPosition)
+            }
+        }
+    }
+
+    /** New version, size and changes of each update, by package name (Updates list only). */
+    var updateInfos: Map<String, UpdateInfo> = emptyMap()
+        @SuppressLint("NotifyDataSetChanged")
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
+    private val expandedChanges = mutableSetOf<String>()
 
     private class LoadingViewHolder(context: Context) :
         RecyclerView.ViewHolder(FrameLayout(context)) {
@@ -117,6 +153,7 @@ class AppListAdapter(
 
     override fun getItemEnumViewType(position: Int): ViewType {
         return when {
+            !isEmpty && source == AppListFragment.Source.UPDATES -> ViewType.UPDATE
             !isEmpty -> ViewType.PRODUCT
             cursor == null -> ViewType.LOADING
             else -> ViewType.EMPTY
@@ -137,6 +174,7 @@ class AppListAdapter(
     ): RecyclerView.ViewHolder {
         return when (viewType) {
             ViewType.PRODUCT -> ProductViewHolder(parent.inflate(R.layout.product_item))
+            ViewType.UPDATE -> UpdateViewHolder(parent.inflate(R.layout.update_item))
             ViewType.LOADING -> LoadingViewHolder(parent.context)
             ViewType.EMPTY -> EmptyViewHolder(parent.context)
         }
@@ -217,6 +255,28 @@ class AppListAdapter(
                 holder.name.isEnabled = enabled
                 holder.status.isEnabled = enabled
                 holder.summary.isEnabled = enabled
+            }
+
+            ViewType.UPDATE -> {
+                holder as UpdateViewHolder
+                val productItem = getProductItem(position)
+                val info = updateInfos[productItem.packageName]
+                holder.itemView.applySegment(Segment.of(position, super.getItemCount()))
+                holder.name.text = productItem.name
+                holder.version.text = info?.versionLine(productItem.installedVersion)
+                    ?: productItem.version
+                val repository = repositories[productItem.repositoryId]
+                if (repository != null) {
+                    val iconUrl = productItem.icon(view = holder.icon, repository = repository)
+                    holder.icon.load(iconUrl) {
+                        authentication(repository.authentication)
+                    }
+                }
+                val whatsNew = info?.whatsNew.orEmpty()
+                holder.whatsNew.isVisible = whatsNew.isNotEmpty()
+                holder.whatsNew.text = whatsNew
+                holder.whatsNew.maxLines =
+                    if (productItem.packageName in expandedChanges) Int.MAX_VALUE else 3
             }
 
             ViewType.LOADING -> {

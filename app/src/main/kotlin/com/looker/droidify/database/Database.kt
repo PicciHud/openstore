@@ -608,6 +608,9 @@ object Database {
         COALESCE(installed.${Schema.Installed.ROW_VERSION_CODE}, 0xffffffff) AND $signatureMatches)
         AS ${Schema.Synthetic.ROW_CAN_UPDATE}, product.${Schema.Product.ROW_COMPATIBLE},
         product.${Schema.Product.ROW_DATA_ITEM},"""
+            // The Updates list shows the new version, its size and its changes from the full
+            // product. Only that list reads it, so other lists do not load the larger column.
+            if (updates) builder += "product.${Schema.Product.ROW_DATA},"
 
             // Typed % and _ are plain characters, not wildcards (R-36).
             val pattern = "%${escapeLike(searchQuery)}%"
@@ -729,6 +732,18 @@ object Database {
                             .getString(cursor.getColumnIndexOrThrow(Schema.Product.ROW_DESCRIPTION))
                     }
                 }
+        }
+
+        /** The full product of an Updates row, or null in lists without the product data. */
+        fun transformUpdateProduct(cursor: Cursor): Product? {
+            val index = cursor.getColumnIndex(Schema.Product.ROW_DATA)
+            if (index < 0) return null
+            return cursor.getBlob(index).jsonParse {
+                it.product().apply {
+                    this.repositoryId = cursor
+                        .getLong(cursor.getColumnIndexOrThrow(Schema.Product.ROW_REPOSITORY_ID))
+                }
+            }
         }
 
         fun transformPackageName(cursor: Cursor): String {

@@ -218,7 +218,7 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 0. Baseline (done).
 1. Theme foundations (done).
 2. Font (done).
-3. Repositories screen.
+3. Repositories screen (done). The Sync action was removed on the maintainer's request: a normal sync is the pull to refresh of Explore. No code was left that only that action used (checked 2026-12-13).
 4. Updates screen and changelog in the list.
 5. App details screen.
 6. Explore and Installed.

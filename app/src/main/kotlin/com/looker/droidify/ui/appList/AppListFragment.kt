@@ -13,9 +13,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.database.CursorOwner
+import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.ui.tabsFragment.TabsFragment
@@ -64,6 +66,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var appListAdapter: AppListAdapter
+    private var updatesHeader: UpdatesHeaderAdapter? = null
     private var scroller: Scroller? = null
     private var shortAnimationDuration: Int = 0
     private var layoutManagerState: Parcelable? = null
@@ -89,8 +92,18 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             isMotionEventSplittingEnabled = false
             setHasFixedSize(true)
             recycledViewPool.setMaxRecycledViews(AppListAdapter.ViewType.PRODUCT.ordinal, 30)
-            appListAdapter = AppListAdapter(source, mainActivity::navigateProduct)
-            adapter = appListAdapter
+            appListAdapter = AppListAdapter(
+                source = source,
+                onClick = mainActivity::navigateProduct,
+                onUpdate = { (parentFragment as? TabsFragment)?.updateApp(it) },
+            )
+            adapter = if (source == Source.UPDATES) {
+                val header = UpdatesHeaderAdapter()
+                updatesHeader = header
+                ConcatAdapter(header, appListAdapter)
+            } else {
+                appListAdapter
+            }
             systemBarsPadding()
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -191,11 +204,17 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        updatesHeader = null
         scroller = null
         mainActivity.cursorOwner.detach(this)
     }
 
     override fun onCursorData(request: CursorOwner.Request, cursor: Cursor?) {
+        if (source == Source.UPDATES) {
+            val infos = cursor?.readUpdateInfos().orEmpty()
+            appListAdapter.updateInfos = infos
+            updatesHeader?.summary = cursor?.let { infos.size to infos.values.sumOf { it.size } }
+        }
         appListAdapter.cursor = cursor
         appListAdapter.emptyText = when {
             cursor == null -> ""
@@ -212,6 +231,18 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         layoutManagerState?.let {
             layoutManagerState = null
             recyclerView.layoutManager?.onRestoreInstanceState(it)
+        }
+    }
+
+    /** New version, size and changes of every row of the Updates list. */
+    private fun Cursor.readUpdateInfos(): Map<String, UpdateInfo> {
+        val cursor = this
+        return buildMap {
+            for (position in 0 until cursor.count) {
+                cursor.moveToPosition(position)
+                val product = Database.ProductAdapter.transformUpdateProduct(cursor) ?: continue
+                put(Database.ProductAdapter.transformPackageName(cursor), product.toUpdateInfo())
+            }
         }
     }
 
