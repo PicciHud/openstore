@@ -74,13 +74,11 @@
     <string name="unknown">Neznano</string>
     <string name="uninstall">Odstrani</string>
     <string name="update">Posodobitev</string>
-    <string name="version">Različica</string>
     <string name="versions">Različice</string>
     <string name="whats_new">Kaj je novega</string>
     <string name="waiting_to_start_download">Čakanje na začetek prenosa …</string>
     <string name="validation_index_error_DESC">Indeksa ni bilo mogoče potrditi.</string>
     <string name="website">Spletna stran</string>
-    <string name="changes">Spremembe</string>
     <string name="author_email">Email avtorja</string>
     <string name="could_not_download_FORMAT">%s ni bilo mogoče prenesti</string>
     <string name="author_website">Spletna stran avtorja</string>

@@ -18,7 +18,6 @@
     <string name="cancel">Отмена</string>
     <string name="cant_edit_sync_DESC">Нельзя редактировать репозиторий во время синхронизации</string>
     <string name="changelog">Список изменений</string>
-    <string name="changes">Изменения</string>
     <string name="checking_repository">Проверка репозитория…</string>
     <string name="compiled_for_debugging">Скомпилировано для отладки</string>
     <string name="confirmation">Подтверждение</string>
@@ -155,7 +154,6 @@
     <string name="username">Имя пользователя</string>
     <string name="username_missing">Имя пользователя отсутствует</string>
     <string name="validation_index_error_DESC">Индекс не может быть проверен</string>
-    <string name="version">Версия</string>
     <string name="version_FORMAT">Версия %s</string>
     <string name="versions">Версии</string>
     <string name="waiting_to_start_download">Ожидание скачивания…</string>

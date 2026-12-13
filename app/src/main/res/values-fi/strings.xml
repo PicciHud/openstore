@@ -28,7 +28,6 @@
     <string name="cancel">Peruuta</string>
     <string name="cant_edit_sync_DESC">Ohjelmavarastoa ei voi muokata, koska se synkronoidaan juuri nyt</string>
     <string name="changelog">Muutosloki</string>
-    <string name="changes">Muutokset</string>
     <string name="checking_repository">Tarkistetaan ohjelmavarastoa…</string>
     <string name="fingerprint">Sormenjälki</string>
     <string name="file_format_error_DESC">Väärä tiedostomuoto</string>
@@ -157,7 +156,6 @@
     <string name="incompatible_signature_DESC">Tämä versio on allekirjoitettu eri varmenteella kuin laitteeseesi asennettu versio</string>
     <string name="incompatible_platforms_DESC_FORMAT">Alustasi %1$s ei ole tuettu. Tuetut alustat: %2$s</string>
     <string name="versions">Versiot</string>
-    <string name="version">Versio</string>
     <string name="number_of_applications">Sovellusten määrä</string>
     <string name="prefs_personalization">Mukauttaminen</string>
     <string name="prefs_language_title">Kieli</string>

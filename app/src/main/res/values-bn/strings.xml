@@ -49,7 +49,6 @@
     <string name="incompatible_features_DESC">অনুপস্থিত বৈশিষ্ট্যসমূহ।</string>
     <string name="cant_edit_sync_DESC">এখন রিপোজিটরি সম্পাদনা করা সম্ভব নয় কারণ এটি সিনক্রোনাইজ করা হচ্ছে।</string>
     <string name="changelog">পরিবর্তনসমূহের তালিকা</string>
-    <string name="changes">পরিবর্তনসমূহ</string>
     <string name="checking_repository">রিপোজিটরি যাচাই করা হচ্ছে…</string>
     <string name="could_not_sync_FORMAT">%s সিনক্রোনাইজ করা সম্ভব হয়নি</string>
     <string name="dark">গাঢ়</string>
@@ -177,7 +176,6 @@
     <string name="whats_new">নতুন কি</string>
     <string name="themes">রঙ</string>
     <string name="theme">রঙ</string>
-    <string name="version">সংস্করণ</string>
     <string name="update_all">সব আপডেট</string>
     <string name="updates">আপডেট</string>
     <string name="suggested">প্রস্তাবিত</string>

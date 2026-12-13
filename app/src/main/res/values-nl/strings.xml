@@ -27,9 +27,7 @@
     <string name="cancel">Annuleren</string>
     <string name="cant_edit_sync_DESC">Kan bron niet bewerken terwijl het synchroniseert</string>
     <string name="checking_repository">Bron controleren…</string>
-    <string name="changes">Wijzigingen</string>
     <string name="changelog">Wijzigingsoverzicht</string>
-    <string name="version">Versie</string>
     <string name="version_FORMAT">Versie %s</string>
     <string name="username_missing">Gebruikersnaam ontbreekt</string>
     <string name="unstable_updates_summary">Installatie van instabiele versies voorstellen</string>

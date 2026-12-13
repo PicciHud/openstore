@@ -96,12 +96,10 @@
     <string name="no_proxy">Ingen mellomtjener</string>
     <string name="only_on_wifi">Kun på Wi-Fi</string>
     <string name="proxy">Mellomtjener</string>
-    <string name="version">Versjon</string>
     <string name="versions">Versjoner</string>
     <string name="details">Detaljer</string>
     <string name="incompatible_features_DESC">Manglende funksjoner.</string>
     <string name="application_not_found">Finner ikke det programmet</string>
-    <string name="changes">Endringer</string>
     <string name="could_not_sync_FORMAT">Kunne ikke synkronisere %s</string>
     <string name="dark">Mørk</string>
     <string name="description">Beskrivelse</string>

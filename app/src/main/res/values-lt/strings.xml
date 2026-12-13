@@ -7,7 +7,6 @@
     <string name="amoled">Juoda</string>
     <string name="author_email">Autoriaus el. paštas</string>
     <string name="changelog">Pakeitimų žurnalas</string>
-    <string name="changes">Pakeitimai</string>
     <string name="dark">Tamsi</string>
     <plurals name="days">
         <item quantity="one">%d Diena</item>
@@ -51,7 +50,6 @@
     <string name="update">Atnaujinti</string>
     <string name="username_missing">Trūksta vartotojo vardo</string>
     <string name="validation_index_error_DESC">Indekso patvirtinti nepavyko.</string>
-    <string name="version">Versija</string>
     <string name="whats_new">Kas naujo</string>
     <string name="prefs_language_title">Kalba</string>
     <string name="theme">Tema</string>

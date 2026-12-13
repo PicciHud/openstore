@@ -15,7 +15,6 @@
     <string name="uninstall">Avinstallera</string>
     <string name="upstream_source_code_is_not_free">Uppströmskällkoden är inte fritt</string>
     <string name="username">Användarnamn</string>
-    <string name="version">Version</string>
     <string name="prefs_personalization">Personalisering</string>
     <string name="show_less">Visa mindre</string>
     <string name="unstable_updates">Instabila uppdateringar</string>
@@ -156,7 +155,6 @@
     <string name="has_security_vulnerabilities">Har kända säkerhetsbrister</string>
     <string name="connecting">Ansluter…</string>
     <string name="cant_edit_sync_DESC">Det går inte att redigera arkivet eftersom det synkroniseras just nu</string>
-    <string name="changes">Ändringar</string>
     <string name="incompatible_platforms_DESC_FORMAT">Din %1$s-arkitektur stöds inte. Arkitekturer som stöds: %2$s</string>
     <string name="install_types">Installation</string>
     <string name="incompatible_api_DESC_FORMAT">Din %1$s (API-version %2$d) stöds inte. %3$s</string>

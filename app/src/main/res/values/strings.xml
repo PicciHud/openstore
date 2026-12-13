@@ -23,7 +23,6 @@
     <string name="cannot_open_link">Can\'t open link</string>
     <string name="cant_edit_sync_DESC">Can\'t edit repository while it\'s syncing</string>
     <string name="changelog">Changelog</string>
-    <string name="changes">Changes</string>
     <string name="checking_repository">Checking repository…</string>
     <string name="cleanup_title">APK cleanup interval</string>
     <string name="compiled_for_debugging">Compiled for debugging</string>
@@ -244,7 +243,6 @@
     <string name="username">Username</string>
     <string name="username_missing">Username missing</string>
     <string name="validation_index_error_DESC">Index couldn\'t be validated</string>
-    <string name="version">Version</string>
     <string name="version_FORMAT">Version %s</string>
     <string name="versions">Versions</string>
     <string name="waiting_to_start_download">Download queued…</string>

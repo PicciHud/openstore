@@ -51,7 +51,6 @@
     <string name="bug_tracker">Urmăritor de bug-uri</string>
     <string name="cancel">Anulează</string>
     <string name="changelog">Jurnal de schimbări</string>
-    <string name="changes">Schimbări</string>
     <string name="checking_repository">Se verifică depozitul…</string>
     <string name="cleanup_title">Interval de curățare a APK-urilor</string>
     <string name="compiled_for_debugging">Compilat pentru depanare</string>
@@ -173,7 +172,6 @@
     <string name="upstream_source_code_is_not_free">Codul sursă din amonte nu este gratuit</string>
     <string name="username_missing">Lipsește numele de utilizator</string>
     <string name="validation_index_error_DESC">Index-ul nu poate fi validat</string>
-    <string name="version">Versiune</string>
     <string name="version_FORMAT">Versiunea %s</string>
     <string name="versions">Versiuni</string>
     <string name="waiting_to_start_download">Descărcare în așteptare…</string>

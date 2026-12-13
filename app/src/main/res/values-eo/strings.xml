@@ -95,7 +95,6 @@
     <string name="only_compatible_with_FORMAT">Nur kongrua kun %s</string>
     <string name="socket_error_DESC">Servilo malsukcesis provizi novan pakaĵon</string>
     <string name="unstable_updates_summary">Sugesti instaladon de malstabilaj versioj</string>
-    <string name="version">Versio</string>
     <string name="ok">OK</string>
     <string name="io_error_DESC">Ne eblas fari iujn agojn</string>
     <string name="prefs_personalization">Personigo</string>
@@ -183,7 +182,6 @@
     <string name="repository_not_found">La deponejo ne estis trovita</string>
     <string name="special_credits">Specialaj agnoskoj</string>
     <string name="share">Kunhavigi</string>
-    <string name="changes">Ŝanĝoj</string>
     <string name="invalid_username_format">Nevalida uzantnomo formato</string>
     <string name="notify_about_updates">Sciigi pri ĝisdatigoj</string>
     <string name="provided_by_FORMAT">Provizita de %s</string>

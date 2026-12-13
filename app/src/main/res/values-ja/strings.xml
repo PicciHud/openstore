@@ -36,7 +36,6 @@
     <string name="author_website">作者のウェブサイト</string>
     <string name="bug_tracker">バグトラッカー</string>
     <string name="cancel">キャンセル</string>
-    <string name="changes">変更点</string>
     <string name="compiled_for_debugging">デバッグ用にコンパイルされています</string>
     <string name="confirmation">確認</string>
     <string name="connecting">接続中…</string>
@@ -152,7 +151,6 @@
     <string name="username">ユーザー名</string>
     <string name="username_missing">ユーザー名がありません</string>
     <string name="validation_index_error_DESC">インデックスを検証できませんでした</string>
-    <string name="version">バージョン</string>
     <string name="version_FORMAT">バージョン %s</string>
     <string name="versions">バージョン</string>
     <string name="waiting_to_start_download">ダウンロード待機中…</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="amoled">Czarny</string>
-    <string name="version">Wersja</string>
     <string name="validation_index_error_DESC">Nie udało się zweryfikować indeksu</string>
     <string name="website">Strona projektu</string>
     <string name="whats_new">Co nowego</string>
@@ -94,7 +93,6 @@
     <string name="merging_FORMAT">Łączenie %s</string>
     <string name="no_applications_available">Brak dostępnych aplikacji</string>
     <string name="no_matching_applications_found">Brak wyników</string>
-    <string name="changes">Zmiany</string>
     <string name="checking_repository">Sprawdzanie repozytorium…</string>
     <string name="compiled_for_debugging">Skompilowane do debugowania</string>
     <string name="confirmation">Potwierdzenie</string>

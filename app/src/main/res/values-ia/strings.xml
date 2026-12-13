@@ -67,7 +67,6 @@
     <string name="website">Sito web</string>
     <string name="username">Nomine de usator</string>
     <string name="version_FORMAT">Version %s</string>
-    <string name="version">Version</string>
     <string name="tap_to_install_DESC">Tocca pro installar.</string>
     <string name="versions">Versiones</string>
     <string name="license_FORMAT">Licentia %s</string>
@@ -206,7 +205,6 @@
     <string name="parsing_index_error_DESC">Non poteva analysar le file de indice.</string>
     <string name="cannot_open_link">Non poteva aperir le ligamine</string>
     <string name="repository_not_found">Le sequente repositorio non esseva trovate</string>
-    <string name="changes">Cambiamentos</string>
     <string name="invalid_username_format">Formato de nomine de usator non valide</string>
     <string name="provided_by_FORMAT">Fornite per %s</string>
     <string name="proxy_host">Adresse de proxy</string>

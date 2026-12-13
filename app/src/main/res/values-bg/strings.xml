@@ -15,7 +15,6 @@
     <string name="bug_tracker">Тракер за грешки</string>
     <string name="cancel">Отказ</string>
     <string name="changelog">Списък на промените</string>
-    <string name="changes">Промени</string>
     <string name="checking_repository">Проверка на хранилището…</string>
     <string name="confirmation">Потвърждение</string>
     <string name="connecting">Свързване…</string>
@@ -102,7 +101,6 @@
     <string name="update">Актуализация</string>
     <string name="updates">Актуализации</string>
     <string name="username">Потребителско име</string>
-    <string name="version">Версия</string>
     <string name="versions">Версии</string>
     <string name="waiting_to_start_download">Изтеглянето е на опашката…</string>
     <string name="whats_new">Какво е ново</string>

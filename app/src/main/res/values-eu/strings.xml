@@ -41,7 +41,6 @@
     <string name="cancel">Utzi</string>
     <string name="checking_repository">Biltegia egiaztatzen…</string>
     <string name="changelog">Aldaketa-egunkaria</string>
-    <string name="changes">Aldaketak</string>
     <string name="could_not_sync_FORMAT">Ezin izan da %s sinkronizatu</string>
     <string name="compiled_for_debugging">Arazketarako konpilatua</string>
     <plurals name="days">

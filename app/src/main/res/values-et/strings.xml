@@ -18,7 +18,6 @@
     <string name="cancel">Tühista</string>
     <string name="cant_edit_sync_DESC">Hoidlat ei saa sünkroonimise ajal redigeerida</string>
     <string name="changelog">Muudatuste logi</string>
-    <string name="changes">Muudatused</string>
     <string name="checking_repository">Hoidla kontrollimine…</string>
     <string name="cleanup_title">APK puhastamise intervall</string>
     <string name="confirmation">Kinnitus</string>
@@ -216,7 +215,6 @@
     <string name="username">Kasutajanimi</string>
     <string name="username_missing">Kasutajanimi puudub</string>
     <string name="validation_index_error_DESC">Indeksit ei saadud kinnitada</string>
-    <string name="version">Versioon</string>
     <string name="version_FORMAT">Versioon %s</string>
     <string name="versions">Versioonid</string>
     <string name="waiting_to_start_installation">Paigaldamise alustamise ootel…</string>

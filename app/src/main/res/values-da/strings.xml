@@ -20,7 +20,6 @@
     <string name="bug_tracker">Fejlsporing</string>
     <string name="cannot_open_link">Kan ikke åbne link</string>
     <string name="changelog">Ændringslog</string>
-    <string name="changes">Ændringer</string>
     <string name="cleanup_title">APK-oprydningsinterval</string>
     <string name="confirmation">Bekræftelse</string>
     <string name="connecting">Forbinder…</string>
@@ -163,7 +162,6 @@
     <string name="username">Brugernavn</string>
     <string name="username_missing">Manglende brugernavn</string>
     <string name="validation_index_error_DESC">Indeks kunne ikke valideres</string>
-    <string name="version">Version</string>
     <string name="version_FORMAT">Version %s</string>
     <string name="versions">Versioner</string>
     <string name="waiting_to_start_download">Venter på at starte hentning…</string>

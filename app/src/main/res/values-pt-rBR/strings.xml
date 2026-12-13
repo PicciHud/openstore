@@ -18,7 +18,6 @@
     <string name="cancel">Cancelar</string>
     <string name="cant_edit_sync_DESC">Não é possível editar o repositório enquanto está sincronizando</string>
     <string name="changelog">Lista de mudanças</string>
-    <string name="changes">Mudanças</string>
     <string name="checking_repository">Checando o repositório…</string>
     <string name="compiled_for_debugging">Compilado para depuração</string>
     <string name="confirmation">Confirmação</string>
@@ -154,7 +153,6 @@
     <string name="username">Nome de usuário</string>
     <string name="username_missing">Falta o nome de usuário</string>
     <string name="validation_index_error_DESC">O índice não pôde ser validado</string>
-    <string name="version">Versão</string>
     <string name="version_FORMAT">Versão %s</string>
     <string name="versions">Versões</string>
     <string name="waiting_to_start_download">Esperando para começar a baixar…</string>

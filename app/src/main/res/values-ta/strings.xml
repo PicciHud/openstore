@@ -4,7 +4,6 @@
     <string name="cannot_open_link">இணைப்பைத் திறக்க முடியாது</string>
     <string name="changelog">மாற்றபதிவு</string>
     <string name="contains_non_free_media">இலவசமாக இல்லாத ஊடகங்கள் உள்ளன</string>
-    <string name="version">பதிப்பு</string>
     <string name="version_FORMAT">பதிப்பு %s</string>
     <string name="versions">பதிப்புகள்</string>
     <string name="action_failed">நடவடிக்கை தோல்வியடைந்தது</string>
@@ -25,7 +24,6 @@
     <string name="available">ஆராயுங்கள்</string>
     <string name="bug_tracker">பிழை டிராக்கர்</string>
     <string name="cant_edit_sync_DESC">களஞ்சியத்தை இப்போது ஒத்திசைப்பதால் திருத்த முடியாது.</string>
-    <string name="changes">மாற்றங்கள்</string>
     <string name="checking_repository">களஞ்சியத்தை சரிபார்க்கிறது…</string>
     <string name="cleanup_title">APK தூய்மைப்படுத்தும் இடைவெளி</string>
     <string name="compiled_for_debugging">பிழைத்திருத்தத்திற்காக தொகுக்கப்பட்டது</string>

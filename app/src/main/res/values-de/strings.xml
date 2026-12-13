@@ -74,13 +74,11 @@
     <string name="unknown">Unbekannt</string>
     <string name="uninstall">Deinstallieren</string>
     <string name="update">Aktualisieren</string>
-    <string name="version">Version</string>
     <string name="versions">Versionen</string>
     <string name="whats_new">Neu hinzugefügt</string>
     <string name="waiting_to_start_download">Download in Warteschlange …</string>
     <string name="validation_index_error_DESC">Index konnte nicht überprüft werden</string>
     <string name="website">Projektwebseite</string>
-    <string name="changes">Änderungen</string>
     <string name="author_email">Autoren-E-Mail</string>
     <string name="could_not_download_FORMAT">%s konnte nicht heruntergeladen werden</string>
     <string name="author_website">Webseite</string>

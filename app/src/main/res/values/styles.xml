@@ -296,10 +296,6 @@
         <item name="cardCornerRadius">@dimen/shape_large_corner</item>
     </style>
 
-    <style name="Shape.Small" parent="ShapeAppearance.Material3.SmallComponent">
-        <item name="cornerSize">@dimen/shape_small_corner</item>
-    </style>
-
     <style name="Shape.Large" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerSize">@dimen/shape_large_corner</item>
     </style>

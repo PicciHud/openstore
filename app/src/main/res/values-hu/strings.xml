@@ -18,7 +18,6 @@
     <string name="size">Méret</string>
     <string name="themes">Témák</string>
     <string name="updates">Frissítések</string>
-    <string name="version">Verzió</string>
     <string name="whats_new">Újdonságok</string>
     <string name="prefs_language_title">Nyelv</string>
     <string name="all_applications_up_to_date">Az összes alkalmazása naprakész</string>
@@ -34,7 +33,6 @@
     <string name="cancel">Mégse</string>
     <string name="cant_edit_sync_DESC">A tároló szinkronizáció közben nem szerkeszthető</string>
     <string name="changelog">Változásnapló</string>
-    <string name="changes">Változások</string>
     <string name="compiled_for_debugging">Hibakereséshez fordítva</string>
     <string name="confirmation">Megerősítés</string>
     <string name="contains_non_free_media">Nem-szabad médiát tartalmaz</string>

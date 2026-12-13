@@ -227,4 +227,4 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
    - Performance checked on the device (debug build, 2026-12-13): fuzzy search 380-584 ms instead of 1464-1732 ms; returning from an app page no longer skips about 32 frames (one skip of 38 frames was still logged once, action not identified).
 8. Advanced search filters with the database migration, and the local search history. Postponed to a later cycle, after the merge of this branch (maintainer, 2026-12-13).
 9. Landscape, postponed to a later cycle, after the merge of this branch (maintainer, 2026-12-13): the Explore issue above, the category menu (hidden or scrolling away), and App details, where the content has little room and the buttons are too large.
-Closing: APK size against the baseline, docs, unused resources, merge into `custom` by the maintainer.
+Closing: release APK (`assembleRelease`, unsigned, minified) 5,897,948 bytes, 161,378 bytes (2.8%) more than the baseline; the title font accounts for about 74 KB, the rest is new code and layouts (maintainer, 2026-12-13). Docs and README updated. Then unused resources and the merge into `custom` by the maintainer.

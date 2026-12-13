@@ -33,7 +33,6 @@
     <string name="bug_tracker">Kļūdu izsekotājs</string>
     <string name="cancel">Atcelt</string>
     <string name="changelog">Izmaiņu žurnāls</string>
-    <string name="changes">Izmaiņas</string>
     <string name="checking_repository">Pārbauda repozitoriju…</string>
     <string name="compiled_for_debugging">Kompilēts priekš atkļūdošanas mērķiem</string>
     <string name="confirmation">Apstiprinājums</string>
@@ -160,7 +159,6 @@
     <string name="upstream_source_code_is_not_free">Augšējā avota kods nav bezmaksas</string>
     <string name="username">Lietotājvārds</string>
     <string name="username_missing">Trūkst lietotājvārda</string>
-    <string name="version">Versija</string>
     <string name="version_FORMAT">Versija %s</string>
     <string name="versions">Versijas</string>
     <string name="waiting_to_start_download">Gaida lejupielādes sākšanu…</string>

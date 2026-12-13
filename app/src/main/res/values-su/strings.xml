@@ -96,7 +96,6 @@
     <string name="bug_tracker">Panimu bug</string>
     <string name="cancel">Bolay</string>
     <string name="cant_edit_sync_DESC">Teu bisa ngédit repositori ayeuna mun keur sinkronisasi</string>
-    <string name="changes">Robahna</string>
     <string name="checking_repository">Ngecék repositori…</string>
     <string name="cleanup_title">Interval ngahapus APK</string>
     <string name="compiled_for_debugging">Kompilasi keur debugging</string>
@@ -213,7 +212,6 @@
     <string name="whats_new">Naon nu anyarna</string>
     <string name="upstream_source_code_is_not_free">Upstream kodeu sumber teu gratis</string>
     <string name="validation_index_error_DESC">Index teu bisa divalidasi</string>
-    <string name="version">Vérsi</string>
     <string name="website">Proyek website</string>
     <string name="prefs_language_title">Basa</string>
     <string name="prefs_personalization">Panampilan</string>
