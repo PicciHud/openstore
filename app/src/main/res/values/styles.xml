@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Theme.Main.Light" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.Main.Light" parent="Theme.Material3Expressive.Light.NoActionBar">
         <item name="android:fastScrollThumbDrawable">@drawable/scrollbar_thumb</item>
         <item name="android:fastScrollTrackDrawable">@drawable/scrollbar_track</item>
         <item name="colorPrimary">@color/md_theme_l_primary</item>
@@ -64,7 +64,7 @@
         <item name="textAppearanceHeadlineSmall">@style/HeadlineSmall</item>
     </style>
 
-    <style name="Theme.Main.Dark" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.Main.Dark" parent="Theme.Material3Expressive.Dark.NoActionBar">
         <item name="android:fastScrollThumbDrawable">@drawable/scrollbar_thumb</item>
         <item name="android:fastScrollTrackDrawable">@drawable/scrollbar_track</item>
         <item name="colorPrimary">@color/md_theme_d_primary</item>
@@ -125,7 +125,7 @@
         <item name="textAppearanceHeadlineSmall">@style/HeadlineSmall</item>
     </style>
 
-    <style name="Theme.Main.Amoled" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.Main.Amoled" parent="Theme.Material3Expressive.Dark.NoActionBar">
         <item name="android:fastScrollThumbDrawable">@drawable/scrollbar_thumb</item>
         <item name="android:fastScrollTrackDrawable">@drawable/scrollbar_track</item>
         <item name="colorPrimary">@color/md_theme_d_primary_mediumContrast</item>
@@ -202,11 +202,11 @@
         <item name="android:textAllCaps">false</item>
     </style>
 
-    <style name="Theme.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+    <style name="Theme.AppBarLayout" parent="Widget.Material3Expressive.AppBarLayout">
         <item name="android:fitsSystemWindows">true</item>
     </style>
 
-    <style name="Theme.Alert" parent="ThemeOverlay.Material3.MaterialAlertDialog.Centered">
+    <style name="Theme.Alert" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog.Centered">
         <item name="android:dialogCornerRadius" tools:targetApi="p">@dimen/shape_large_corner</item>
     </style>
 

@@ -40,9 +40,12 @@ class SettingsFragment : Fragment() {
                     Theme.LIGHT -> false
                     Theme.SYSTEM, Theme.SYSTEM_BLACK -> isSystemInDarkTheme()
                 }
+                val isAmoled = settings.theme == Theme.AMOLED ||
+                    (settings.theme == Theme.SYSTEM_BLACK && isDarkTheme)
                 DroidifyTheme(
                     darkTheme = isDarkTheme,
                     dynamicColor = settings.dynamicTheme,
+                    amoled = isAmoled,
                 ) {
                     SettingsScreen(
                         viewModel = viewModel,
