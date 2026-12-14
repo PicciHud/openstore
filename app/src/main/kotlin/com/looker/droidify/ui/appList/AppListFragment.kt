@@ -135,7 +135,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             } else {
                 val header = ListHeaderAdapter(
                     title = getString(source.titleResId),
-                    orderName = requireContext().sortOrderName(source.order).orEmpty(),
+                    orderName = requireContext().sortOrderName(source.order),
                 )
                 // Shared view types keep the recycled view pool setting above for the rows.
                 val config = ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build()
