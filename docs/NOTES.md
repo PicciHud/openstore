@@ -82,7 +82,7 @@ Not done in this review:
 
 ## Next step
 
-UI refinements (section at the end): after the device checks, the maintainer merges `feature/ui-refinements` into `custom` and pushes `custom`. Then retake the screenshots of Explore and Installed and release when the maintainer decides.
+UI refinements (section at the end): merged into `custom` and pushed (`adec49ff`). The maintainer runs the final check of the three cleanup commits that follow on `custom`, then pushes `custom` (commands in that section). Release when the maintainer decides. Screenshots come back when the interface is final.
 
 ## Commands
 
@@ -283,8 +283,7 @@ Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; d
 
 ### Open items
 
-- Doubtful cleanup, not done: the Compose color schemes with medium and high contrast (`compose/theme/Theme.kt`, `Color.kt`), unused before this branch; the stored `key_sort_order` preference, left on updated devices and no longer read; the Material icons (also the new `ic_settings`, `ic_storage`) are not listed in the third-party notices. [DA CONFERMARE]
-- Screenshots of Explore and Installed in `assets/screenshots/` still show See all.
+- Doubtful cleanup: decided on the `feature/ui-refinements` branch (see UI refinements).
 
 ## UI refinements
 
@@ -304,8 +303,36 @@ Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; d
 - One category or one repository at a time, as before.
 - Predictive back preview: tried and dropped (too little visible, slow return). Back works as before; the system return to the home screen at the tabs is unchanged.
 - Hiding the top area of Explore (toolbar and chips) on scroll: tried and dropped (scrolling not smooth: 2.99% janky frames, 90th percentile 21 ms in a debug build). The top area stays fixed as before; the bottom bar still hides on scroll.
+- Doubtful cleanup from the simplified navigation: the unused medium and high contrast Compose color schemes are removed; the stored `key_sort_order` preference stays on updated devices (harmless, not read); the Material Design icons are listed in the third-party notices.
+- Screenshots are removed from the README and from `assets/screenshots/`. The maintainer adds new ones when the interface is final.
 
 ### Open items
 
-- `assets/screenshots/explore.png` still shows the removed search bar and the chip per category.
+- Merged into `custom` and pushed by the maintainer: `adec49ff` (checked against `origin/custom`, 2026-12-14).
+- Three commits after the merge are local on `custom`, not pushed yet: contrast schemes removed, Material Design icons in the notices, these docs. Their final check (unit tests, lint, debug build, Settings → Credits → Third-party licenses on the device) is not run yet. [DA CONFERMARE]
+- `metadata/en-US/images/phoneScreenshots/` (F-Droid metadata, submission suspended) holds older screenshots, not checked. [DA CONFERMARE]
+- Later work: the tabs page rebuilt on every Back (see Later work).
 
+### Commands
+
+Final check of the commits after the merge, with the phone connected:
+
+```sh
+cd ~/git/openstore
+git switch custom
+./gradlew testDebugUnitTest lintDebug installDebug
+```
+
+Expected: `BUILD SUCCESSFUL` and `Installed on 1 device.`
+
+Push of `custom` (maintainer):
+
+```sh
+cd ~/git/openstore
+git fetch origin
+git status --short
+git log --oneline origin/custom..custom
+git push origin custom
+```
+
+Expected: empty status, the three commits after `adec49ff`, then `adec49ff..<new>  custom -> custom`. The push of `custom` starts no workflow: `build-release.yml` runs only on a `v*` tag or a manual dispatch.

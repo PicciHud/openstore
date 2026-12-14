@@ -22,9 +22,10 @@ OpenStore uses the application ID `com.dado.openstore`, so it installs alongside
 - **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
 - **Fuzzy search:** from three characters, search ignores case, accents and punctuation ("fdroid" finds F-Droid) and still finds an app with a typo ("signak" finds Signal). Results appear a moment after you stop typing.
 - **Material 3 Expressive look:** a new theme (System, Light or Dark) with Roboto Flex titles, large screen titles and rounded, grouped lists. In landscape the bottom bar becomes a side rail.
-- **Explore:** a **Repositories** chip to show one repository and an **All apps** chip to choose a category. The list shows the most recently updated apps first; Installed sorts apps by name.
-- **App page:** the version, repository and license as chips; size, last update and minimum Android as tiles. **Install** and **Update** show the version, and **Uninstall** sits next to them. Anti-features, What's new, **Permissions** and **Source code** have their own cards and buttons.
+- **Explore:** two chips under the title: **Repositories** shows one repository, and **All apps** opens the list of categories (the chip then shows the chosen one). The list shows the most recently updated apps first; Installed sorts apps by name.
+- **App page:** the version, repository and license as chips; size, last update and minimum Android as tiles. **Install** and **Update** show the version, and **Uninstall** sits next to them. Screenshots move a page at a time, three per page (two on narrow screens, four in landscape). Anti-features, What's new, **Permissions** and **Source code** have their own cards and buttons.
 - **Updates:** the number of updates and their total size, a card while updates run, and for each app the versions, size, changes and any new permissions. A card lists updates hidden because the signing key changed.
+- **Download notification:** on Android 16 and later the download can appear as a Live Update, with the percentage in the status bar and on the lock screen. Earlier versions keep the usual progress bar.
 - **Automatic updates:** single apps can be kept out of them (switch on the app page, list in **Settings**). With automatic updates on, Updates marks the apps that Android will ask to confirm.
 - **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the libraries in the app and their licenses.
 - **Identity:** OpenStore name, launcher icon, Android TV banner, application ID and release signing key.
@@ -55,12 +56,7 @@ Releases are named `<version>-openstore.<N>`. Each release's notes list the chan
 
 ## Screenshots
 
-<a href="assets/screenshots/launcher.png"><img src="assets/screenshots/launcher.png" width="185" alt="OpenStore icon on the Android home screen"></a>
-<a href="assets/screenshots/explore.png"><img src="assets/screenshots/explore.png" width="185" alt="Explore with the search bar, category chips and the refresh indicator"></a>
-<a href="assets/screenshots/installed.png"><img src="assets/screenshots/installed.png" width="185" alt="Installed list with its large title and sort order"></a>
-<a href="assets/screenshots/app-details.png"><img src="assets/screenshots/app-details.png" width="185" alt="App page with chips, tiles, Install button, anti-features and What's new"></a>
-<a href="assets/screenshots/app-details-update.png"><img src="assets/screenshots/app-details-update.png" width="185" alt="Installed app page with Update and Uninstall buttons and the update switches"></a>
-<a href="assets/screenshots/updates.png"><img src="assets/screenshots/updates.png" width="185" alt="Updates with the total size and an update that asks for a new permission"></a>
+Screenshots will be added when the interface is final.
 
 ## Why this fork?
 
