@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.BackEventCompat
-import com.looker.droidify.utility.common.extension.dp
 
 /**
  * Predictive back preview for a page of the fragment stack of MainActivity: while the back
@@ -40,8 +39,9 @@ class BackPreview {
         val direction = if (backEvent.swipeEdge == BackEventCompat.EDGE_RIGHT) -1 else 1
         target.scaleX = scale
         target.scaleY = scale
-        target.translationX = direction * MAX_SHIFT_DP.dp * progress
-        cornerRadius = MAX_CORNER_DP.dp * progress
+        val density = target.resources.displayMetrics.density
+        target.translationX = direction * MAX_SHIFT_DP * density * progress
+        cornerRadius = MAX_CORNER_DP * density * progress
         target.invalidateOutline()
     }
 

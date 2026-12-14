@@ -7,7 +7,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.OrientationHelper
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
-import com.looker.droidify.utility.common.extension.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -36,7 +35,7 @@ class ScreenshotPageLayoutManager(context: Context) :
         }
         val cellWidth = space / perPage - lp.marginStart - lp.marginEnd
         lp.width = cellWidth
-        lp.height = (cellWidth * 16f / 9f).roundToInt().coerceAtMost(MAX_CELL_HEIGHT_DP.dp)
+        lp.height = (cellWidth * 16f / 9f).roundToInt().coerceAtMost((MAX_CELL_HEIGHT_DP * density).roundToInt())
         return true
     }
 

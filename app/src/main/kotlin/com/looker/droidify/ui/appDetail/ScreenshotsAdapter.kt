@@ -57,12 +57,14 @@ class ScreenshotsAdapter(
 
         init {
             // ScreenshotPageLayoutManager sets the size of the cell.
-            button.layoutParams = RecyclerView.LayoutParams(
-                RecyclerView.LayoutParams.WRAP_CONTENT,
-                RecyclerView.LayoutParams.WRAP_CONTENT,
-            ).apply {
-                marginStart = CELL_MARGIN_DP.dp
-                marginEnd = CELL_MARGIN_DP.dp
+            with(button) {
+                layoutParams = RecyclerView.LayoutParams(
+                    RecyclerView.LayoutParams.WRAP_CONTENT,
+                    RecyclerView.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    marginStart = CELL_MARGIN_DP.dp
+                    marginEnd = CELL_MARGIN_DP.dp
+                }
             }
         }
     }
@@ -89,12 +91,14 @@ class ScreenshotsAdapter(
                 scaleType = ScaleType.FIT_CENTER
             }
             // ScreenshotPageLayoutManager sets the size of the cell.
-            itemView.layoutParams = RecyclerView.LayoutParams(
-                RecyclerView.LayoutParams.WRAP_CONTENT,
-                RecyclerView.LayoutParams.WRAP_CONTENT,
-            ).apply {
-                marginStart = CELL_MARGIN_DP.dp
-                marginEnd = CELL_MARGIN_DP.dp
+            with(itemView) {
+                layoutParams = RecyclerView.LayoutParams(
+                    RecyclerView.LayoutParams.WRAP_CONTENT,
+                    RecyclerView.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    marginStart = CELL_MARGIN_DP.dp
+                    marginEnd = CELL_MARGIN_DP.dp
+                }
             }
         }
     }
