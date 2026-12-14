@@ -1,19 +1,14 @@
 package com.looker.droidify.ui.tabsFragment
 
-import android.animation.ValueAnimator
-import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityManager
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.SearchView
-import androidx.core.animation.doOnEnd
-import androidx.core.content.getSystemService
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
@@ -48,9 +43,6 @@ import com.looker.droidify.widget.FocusSearchView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.looker.droidify.R.string as stringRes
@@ -110,16 +102,6 @@ class TabsFragment : ScreenFragment() {
     )
 
     private var navigationHidden = false
-
-    // Top area of Explore (toolbar and chips): 0 shown, 1 hidden; see setHeaderHidden.
-    private var headerFraction = 0f
-    private var headerTarget = 0f
-    private var headerAnimator: ValueAnimator? = null
-    private var headerOffset = 0
-    private val _headerExpanded = MutableStateFlow(true)
-
-    /** Whether the top area is fully shown: pull to refresh starts only then. */
-    internal val headerExpanded: StateFlow<Boolean> = _headerExpanded.asStateFlow()
 
     private var needSelectUpdates = false
 
@@ -187,7 +169,6 @@ class TabsFragment : ScreenFragment() {
                     object : MenuItem.OnActionExpandListener {
                         override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = true
-                            setHeaderHidden(false)
                             menuSheetItem?.isVisible = false
                             // Typing three letters starts the fuzzy search: have its index ready.
                             lifecycleScope.launch(Dispatchers.IO) {
@@ -365,12 +346,6 @@ class TabsFragment : ScreenFragment() {
     }
 
     override fun onDestroyView() {
-        headerAnimator?.cancel()
-        headerAnimator = null
-        headerFraction = 0f
-        headerTarget = 0f
-        headerOffset = 0
-        _headerExpanded.value = true
         super.onDestroyView()
 
         searchMenuItem = null
@@ -541,68 +516,7 @@ class TabsFragment : ScreenFragment() {
     }
 
     internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
-        if (viewPager?.currentItem != source.ordinal) return
-        setNavigationHidden(hidden)
-        if (source == AppListFragment.Source.AVAILABLE) setHeaderHidden(hidden)
-    }
-
-    /**
-     * Hides the top area of Explore (toolbar with title and gear, and the chips) while the list
-     * scrolls down, and shows it again on scrolling up, at the top of the list, on another page and
-     * when the search opens. It stays while the search is open and with TalkBack touch exploration,
-     * so its controls are always reachable.
-     */
-    private fun setHeaderHidden(hidden: Boolean) {
-        val target = if (hidden && canHideHeader()) 1f else 0f
-        if (target == headerTarget && (headerAnimator != null || headerFraction == target)) return
-        headerTarget = target
-        headerAnimator?.cancel()
-        headerAnimator = ValueAnimator.ofFloat(headerFraction, target).apply {
-            duration = resources.getInteger(android.R.integer.config_shortAnimTime).toLong()
-            interpolator = DecelerateInterpolator()
-            addUpdateListener { applyHeaderFraction(it.animatedValue as Float) }
-            doOnEnd { if (headerAnimator === it) headerAnimator = null }
-            start()
-        }
-    }
-
-    private fun canHideHeader(): Boolean =
-        viewPager?.currentItem == AppListFragment.Source.AVAILABLE.ordinal &&
-            !viewModel.isSearchActionItemExpanded.value &&
-            requireContext().getSystemService<AccessibilityManager>()
-                ?.isTouchExplorationEnabled != true
-
-    /**
-     * Slides the toolbar and the chips up by a negative top margin: the app bar loses that height
-     * and the list below takes it. The part that moved above the app bar is clipped, so nothing is
-     * drawn under the status bar. The sync progress, under the chips, stays.
-     */
-    private fun applyHeaderFraction(fraction: Float) {
-        headerFraction = fraction
-        if (view == null) return
-        val toolbar = fragmentBinding.toolbar
-        val extra = fragmentBinding.toolbarExtra
-        val toolbarHeight = toolbar.height
-        if (toolbarHeight == 0) return
-        val sectionHeight = layout?.sectionLayout?.layoutParams?.height?.coerceAtLeast(0) ?: 0
-        val offset = (fraction * (toolbarHeight + sectionHeight)).roundToInt()
-        // The list grows or shrinks at its top edge: scroll it by the same amount, so the rows stay
-        // where they are and only the top area moves.
-        val delta = offset - headerOffset
-        headerOffset = offset
-        productFragments.find { it.source == AppListFragment.Source.AVAILABLE }?.followHeader(-delta)
-        toolbar.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = -offset }
-        toolbar.clipBounds = if (offset > 0) {
-            Rect(0, offset.coerceAtMost(toolbarHeight), toolbar.width, toolbarHeight)
-        } else {
-            null
-        }
-        extra.clipBounds = if (offset > toolbarHeight) {
-            Rect(0, offset - toolbarHeight, extra.width, Short.MAX_VALUE.toInt())
-        } else {
-            null
-        }
-        _headerExpanded.value = offset == 0
+        if (viewPager?.currentItem == source.ordinal) setNavigationHidden(hidden)
     }
 
     private fun setNavigationHidden(hidden: Boolean) {
@@ -695,7 +609,6 @@ class TabsFragment : ScreenFragment() {
 
         override fun onPageSelected(position: Int) {
             setNavigationHidden(false)
-            setHeaderHidden(false)
             val source = AppListFragment.Source.entries[position]
             layout?.navigation?.menu?.findItem(source.titleResId)?.isChecked = true
             updateUpdateNotificationBlocker(source)

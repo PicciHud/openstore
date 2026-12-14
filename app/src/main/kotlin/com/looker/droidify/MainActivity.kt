@@ -8,7 +8,6 @@ import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.activity.BackEventCompat
 import androidx.activity.viewModels
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,7 +47,6 @@ import com.looker.droidify.utility.common.getInstallPackageName
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.requestNotificationPermission
 import com.looker.droidify.utility.getParcelableArrayListCompat
-import com.looker.droidify.widget.BackPreview
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.AndroidEntryPoint
@@ -92,8 +90,6 @@ class MainActivity : AppCompatActivity() {
         private set
 
     private var onBackPressedCallback: OnBackPressedCallback? = null
-
-    private val backPreview = BackPreview()
 
     private val fragmentStack = mutableListOf<FragmentStackItem>()
 
@@ -190,7 +186,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        backPreview.finish()
         onBackPressedCallback = null
     }
 
@@ -202,23 +197,9 @@ class MainActivity : AppCompatActivity() {
     private fun backHandler() {
         if (onBackPressedCallback == null) {
             onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
-                override fun handleOnBackStarted(backEvent: BackEventCompat) {
-                    backPreview.start(currentFragment?.view)
-                }
-
-                override fun handleOnBackProgressed(backEvent: BackEventCompat) {
-                    backPreview.progress(backEvent)
-                }
-
-                override fun handleOnBackCancelled() {
-                    backPreview.cancel()
-                }
-
                 override fun handleOnBackPressed() {
-                    // After a gesture the page already shrank: it only fades out, quickly.
-                    val previewed = backPreview.finish()
                     hideKeyboard()
-                    popFragment(afterBackPreview = previewed)
+                    popFragment()
                 }
             }
             onBackPressedDispatcher.addCallback(
@@ -229,11 +210,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedCallback?.isEnabled = fragmentStack.isNotEmpty()
     }
 
-    private fun replaceFragment(
-        fragment: Fragment,
-        open: Boolean?,
-        afterBackPreview: Boolean = false,
-    ) {
+    private fun replaceFragment(fragment: Fragment, open: Boolean?) {
         if (open != null) {
             currentFragment?.view?.translationZ =
                 (if (open) Int.MIN_VALUE else Int.MAX_VALUE).toFloat()
@@ -242,11 +219,7 @@ class MainActivity : AppCompatActivity() {
             if (open != null) {
                 setCustomAnimations(
                     if (open) R.animator.slide_in else 0,
-                    when {
-                        open -> R.animator.slide_in_keep
-                        afterBackPreview -> R.animator.predictive_back_out
-                        else -> R.animator.slide_out
-                    },
+                    if (open) R.animator.slide_in_keep else R.animator.slide_out,
                 )
             }
             setReorderingAllowed(true)
@@ -268,13 +241,13 @@ class MainActivity : AppCompatActivity() {
         backHandler()
     }
 
-    private fun popFragment(afterBackPreview: Boolean = false): Boolean {
+    private fun popFragment(): Boolean {
         return fragmentStack.isNotEmpty() && run {
             val stackItem = fragmentStack.removeAt(fragmentStack.size - 1)
             val fragment = Class.forName(stackItem.className).getDeclaredConstructor().newInstance() as Fragment
             stackItem.arguments?.let(fragment::setArguments)
             stackItem.savedState?.let(fragment::setInitialSavedState)
-            replaceFragment(fragment, false, afterBackPreview)
+            replaceFragment(fragment, false)
             backHandler()
             true
         }
