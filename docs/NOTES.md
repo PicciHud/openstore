@@ -297,6 +297,8 @@ Branch `feature/ui-refinements`, created from `custom` (`c0e4261b`), after `feat
 - App details: screenshots in a carousel that moves a page at a time (3 per page, 2 below 360dp, 4 from 600dp), larger, with more space under the action buttons.
 - Download notification: a Live Update with `ProgressStyle` on Android 16 and later (`POST_PROMOTED_NOTIFICATIONS`, approved by the maintainer); the classic progress bar before.
 
+Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; device checks passed after dropping the predictive back preview and the hiding top area.
+
 ### Decisions (maintainer, 2026-12-14)
 
 - One category or one repository at a time, as before.
@@ -305,6 +307,5 @@ Branch `feature/ui-refinements`, created from `custom` (`c0e4261b`), after `feat
 
 ### Open items
 
-- Device checks and the debug build of the final state are not reported yet. [DA CONFERMARE]
 - `assets/screenshots/explore.png` still shows the removed search bar and the chip per category.
 
