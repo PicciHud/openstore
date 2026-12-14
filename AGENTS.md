@@ -86,7 +86,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Fast-scroller gestures in `widget/RecyclerFastScroller.kt` report their direction to the active app list.
 - Repository sync runs in `service/SyncService.kt`. `service/ManualRefreshViewModel.kt` owns the pending manual request for `MainActivity.kt`.
 - The force-sync command in `ui/repository/RepositoriesFragment.kt` calls `Droidify.kt` to reset the privacy data timestamps before forcing a repository sync.
-- Explore's search bar and category chips (a horizontal list, so only visible chips are created), the repository filter and the hiding bottom bar are in `ui/tabsFragment/TabsFragment.kt` and `tabs_toolbar.xml`.
+- Explore's two filter chips (Repositories and the category, each opening a single choice) and the hiding bottom bar are in `ui/tabsFragment/TabsFragment.kt` and `tabs_toolbar.xml`.
 - List rows are segmented by `widget/Segments.kt`. Explore and Installed have `ui/appList/ListHeaderAdapter.kt` (title and the name of the fixed order set by `AppListFragment.Source`); Updates has `ui/appList/UpdatesHeaderAdapter.kt` (summary, updates in progress, updates hidden by a signer change). An Updates row shows `ui/appList/UpdateInfo.kt`: versions, size, changes, new permissions, and Manual or Asks to confirm.
 - `installer/installers/session/SilentUpdate.kt` holds the rules under which Android installs an update without confirmation; update them when a new Android version changes the target SDK requirement.
 - Per-app choices (ignore updates, ignore a version, skip in automatic updates) are JSON in SharedPreferences: `content/ProductPreferences.kt`, `model/ProductPreference.kt`. New fields need a default so older saved values still read.
@@ -95,6 +95,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Search: `database/Database.kt` builds the queries, `database/FuzzySearch.kt` ranks name, summary and package name from 3 characters (its index is built once, when the search opens, and each query is ranked once for all lists), and `database/SearchMetrics.kt` logs the time of every list query in debug builds (logcat tag `SearchMetrics`).
 - The app's only database is the SQLiteOpenHelper database `droidify` (`database/Database.kt`). `database/LegacyRoomCleanup.kt` deletes the leftover Room database `droidify_room` at start-up.
 - `index/RepositoryUpdater.kt` downloads and parses an index into temporary tables. `Database.UpdaterAdapter.finishTemporary` commits them only for an enabled, non-deleted repository. `index/SyncMetrics.kt` logs sync timings in debug builds (logcat tag `SyncMetrics`).
+- `service/DownloadService.kt` downloads APKs one at a time under a foreground notification, a Live Update with `ProgressStyle` on Android 16 and later.
 - `service/ReleaseFileValidator.kt` checks a downloaded APK (hash, package name, version, signer, permissions) before installation.
 - `di/NetworkModule.kt` builds the shared HTTP client and its proxy. An invalid proxy blocks all requests.
 - Themes: View styles in `app/src/main/res/values/styles.xml` (Material 3 Expressive parents), Compose theme in `compose/theme/`. Titles use `app/src/main/res/font/roboto_flex_title.ttf`, rebuilt with `tools/make_title_font.py` (fontTools, a build tool that is not bundled).

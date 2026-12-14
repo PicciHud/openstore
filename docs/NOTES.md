@@ -57,6 +57,7 @@ Not part of this review. Each item needs its own characterization tests and devi
 - Replace the deprecated `Shizuku.newProcess` in `installer/installers/shizuku/ShizukuInstaller.kt` with a Shizuku UserService. The warning is suppressed there until then.
 - A Gradle plugin uses the deprecated `Configuration.setVisible`. Which plugin is not verified. [DA CONFERMARE]
 - Memory and network measurements for M-0 (optional).
+- Back from a page opened over the tabs (app details, Settings, Repositories, Favourites) rebuilds the tabs page from scratch: `MainActivity.kt` keeps its own page stack and replaces the fragment, so the lists, chips and toolbar are created again on every return. Keeping the tabs page alive (for example with the FragmentManager back stack) would make the return faster. Needs its own characterization tests for list position, search state and deep links. Noted by the maintainer, 2026-12-14.
 - Other findings stay in the private report until they are fixed, because the repository is public.
 
 Not tested: device-to-device transfer of S3, because the phone has no device-to-device test transport. [DA CONFERMARE]
@@ -81,7 +82,7 @@ Not done in this review:
 
 ## Next step
 
-Simplified navigation: merge `feature/simplify-navigation` into `custom` and push `custom` (maintainer). Then retake the screenshots of Explore and Installed, which still show See all, and release when the maintainer decides.
+UI refinements (section at the end): after the device checks, the maintainer merges `feature/ui-refinements` into `custom` and pushes `custom`. Then retake the screenshots of Explore and Installed and release when the maintainer decides.
 
 ## Commands
 
@@ -284,3 +285,27 @@ Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; d
 
 - Doubtful cleanup, not done: the Compose color schemes with medium and high contrast (`compose/theme/Theme.kt`, `Color.kt`), unused before this branch; the stored `key_sort_order` preference, left on updated devices and no longer read; the Material icons (also the new `ic_settings`, `ic_storage`) are not listed in the third-party notices. [DA CONFERMARE]
 - Screenshots of Explore and Installed in `assets/screenshots/` still show See all.
+
+## UI refinements
+
+Branch `feature/ui-refinements`, created from `custom` (`c0e4261b`), after `feature/simplify-navigation` was merged. The maintainer's annotated mockups are in `local/mockups/ui-refinements/` (not tracked).
+
+### Done (2026-12-14)
+
+- The search bar at the top of Explore is removed; the search button and the toolbar search stay.
+- Categories are chosen from an All apps chip that opens a single choice, like the Repositories chip; the chip per category is gone.
+- App details: screenshots in a carousel that moves a page at a time (3 per page, 2 below 360dp, 4 from 600dp), larger, with more space under the action buttons.
+- Download notification: a Live Update with `ProgressStyle` on Android 16 and later (`POST_PROMOTED_NOTIFICATIONS`, approved by the maintainer); the classic progress bar before.
+
+Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; device checks passed after dropping the predictive back preview and the hiding top area.
+
+### Decisions (maintainer, 2026-12-14)
+
+- One category or one repository at a time, as before.
+- Predictive back preview: tried and dropped (too little visible, slow return). Back works as before; the system return to the home screen at the tabs is unchanged.
+- Hiding the top area of Explore (toolbar and chips) on scroll: tried and dropped (scrolling not smooth: 2.99% janky frames, 90th percentile 21 ms in a debug build). The top area stays fixed as before; the bottom bar still hides on scroll.
+
+### Open items
+
+- `assets/screenshots/explore.png` still shows the removed search bar and the chip per category.
+

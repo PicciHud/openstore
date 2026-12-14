@@ -22,7 +22,7 @@ OpenStore uses the application ID `com.dado.openstore`, so it installs alongside
 - **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
 - **Fuzzy search:** from three characters, search ignores case, accents and punctuation ("fdroid" finds F-Droid) and still finds an app with a typo ("signak" finds Signal). Results appear a moment after you stop typing.
 - **Material 3 Expressive look:** a new theme (System, Light or Dark) with Roboto Flex titles, large screen titles and rounded, grouped lists. In landscape the bottom bar becomes a side rail.
-- **Explore:** a search bar at the top, category chips, and a **Repositories** chip to show one repository. The list shows the most recently updated apps first; Installed sorts apps by name.
+- **Explore:** a **Repositories** chip to show one repository and an **All apps** chip to choose a category. The list shows the most recently updated apps first; Installed sorts apps by name.
 - **App page:** the version, repository and license as chips; size, last update and minimum Android as tiles. **Install** and **Update** show the version, and **Uninstall** sits next to them. Anti-features, What's new, **Permissions** and **Source code** have their own cards and buttons.
 - **Updates:** the number of updates and their total size, a card while updates run, and for each app the versions, size, changes and any new permissions. A card lists updates hidden because the signing key changed.
 - **Automatic updates:** single apps can be kept out of them (switch on the app page, list in **Settings**). With automatic updates on, Updates marks the apps that Android will ask to confirm.

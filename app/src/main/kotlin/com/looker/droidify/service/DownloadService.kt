@@ -3,6 +3,7 @@ package com.looker.droidify.service
 import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
@@ -45,6 +46,7 @@ import com.looker.droidify.utility.notifications.installNotification
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.io.IOException
+import java.text.NumberFormat
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
@@ -221,7 +223,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                 notification = stateNotificationBuilder
                     .setContentTitle(getString(stringRes.downloading_FORMAT, ""))
                     .setContentText(getString(stringRes.connecting))
-                    .setProgress(1, 0, true)
+                    .setDownloadProgress(null)
                     .build(),
             )
             if (!promoted) {
@@ -324,6 +326,12 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             .Builder(this, Constants.NOTIFICATION_CHANNEL_DOWNLOADING)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setColor(Color.GREEN)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            // Android 16 and later can show it as a Live Update (status bar chip, lock screen),
+            // unless the user turned Live Updates off for the app. Other versions ignore it.
+            .setRequestPromotedOngoing(true)
             .addAction(
                 0,
                 getString(stringRes.cancel),
@@ -388,22 +396,44 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             is State.Connecting -> {
                 setContentTitle(getString(stringRes.downloading_FORMAT, currentTask!!.task.name))
                 setContentText(getString(stringRes.connecting))
-                setProgress(1, 0, true)
+                setDownloadProgress(null)
             }
 
             is State.Downloading -> {
                 setContentTitle(getString(stringRes.downloading_FORMAT, currentTask!!.task.name))
                 if (state.total != null) {
                     setContentText("${state.read} / ${state.total}")
-                    setProgress(100, state.read.value percentBy state.total.value, false)
+                    setDownloadProgress(state.read.value percentBy state.total.value)
                 } else {
                     setContentText(state.read.toString())
-                    setProgress(0, 0, true)
+                    setDownloadProgress(null)
                 }
             }
 
             else -> null
         }
+    }
+
+    /**
+     * Download progress in percent, or null while it is unknown. Android 16 and later get a
+     * ProgressStyle, which a Live Update requires, and the percentage as the text of the status bar
+     * chip; earlier versions keep the classic progress bar.
+     */
+    private fun NotificationCompat.Builder.setDownloadProgress(
+        percent: Int?,
+    ): NotificationCompat.Builder {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            setStyle(
+                NotificationCompat.ProgressStyle()
+                    .setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(100)))
+                    .setProgressIndeterminate(percent == null)
+                    .setProgress(percent ?: 0),
+            )
+            setShortCriticalText(percent?.let { NumberFormat.getPercentInstance().format(it / 100.0) })
+        } else {
+            setProgress(100, percent ?: 0, percent == null)
+        }
+        return this
     }
 
     private fun handleDownload() {

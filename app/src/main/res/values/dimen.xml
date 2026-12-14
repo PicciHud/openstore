@@ -13,8 +13,4 @@
     <dimen name="segment_gap">2dp</dimen>
     <!-- Room under the Repositories list for the two floating buttons -->
     <dimen name="repositories_fab_space">152dp</dimen>
-    <!-- Top area of Explore (tabs_toolbar.xml): search bar and chips, or chips only while the
-         search of the toolbar is open -->
-    <dimen name="explore_header_full">116dp</dimen>
-    <dimen name="explore_header_chips">56dp</dimen>
 </resources>

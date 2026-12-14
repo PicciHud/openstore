@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Below the toolbar of the tabs: the search bar and the category chips of Explore
-     (TabsFragment), then the sync progress. -->
+<!-- Below the toolbar of the tabs: the category chips of Explore (TabsFragment), then the sync
+     progress. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -19,46 +19,34 @@
         <LinearLayout
             android:id="@+id/section_content"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/explore_header_full"
+            android:layout_height="56dp"
             android:orientation="vertical">
 
-            <!-- Opens the search of the toolbar, like the search button; shows the query. Hidden
-                 while that search is open (TabsFragment.setSearchBarShown). -->
-            <TextView
-                android:id="@+id/search_bar"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/background_search_bar"
-                android:drawablePadding="16dp"
-                android:ellipsize="end"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:hint="@string/search_apps"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:singleLine="true"
-                android:textAppearance="?textAppearanceBodyLarge"
-                android:textColor="?colorOnSurface"
-                android:textColorHint="?colorOnSurfaceVariant"
-                app:drawableStartCompat="@drawable/ic_search"
-                app:drawableTint="?colorOnSurfaceVariant" />
-
-            <!-- Chips as a list: only the visible ones are created (TabsFragment). -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/section_chips"
+            <!-- The repository filter and the category filter, each opening a choice
+                 (TabsFragment). Scrolls sideways when long names do not fit. -->
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:clipToPadding="false"
-                android:orientation="horizontal"
                 android:paddingStart="12dp"
-                android:paddingTop="4dp"
                 android:paddingEnd="12dp"
-                android:paddingBottom="4dp"
-                android:scrollbars="none"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/repository_chip"
+                        layout="@layout/section_menu_chip" />
+
+                    <include
+                        android:id="@+id/category_chip"
+                        layout="@layout/section_menu_chip" />
+                </LinearLayout>
+            </HorizontalScrollView>
         </LinearLayout>
     </FrameLayout>
 

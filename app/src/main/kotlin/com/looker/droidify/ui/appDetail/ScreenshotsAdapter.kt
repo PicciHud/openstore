@@ -12,7 +12,9 @@ import coil3.dispose
 import coil3.load
 import coil3.request.placeholder
 import coil3.size.Scale
+import coil3.size.ViewSizeResolver
 import com.google.android.material.imageview.ShapeableImageView
+import com.looker.droidify.R
 import com.looker.droidify.databinding.VideoButtonBinding
 import com.looker.droidify.graphics.PaddingDrawable
 import com.looker.droidify.model.Product
@@ -46,25 +48,31 @@ class ScreenshotsAdapter(
         }
     }
 
+    private val screenshotCount = items.count { it is Item.ScreenshotItem }
+
     private class VideoViewHolder(
         binding: VideoButtonBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
         val button = binding.videoButton
 
         init {
+            // ScreenshotPageLayoutManager sets the size of the cell.
             with(button) {
                 layoutParams = RecyclerView.LayoutParams(
                     RecyclerView.LayoutParams.WRAP_CONTENT,
-                    150.dp,
-                )
+                    RecyclerView.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    marginStart = CELL_MARGIN_DP.dp
+                    marginEnd = CELL_MARGIN_DP.dp
+                }
             }
         }
     }
 
     private class ScreenshotViewHolder(
         context: Context,
-    ) : RecyclerView.ViewHolder(FrameLayout(context)) {
-        val image = ShapeableImageView(context)
+    ) : RecyclerView.ViewHolder(ScreenshotCell(context)) {
+        val image = (itemView as ScreenshotCell).image
         val placeholderColor = context.getColorFromAttr(MaterialR.attr.colorPrimaryContainer)
         val radius = context.resources.getDimension(dimenRes.shape_small_corner)
 
@@ -82,24 +90,34 @@ class ScreenshotsAdapter(
                 adjustViewBounds = true
                 scaleType = ScaleType.FIT_CENTER
             }
-            with(itemView as FrameLayout) {
-                val screenshotHeight = 150.dp
-                addView(
-                    image,
-                    FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.WRAP_CONTENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                    ),
-                )
+            // ScreenshotPageLayoutManager sets the size of the cell.
+            with(itemView) {
                 layoutParams = RecyclerView.LayoutParams(
                     RecyclerView.LayoutParams.WRAP_CONTENT,
-                    screenshotHeight,
+                    RecyclerView.LayoutParams.WRAP_CONTENT,
                 ).apply {
-                    marginStart = radius.toInt()
-                    marginEnd = radius.toInt()
+                    marginStart = CELL_MARGIN_DP.dp
+                    marginEnd = CELL_MARGIN_DP.dp
                 }
-                foregroundGravity = Gravity.CENTER
             }
+        }
+    }
+
+    /**
+     * A cell of the page: the image keeps the proportions of the screenshot (portrait or
+     * landscape), fits inside the cell and is centered, so its rounded corners are the image's.
+     */
+    private class ScreenshotCell(context: Context) : FrameLayout(context) {
+        val image = ShapeableImageView(context).also {
+            addView(it, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val maxWidth = MeasureSpec.getSize(widthMeasureSpec)
+            val maxHeight = MeasureSpec.getSize(heightMeasureSpec)
+            if (image.maxWidth != maxWidth) image.maxWidth = maxWidth
+            if (image.maxHeight != maxHeight) image.maxHeight = maxHeight
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }
 
@@ -125,8 +143,15 @@ class ScreenshotsAdapter(
                 val item = items[position] as Item.ScreenshotItem
                 with(holder.image) {
                     setImageDrawable(null)
+                    contentDescription = context.getString(
+                        R.string.screenshot_description,
+                        items.subList(0, position + 1).count { it is Item.ScreenshotItem },
+                        screenshotCount,
+                    )
                     load(item.screenshot.url(item.repository, item.packageName)) {
                         authentication(item.repository.authentication)
+                        // The image wraps its content: load it at the size of the cell.
+                        size(ViewSizeResolver(holder.itemView))
                         scale(Scale.FIT)
                         placeholder(holder.placeholder)
                         error(holder.placeholder.asImage())
@@ -149,6 +174,10 @@ class ScreenshotsAdapter(
             holder.image.dispose()
             holder.image.setImageDrawable(null)
         }
+    }
+
+    private companion object {
+        const val CELL_MARGIN_DP = 4
     }
 
     private sealed interface Item {
