@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -80,6 +79,7 @@ class TabsFragment : ScreenFragment() {
     }
 
     private var searchMenuItem: MenuItem? = null
+    private var menuSheetItem: MenuItem? = null
     private var layout: Layout? = null
     private var chipsAdapter: SectionChipsAdapter? = null
     private var repositorySections: List<ProductItem.Section.Repository> = emptyList()
@@ -174,6 +174,7 @@ class TabsFragment : ScreenFragment() {
                         override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = true
                             setSearchBarShown(false)
+                            menuSheetItem?.isVisible = false
                             // Typing three letters starts the fuzzy search: have its index ready.
                             lifecycleScope.launch(Dispatchers.IO) {
                                 Database.ProductAdapter.warmSearchIndex()
@@ -184,11 +185,23 @@ class TabsFragment : ScreenFragment() {
                         override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = false
                             setSearchBarShown(true)
+                            menuSheetItem?.isVisible = true
                             return true
                         }
                     },
                 )
                 .apply { isVisible = false }
+
+            // The gear opens the home menu (Favourites, Repositories, Settings) from the bottom.
+            menuSheetItem = add(0, R.id.toolbar_menu, 1, stringRes.show_more)
+                .setIcon(R.drawable.ic_settings)
+                .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                .setOnMenuItemClickListener {
+                    if (childFragmentManager.findFragmentByTag(HomeMenuSheet.TAG) == null) {
+                        HomeMenuSheet().show(childFragmentManager, HomeMenuSheet.TAG)
+                    }
+                    true
+                }
         }
 
         searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
@@ -225,30 +238,9 @@ class TabsFragment : ScreenFragment() {
             }
             navigation.menu.add(0, source.titleResId, source.ordinal, source.titleResId).setIcon(icon)
         }
-        navigation.menu.add(1, stringRes.show_more, navigation.menu.size(), stringRes.show_more)
-            .setIcon(R.drawable.ic_more_vert)
         navigation.setOnItemSelectedListener { item ->
-            if (item.itemId == stringRes.show_more) {
-                val anchor = navigation.findViewById<View>(item.itemId)
-                PopupMenu(anchor.context, anchor).apply {
-                    menu.add(stringRes.favourites).setOnMenuItemClickListener {
-                        mainActivity.navigateFavourites()
-                        true
-                    }
-                    menu.add(stringRes.repositories).setOnMenuItemClickListener {
-                        mainActivity.navigateRepositories()
-                        true
-                    }
-                    menu.add(stringRes.settings).setOnMenuItemClickListener {
-                        mainActivity.navigatePreferences()
-                        true
-                    }
-                }.show()
-                false
-            } else {
-                viewPager?.currentItem = item.order
-                true
-            }
+            viewPager?.currentItem = item.order
+            true
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -360,6 +352,7 @@ class TabsFragment : ScreenFragment() {
         super.onDestroyView()
 
         searchMenuItem = null
+        menuSheetItem = null
         layout?.navigation?.animate()?.cancel()
         layout = null
         chipsAdapter = null

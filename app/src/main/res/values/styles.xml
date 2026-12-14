@@ -167,6 +167,23 @@
         <item name="materialThemeOverlay">@style/ThemeOverlay.Material3Expressive.FloatingActionButton.TertiaryContainer</item>
     </style>
 
+    <!-- A row of the home menu sheet (home_menu_sheet.xml): icon and text, 56dp high. -->
+    <style name="Widget.OpenStore.MenuSheetRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:drawableTint">?colorOnSurfaceVariant</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:textAppearance">?textAppearanceBodyLarge</item>
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
     <!-- Information tiles of the app details header. parent="" stops the dotted names from
          inheriting from each other. -->
     <style name="Widget.OpenStore.InfoTile" parent="">
