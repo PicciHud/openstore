@@ -215,10 +215,10 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun handleOnBackPressed() {
-                    // The page leaves with the closing animation from where the gesture left it.
-                    backPreview.finish()
+                    // After a gesture the page already shrank: it only fades out, quickly.
+                    val previewed = backPreview.finish()
                     hideKeyboard()
-                    popFragment()
+                    popFragment(afterBackPreview = previewed)
                 }
             }
             onBackPressedDispatcher.addCallback(
@@ -229,7 +229,11 @@ class MainActivity : AppCompatActivity() {
         onBackPressedCallback?.isEnabled = fragmentStack.isNotEmpty()
     }
 
-    private fun replaceFragment(fragment: Fragment, open: Boolean?) {
+    private fun replaceFragment(
+        fragment: Fragment,
+        open: Boolean?,
+        afterBackPreview: Boolean = false,
+    ) {
         if (open != null) {
             currentFragment?.view?.translationZ =
                 (if (open) Int.MIN_VALUE else Int.MAX_VALUE).toFloat()
@@ -238,7 +242,11 @@ class MainActivity : AppCompatActivity() {
             if (open != null) {
                 setCustomAnimations(
                     if (open) R.animator.slide_in else 0,
-                    if (open) R.animator.slide_in_keep else R.animator.slide_out,
+                    when {
+                        open -> R.animator.slide_in_keep
+                        afterBackPreview -> R.animator.predictive_back_out
+                        else -> R.animator.slide_out
+                    },
                 )
             }
             setReorderingAllowed(true)
@@ -260,13 +268,13 @@ class MainActivity : AppCompatActivity() {
         backHandler()
     }
 
-    private fun popFragment(): Boolean {
+    private fun popFragment(afterBackPreview: Boolean = false): Boolean {
         return fragmentStack.isNotEmpty() && run {
             val stackItem = fragmentStack.removeAt(fragmentStack.size - 1)
             val fragment = Class.forName(stackItem.className).getDeclaredConstructor().newInstance() as Fragment
             stackItem.arguments?.let(fragment::setArguments)
             stackItem.savedState?.let(fragment::setInitialSavedState)
-            replaceFragment(fragment, false)
+            replaceFragment(fragment, false, afterBackPreview)
             backHandler()
             true
         }

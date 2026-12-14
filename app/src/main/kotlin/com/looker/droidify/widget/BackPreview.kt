@@ -59,9 +59,14 @@ class BackPreview {
             .start()
     }
 
-    /** The gesture was completed: the page is about to be replaced. */
-    fun finish() {
+    /**
+     * The gesture was completed, or Back came without a gesture: the page is about to be replaced.
+     * Returns true when a gesture preview was shown, so the page can close with a short fade.
+     */
+    fun finish(): Boolean {
+        val previewed = view != null
         view = null
+        return previewed
     }
 
     private fun reset(target: View) {
@@ -75,9 +80,9 @@ class BackPreview {
     }
 
     private companion object {
-        const val MAX_SCALE_REDUCTION = 0.1f
-        const val MAX_SHIFT_DP = 8
-        const val MAX_CORNER_DP = 28
-        const val CANCEL_DURATION_MS = 150L
+        const val MAX_SCALE_REDUCTION = 0.15f
+        const val MAX_SHIFT_DP = 24
+        const val MAX_CORNER_DP = 32
+        const val CANCEL_DURATION_MS = 100L
     }
 }
