@@ -575,6 +575,14 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
     private class ScreenShotViewHolder(context: Context) :
         RecyclerView.ViewHolder(RecyclerView(context)) {
 
+        init {
+            // The full width: the cells take a share of it (ScreenshotPageLayoutManager).
+            itemView.layoutParams = RecyclerView.LayoutParams(
+                RecyclerView.LayoutParams.MATCH_PARENT,
+                RecyclerView.LayoutParams.WRAP_CONTENT,
+            )
+        }
+
         val screenshotsRecycler: RecyclerView
             get() = itemView as RecyclerView
 
@@ -1688,9 +1696,10 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                         setHasFixedSize(true)
                         isNestedScrollingEnabled = false
                         clipToPadding = false
-                        val padding = 8.dp
-                        setPadding(padding, padding, padding, padding)
-                        layoutManager = LinearLayoutManager(context, HORIZONTAL, false)
+                        // More room above, under the action buttons, than around the cells.
+                        setPadding(12.dp, 24.dp, 12.dp, 8.dp)
+                        layoutManager = ScreenshotPageLayoutManager(context)
+                        ScreenshotPageSnapHelper().attachToRecyclerView(this)
                     }
                     // Rebinding the same screenshots (for example after the favourite button)
                     // keeps the adapter, so the images do not load again and flash.
