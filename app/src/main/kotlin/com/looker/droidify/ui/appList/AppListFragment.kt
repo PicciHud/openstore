@@ -198,8 +198,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             }
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    tabs.refreshInProgress.collect { inProgress ->
-                        refresh.isEnabled = !inProgress
+                    // Pull to refresh starts only with the top area of Explore fully shown.
+                    combine(tabs.refreshInProgress, tabs.headerExpanded) { inProgress, expanded ->
+                        inProgress to expanded
+                    }.collect { (inProgress, expanded) ->
+                        refresh.isEnabled = !inProgress && expanded
                         indicator.isVisible = inProgress
                     }
                 }
