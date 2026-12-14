@@ -23,7 +23,6 @@ import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.extension.getThemeRes
-import com.looker.droidify.datastore.extension.isAmoledTheme
 import com.looker.droidify.datastore.extension.isDarkTheme
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.datastore.get
@@ -132,9 +131,6 @@ class MainActivity : AppCompatActivity() {
             MaterialR.style.ThemeOverlay_Material3_DynamicColors_Light
         }
         this.theme.applyStyle(overlay, true)
-        if (configuration.isAmoledTheme(theme)) {
-            this.theme.applyStyle(R.style.ThemeOverlay_Main_Amoled, true)
-        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

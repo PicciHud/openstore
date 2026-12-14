@@ -439,10 +439,8 @@ private fun ThemeSetting(
         valueToString = { theme ->
             when (theme) {
                 Theme.SYSTEM -> stringResource(R.string.system)
-                Theme.SYSTEM_BLACK -> "${stringResource(R.string.system)} ${stringResource(R.string.amoled)}"
                 Theme.LIGHT -> stringResource(R.string.light)
                 Theme.DARK -> stringResource(R.string.dark)
-                Theme.AMOLED -> stringResource(R.string.amoled)
             }
         },
     )

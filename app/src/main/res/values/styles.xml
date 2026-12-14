@@ -127,68 +127,6 @@
         <item name="toolbarStyle">@style/Widget.OpenStore.Toolbar</item>
     </style>
 
-    <style name="Theme.Main.Amoled" parent="Theme.Material3Expressive.Dark.NoActionBar">
-        <item name="android:fastScrollThumbDrawable">@drawable/scrollbar_thumb</item>
-        <item name="android:fastScrollTrackDrawable">@drawable/scrollbar_track</item>
-        <item name="colorPrimary">@color/md_theme_d_primary_mediumContrast</item>
-        <item name="colorOnPrimary">@color/md_theme_d_onPrimary_mediumContrast</item>
-        <item name="colorPrimaryContainer">@color/md_theme_d_primaryContainer_mediumContrast</item>
-        <item name="colorOnPrimaryContainer">@color/md_theme_d_onPrimaryContainer_mediumContrast</item>
-        <item name="colorSecondary">@color/md_theme_d_secondary_mediumContrast</item>
-        <item name="colorOnSecondary">@color/md_theme_d_onSecondary_mediumContrast</item>
-        <item name="colorSecondaryContainer">@color/md_theme_d_secondaryContainer_mediumContrast</item>
-        <item name="colorOnSecondaryContainer">@color/md_theme_d_onSecondaryContainer_mediumContrast</item>
-        <item name="colorTertiary">@color/md_theme_d_tertiary_mediumContrast</item>
-        <item name="colorOnTertiary">@color/md_theme_d_onTertiary_mediumContrast</item>
-        <item name="colorTertiaryContainer">@color/md_theme_d_tertiaryContainer_mediumContrast</item>
-        <item name="colorOnTertiaryContainer">@color/md_theme_d_onTertiaryContainer_mediumContrast</item>
-        <item name="colorError">@color/md_theme_d_error_mediumContrast</item>
-        <item name="colorOnError">@color/md_theme_d_onError_mediumContrast</item>
-        <item name="colorErrorContainer">@color/md_theme_d_errorContainer_mediumContrast</item>
-        <item name="colorOnErrorContainer">@color/md_theme_d_onErrorContainer_mediumContrast</item>
-        <item name="android:colorBackground">@color/pitch_black</item>
-        <item name="colorOnBackground">@color/md_theme_d_onBackground_mediumContrast</item>
-        <item name="colorSurface">@color/md_theme_d_surface_mediumContrast</item>
-        <item name="colorOnSurface">@color/md_theme_d_onSurface_mediumContrast</item>
-        <item name="colorSurfaceVariant">@color/md_theme_d_surfaceVariant_mediumContrast</item>
-        <item name="colorOnSurfaceVariant">@color/md_theme_d_onSurfaceVariant_mediumContrast</item>
-        <item name="colorOutline">@color/md_theme_d_outline_mediumContrast</item>
-        <item name="colorOutlineVariant">@color/md_theme_d_outlineVariant_mediumContrast</item>
-        <item name="colorSurfaceInverse">@color/md_theme_d_inverseSurface_mediumContrast</item>
-        <item name="colorOnSurfaceInverse">@color/md_theme_d_inverseOnSurface_mediumContrast</item>
-        <item name="colorPrimaryInverse">@color/md_theme_d_inversePrimary_mediumContrast</item>
-        <item name="colorPrimaryFixed">@color/md_theme_d_primaryFixed_mediumContrast</item>
-        <item name="colorOnPrimaryFixed">@color/md_theme_d_onPrimaryFixed_mediumContrast</item>
-        <item name="colorPrimaryFixedDim">@color/md_theme_d_primaryFixedDim_mediumContrast</item>
-        <item name="colorOnPrimaryFixedVariant">@color/md_theme_d_onPrimaryFixedVariant_mediumContrast</item>
-        <item name="colorSecondaryFixed">@color/md_theme_d_secondaryFixed_mediumContrast</item>
-        <item name="colorOnSecondaryFixed">@color/md_theme_d_onSecondaryFixed_mediumContrast</item>
-        <item name="colorSecondaryFixedDim">@color/md_theme_d_secondaryFixedDim_mediumContrast</item>
-        <item name="colorOnSecondaryFixedVariant">@color/md_theme_d_onSecondaryFixedVariant_mediumContrast</item>
-        <item name="colorTertiaryFixed">@color/md_theme_d_tertiaryFixed_mediumContrast</item>
-        <item name="colorOnTertiaryFixed">@color/md_theme_d_onTertiaryFixed_mediumContrast</item>
-        <item name="colorTertiaryFixedDim">@color/md_theme_d_tertiaryFixedDim_mediumContrast</item>
-        <item name="colorOnTertiaryFixedVariant">@color/md_theme_d_onTertiaryFixedVariant_mediumContrast</item>
-        <item name="colorSurfaceDim">@color/md_theme_d_surfaceDim_mediumContrast</item>
-        <item name="colorSurfaceBright">@color/md_theme_d_surfaceBright_mediumContrast</item>
-        <item name="colorSurfaceContainerLowest">@color/md_theme_d_surfaceContainerLowest_mediumContrast</item>
-        <item name="colorSurfaceContainerLow">@color/md_theme_d_surfaceContainerLow_mediumContrast</item>
-        <item name="colorSurfaceContainer">@color/md_theme_d_surfaceContainer_mediumContrast</item>
-        <item name="colorSurfaceContainerHigh">@color/md_theme_d_surfaceContainerHigh_mediumContrast</item>
-        <item name="colorSurfaceContainerHighest">@color/md_theme_d_surfaceContainerHighest_mediumContrast</item>
-        <item name="android:statusBarColor">?colorSurfaceContainer</item>
-        <item name="android:navigationBarColor">?android:colorBackground</item>
-
-        <item name="textInputStyle">@style/Theme.EditText</item>
-        <item name="materialAlertDialogTheme">@style/Theme.Alert</item>
-        <item name="appBarLayoutStyle">@style/Theme.AppBarLayout</item>
-        <item name="materialCardViewStyle">@style/Theme.Card</item>
-        <item name="materialCardViewElevatedStyle">@style/Theme.Card.Elevated</item>
-        <item name="textAppearanceHeadlineMedium">@style/HeadlineMedium</item>
-        <item name="textAppearanceHeadlineSmall">@style/HeadlineSmall</item>
-        <item name="toolbarStyle">@style/Widget.OpenStore.Toolbar</item>
-    </style>
-
     <!-- Titles use Roboto Flex, width 118 and weight 800 (res/font, built by tools/make_title_font.py). -->
     <style name="HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:fontFamily">@font/roboto_flex_title</item>

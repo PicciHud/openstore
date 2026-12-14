@@ -2,7 +2,6 @@
 <resources>
     <string name="already_exists">Finnes allerede</string>
     <string name="always">Alltid</string>
-    <string name="amoled">Svart</string>
     <string name="author_email">Utviklerens e-postadresse</string>
     <string name="author_website">Utviklerens nettside</string>
     <string name="changelog">Endringslogg</string>

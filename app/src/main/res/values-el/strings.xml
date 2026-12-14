@@ -155,7 +155,6 @@
     <string name="socks_proxy">SOCKS διακομιστής μεσολάβησης</string>
     <string name="tracks_or_reports_your_activity">Καταγράφει ή αναφέρει τη δραστηριότητά σας</string>
     <string name="validation_index_error_DESC">Αδυναμία επαλήθευσης δείκτη</string>
-    <string name="amoled">Μαύρο</string>
     <string name="prefs_personalization">Εξατομίκευση</string>
     <string name="prefs_language_title">Γλώσσα</string>
     <string name="installer">Πρόγραμμα Εγκατάστασης</string>
