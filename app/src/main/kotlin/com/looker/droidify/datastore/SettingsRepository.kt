@@ -5,7 +5,6 @@ import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
-import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.datastore.model.Theme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -44,8 +43,6 @@ interface SettingsRepository {
     suspend fun setAutoUpdate(allow: Boolean)
 
     suspend fun setAutoSync(autoSync: AutoSync)
-
-    suspend fun setSortOrder(sortOrder: SortOrder)
 
     suspend fun setProxyType(proxyType: ProxyType)
 

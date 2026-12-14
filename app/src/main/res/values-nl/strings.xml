@@ -111,7 +111,6 @@
     <string name="signature_FORMAT">Handtekening %s</string>
     <string name="signed_using_unsafe_algorithm">Ondertekend met een onveilig algoritme</string>
     <string name="socks_proxy">SOCKS-proxy</string>
-    <string name="sorting_order">Sorteervolgorde</string>
     <string name="source_code">Broncode</string>
     <string name="source_code_no_longer_available">Broncode niet meer beschikbaar</string>
     <string name="suggested">Voorgesteld</string>

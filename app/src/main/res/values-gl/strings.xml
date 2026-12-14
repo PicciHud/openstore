@@ -167,7 +167,6 @@
     <string name="proxy">Proxy</string>
     <string name="repository_unsigned_DESC">Sen asinar. Non se puido verificar a lista de aplicacións. Teña coidado ao descargar aplicacións desde repositorios sen asinar.</string>
     <string name="save">Gardar</string>
-    <string name="sorting_order">Orde de clasificación</string>
     <string name="source_code_no_longer_available">O código fonte xa non está dispoñible</string>
     <string name="syncing_FORMAT">Sincronizando %s…</string>
     <string name="saving_details">Gardando detalles…</string>

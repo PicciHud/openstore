@@ -75,7 +75,6 @@
     <string name="proxy_host">Proxyvärd</string>
     <string name="share">Dela</string>
     <string name="show_older_versions">Visa äldre versioner</string>
-    <string name="sorting_order">Sorteringsordning</string>
     <string name="repositories">Arkiv</string>
     <string name="repository">Arkiv</string>
     <string name="action_failed">Åtgärd misslyckades</string>

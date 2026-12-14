@@ -139,7 +139,6 @@
     <string name="merging_FORMAT">Fletter %s</string>
     <string name="never">Aldri</string>
     <string name="install_types">Installasjonstyper</string>
-    <string name="sorting_order">Sorteringsrekkefølge</string>
     <string name="sync_repositories">Synkroniser kodelagre</string>
     <string name="repositories">Pakkebrønner</string>
     <string name="saving_details">Lagrer detaljer …</string>

@@ -5,7 +5,6 @@ import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyPreference
-import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.datastore.model.Theme
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -36,7 +35,6 @@ data class Settings(
     val legacyInstallerComponent: LegacyInstallerComponent? = null,
     val autoUpdate: Boolean = false,
     val autoSync: AutoSync = AutoSync.WIFI_ONLY,
-    val sortOrder: SortOrder = SortOrder.UPDATED,
     val proxy: ProxyPreference = ProxyPreference(),
     val cleanUpInterval: Duration = 12.hours,
     @Contextual
@@ -55,7 +53,11 @@ data class Settings(
 @OptIn(ExperimentalSerializationApi::class)
 object SettingsSerializer : Serializer<Settings> {
 
-    private val json = Json { encodeDefaults = true }
+    // Files written by older versions may hold settings that were removed since (sortOrder).
+    private val json = Json {
+        encodeDefaults = true
+        ignoreUnknownKeys = true
+    }
 
     @OptIn(ExperimentalTime::class)
     override val defaultValue: Settings = Settings()

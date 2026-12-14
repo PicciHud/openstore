@@ -121,7 +121,6 @@
     <string name="author_website">Веб-сајт аутора</string>
     <string name="details">Детаљи</string>
     <string name="edit_repository">Измени репозиторијум</string>
-    <string name="sorting_order">Редослед сортирања</string>
     <string name="ignore_this_update">Занемари ову верзију</string>
     <string name="http_proxy">HTTP прокси</string>
     <string name="application">Апликација</string>

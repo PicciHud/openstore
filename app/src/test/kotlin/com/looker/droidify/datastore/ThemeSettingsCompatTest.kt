@@ -92,6 +92,6 @@ class ThemeSettingsCompatTest {
         )
         assertEquals(Theme.SYSTEM_BLACK, settings.theme)
         assertEquals(true, settings.dynamicTheme)
-        assertEquals(Settings().sortOrder, settings.sortOrder)
+        assertEquals(Settings().autoSync, settings.autoSync)
     }
 }

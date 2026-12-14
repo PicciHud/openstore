@@ -50,8 +50,6 @@ fun Configuration.getThemeRes(theme: Theme, dynamicTheme: Boolean): Int =
 fun Context?.sortOrderName(sortOrder: SortOrder) = this?.let {
     when (sortOrder) {
         SortOrder.UPDATED -> getString(stringRes.recently_updated)
-        SortOrder.ADDED -> getString(stringRes.whats_new)
         SortOrder.NAME -> getString(stringRes.name)
-        SortOrder.SIZE -> getString(stringRes.size)
     }
 } ?: ""

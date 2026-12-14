@@ -90,7 +90,6 @@
     <string name="size">Размер</string>
     <string name="skip">Пропусни</string>
     <string name="socks_proxy">SOCKS прокси</string>
-    <string name="sorting_order">Ред на сортиране</string>
     <string name="suggested">Предложено</string>
     <string name="sync_repositories_automatically">Автоматично синхронизиране на хранилища</string>
     <string name="syncing">Синхронизиране</string>

@@ -121,7 +121,6 @@
     <string name="signed_using_unsafe_algorithm">Nem biztonságos algoritmussal került aláírásra</string>
     <string name="skip">Kihagyás</string>
     <string name="socks_proxy">SOCKS proxy</string>
-    <string name="sorting_order">Rendezési sorrend</string>
     <string name="source_code">Forráskód</string>
     <string name="source_code_no_longer_available">A forráskód már nem érhető el</string>
     <string name="suggested">Javasolt</string>
