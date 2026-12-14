@@ -8,6 +8,7 @@ follow the list.
 Apache License 2.0
 - AndroidX (Jetpack, Compose, Material 3) - The Android Open Source Project
 - Material Components for Android - The Android Open Source Project
+- Material Design icons, as vector drawables in the app - Google LLC
 - Kotlin standard library, kotlinx.coroutines, kotlinx.serialization,
   JetBrains annotations - JetBrains s.r.o. and Kotlin contributors
 - Dagger and Hilt - The Dagger Authors
