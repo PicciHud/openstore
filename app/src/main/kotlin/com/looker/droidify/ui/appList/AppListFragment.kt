@@ -103,6 +103,9 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     private var searchQuery: String = ""
 
+    // True while TabsFragment moves the list to follow the top area: not a scroll of the user.
+    private var followingHeader = false
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -144,6 +147,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             systemBarsPadding()
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (followingHeader) return
                     val atTop = !recyclerView.canScrollVertically(-1)
                     scrollToTop.isVisible = source == Source.AVAILABLE && !atTop
                     if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
@@ -383,6 +387,21 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             } catch (_: PackageManager.NameNotFoundException) {
                 null
             }
+        }
+    }
+
+    /**
+     * Scrolls the list by [dy] without counting it as a scroll of the user. TabsFragment calls it
+     * while the top area of Explore moves, so the rows stay under the finger instead of moving with
+     * the top edge of the list.
+     */
+    internal fun followHeader(dy: Int) {
+        if (_binding == null || dy == 0) return
+        followingHeader = true
+        try {
+            recyclerView.scrollBy(0, dy)
+        } finally {
+            followingHeader = false
         }
     }
 

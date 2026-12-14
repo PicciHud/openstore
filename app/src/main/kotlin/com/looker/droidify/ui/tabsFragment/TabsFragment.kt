@@ -115,6 +115,7 @@ class TabsFragment : ScreenFragment() {
     private var headerFraction = 0f
     private var headerTarget = 0f
     private var headerAnimator: ValueAnimator? = null
+    private var headerOffset = 0
     private val _headerExpanded = MutableStateFlow(true)
 
     /** Whether the top area is fully shown: pull to refresh starts only then. */
@@ -368,6 +369,7 @@ class TabsFragment : ScreenFragment() {
         headerAnimator = null
         headerFraction = 0f
         headerTarget = 0f
+        headerOffset = 0
         _headerExpanded.value = true
         super.onDestroyView()
 
@@ -584,6 +586,11 @@ class TabsFragment : ScreenFragment() {
         if (toolbarHeight == 0) return
         val sectionHeight = layout?.sectionLayout?.layoutParams?.height?.coerceAtLeast(0) ?: 0
         val offset = (fraction * (toolbarHeight + sectionHeight)).roundToInt()
+        // The list grows or shrinks at its top edge: scroll it by the same amount, so the rows stay
+        // where they are and only the top area moves.
+        val delta = offset - headerOffset
+        headerOffset = offset
+        productFragments.find { it.source == AppListFragment.Source.AVAILABLE }?.followHeader(-delta)
         toolbar.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = -offset }
         toolbar.clipBounds = if (offset > 0) {
             Rect(0, offset.coerceAtMost(toolbarHeight), toolbar.width, toolbarHeight)
