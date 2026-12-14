@@ -73,8 +73,6 @@ class TabsFragment : ScreenFragment() {
 
     private class Layout(view: TabsToolbarBinding, val navigation: NavigationBarView) {
         val sectionLayout = view.sectionLayout
-        val sectionContent = view.sectionContent
-        val searchBar = view.searchBar
         val sectionChips = view.sectionChips
     }
 
@@ -173,7 +171,6 @@ class TabsFragment : ScreenFragment() {
                     object : MenuItem.OnActionExpandListener {
                         override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = true
-                            setSearchBarShown(false)
                             menuSheetItem?.isVisible = false
                             // Typing three letters starts the fuzzy search: have its index ready.
                             lifecycleScope.launch(Dispatchers.IO) {
@@ -184,7 +181,6 @@ class TabsFragment : ScreenFragment() {
 
                         override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = false
-                            setSearchBarShown(true)
                             menuSheetItem?.isVisible = true
                             return true
                         }
@@ -209,7 +205,6 @@ class TabsFragment : ScreenFragment() {
 
         val toolbarExtra = fragmentBinding.toolbarExtra
         toolbarExtra.addView(tabsBinding.root)
-        tabsBinding.searchBar.setOnClickListener { openSearch() }
         val home = TabsContentBinding.inflate(layoutInflater, fragmentBinding.fragmentContent, true)
         val content = home.pageContent
         // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
@@ -228,7 +223,6 @@ class TabsFragment : ScreenFragment() {
             sectionName = ::sectionName,
             repositoriesLabel = getString(stringRes.repositories),
         ).also { layout.sectionChips.adapter = it }
-        setSearchBarShown(!viewModel.isSearchActionItemExpanded.value)
 
         for (source in AppListFragment.Source.entries) {
             val icon = when (source) {
@@ -543,27 +537,9 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
-    /**
-     * The search bar of Explore only opens the search of the toolbar: while that search is open the
-     * bar is hidden, so there are not two search fields, and the area keeps only the chips.
-     */
-    private fun setSearchBarShown(shown: Boolean) {
-        val layout = layout ?: return
-        layout.searchBar.isVisible = shown
-        val target = resources.getDimensionPixelSize(
-            if (shown) R.dimen.explore_header_full else R.dimen.explore_header_chips,
-        )
-        layout.sectionContent.updateLayoutParams { height = target }
-        // Same rule as onPageScrolled, for the page that is shown now.
-        val page = viewPager?.currentItem ?: return
-        val sectionsShown = AppListFragment.Source.entries[page].sections
-        layout.sectionLayout.updateLayoutParams { height = if (sectionsShown) target else 0 }
-    }
-
     private fun setSearchQuery(query: String?) {
         val newSearchQuery = query.orEmpty()
         searchQuery = newSearchQuery
-        _tabsBinding?.searchBar?.text = newSearchQuery
         productFragments.forEach { it.setSearchQuery(newSearchQuery) }
     }
 
