@@ -1,6 +1,6 @@
 # Work notes
 
-Current work: the Material 3 Expressive redesign on branch `feature/expressive-ui`, described in the section "Expressive redesign" at the end. The sections before it record the 2026 code review on branch `chore/review-and-cleanup`, which was already in `custom` when `feature/expressive-ui` was created from it. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Current work: the simplified navigation on branch `feature/simplify-navigation`, described in the section "Simplified navigation" at the end. Before it, the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -81,9 +81,7 @@ Not done in this review:
 
 ## Next step
 
-Expressive redesign: check that `feature/expressive-ui` is merged into `custom` and pushed [DA CONFERMARE], then release from `custom` (manual run of the release workflow, commands in "Expressive redesign → Release"). After the release, the later cycle: phases 8 and 9 and the cleanup of resources that were unused before the redesign.
-
-The commands below, up to "Expressive redesign", are those of the 2026 code review.
+Simplified navigation: merge `feature/simplify-navigation` into `custom` and push `custom` (maintainer). Then retake the screenshots of Explore and Installed, which still show See all, and release when the maintainer decides.
 
 ## Commands
 
@@ -205,7 +203,7 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 ### Decisions (maintainer, 2026-12-13)
 
 - Toolkit: Views with Material Components 1.14 Expressive styles. No migration to Compose, no new UI dependencies.
-- Explore keeps the full sortable catalog. Its header names the active sort order, and "See all" opens the sort choice. Chips filter by category; repositories move to a filter. The navigation bar follows the theme (light or dark). The search bar sits at the top and the floating search button stays, opening the search.
+- Explore keeps the full catalog. (Superseded by the simplified navigation: fixed orders, no sort choice.) Chips filter by category; repositories move to a filter. The navigation bar follows the theme (light or dark). The search bar sits at the top and the floating search button stays, opening the search.
 - Installed keeps its own tab and list, restyled like Explore (no chips).
 - App details show "Update" when an update is available, as today.
 - Font: a reduced Roboto Flex (OFL-1.1) for titles only. Dropped if it adds more than about 150 KB to the APK. minSdk stays 24. Implemented as one static instance (width 118, weight 800), about 73 KB, the same on every Android version, so no fallback below Android 8.0 is needed.
@@ -258,3 +256,31 @@ gh release view --json tagName,assets --jq '.tagName, .assets[].name'
 ```
 
 Expected: jobs `build` and `sign-release` completed, then the new tag and `OpenStore-<version>.apk`.
+
+## Simplified navigation
+
+Branch `feature/simplify-navigation`, created from `custom` (`14574041`). The maintainer's annotated mockups are in `local/mockups/` (not tracked).
+
+### Done (2026-12-14)
+
+| Commit | Change |
+| --- | --- |
+| `f997862c` | Fixed list orders: Explore by last update (newest first), Installed and Updates by name with the device collation. No See all, no sort choice. |
+| `9ccfc18d` | Sort order setting removed. Backups and the old settings file with `sortOrder` import the other settings (unknown keys ignored). Strings `see_all`, `sorting_order` removed in every language. |
+| `7720cf2d` | Themes System, Light and Dark only. Stored or imported AMOLED reads as Dark, SYSTEM_BLACK as System. Black styles, overlay, colors, Compose black scheme and string `amoled` removed. |
+| `eff14b3b` | Show more left the bottom bar and the rail. A gear in the home toolbar opens a bottom sheet with Favourites, Repositories and Settings. |
+| `621a4ec4` | Review cleanup. |
+
+Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; device checks passed, including the update from a build with the Black and System black themes and the import of a backup with Black.
+
+### Decisions (maintainer, 2026-12-14)
+
+- Updates sorts by name (it followed the shared sort order before).
+- AMOLED becomes Dark and System black becomes System, for stored settings and imported backups.
+- The order by name uses the language at database opening: after a language change it applies at the next start of the app.
+- The search bar, category chips and repository filter of Explore stay.
+
+### Open items
+
+- Doubtful cleanup, not done: the Compose color schemes with medium and high contrast (`compose/theme/Theme.kt`, `Color.kt`), unused before this branch; the stored `key_sort_order` preference, left on updated devices and no longer read; the Material icons (also the new `ic_settings`, `ic_storage`) are not listed in the third-party notices. [DA CONFERMARE]
+- Screenshots of Explore and Installed in `assets/screenshots/` still show See all.
