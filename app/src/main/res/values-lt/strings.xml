@@ -4,7 +4,6 @@
     <string name="address">Adresas</string>
     <string name="all_applications">Visos programėlės</string>
     <string name="all_applications_up_to_date">Visos jūsų programėlės yra atnaujintos</string>
-    <string name="amoled">Juoda</string>
     <string name="author_email">Autoriaus el. paštas</string>
     <string name="changelog">Pakeitimų žurnalas</string>
     <string name="dark">Tamsi</string>
@@ -37,7 +36,6 @@
     <string name="skip">Praleisti</string>
     <string name="system">Sistemos</string>
     <string name="themes">Temos</string>
-    <string name="sorting_order">Rūšiavimo tvarka</string>
     <string name="source_code_no_longer_available">Šaltinio kodas nebepasiekiamas</string>
     <string name="suggested">Siūloma</string>
     <string name="updates">Naujiniai</string>

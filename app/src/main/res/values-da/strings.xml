@@ -5,7 +5,6 @@
     <string name="all_applications">Alle apps</string>
     <string name="already_exists">Findes allerede</string>
     <string name="always">Altid</string>
-    <string name="amoled">Sort</string>
     <string name="application">App</string>
     <string name="application_not_found">App blev ikke fundet</string>
     <string name="auto_update">Auto-opdater apps</string>
@@ -136,7 +135,6 @@
     <string name="signed_using_unsafe_algorithm">Signeret med en usikker algoritme</string>
     <string name="size">Størrelse</string>
     <string name="skip">Spring over</string>
-    <string name="sorting_order">Sortér efter</string>
     <string name="source_code">Kildekode</string>
     <string name="source_code_no_longer_available">Kildekode er ikke længere tilgængelig</string>
     <string name="suggested">Foreslået</string>

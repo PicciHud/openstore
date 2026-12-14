@@ -75,7 +75,6 @@
     <string name="proxy_host">Proxyvärd</string>
     <string name="share">Dela</string>
     <string name="show_older_versions">Visa äldre versioner</string>
-    <string name="sorting_order">Sorteringsordning</string>
     <string name="repositories">Arkiv</string>
     <string name="repository">Arkiv</string>
     <string name="action_failed">Åtgärd misslyckades</string>
@@ -83,7 +82,6 @@
     <string name="address">Adress</string>
     <string name="all_applications">Alla appar</string>
     <string name="always">Alltid</string>
-    <string name="amoled">Svart</string>
     <string name="anti_features">Anti-funktion</string>
     <string name="application">App</string>
     <string name="application_not_found">Det gick inte att hitta den appen</string>

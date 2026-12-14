@@ -711,11 +711,9 @@ object Database {
                 builder += """${Schema.Synthetic.ROW_MATCH_RANK} DESC,"""
             }
 
-            when (order) {
-                SortOrder.UPDATED -> builder += "product.${Schema.Product.ROW_UPDATED} DESC,"
-                SortOrder.ADDED -> builder += "product.${Schema.Product.ROW_ADDED} DESC,"
-                else -> Unit
-            }::class
+            if (order == SortOrder.UPDATED) {
+                builder += "product.${Schema.Product.ROW_UPDATED} DESC,"
+            }
             builder += "product.${Schema.Product.ROW_NAME} COLLATE LOCALIZED ASC"
 
             return builder.query(db, signal).observable(Subject.Products)

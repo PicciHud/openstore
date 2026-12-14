@@ -5,7 +5,6 @@
     <string name="already_exists">Existe déjà</string>
     <string name="anti_features">Anti-fonctionnalités</string>
     <string name="compiled_for_debugging">Compilé pour le débogage</string>
-    <string name="amoled">Noir</string>
     <string name="application_not_found">Appli non trouvée</string>
     <string name="author_email">Courriel de l’auteur</string>
     <string name="author_website">Site internet de l\'auteur</string>
@@ -155,7 +154,6 @@
     <string name="processing_FORMAT">Traitement de %1$s…</string>
     <string name="parsing_index_error_DESC">Impossible d’analyser le fichier d’index</string>
     <string name="merging_FORMAT">Fusionner %s</string>
-    <string name="sorting_order">Ordre de tri</string>
     <string name="requires_FORMAT">Requiert %s</string>
     <string name="unstable_updates_summary">Suggérer l’installation de versions instables d\'applis</string>
     <string name="prefs_language_title">Langue</string>

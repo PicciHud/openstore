@@ -7,7 +7,6 @@
     <string name="all_applications_up_to_date">Всички приложения са актуални</string>
     <string name="already_exists">Вече съществува</string>
     <string name="always">Винаги</string>
-    <string name="amoled">Чернa</string>
     <string name="application">Приложение</string>
     <string name="application_not_found">Приложението не беше намерено</string>
     <string name="author_email">Ел. поща на автора</string>
@@ -90,7 +89,6 @@
     <string name="size">Размер</string>
     <string name="skip">Пропусни</string>
     <string name="socks_proxy">SOCKS прокси</string>
-    <string name="sorting_order">Ред на сортиране</string>
     <string name="suggested">Предложено</string>
     <string name="sync_repositories_automatically">Автоматично синхронизиране на хранилища</string>
     <string name="syncing">Синхронизиране</string>

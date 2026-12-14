@@ -121,7 +121,6 @@
     <string name="size">Velikost</string>
     <string name="skip">Přeskočit</string>
     <string name="socks_proxy">Proxy SOCKS</string>
-    <string name="sorting_order">Pořadí řazení</string>
     <string name="source_code">Zdrojový kód</string>
     <string name="source_code_no_longer_available">Zdrojový kód již není dostupný</string>
     <string name="suggested">Doporučené</string>
@@ -156,7 +155,6 @@
     <string name="update_all">Aktualizovat vše</string>
     <string name="action_failed">Akce se nezdařila</string>
     <string name="all_applications">Všechny aplikace</string>
-    <string name="amoled">Černá</string>
     <string name="application">Aplikace</string>
     <string name="author_email">E-mail autora</string>
     <string name="author_website">Web autora</string>

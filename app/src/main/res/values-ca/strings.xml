@@ -5,7 +5,6 @@
     <string name="address">Adreça</string>
     <string name="already_exists">Ja existeix</string>
     <string name="always">Sempre</string>
-    <string name="amoled">Negre (AMOLED)</string>
     <string name="anti_features">Anti-característiques</string>
     <string name="application_not_found">No s\'ha pogut trobar aquesta aplicació</string>
     <string name="author_email">Correu electrònic de l\'autor</string>
@@ -97,7 +96,6 @@
     <string name="signed_using_unsafe_algorithm">Signat utilitzant un algoritme insegur</string>
     <string name="skip">Omet</string>
     <string name="socks_proxy">Proxy SOCKS</string>
-    <string name="sorting_order">Ordenant ordre</string>
     <string name="source_code">Codi de font</string>
     <string name="source_code_no_longer_available">Codi de font ja no disponible</string>
     <string name="sync_repositories">Sincronitza repositoris</string>

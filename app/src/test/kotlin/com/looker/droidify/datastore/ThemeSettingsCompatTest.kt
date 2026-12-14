@@ -1,6 +1,9 @@
 package com.looker.droidify.datastore
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.Exporter
 import io.mockk.mockk
@@ -34,12 +37,14 @@ class ThemeSettingsCompatTest {
 
     private val testScope = TestScope(UnconfinedTestDispatcher())
 
+    private lateinit var dataStore: DataStore<Preferences>
+
     private lateinit var repository: PreferenceSettingsRepository
 
     @Before
     fun setup() {
         val exporter: Exporter<Settings> = mockk(relaxed = true)
-        val dataStore = PreferenceDataStoreFactory.create(
+        dataStore = PreferenceDataStoreFactory.create(
             scope = testScope,
             produceFile = { File(tmpFolder.newFolder(), "test_settings.preferences_pb") },
         )
@@ -48,10 +53,24 @@ class ThemeSettingsCompatTest {
 
     @Test
     fun `theme values are stored by these names`() {
-        assertEquals(
-            listOf("SYSTEM", "SYSTEM_BLACK", "LIGHT", "DARK", "AMOLED"),
-            Theme.entries.map { it.name },
-        )
+        assertEquals(listOf("SYSTEM", "LIGHT", "DARK"), Theme.entries.map { it.name })
+    }
+
+    @Test
+    fun `stored black themes read as dark and system`() {
+        assertEquals(Theme.DARK, Theme.fromStoredName("AMOLED"))
+        assertEquals(Theme.SYSTEM, Theme.fromStoredName("SYSTEM_BLACK"))
+        assertEquals(Theme.SYSTEM, Theme.fromStoredName("UNKNOWN"))
+        assertEquals(Theme.SYSTEM, Theme.fromStoredName(null))
+        for (theme in Theme.entries) assertEquals(theme, Theme.fromStoredName(theme.name))
+    }
+
+    @Test
+    fun `a stored black theme preference reads without errors`() = runTest {
+        dataStore.edit { it[PreferenceSettingsRepository.THEME] = "AMOLED" }
+        assertEquals(Theme.DARK, repository.getInitial().theme)
+        dataStore.edit { it[PreferenceSettingsRepository.THEME] = "SYSTEM_BLACK" }
+        assertEquals(Theme.SYSTEM, repository.getInitial().theme)
     }
 
     @Test
@@ -78,9 +97,9 @@ class ThemeSettingsCompatTest {
         val json = Json { encodeDefaults = true }
         val text = json.encodeToString(
             Settings.serializer(),
-            Settings(theme = Theme.AMOLED, dynamicTheme = true),
+            Settings(theme = Theme.DARK, dynamicTheme = true),
         )
-        assertTrue(text, text.contains("\"theme\":\"AMOLED\""))
+        assertTrue(text, text.contains("\"theme\":\"DARK\""))
         assertTrue(text, text.contains("\"dynamicTheme\":true"))
     }
 
@@ -90,8 +109,8 @@ class ThemeSettingsCompatTest {
             Settings.serializer(),
             """{"theme":"SYSTEM_BLACK","dynamicTheme":true}""",
         )
-        assertEquals(Theme.SYSTEM_BLACK, settings.theme)
+        assertEquals(Theme.SYSTEM, settings.theme)
         assertEquals(true, settings.dynamicTheme)
-        assertEquals(Settings().sortOrder, settings.sortOrder)
+        assertEquals(Settings().autoSync, settings.autoSync)
     }
 }

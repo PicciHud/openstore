@@ -7,7 +7,6 @@
     <string name="always">Immer</string>
     <string name="address">Adresse</string>
     <string name="action_failed">Vorgang fehlgeschlagen</string>
-    <string name="amoled">Schwarz</string>
     <string name="application">App</string>
     <string name="anti_features">Unerwünschte Merkmale</string>
     <string name="available">Entdecken</string>
@@ -144,7 +143,6 @@
     <string name="tracks_or_reports_your_activity">Verfolgt oder versendet deine Aktivitäten</string>
     <string name="proxy_port">Proxyport</string>
     <string name="search">Suchen</string>
-    <string name="sorting_order">Sortierreihenfolge</string>
     <string name="socks_proxy">SOCKS-Proxy</string>
     <string name="no_applications_available">Keine Apps verfügbar</string>
     <plurals name="new_updates_DESC_FORMAT">

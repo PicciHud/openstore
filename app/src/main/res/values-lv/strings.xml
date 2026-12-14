@@ -23,7 +23,6 @@
     <string name="all_applications_up_to_date">Visas lietotnes ir atjauninātas</string>
     <string name="already_exists">Jau eksistē</string>
     <string name="always">Vienmēr</string>
-    <string name="amoled">Melns</string>
     <string name="anti_features">Nevēlamas, privātuma aizskarošas funkcijas</string>
     <string name="application">Lietotne</string>
     <string name="application_not_found">Lietotne netika atrasta</string>
@@ -135,7 +134,6 @@
     <string name="size">Izmērs</string>
     <string name="skip">Izlaist</string>
     <string name="socks_proxy">SOCKS starpniekserveris</string>
-    <string name="sorting_order">Kārtot pēc</string>
     <string name="source_code">Avota kods</string>
     <string name="source_code_no_longer_available">Avota kods vairs nav pieejams</string>
     <string name="suggested">Ieteikts</string>

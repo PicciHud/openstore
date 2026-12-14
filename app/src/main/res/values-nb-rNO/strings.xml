@@ -2,7 +2,6 @@
 <resources>
     <string name="already_exists">Finnes allerede</string>
     <string name="always">Alltid</string>
-    <string name="amoled">Svart</string>
     <string name="author_email">Utviklerens e-postadresse</string>
     <string name="author_website">Utviklerens nettside</string>
     <string name="changelog">Endringslogg</string>
@@ -139,7 +138,6 @@
     <string name="merging_FORMAT">Fletter %s</string>
     <string name="never">Aldri</string>
     <string name="install_types">Installasjonstyper</string>
-    <string name="sorting_order">Sorteringsrekkefølge</string>
     <string name="sync_repositories">Synkroniser kodelagre</string>
     <string name="repositories">Pakkebrønner</string>
     <string name="saving_details">Lagrer detaljer …</string>

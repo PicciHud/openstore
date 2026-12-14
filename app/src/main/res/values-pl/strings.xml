@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="amoled">Czarny</string>
     <string name="validation_index_error_DESC">Nie udało się zweryfikować indeksu</string>
     <string name="website">Strona projektu</string>
     <string name="whats_new">Co nowego</string>
@@ -50,7 +49,6 @@
     <string name="recently_updated">Ostatnio uaktualnione</string>
     <string name="requires_FORMAT">Wymaga %s</string>
     <string name="source_code">Kod źródłowy</string>
-    <string name="sorting_order">Porządek sortowania</string>
     <string name="socks_proxy">Proxy SOCKS</string>
     <string name="skip">Pomiń</string>
     <string name="sync_repositories">Synchronizacja repozytoriów</string>

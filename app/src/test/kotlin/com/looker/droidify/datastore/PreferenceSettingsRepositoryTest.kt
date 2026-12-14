@@ -3,7 +3,6 @@ package com.looker.droidify.datastore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.cash.turbine.test
 import com.looker.droidify.datastore.model.AutoSync
-import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.Exporter
 import io.mockk.mockk
@@ -53,7 +52,6 @@ class PreferenceSettingsRepositoryTest {
         assertEquals("system", settings.language)
         assertEquals(Theme.SYSTEM, settings.theme)
         assertEquals(AutoSync.WIFI_ONLY, settings.autoSync)
-        assertEquals(SortOrder.UPDATED, settings.sortOrder)
         assertFalse(settings.dynamicTheme)
     }
 
@@ -112,13 +110,6 @@ class PreferenceSettingsRepositoryTest {
         repository.setAutoSync(AutoSync.NEVER)
         val settings = repository.getInitial()
         assertEquals(AutoSync.NEVER, settings.autoSync)
-    }
-
-    @Test
-    fun `setSortOrder updates sort order`() = runTest {
-        repository.setSortOrder(SortOrder.NAME)
-        val settings = repository.getInitial()
-        assertEquals(SortOrder.NAME, settings.sortOrder)
     }
 
     @Test

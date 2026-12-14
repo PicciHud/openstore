@@ -7,7 +7,6 @@
     <string name="all_applications_up_to_date">Tutte le app sono aggiornate</string>
     <string name="already_exists">Già esistente</string>
     <string name="always">Sempre</string>
-    <string name="amoled">Nero</string>
     <string name="anti_features">Anti-caratteristiche</string>
     <string name="application">App</string>
     <string name="application_not_found">App non trovata</string>
@@ -128,7 +127,6 @@
     <string name="size">Dimensione</string>
     <string name="skip">Salta</string>
     <string name="socks_proxy">Proxy SOCKS</string>
-    <string name="sorting_order">Ordinamento</string>
     <string name="source_code">Codice sorgente</string>
     <string name="source_code_no_longer_available">Codice sorgente non più disponibile</string>
     <string name="suggested">Suggerito</string>
@@ -302,7 +300,6 @@
         <item quantity="other">%s download</item>
     </plurals>
     <string name="label_with_count">%1$s (%2$d)</string>
-    <string name="see_all">Vedi tutte</string>
     <string name="all_repositories">Tutti i repository</string>
     <string name="search_apps">Cerca app</string>
     <string name="signer_changed_body">Firmati con una chiave diversa da quella dell\'app installata: %1$s. Android non può installarli sopra la versione attuale.</string>

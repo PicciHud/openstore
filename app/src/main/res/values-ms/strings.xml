@@ -6,7 +6,6 @@
     <string name="all_applications_up_to_date">Semua aplikasi anda adalah terkini</string>
     <string name="already_exists">Telah wujud</string>
     <string name="always">Selalu</string>
-    <string name="amoled">Hitam</string>
     <string name="application_not_found">Aplikasi tidak dapat dijumpai</string>
     <string name="author_email">E-mel pengarang</string>
     <string name="author_website">Laman web pengarang</string>
@@ -173,7 +172,6 @@
     <string name="socks_proxy">Proksi SOCKS</string>
     <string name="skip">Langkau</string>
     <string name="themes">Tema-tema</string>
-    <string name="sorting_order">Menyusun susunan</string>
     <string name="source_code">Kod sumber</string>
     <string name="source_code_no_longer_available">Kod sumber tidak lagi tersedia</string>
     <string name="suggested">Dicadangkan</string>

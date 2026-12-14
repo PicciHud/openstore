@@ -42,7 +42,6 @@
     <string name="all_applications">Toate aplicațiile</string>
     <string name="all_applications_up_to_date">Toate aplicațiile tale sunt la zi</string>
     <string name="already_exists">Există deja</string>
-    <string name="amoled">Neagră</string>
     <string name="anti_features">Funcții-anti</string>
     <string name="application">Aplicație</string>
     <string name="application_not_found">Aplicația nu a fost găsită</string>
@@ -149,7 +148,6 @@
     <string name="signed_using_unsafe_algorithm">Semnat folosind un algoritm nesigur</string>
     <string name="size">Mărime</string>
     <string name="skip">Treci peste</string>
-    <string name="sorting_order">Ordinea de sortare</string>
     <string name="source_code">Codul sursă</string>
     <string name="source_code_no_longer_available">Codul sursă nu mai este disponibil</string>
     <string name="suggested">Sugerat</string>

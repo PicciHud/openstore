@@ -7,7 +7,6 @@
     <string name="all_applications_up_to_date">Все приложения обновлены</string>
     <string name="already_exists">Уже существует</string>
     <string name="always">Всегда</string>
-    <string name="amoled">Чёрная</string>
     <string name="anti_features">Анти-функционал</string>
     <string name="application">Приложение</string>
     <string name="application_not_found">Приложение не найдено</string>
@@ -129,7 +128,6 @@
     <string name="size">Размер</string>
     <string name="skip">Пропустить</string>
     <string name="socks_proxy">SOCKS-прокси</string>
-    <string name="sorting_order">Сортировка</string>
     <string name="source_code">Исходный код</string>
     <string name="source_code_no_longer_available">Исходный код более не доступен</string>
     <string name="suggested">Рекомендуется</string>

@@ -61,7 +61,6 @@
     <string name="checking_repository">Sinusuri ang repositoryo…</string>
     <string name="compiled_for_debugging">Naipon para sa pag-debug</string>
     <string name="confirmation">Kumpirmasyon</string>
-    <string name="amoled">Itim</string>
     <string name="available">Galugarin</string>
     <string name="connecting">Kumokonekta…</string>
     <string name="contains_non_free_media">Naglalaman ng hindi libreng media</string>
@@ -139,7 +138,6 @@
     <string name="proxy_type">Uri ng proxy</string>
     <string name="show_more">Magpakita ng higit pa</string>
     <string name="signed_using_unsafe_algorithm">Nilagdaan gamit ang hindi ligtas na algorithm</string>
-    <string name="sorting_order">Pag-uuri ng pagkakasunud-sunod</string>
     <string name="source_code_no_longer_available">Hindi na available ang source code</string>
     <string name="syncing_FORMAT">Sini-sync ang %s…</string>
     <string name="tap_to_install_DESC">I-tap para i-install.</string>

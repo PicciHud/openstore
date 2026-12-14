@@ -17,7 +17,6 @@ import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyPreference
 import com.looker.droidify.datastore.model.ProxyType
-import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.Exporter
 import com.looker.droidify.utility.common.extension.updateAsMutable
@@ -124,9 +123,6 @@ class PreferenceSettingsRepository(
     override suspend fun setAutoSync(autoSync: AutoSync) =
         AUTO_SYNC.update(autoSync.name)
 
-    override suspend fun setSortOrder(sortOrder: SortOrder) =
-        SORT_ORDER.update(sortOrder.name)
-
     override suspend fun setProxyType(proxyType: ProxyType) =
         PROXY_TYPE.update(proxyType.name)
 
@@ -231,11 +227,10 @@ class PreferenceSettingsRepository(
         val notifyUpdate = preferences[NOTIFY_UPDATES] ?: true
         val unstableUpdate = preferences[UNSTABLE_UPDATES] ?: false
         val ignoreSignature = preferences[IGNORE_SIGNATURE] ?: false
-        val theme = Theme.valueOf(preferences[THEME] ?: Theme.SYSTEM.name)
+        val theme = Theme.fromStoredName(preferences[THEME])
         val dynamicTheme = preferences[DYNAMIC_THEME] ?: false
         val autoUpdate = preferences[AUTO_UPDATE] ?: false
         val autoSync = AutoSync.valueOf(preferences[AUTO_SYNC] ?: AutoSync.WIFI_ONLY.name)
-        val sortOrder = SortOrder.valueOf(preferences[SORT_ORDER] ?: SortOrder.UPDATED.name)
         val type = ProxyType.valueOf(preferences[PROXY_TYPE] ?: ProxyType.DIRECT.name)
         val host = preferences[PROXY_HOST] ?: "localhost"
         val port = preferences[PROXY_PORT] ?: 9050
@@ -265,7 +260,6 @@ class PreferenceSettingsRepository(
             legacyInstallerComponent = legacyInstallerComponent,
             autoUpdate = autoUpdate,
             autoSync = autoSync,
-            sortOrder = sortOrder,
             proxy = proxy,
             cleanUpInterval = cleanUpInterval,
             lastCleanup = lastCleanup,
@@ -319,7 +313,6 @@ class PreferenceSettingsRepository(
         val THEME = stringPreferencesKey("key_theme")
         val INSTALLER_TYPE = stringPreferencesKey("key_installer_type")
         val AUTO_SYNC = stringPreferencesKey("key_auto_sync")
-        val SORT_ORDER = stringPreferencesKey("key_sort_order")
         val PROXY_TYPE = stringPreferencesKey("key_proxy_type")
 
         fun MutablePreferences.setting(settings: Settings): Preferences {
@@ -356,7 +349,6 @@ class PreferenceSettingsRepository(
             set(INSTALLER_TYPE, settings.installerType.name)
             set(AUTO_UPDATE, settings.autoUpdate)
             set(AUTO_SYNC, settings.autoSync.name)
-            set(SORT_ORDER, settings.sortOrder.name)
             set(PROXY_TYPE, settings.proxy.type.name)
             set(PROXY_HOST, settings.proxy.host)
             set(PROXY_PORT, settings.proxy.port)

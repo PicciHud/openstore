@@ -91,7 +91,6 @@
     <string name="all_applications_up_to_date">모든 앱이 최신 버전입니다.</string>
     <string name="already_exists">이미 존재함</string>
     <string name="always">항상</string>
-    <string name="amoled">블랙</string>
     <string name="anti_features">안티 기능</string>
     <string name="application">앱</string>
     <string name="application_not_found">해당 앱을 찾지 못했습니다.</string>
@@ -130,7 +129,6 @@
     <string name="update_all">모두 업데이트</string>
     <string name="share">공유</string>
     <string name="show_older_versions">이전 버전 표시</string>
-    <string name="sorting_order">정렬 순서</string>
     <string name="unknown">알 수 없음</string>
     <string name="version_FORMAT">버전 %s</string>
     <string name="versions">버전</string>

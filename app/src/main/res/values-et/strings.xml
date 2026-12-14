@@ -7,7 +7,6 @@
     <string name="all_applications">Kõik rakendused</string>
     <string name="already_exists">Juba olemas</string>
     <string name="always">Alati</string>
-    <string name="amoled">Must</string>
     <string name="anti_features">Ebasoovitavad omadused</string>
     <string name="application">Rakendus</string>
     <string name="author_email">Autori e-post</string>
@@ -175,7 +174,6 @@
     <string name="repositories">Hoidlad</string>
     <string name="password_missing">Parool puudub</string>
     <string name="proxy">Puhverserver</string>
-    <string name="sorting_order">Sorteerimisjärjekord</string>
     <string name="repository_unsigned_DESC">Allkirja ei leitud. Rakenduste loendit ei saanud kinnitada</string>
     <string name="size">Suurus</string>
     <string name="source_code_no_longer_available">Lähtekood pole enam saadaval</string>

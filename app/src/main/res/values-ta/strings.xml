@@ -13,7 +13,6 @@
     <string name="all_applications_up_to_date">உங்கள் பயன்பாடுகள் அனைத்தும் புதுப்பித்தவை</string>
     <string name="already_exists">ஏற்கனவே உள்ளது</string>
     <string name="always">எப்போதும்</string>
-    <string name="amoled">கருப்பு</string>
     <string name="anti_features">விரோத எதிர்ப்பு</string>
     <string name="application">பயன்பாடு</string>
     <string name="application_not_found">அந்த பயன்பாட்டைக் கண்டுபிடிக்க முடியவில்லை</string>
@@ -181,7 +180,6 @@
     <string name="size">அளவு</string>
     <string name="skip">தவிர்</string>
     <string name="socks_proxy">சாக்ச் பதிலாள்</string>
-    <string name="sorting_order">வரிசைப்படுத்துதல் ஒழுங்கு</string>
     <string name="source_code">மூலக் குறியீடு</string>
     <string name="source_code_no_longer_available">மூலக் குறியீடு இனி கிடைக்காது</string>
     <string name="special_credits">சிறப்பு வரவு</string>

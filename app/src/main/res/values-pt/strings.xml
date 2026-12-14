@@ -35,7 +35,6 @@
     <string name="show_older_versions">Mostrar versões antigas</string>
     <string name="syncing_FORMAT">A sincronizar %s…</string>
     <string name="theme">Tema</string>
-    <string name="amoled">Preto</string>
     <string name="all_applications">Todas as aplicações</string>
     <string name="all_applications_up_to_date">Todas as aplicações estão atualizadas</string>
     <string name="author_email">E-mail do autor</string>
@@ -141,7 +140,6 @@
     <string name="socks_proxy">Proxy SOCKS</string>
     <string name="suggested">Sugeridas</string>
     <string name="show_more">Mostrar mais</string>
-    <string name="sorting_order">Ordenação</string>
     <string name="source_code">Código fonte</string>
     <string name="source_code_no_longer_available">O código fonte já não está disponível</string>
     <string name="sync_repositories">Sincronizar repositórios</string>

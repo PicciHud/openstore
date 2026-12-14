@@ -5,7 +5,6 @@
     <string name="cancel">ביטול</string>
     <string name="already_exists">כבר קיים</string>
     <string name="always">תמיד</string>
-    <string name="amoled">שחור</string>
     <string name="application">יישום</string>
     <string name="application_not_found">היישום לא נמצא</string>
     <string name="author_email">דואר אלקטרוני של היוצר</string>
@@ -92,7 +91,6 @@
     <string name="size">גודל</string>
     <string name="skip">דלג</string>
     <string name="socks_proxy">פרוקסי SOCKS</string>
-    <string name="sorting_order">סדר מיון</string>
     <string name="source_code">קוד מקור</string>
     <string name="source_code_no_longer_available">קוד המקור אינו זמין יותר</string>
     <string name="suggested">מוצע</string>

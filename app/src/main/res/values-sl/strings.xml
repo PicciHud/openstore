@@ -7,7 +7,6 @@
     <string name="always">Vedno</string>
     <string name="address">Naslov</string>
     <string name="action_failed">Dejanje ni uspelo</string>
-    <string name="amoled">Amoled</string>
     <string name="application">Aplikacija</string>
     <string name="anti_features">Neželjene funkcije</string>
     <string name="available">Na voljo</string>
@@ -144,7 +143,6 @@
     <string name="tracks_or_reports_your_activity">Sledi ali beleži vašo dejavnost</string>
     <string name="proxy_port">Proksi vrata</string>
     <string name="search">Išči</string>
-    <string name="sorting_order">Vrstni red</string>
     <string name="socks_proxy">SOCKS Proksi</string>
     <string name="no_applications_available">Na voljo ni nobenih aplikacij</string>
     <plurals name="new_updates_DESC_FORMAT">

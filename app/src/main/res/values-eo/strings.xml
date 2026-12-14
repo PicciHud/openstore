@@ -119,7 +119,6 @@
     <string name="author_website">Aŭtora retejo</string>
     <string name="details">Detaloj</string>
     <string name="edit_repository">Redakti</string>
-    <string name="sorting_order">Ordo de ordigo</string>
     <string name="ignore_this_update">Ignori ĉi tiun version</string>
     <string name="http_proxy">HTTP prokurilo</string>
     <string name="application">Aplikaĵo</string>
@@ -141,7 +140,6 @@
     <string name="promotes_non_free_software">Promocias neliberajn aldonaĵojn</string>
     <string name="launch">Lanĉi</string>
     <string name="no_proxy">Neniu prokurilo</string>
-    <string name="amoled">Nigra</string>
     <string name="syncing">Sinkronigado</string>
     <string name="prefs_language_title">Lingvo</string>
     <string name="install_types">Instalado</string>

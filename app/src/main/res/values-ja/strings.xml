@@ -28,7 +28,6 @@
     <string name="all_applications_up_to_date">すべてのアプリが最新です</string>
     <string name="already_exists">すでに存在します</string>
     <string name="always">常に</string>
-    <string name="amoled">ブラック</string>
     <string name="anti_features">好ましくない可能性のある機能</string>
     <string name="application">アプリ</string>
     <string name="application_not_found">アプリが見つかりませんでした</string>
@@ -127,7 +126,6 @@
     <string name="size">サイズ</string>
     <string name="skip">スキップ</string>
     <string name="socks_proxy">SOCKS プロキシ</string>
-    <string name="sorting_order">並べ替え</string>
     <string name="source_code">ソースコード</string>
     <string name="source_code_no_longer_available">ソースコードは利用できません</string>
     <string name="suggested">推奨</string>

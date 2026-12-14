@@ -20,7 +20,6 @@
     <string name="all_applications_up_to_date">তোমার সব অ্যাপ্লিকেশন হালনাগাদকৃত</string>
     <string name="already_exists">আগে থেকেই আছে</string>
     <string name="always">সর্বদা</string>
-    <string name="amoled">অন্ধকার</string>
     <string name="could_not_validate_FORMAT">%s সত্যায়িত করা সম্ভব হয়নি</string>
     <string name="donate">অনুদান</string>
     <string name="description">বর্ণনা</string>
@@ -153,7 +152,6 @@
     <string name="socks_proxy">SOCKS প্রক্সি</string>
     <string name="signed_using_unsafe_algorithm">অনিরাপদ উপায়ে স্বাক্ষর করা হয়েছে</string>
     <string name="skip">এড়িয়ে যান</string>
-    <string name="sorting_order">সাজানোর ক্রম</string>
     <string name="source_code">সোর্স কোড</string>
     <string name="source_code_no_longer_available">সোর্স কোড আর উপলব্ধ নেই</string>
     <string name="sync_repositories_automatically">সংগ্রহস্থলগুলি স্বয়ংক্রিয়ভাবে সিঙ্ক করুন</string>

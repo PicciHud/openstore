@@ -114,7 +114,6 @@
     <string name="signature_FORMAT">Υπογραφή %s</string>
     <string name="size">Μέγεθος</string>
     <string name="skip">Παράβλεψη</string>
-    <string name="sorting_order">Σειρά ταξινόμησης</string>
     <string name="source_code">Πηγαίος κώδικας</string>
     <string name="source_code_no_longer_available">Ο πηγαίος κώδικας δεν είναι πλέον διαθέσιμος</string>
     <string name="suggested">Προτεινόμενο</string>
@@ -156,7 +155,6 @@
     <string name="socks_proxy">SOCKS διακομιστής μεσολάβησης</string>
     <string name="tracks_or_reports_your_activity">Καταγράφει ή αναφέρει τη δραστηριότητά σας</string>
     <string name="validation_index_error_DESC">Αδυναμία επαλήθευσης δείκτη</string>
-    <string name="amoled">Μαύρο</string>
     <string name="prefs_personalization">Εξατομίκευση</string>
     <string name="prefs_language_title">Γλώσσα</string>
     <string name="installer">Πρόγραμμα Εγκατάστασης</string>

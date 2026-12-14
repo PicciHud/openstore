@@ -32,7 +32,6 @@
     <string name="all_applications_up_to_date">ଆପଣଙ୍କର ସମସ୍ତ ଅନୁପ୍ରୟୋଗଗୁଡିକ ଅଦ୍ୟତନ ଅଟେ</string>
     <string name="already_exists">ପୁର୍ବରୁ ଉପସ୍ଥିତ ଅଛି</string>
     <string name="always">ସର୍ବଦା</string>
-    <string name="amoled">କଳା</string>
     <string name="application">ଆପ୍ଲିକେସନ୍</string>
     <string name="anti_features">ଖରାପ୍ ବୈଶିଷ୍ଟ୍ୟ ଗୁଡ଼ିକ</string>
     <string name="author_email">ଲେଖକଙ୍କ ଇମେଲ୍</string>
@@ -153,7 +152,6 @@
     <string name="size">ଆକାର</string>
     <string name="source_code">ଉତ୍ସ କୋଡ୍</string>
     <string name="socks_proxy">SOCKS ପ୍ରକ୍ସି</string>
-    <string name="sorting_order">ସଜାଇବା କ୍ରମ</string>
     <string name="tracks_or_reports_your_activity">ତୁମର କାର୍ଯ୍ୟକଳାପକୁ ଟ୍ରାକ୍ କିମ୍ବା ରିପୋର୍ଟ କରେ</string>
     <string name="source_code_no_longer_available">ଉତ୍ସ କୋଡ୍ ଆଉ ଉପଲବ୍ଧ ନାହିଁ</string>
     <string name="sync_repositories">ସଂଗ୍ରହାଳୟଗୁଡିକ ସିଙ୍କ କରନ୍ତୁ</string>

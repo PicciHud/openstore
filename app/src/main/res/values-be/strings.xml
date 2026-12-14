@@ -9,7 +9,6 @@
     <string name="all_applications">Усе праграмы</string>
     <string name="already_exists">Ужо існуе</string>
     <string name="always">Заўсёды</string>
-    <string name="amoled">Чорная</string>
     <string name="anti_features">Антыфункцыі</string>
     <string name="application">Праграма</string>
     <string name="author_email">Электронная пошта аўтара</string>
@@ -188,7 +187,6 @@
     <string name="export_repos_DESC">Экспарт рэпазіторыяў у файл</string>
     <string name="import_repos_title">Імпарт рэпазіторыяў</string>
     <string name="recently_updated">Нядаўна абноўлены</string>
-    <string name="sorting_order">Парадак сартавання</string>
     <string name="invalid_fingerprint_format">Няправільны фармат адбітка</string>
     <string name="saving_details">Захаванне даных…</string>
     <string name="whats_new">Што новага</string>

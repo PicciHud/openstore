@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="always">𐍃𐌹𐌽𐍄𐌴𐌹𐌽𐍉</string>
-    <string name="amoled">𐍃𐍅𐌰𐍂𐍄</string>
     <string name="application">𐌰𐍀𐍀</string>
     <string name="application_not_found">𐌽𐌹 𐌱𐌹𐌲𐌰𐍄 𐌰𐍀𐍀</string>
     <string name="cancel">𐌱𐌹𐍅𐌰𐌽𐌳𐌾𐌰𐌽</string>

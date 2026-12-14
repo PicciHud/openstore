@@ -8,7 +8,6 @@
     </plurals>
     <string name="details">വിശദാംശങ്ങൾ</string>
     <string name="donate">സംഭാവനചെയ്യുക</string>
-    <string name="amoled">കറുപ്പ്</string>
     <string name="available">പര്യവേക്ഷണം ചെയ്യുക</string>
     <string name="always">എപ്പോഴും</string>
     <string name="action_failed">പ്രവർത്തനം പരാജയപ്പെട്ടു</string>
@@ -96,7 +95,6 @@
     <string name="permissions">അനുമതികൾ</string>
     <string name="requires_FORMAT">%s ആവശ്യമാണ്</string>
     <string name="socks_proxy">സോക്സ് പ്രോക്സി</string>
-    <string name="sorting_order">അടുക്കൽ ക്രമം</string>
     <string name="system">സിസ്റ്റം</string>
     <string name="tap_to_install_DESC">ഇൻസ്റ്റാൾ ചെയ്യാൻ ടാപ്പ് ചെയ്യുക.</string>
     <string name="tracks_or_reports_your_activity">നിങ്ങളുടെ പ്രവർത്തനം ട്രാക്ക് ചെയ്യുകയോ റിപ്പോർട്ടുചെയ്യുകയോ ചെയ്യുന്നു</string>

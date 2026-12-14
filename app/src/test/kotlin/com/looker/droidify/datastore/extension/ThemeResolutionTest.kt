@@ -10,8 +10,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Characterization of the theme choice before the Expressive redesign: the style each stored
- * theme selects, with and without dynamic color, by day and by night.
+ * The style each stored theme selects, with and without dynamic color, by day and by night. The
+ * black themes were removed; their stored names read as Dark and System (ThemeSettingsCompatTest).
  */
 @RunWith(RobolectricTestRunner::class)
 class ThemeResolutionTest {
@@ -24,27 +24,19 @@ class ThemeResolutionTest {
     private val staticStyles = mapOf(
         (Theme.SYSTEM to false) to R.style.Theme_Main_Light,
         (Theme.SYSTEM to true) to R.style.Theme_Main_Dark,
-        (Theme.SYSTEM_BLACK to false) to R.style.Theme_Main_Light,
-        (Theme.SYSTEM_BLACK to true) to R.style.Theme_Main_Amoled,
         (Theme.LIGHT to false) to R.style.Theme_Main_Light,
         (Theme.LIGHT to true) to R.style.Theme_Main_Light,
         (Theme.DARK to false) to R.style.Theme_Main_Dark,
         (Theme.DARK to true) to R.style.Theme_Main_Dark,
-        (Theme.AMOLED to false) to R.style.Theme_Main_Amoled,
-        (Theme.AMOLED to true) to R.style.Theme_Main_Amoled,
     )
 
     private val dynamicStyles = mapOf(
         (Theme.SYSTEM to false) to R.style.Theme_Main_DynamicLight,
         (Theme.SYSTEM to true) to R.style.Theme_Main_DynamicDark,
-        (Theme.SYSTEM_BLACK to false) to R.style.Theme_Main_DynamicLight,
-        (Theme.SYSTEM_BLACK to true) to R.style.Theme_Main_DynamicAmoled,
         (Theme.LIGHT to false) to R.style.Theme_Main_DynamicLight,
         (Theme.LIGHT to true) to R.style.Theme_Main_DynamicLight,
         (Theme.DARK to false) to R.style.Theme_Main_DynamicDark,
         (Theme.DARK to true) to R.style.Theme_Main_DynamicDark,
-        (Theme.AMOLED to false) to R.style.Theme_Main_DynamicAmoled,
-        (Theme.AMOLED to true) to R.style.Theme_Main_DynamicAmoled,
     )
 
     private fun assertStyles(expected: Map<Pair<Theme, Boolean>, Int>, dynamicTheme: Boolean) {
@@ -77,20 +69,12 @@ class ThemeResolutionTest {
     }
 
     @Test
-    fun `dark and black themes by day and by night`() {
+    fun `dark themes by day and by night`() {
         for (night in listOf(false, true)) {
             val configuration = config(night)
             assertEquals(false, configuration.isDarkTheme(Theme.LIGHT))
             assertEquals(true, configuration.isDarkTheme(Theme.DARK))
-            assertEquals(true, configuration.isDarkTheme(Theme.AMOLED))
             assertEquals(night, configuration.isDarkTheme(Theme.SYSTEM))
-            assertEquals(night, configuration.isDarkTheme(Theme.SYSTEM_BLACK))
-
-            assertEquals(false, configuration.isAmoledTheme(Theme.LIGHT))
-            assertEquals(false, configuration.isAmoledTheme(Theme.DARK))
-            assertEquals(false, configuration.isAmoledTheme(Theme.SYSTEM))
-            assertEquals(true, configuration.isAmoledTheme(Theme.AMOLED))
-            assertEquals(night, configuration.isAmoledTheme(Theme.SYSTEM_BLACK))
         }
     }
 }
