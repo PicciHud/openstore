@@ -8,6 +8,7 @@ import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.BackEventCompat
 import androidx.activity.viewModels
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -90,6 +91,8 @@ class MainActivity : AppCompatActivity() {
         private set
 
     private var onBackPressedCallback: OnBackPressedCallback? = null
+
+    private val backPreview = BackPreview()
 
     private val fragmentStack = mutableListOf<FragmentStackItem>()
 
@@ -186,6 +189,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        backPreview.finish()
         onBackPressedCallback = null
     }
 
@@ -197,7 +201,21 @@ class MainActivity : AppCompatActivity() {
     private fun backHandler() {
         if (onBackPressedCallback == null) {
             onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
+                override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                    backPreview.start(currentFragment?.view)
+                }
+
+                override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                    backPreview.progress(backEvent)
+                }
+
+                override fun handleOnBackCancelled() {
+                    backPreview.cancel()
+                }
+
                 override fun handleOnBackPressed() {
+                    // The page leaves with the closing animation from where the gesture left it.
+                    backPreview.finish()
                     hideKeyboard()
                     popFragment()
                 }
