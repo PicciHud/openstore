@@ -26,7 +26,7 @@ import com.looker.droidify.installer.installers.session.canUpdateWithoutUserActi
 import com.looker.droidify.installer.installers.session.updateOwner
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.extension.sortOrderName
-import com.looker.droidify.datastore.model.supportedSortOrders
+import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.service.Connection
@@ -59,14 +59,16 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         private const val EXTRA_SEARCH_QUERY = "search_query"
     }
 
+    /** Each list has a fixed order: the most recently updated apps first in Explore, by name elsewhere. */
     enum class Source(
         val titleResId: Int,
         val sections: Boolean,
         val updateAll: Boolean,
+        val order: SortOrder,
     ) {
-        AVAILABLE(stringRes.available, true, false),
-        INSTALLED(stringRes.installed, false, false),
-        UPDATES(stringRes.updates, false, true),
+        AVAILABLE(stringRes.available, true, false, SortOrder.UPDATED),
+        INSTALLED(stringRes.installed, false, false, SortOrder.NAME),
+        UPDATES(stringRes.updates, false, true, SortOrder.NAME),
     }
 
     constructor(source: Source) : this() {
@@ -88,7 +90,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     /** Last cursor of the Updates list, to read its rows again when a setting changes. */
     private var updatesCursor: Cursor? = null
-    private var listHeader: ListHeaderAdapter? = null
 
     // Updates list only: download and install progress of each row.
     private val downloadConnection = Connection(
@@ -132,8 +133,10 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 updatesHeader = header
                 ConcatAdapter(header, appListAdapter)
             } else {
-                val header = ListHeaderAdapter(getString(source.titleResId), ::showSortOrders)
-                listHeader = header
+                val header = ListHeaderAdapter(
+                    title = getString(source.titleResId),
+                    orderName = requireContext().sortOrderName(source.order).orEmpty(),
+                )
                 // Shared view types keep the recycled view pool setting above for the rows.
                 val config = ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build()
                 ConcatAdapter(config, header, appListAdapter)
@@ -231,7 +234,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
                 launch {
                     viewModel.state.collect {
-                        listHeader?.sortOrder = it.sortOrder
                         mainActivity.cursorOwner.attach(
                             callback = this@AppListFragment,
                             request = it.toRequest(source, searchQuery),
@@ -275,7 +277,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         _binding = null
         updatesHeader = null
         updatesCursor = null
-        listHeader = null
         scroller = null
         mainActivity.cursorOwner.detach(this)
     }
@@ -322,24 +323,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     updatesHeader?.activity = UpdatesActivity.of(progress)
                 }
         }
-    }
-
-    /** Choice of the sort order, from See all in the list header. */
-    private fun showSortOrders() {
-        val context = requireContext()
-        val orders = supportedSortOrders()
-        val current = orders.indexOf(viewModel.state.value.sortOrder)
-        MaterialAlertDialogBuilder(context)
-            .setTitle(stringRes.sorting_order)
-            .setSingleChoiceItems(
-                orders.map { context.sortOrderName(it) }.toTypedArray(),
-                current,
-            ) { dialog, which ->
-                viewModel.setSortOrder(orders[which])
-                dialog.dismiss()
-            }
-            .setNegativeButton(stringRes.cancel, null)
-            .show()
     }
 
     /** New version, size, changes and new permissions of every row of the Updates list. */

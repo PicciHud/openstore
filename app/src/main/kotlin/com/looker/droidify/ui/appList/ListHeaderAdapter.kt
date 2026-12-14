@@ -6,27 +6,17 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.R
 import com.looker.droidify.databinding.ListHeaderBinding
-import com.looker.droidify.datastore.extension.sortOrderName
-import com.looker.droidify.datastore.model.SortOrder
 
 /**
  * Header of the Explore and Installed lists: the large title of the tab, then the name of the
- * active sort order and See all, which opens the choice of the sort order.
+ * fixed order of the list.
  */
 class ListHeaderAdapter(
     private val title: String,
-    private val onSortClick: () -> Unit,
+    private val orderName: String,
 ) : RecyclerView.Adapter<ListHeaderAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ListHeaderBinding) : RecyclerView.ViewHolder(binding.root)
-
-    var sortOrder: SortOrder? = null
-        set(value) {
-            if (field != value) {
-                field = value
-                notifyItemChanged(0)
-            }
-        }
 
     override fun getItemCount(): Int = 1
 
@@ -37,7 +27,6 @@ class ListHeaderAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return ViewHolder(ListHeaderBinding.inflate(inflater, parent, false)).apply {
-            binding.seeAll.setOnClickListener { onSortClick() }
             // On short screens (phones in landscape) the title only repeats the selected tab.
             binding.listTitle.isVisible = parent.resources.getBoolean(R.bool.list_title_visible)
         }
@@ -45,6 +34,6 @@ class ListHeaderAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.binding.listTitle.text = title
-        holder.binding.sortName.text = holder.itemView.context.sortOrderName(sortOrder ?: return)
+        holder.binding.orderName.text = orderName
     }
 }

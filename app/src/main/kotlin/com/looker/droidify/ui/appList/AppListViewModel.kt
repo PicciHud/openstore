@@ -9,7 +9,6 @@ import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.get
 import com.looker.droidify.datastore.model.InstallerType
-import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.ProductItem.Section.All
@@ -38,20 +37,14 @@ class AppListViewModel
         .get { ignoreSignature }
         .asStateFlow(false)
 
-    private val sortOrderFlow = settingsRepository
-        .get { sortOrder }
-        .asStateFlow(SortOrder.UPDATED)
-
     private val sections = MutableStateFlow<ProductItem.Section>(All)
 
     val state = combine(
         skipSignatureStream,
-        sortOrderFlow,
         sections,
-    ) { skipSignature, sortOrder, section ->
+    ) { skipSignature, section ->
         AppListState(
             sections = section,
-            sortOrder = sortOrder,
             skipSignatureCheck = skipSignature,
         )
     }.asStateFlow(AppListState())
@@ -83,10 +76,6 @@ class AppListViewModel
         if (skip) flowOf(emptyList()) else Database.ProductAdapter.getSignerMismatchesStream()
     }.asStateFlow(emptyList())
 
-    fun setSortOrder(sortOrder: SortOrder) {
-        viewModelScope.launch { settingsRepository.setSortOrder(sortOrder) }
-    }
-
     fun setSection(newSection: ProductItem.Section) {
         viewModelScope.launch {
             sections.emit(newSection)
@@ -96,26 +85,25 @@ class AppListViewModel
 
 data class AppListState(
     val sections: ProductItem.Section = All,
-    val sortOrder: SortOrder = SortOrder.UPDATED,
     val skipSignatureCheck: Boolean = false,
 ) {
     fun toRequest(source: AppListFragment.Source, searchQuery: String) = when (source) {
         AppListFragment.Source.AVAILABLE -> Available(
             searchQuery = searchQuery,
             section = sections,
-            order = sortOrder,
+            order = source.order,
             skipSignatureCheck = skipSignatureCheck,
         )
 
         AppListFragment.Source.INSTALLED -> Installed(
             searchQuery = searchQuery,
-            order = sortOrder,
+            order = source.order,
             skipSignatureCheck = skipSignatureCheck,
         )
 
         AppListFragment.Source.UPDATES -> Updates(
             searchQuery = searchQuery,
-            order = sortOrder,
+            order = source.order,
             skipSignatureCheck = skipSignatureCheck,
         )
     }
