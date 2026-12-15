@@ -364,6 +364,7 @@ Steps, in order: A bottom bar after scroll to top; B haptic feedback on the bar;
 | `cd91b9c5`, `f11e2986`, `45a6524b` | Haptic feedback on the gear, no flashes in Settings, title weight 600 | Confirmed by the maintainer |
 | `63612220` | Haptic feedback on the search and Update all buttons and the arrow | Not built yet [DA CONFERMARE] |
 | `9949700b`, `fd65526f` | G: the chosen version is the one installed, tests first | Not built yet [DA CONFERMARE] |
+| `ca8c141e` | Shizuku permission asked also when a version is chosen | Not built yet [DA CONFERMARE] |
 
 Causes of G: the signature of a version row had its own tap that copied it; a finished download was announced in two updates, and the first still held the previous version; the last finished download stayed in the state, so a page built again installed it again.
 
@@ -371,6 +372,7 @@ Review of the branch (H): every changed file read again; no unused import, strin
 
 ### Open items
 
+- With Shizuku selected but not permitted, an update started from the Updates tab or by automatic updates fails without a message: only the app page checks the permission.
 - Older unused resources, not from this branch and not removed: drawables `ic_edit`, `ic_gpp_bad`, `ic_gpp_good`, `ic_proxy`, `ic_sync_disabled`, `ic_sync_type`, `ic_themes`, `ic_time`; strings `action_enable_repo`, `action_sync_repo`, `by_client`, `download_stats_from_izzy`, `rb_info`, `repository_not_found_by_id`, `shizuku_legacy_installer`, `signature_FORMAT`, `total_downloads`; the import `kotlinx.coroutines.cancel` in `Droidify.kt`. Found by a text search: check each before removing it.
 
 ### Release
