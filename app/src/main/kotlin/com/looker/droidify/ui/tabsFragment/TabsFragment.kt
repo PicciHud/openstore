@@ -2,6 +2,7 @@ package com.looker.droidify.ui.tabsFragment
 
 import android.os.Build
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -236,6 +237,8 @@ class TabsFragment : ScreenFragment() {
             navigation.menu.add(0, source.titleResId, source.ordinal, source.titleResId).setIcon(icon)
         }
         navigation.setOnItemSelectedListener { item ->
+            // Called for taps only, also on the selected item, which gives no feedback.
+            if (item.order != viewPager?.currentItem) navigation.performTabHapticFeedback()
             viewPager?.currentItem = item.order
             true
         }
@@ -513,6 +516,17 @@ class TabsFragment : ScreenFragment() {
         is ProductItem.Section.All -> getString(stringRes.all_applications)
         is ProductItem.Section.Category -> section.name
         is ProductItem.Section.Repository -> section.name
+    }
+
+    /** A light tick that follows the touch feedback setting of the system. */
+    private fun View.performTabHapticFeedback() {
+        performHapticFeedback(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                HapticFeedbackConstants.SEGMENT_TICK
+            } else {
+                HapticFeedbackConstants.CONTEXT_CLICK
+            },
+        )
     }
 
     internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
