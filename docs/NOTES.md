@@ -308,8 +308,7 @@ Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; d
 
 ### Open items
 
-- Merged into `custom` and pushed by the maintainer: `adec49ff` (checked against `origin/custom`, 2026-12-14).
-- Three commits after the merge are local on `custom`, not pushed yet: contrast schemes removed, Material Design icons in the notices, these docs. Their final check (unit tests, lint, debug build, Settings → Credits → Third-party licenses on the device) is not run yet. [DA CONFERMARE]
+- Merged into `custom`, pushed and released as `v0.7.8-openstore.24` (`23bdc247`, checked against `origin`, 2026-12-15).
 - `metadata/en-US/images/phoneScreenshots/` (F-Droid metadata, submission suspended) holds older screenshots, not checked. [DA CONFERMARE]
 - Later work: the tabs page rebuilt on every Back (see Later work).
 
@@ -350,3 +349,30 @@ Steps, in order: A bottom bar after scroll to top; B haptic feedback on the bar;
 - E: the custom buttons and the Page swiping setting are removed. The leftover `custom_buttons.json` is deleted at start-up. Swiping between pages stays on.
 - Titles: weight 600 instead of 800, built from the Roboto Flex 3.000 that Android Studio ships (no downloads).
 - G: done last. The maintainer confirmed the case where a tap on the signature in a version row copies it instead of installing that version.
+- Haptic feedback also on the gear, the search and Update all buttons and the scroll-to-top arrow.
+
+### Done (2026-12-15)
+
+| Commit | Step | Verification |
+| --- | --- | --- |
+| `0a71e0c7` | A: bottom bar back after scroll to top | Tests, lint, device |
+| `27aa9df2` | B: haptic feedback on the bottom bar | Tests, lint, device |
+| `2f72c441` | E: custom buttons and page swiping setting removed | Tests, lint, device |
+| `89e2d084` | C: tab name in the toolbar | Tests, lint, device |
+| `7ed69644` | D: empty state of Updates with Check for updates | Tests, lint, device |
+| `09ea92aa` | F: segmented Settings | Build, device; the maintainer saw flashes on opening, fixed in `f11e2986` |
+| `cd91b9c5`, `f11e2986`, `45a6524b` | Haptic feedback on the gear, no flashes in Settings, title weight 600 | Confirmed by the maintainer |
+| `63612220` | Haptic feedback on the search and Update all buttons and the arrow | Not built yet [DA CONFERMARE] |
+| `9949700b`, `fd65526f` | G: the chosen version is the one installed, tests first | Not built yet [DA CONFERMARE] |
+
+Causes of G: the signature of a version row had its own tap that copied it; a finished download was announced in two updates, and the first still held the previous version; the last finished download stayed in the state, so a page built again installed it again.
+
+Review of the branch (H): every changed file read again; no unused import, string, layout or drawable left by the removed features; no string missing from the default file.
+
+### Open items
+
+- Older unused resources, not from this branch and not removed: drawables `ic_edit`, `ic_gpp_bad`, `ic_gpp_good`, `ic_proxy`, `ic_sync_disabled`, `ic_sync_type`, `ic_themes`, `ic_time`; strings `action_enable_repo`, `action_sync_repo`, `by_client`, `download_stats_from_izzy`, `rb_info`, `repository_not_found_by_id`, `shizuku_legacy_installer`, `signature_FORMAT`, `total_downloads`; the import `kotlinx.coroutines.cancel` in `Droidify.kt`. Found by a text search: check each before removing it.
+
+### Release
+
+Authorized by the maintainer on 2026-12-15, after a successful debug build and device check of the last commits: fast-forward `custom` to this branch, push it, then push the tag `v0.7.8-openstore.25`, which starts `build-release.yml`. Pushing a branch starts no workflow.
