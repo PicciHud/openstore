@@ -20,7 +20,7 @@ internal fun signerNames(names: List<String>): String {
 }
 
 /**
- * The large title of the Updates list, with the number of updates and their total size, the
+ * Header of the Updates list: the number of updates and their total size, the
  * updates in progress, and the updates hidden because their signer changed.
  */
 class UpdatesHeaderAdapter(
@@ -71,10 +71,9 @@ class UpdatesHeaderAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val (count, size) = summary ?: (0 to 0L)
-        holder.binding.updatesSummary.text = if (count == 0) {
-            ""
-        } else {
-            holder.itemView.resources.getQuantityString(
+        holder.binding.updatesSummary.isVisible = count > 0
+        if (count > 0) {
+            holder.binding.updatesSummary.text = holder.itemView.resources.getQuantityString(
                 R.plurals.updates_summary,
                 count,
                 count,

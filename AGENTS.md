@@ -80,14 +80,14 @@ After UI changes check: light/dark, portrait/landscape, narrow screens, gesture 
 
 Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. The home layouts are under `app/src/main/res/layout/`.
 
-- Keep the launcher icon beside the home title and hide it during search. Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`. The gear in the home toolbar opens `ui/tabsFragment/HomeMenuSheet.kt` (Favourites, Repositories, Settings).
+- The home toolbar shows the launcher icon and the name of the current tab (`updateTitle` in `TabsFragment.kt`); search hides both. Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`. The gear in the home toolbar opens `ui/tabsFragment/HomeMenuSheet.kt` (Favourites, Repositories, Settings).
 - Themes are System, Light and Dark. `datastore/model/Theme.kt` reads the removed black themes of older settings and backups as Dark and System; keep that mapping.
 - List scrolling, the search FAB, the Explore scroll-to-top button and pull-to-refresh use `ui/appList/AppListFragment.kt`.
 - Fast-scroller gestures in `widget/RecyclerFastScroller.kt` report their direction to the active app list.
 - Repository sync runs in `service/SyncService.kt`. `service/ManualRefreshViewModel.kt` owns the pending manual request for `MainActivity.kt`.
 - The force-sync command in `ui/repository/RepositoriesFragment.kt` calls `Droidify.kt` to reset the privacy data timestamps before forcing a repository sync.
 - Explore's two filter chips (Repositories and the category, each opening a single choice) and the hiding bottom bar are in `ui/tabsFragment/TabsFragment.kt` and `tabs_toolbar.xml`.
-- List rows are segmented by `widget/Segments.kt`. Explore and Installed have `ui/appList/ListHeaderAdapter.kt` (title and the name of the fixed order set by `AppListFragment.Source`); Updates has `ui/appList/UpdatesHeaderAdapter.kt` (summary, updates in progress, updates hidden by a signer change). An Updates row shows `ui/appList/UpdateInfo.kt`: versions, size, changes, new permissions, and Manual or Asks to confirm.
+- List rows are segmented by `widget/Segments.kt`. Explore and Installed have `ui/appList/ListHeaderAdapter.kt` (the name of the fixed order set by `AppListFragment.Source`); Updates has `ui/appList/UpdatesHeaderAdapter.kt` (summary, updates in progress, updates hidden by a signer change). An Updates row shows `ui/appList/UpdateInfo.kt`: versions, size, changes, new permissions, and Manual or Asks to confirm.
 - `installer/installers/session/SilentUpdate.kt` holds the rules under which Android installs an update without confirmation; update them when a new Android version changes the target SDK requirement.
 - Per-app choices (ignore updates, ignore a version, skip in automatic updates) are JSON in SharedPreferences: `content/ProductPreferences.kt`, `model/ProductPreference.kt`. New fields need a default so older saved values still read.
 - App details: `ui/appDetail/AppDetailAdapter.kt` (header with `widget/ScallopDrawable.kt`, chips and tiles, action buttons, cards for anti-features, changes and quick links) and `ui/appDetail/AppDetailFragment.kt`.

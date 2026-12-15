@@ -1,36 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Header of the Explore and Installed lists (ListHeaderAdapter). -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Header of the Explore and Installed lists (ListHeaderAdapter): the name of the fixed order. The
+     tab name is the title of the toolbar (TabsFragment). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingTop="16dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="8dp">
-
-    <TextView
-        android:id="@+id/list_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
-        android:accessibilityHeading="true"
-        android:maxLines="2"
-        android:textAppearance="@style/TextAppearance.OpenStore.ScreenTitle"
-        tools:ignore="UnusedAttribute"
-        tools:text="Explore" />
-
-    <TextView
-        android:id="@+id/order_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="12dp"
-        android:accessibilityHeading="true"
-        android:minHeight="48dp"
-        android:gravity="center_vertical"
-        android:textAppearance="?textAppearanceTitleLarge"
-        tools:ignore="UnusedAttribute"
-        tools:text="Recently updated" />
-</LinearLayout>
+    android:accessibilityHeading="true"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="8dp"
+    android:textAppearance="?textAppearanceTitleLarge"
+    tools:ignore="UnusedAttribute"
+    tools:text="Recently updated" />

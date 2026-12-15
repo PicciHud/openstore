@@ -2,17 +2,15 @@ package com.looker.droidify.ui.appList
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.R
 import com.looker.droidify.databinding.ListHeaderBinding
 
 /**
- * Header of the Explore and Installed lists: the large title of the tab, then the name of the
- * fixed order of the list.
+ * Header of the Explore and Installed lists: the name of the fixed order of the list. The tab name
+ * is the title of the toolbar.
  */
 class ListHeaderAdapter(
-    private val title: String,
     private val orderName: String,
 ) : RecyclerView.Adapter<ListHeaderAdapter.ViewHolder>() {
 
@@ -26,14 +24,10 @@ class ListHeaderAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return ViewHolder(ListHeaderBinding.inflate(inflater, parent, false)).apply {
-            // On short screens (phones in landscape) the title only repeats the selected tab.
-            binding.listTitle.isVisible = parent.resources.getBoolean(R.bool.list_title_visible)
-        }
+        return ViewHolder(ListHeaderBinding.inflate(inflater, parent, false))
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.binding.listTitle.text = title
-        holder.binding.orderName.text = orderName
+        holder.binding.root.text = orderName
     }
 }

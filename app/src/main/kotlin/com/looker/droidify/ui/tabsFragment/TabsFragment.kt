@@ -124,7 +124,6 @@ class TabsFragment : ScreenFragment() {
 
         mainActivity.onToolbarCreated(toolbar)
         toolbar.setLogo(R.drawable.toolbar_app_logo)
-        toolbar.title = getString(stringRes.application_name)
         // Move focus from SearchView to Toolbar
         toolbar.isFocusable = true
 
@@ -378,6 +377,8 @@ class TabsFragment : ScreenFragment() {
         } else if (savedInstanceState?.containsKey(STATE_PAGE) == true) {
             viewPager?.setCurrentItem(savedInstanceState.getInt(STATE_PAGE), false)
         }
+        // The first onPageSelected comes after the first layout: have the title before it.
+        viewPager?.let { updateTitle(AppListFragment.Source.entries[it.currentItem]) }
     }
 
     private fun performOnBackPressed() {
@@ -394,6 +395,11 @@ class TabsFragment : ScreenFragment() {
                 // should never be called
             }
         }
+    }
+
+    /** The toolbar shows the name of the current tab, whatever selected it. */
+    private fun updateTitle(source: AppListFragment.Source) {
+        toolbar.title = getString(source.titleResId)
     }
 
     internal fun selectUpdates() = selectUpdatesInternal(true)
@@ -627,6 +633,7 @@ class TabsFragment : ScreenFragment() {
             setNavigationHidden(false)
             val source = AppListFragment.Source.entries[position]
             layout?.navigation?.menu?.findItem(source.titleResId)?.isChecked = true
+            updateTitle(source)
             updateUpdateNotificationBlocker(source)
         }
 

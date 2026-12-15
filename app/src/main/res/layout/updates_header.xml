@@ -10,19 +10,9 @@
     android:paddingBottom="20dp">
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:accessibilityHeading="true"
-        android:maxLines="2"
-        android:text="@string/updates"
-        android:textAppearance="@style/TextAppearance.OpenStore.ScreenTitle"
-        tools:ignore="UnusedAttribute" />
-
-    <TextView
         android:id="@+id/updates_summary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:textAppearance="?textAppearanceBodyLarge"
         android:textColor="?colorOnSurfaceVariant"
         tools:text="5 available · 48.0 MB" />
