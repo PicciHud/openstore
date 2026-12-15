@@ -207,7 +207,7 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 - Explore keeps the full catalog. (Superseded by the simplified navigation: fixed orders, no sort choice.) Chips filter by category; repositories move to a filter. The navigation bar follows the theme (light or dark). The search bar sits at the top and the floating search button stays, opening the search.
 - Installed keeps its own tab and list, restyled like Explore (no chips).
 - App details show "Update" when an update is available, as today.
-- Font: a reduced Roboto Flex (OFL-1.1) for titles only. Dropped if it adds more than about 150 KB to the APK. minSdk stays 24. Implemented as one static instance (width 118, weight 800), about 73 KB, the same on every Android version, so no fallback below Android 8.0 is needed.
+- Font: a reduced Roboto Flex (OFL-1.1) for titles only. Dropped if it adds more than about 150 KB to the APK. minSdk stays 24. Implemented as one static instance (width 118, weight 800), about 73 KB, the same on every Android version, so no fallback below Android 8.0 is needed. Weight 600 since the UI polish.
 - Signature: a notice when an update is hidden because the signer changed, instead of a per-app pin.
 - Advanced search filters (license, repository, anti-features, minimum Android, size) use an additive database migration. Search history stays on the device only, in DataStore, with a clear button.
 - The installer confirmation prompt will stop declaring `com.android.vending` as installer (`SessionInstallerReceiver.kt`), in a separate small change.
@@ -348,4 +348,5 @@ Steps, in order: A bottom bar after scroll to top; B haptic feedback on the bar;
 - B: feedback on a tap only, not on the selected item and not on swipes.
 - C: the name of the list order (Recently updated) stays under the toolbar.
 - E: the custom buttons and the Page swiping setting are removed. The leftover `custom_buttons.json` is deleted at start-up. Swiping between pages stays on.
+- Titles: weight 600 instead of 800, built from the Roboto Flex 3.000 that Android Studio ships (no downloads).
 - G: done last. The maintainer confirmed the case where a tap on the signature in a version row copies it instead of installing that version.

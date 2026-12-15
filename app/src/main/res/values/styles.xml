@@ -127,7 +127,7 @@
         <item name="toolbarStyle">@style/Widget.OpenStore.Toolbar</item>
     </style>
 
-    <!-- Titles use Roboto Flex, width 118 and weight 800 (res/font, built by tools/make_title_font.py). -->
+    <!-- Titles use Roboto Flex, width 118 and weight 600 (res/font, built by tools/make_title_font.py). -->
     <style name="HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:fontFamily">@font/roboto_flex_title</item>
         <item name="fontFamily">@font/roboto_flex_title</item>

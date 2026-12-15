@@ -9,10 +9,10 @@ import com.looker.droidify.R
 
 private val baseline = Typography()
 
-/** Roboto Flex, width 118 and weight 800, as the View titles (res/font/roboto_flex_title.ttf). */
-private val titleFontFamily = FontFamily(Font(R.font.roboto_flex_title, FontWeight.ExtraBold))
+/** Roboto Flex, width 118 and weight 600, as the View titles (res/font/roboto_flex_title.ttf). */
+private val titleFontFamily = FontFamily(Font(R.font.roboto_flex_title, FontWeight.SemiBold))
 
-private fun TextStyle.title() = copy(fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold)
+private fun TextStyle.title() = copy(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold)
 
 val Typography = Typography(
     displayLarge = baseline.displayLarge.title(),
