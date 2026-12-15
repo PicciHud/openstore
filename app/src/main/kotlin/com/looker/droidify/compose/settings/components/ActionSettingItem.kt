@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -16,26 +17,38 @@ fun ActionSettingItem(
     title: String,
     description: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
-    descriptionColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    Column(
-        modifier = modifier
+    SettingText(
+        title = title,
+        description = description,
+        enabled = enabled,
+        modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
+    )
+}
+
+/** The title and the description of a setting. */
+@Composable
+internal fun SettingText(
+    title: String,
+    description: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    fun Color.orDisabled() = if (enabled) this else copy(alpha = 0.38f)
+    Column(modifier = modifier) {
         Text(
             text = title,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) titleColor else titleColor.copy(alpha = 0.38f),
+            color = MaterialTheme.colorScheme.onSurface.orDisabled(),
         )
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (enabled) descriptionColor else descriptionColor.copy(alpha = 0.38f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.orDisabled(),
         )
     }
 }

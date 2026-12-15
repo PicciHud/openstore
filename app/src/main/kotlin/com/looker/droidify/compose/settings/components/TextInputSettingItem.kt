@@ -1,11 +1,7 @@
 package com.looker.droidify.compose.settings.components
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.looker.droidify.R
 
 @Composable
@@ -27,41 +22,18 @@ fun TextInputSettingItem(
     title: String,
     value: String,
     onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    dialogTitle: String = title,
-    enabled: Boolean = true,
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled) { showDialog = true }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            },
-        )
-        Text(
-            text = value.ifEmpty { stringResource(R.string.unspecified) },
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (enabled) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-            },
-        )
-    }
+    ActionSettingItem(
+        title = title,
+        description = value.ifEmpty { stringResource(R.string.unspecified) },
+        onClick = { showDialog = true },
+    )
 
     if (showDialog) {
         TextInputDialog(
-            title = dialogTitle,
+            title = title,
             initialValue = value,
             onConfirm = {
                 onValueChange(it)

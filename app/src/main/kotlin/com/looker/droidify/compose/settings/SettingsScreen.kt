@@ -5,14 +5,17 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,10 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.looker.droidify.BuildConfig
 import com.looker.droidify.R
 import com.looker.droidify.compose.components.BackButton
 import com.looker.droidify.compose.settings.SettingsViewModel.Companion.cleanUpIntervals
@@ -35,10 +38,10 @@ import com.looker.droidify.compose.settings.components.ActionSettingItem
 import com.looker.droidify.compose.settings.components.AutoUpdateExclusionsItem
 import com.looker.droidify.compose.settings.components.LicensesDialog
 import com.looker.droidify.compose.settings.components.SelectionSettingItem
-import com.looker.droidify.compose.settings.components.SettingHeader
 import com.looker.droidify.compose.settings.components.SwitchSettingItem
 import com.looker.droidify.compose.settings.components.TextInputSettingItem
 import com.looker.droidify.compose.settings.components.WarningBanner
+import com.looker.droidify.compose.settings.components.settingsGroup
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
@@ -98,6 +101,11 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.settings)) },
                 navigationIcon = { BackButton(onBackClick) },
+                // The tonal toolbar of the other screens.
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
             )
         },
         snackbarHost = { SnackbarHost(viewModel.snackbarHostState) },
@@ -106,6 +114,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(contentPadding),
+            contentPadding = PaddingValues(bottom = 16.dp),
         ) {
             if (!isBackgroundAllowed && settings.autoSync != AutoSync.NEVER) {
                 item {
@@ -119,256 +128,256 @@ fun SettingsScreen(
                 }
             }
 
-            item { SettingHeader(title = stringResource(R.string.prefs_personalization)) }
+            settingsGroup(R.string.prefs_personalization) {
+                setting {
+                    LanguageSetting(
+                        selectedLanguage = settings.language,
+                        onLanguageSelected = viewModel::setLanguage,
+                    )
+                }
 
-            item {
-                LanguageSetting(
-                    selectedLanguage = settings.language,
-                    onLanguageSelected = viewModel::setLanguage,
-                )
+                setting {
+                    ThemeSetting(
+                        selectedTheme = settings.theme,
+                        onThemeSelected = viewModel::setTheme,
+                    )
+                }
+
+                if (SdkCheck.isSnowCake) {
+                    setting {
+                        SwitchSettingItem(
+                            title = stringResource(R.string.material_you),
+                            description = stringResource(R.string.material_you_desc),
+                            checked = settings.dynamicTheme,
+                            onCheckedChange = viewModel::setDynamicTheme,
+                        )
+                    }
+                }
             }
 
-            item {
-                ThemeSetting(
-                    selectedTheme = settings.theme,
-                    onThemeSelected = viewModel::setTheme,
-                )
-            }
-
-            if (SdkCheck.isSnowCake) {
-                item {
+            settingsGroup(R.string.updates) {
+                setting {
                     SwitchSettingItem(
-                        title = stringResource(R.string.material_you),
-                        description = stringResource(R.string.material_you_desc),
-                        checked = settings.dynamicTheme,
-                        onCheckedChange = viewModel::setDynamicTheme,
+                        title = stringResource(R.string.auto_update),
+                        description = stringResource(R.string.auto_update_apps),
+                        checked = settings.autoUpdate,
+                        onCheckedChange = viewModel::setAutoUpdate,
+                    )
+                }
+
+                setting { AutoUpdateExclusionsItem(enabled = settings.autoUpdate) }
+
+                setting {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.notify_about_updates),
+                        description = stringResource(R.string.notify_about_updates_summary),
+                        checked = settings.notifyUpdate,
+                        onCheckedChange = viewModel::setNotifyUpdates,
+                    )
+                }
+
+                setting {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.unstable_updates),
+                        description = stringResource(R.string.unstable_updates_summary),
+                        checked = settings.unstableUpdate,
+                        onCheckedChange = viewModel::setUnstableUpdates,
+                    )
+                }
+
+                setting {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.incompatible_versions),
+                        description = stringResource(R.string.incompatible_versions_summary),
+                        checked = settings.incompatibleVersions,
+                        onCheckedChange = viewModel::setIncompatibleUpdates,
+                    )
+                }
+
+                setting {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.ignore_signature),
+                        description = stringResource(R.string.ignore_signature_summary),
+                        checked = settings.ignoreSignature,
+                        onCheckedChange = viewModel::setIgnoreSignature,
                     )
                 }
             }
 
-            item { SettingHeader(title = stringResource(R.string.updates)) }
+            settingsGroup(R.string.sync_repositories) {
+                setting {
+                    AutoSyncSetting(
+                        selectedAutoSync = settings.autoSync,
+                        onAutoSyncSelected = viewModel::setAutoSync,
+                    )
+                }
 
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.auto_update),
-                    description = stringResource(R.string.auto_update_apps),
-                    checked = settings.autoUpdate,
-                    onCheckedChange = viewModel::setAutoUpdate,
-                )
+                setting {
+                    CleanUpIntervalSetting(
+                        selectedInterval = settings.cleanUpInterval,
+                        onIntervalSelected = viewModel::setCleanUpInterval,
+                    )
+                }
+
+                if (settings.cleanUpInterval == Duration.INFINITE) {
+                    setting {
+                        ActionSettingItem(
+                            title = stringResource(R.string.force_clean_up),
+                            description = stringResource(R.string.force_clean_up_DESC),
+                            onClick = { viewModel.forceCleanup(context) },
+                        )
+                    }
+                }
+
+                setting {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.download_stats),
+                        description = stringResource(R.string.download_statistics_summary),
+                        checked = settings.dlStatsEnabled,
+                        onCheckedChange = viewModel::setDownloadStatisticsEnabled,
+                    )
+                }
+
+                setting {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.reproducibility_logs),
+                        description = stringResource(R.string.reproducibility_logs_summary),
+                        checked = settings.rbLogsEnabled,
+                        onCheckedChange = viewModel::setReproducibilityLogsEnabled,
+                    )
+                }
             }
 
-            item { AutoUpdateExclusionsItem(enabled = settings.autoUpdate) }
+            settingsGroup(R.string.install_types) {
+                setting {
+                    InstallerTypeSetting(
+                        selectedInstaller = settings.installerType,
+                        onInstallerSelected = { viewModel.setInstaller(context, it) },
+                    )
+                }
 
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.notify_about_updates),
-                    description = stringResource(R.string.notify_about_updates_summary),
-                    checked = settings.notifyUpdate,
-                    onCheckedChange = viewModel::setNotifyUpdates,
-                )
+                if (settings.installerType == InstallerType.LEGACY) {
+                    setting {
+                        LegacyInstallerComponentSetting(
+                            selectedComponent = settings.legacyInstallerComponent,
+                            onComponentSelected = viewModel::setLegacyInstallerComponent,
+                        )
+                    }
+                }
+
+                if (settings.installerType != InstallerType.LEGACY) {
+                    setting {
+                        SwitchSettingItem(
+                            title = stringResource(R.string.delete_apk_on_install),
+                            description = stringResource(R.string.delete_apk_on_install_summary),
+                            checked = settings.deleteApkOnInstall,
+                            onCheckedChange = viewModel::setDeleteApkOnInstall,
+                        )
+                    }
+                }
             }
 
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.unstable_updates),
-                    description = stringResource(R.string.unstable_updates_summary),
-                    checked = settings.unstableUpdate,
-                    onCheckedChange = viewModel::setUnstableUpdates,
-                )
+            settingsGroup(R.string.proxy) {
+                setting {
+                    ProxyTypeSetting(
+                        selectedProxyType = settings.proxy.type,
+                        onProxyTypeSelected = viewModel::setProxyType,
+                    )
+                }
+
+                if (settings.proxy.type != ProxyType.DIRECT) {
+                    setting {
+                        TextInputSettingItem(
+                            title = stringResource(R.string.proxy_host),
+                            value = settings.proxy.host,
+                            onValueChange = viewModel::setProxyHost,
+                        )
+                    }
+
+                    setting {
+                        TextInputSettingItem(
+                            title = stringResource(R.string.proxy_port),
+                            value = settings.proxy.port.toString(),
+                            onValueChange = viewModel::setProxyPort,
+                        )
+                    }
+                }
             }
 
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.incompatible_versions),
-                    description = stringResource(R.string.incompatible_versions_summary),
-                    checked = settings.incompatibleVersions,
-                    onCheckedChange = viewModel::setIncompatibleUpdates,
-                )
-            }
-
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.ignore_signature),
-                    description = stringResource(R.string.ignore_signature_summary),
-                    checked = settings.ignoreSignature,
-                    onCheckedChange = viewModel::setIgnoreSignature,
-                )
-            }
-
-            item { SettingHeader(title = stringResource(R.string.sync_repositories)) }
-
-            item {
-                AutoSyncSetting(
-                    selectedAutoSync = settings.autoSync,
-                    onAutoSyncSelected = viewModel::setAutoSync,
-                )
-            }
-
-            item {
-                CleanUpIntervalSetting(
-                    selectedInterval = settings.cleanUpInterval,
-                    onIntervalSelected = viewModel::setCleanUpInterval,
-                )
-            }
-
-            if (settings.cleanUpInterval == Duration.INFINITE) {
-                item {
+            settingsGroup(R.string.import_export) {
+                setting {
                     ActionSettingItem(
-                        title = stringResource(R.string.force_clean_up),
-                        description = stringResource(R.string.force_clean_up_DESC),
-                        onClick = { viewModel.forceCleanup(context) },
+                        title = stringResource(R.string.import_settings_title),
+                        description = stringResource(R.string.import_settings_DESC),
+                        onClick = { importSettingsLauncher.launch(arrayOf(BACKUP_MIME_TYPE)) },
+                    )
+                }
+
+                setting {
+                    ActionSettingItem(
+                        title = stringResource(R.string.export_settings_title),
+                        description = stringResource(R.string.export_settings_DESC),
+                        onClick = { exportSettingsLauncher.launch(SETTINGS_BACKUP_NAME) },
+                    )
+                }
+
+                setting {
+                    ActionSettingItem(
+                        title = stringResource(R.string.import_repos_title),
+                        description = stringResource(R.string.import_repos_DESC),
+                        onClick = { importReposLauncher.launch(arrayOf(BACKUP_MIME_TYPE)) },
+                    )
+                }
+
+                setting {
+                    ActionSettingItem(
+                        title = stringResource(R.string.export_repos_title),
+                        description = stringResource(R.string.export_repos_DESC),
+                        onClick = { exportReposLauncher.launch(REPO_BACKUP_NAME) },
                     )
                 }
             }
 
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.download_stats),
-                    description = stringResource(R.string.download_statistics_summary),
-                    checked = settings.dlStatsEnabled,
-                    onCheckedChange = viewModel::setDownloadStatisticsEnabled,
-                )
-            }
-
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.reproducibility_logs),
-                    description = stringResource(R.string.reproducibility_logs_summary),
-                    checked = settings.rbLogsEnabled,
-                    onCheckedChange = viewModel::setReproducibilityLogsEnabled,
-                )
-            }
-
-            item { SettingHeader(title = stringResource(R.string.install_types)) }
-
-            item {
-                InstallerTypeSetting(
-                    selectedInstaller = settings.installerType,
-                    onInstallerSelected = { viewModel.setInstaller(context, it) },
-                )
-            }
-
-            if (settings.installerType == InstallerType.LEGACY) {
-                item {
-                    LegacyInstallerComponentSetting(
-                        selectedComponent = settings.legacyInstallerComponent,
-                        onComponentSelected = viewModel::setLegacyInstallerComponent,
-                    )
-                }
-            }
-
-            if (settings.installerType != InstallerType.LEGACY) {
-                item {
-                    SwitchSettingItem(
-                        title = stringResource(R.string.delete_apk_on_install),
-                        description = stringResource(R.string.delete_apk_on_install_summary),
-                        checked = settings.deleteApkOnInstall,
-                        onCheckedChange = viewModel::setDeleteApkOnInstall,
-                    )
-                }
-            }
-
-            item { SettingHeader(title = stringResource(R.string.proxy)) }
-
-            item {
-                ProxyTypeSetting(
-                    selectedProxyType = settings.proxy.type,
-                    onProxyTypeSelected = viewModel::setProxyType,
-                )
-            }
-
-            if (settings.proxy.type != ProxyType.DIRECT) {
-                item {
-                    TextInputSettingItem(
-                        title = stringResource(R.string.proxy_host),
-                        value = settings.proxy.host,
-                        onValueChange = viewModel::setProxyHost,
+            settingsGroup(R.string.credits) {
+                setting {
+                    ActionSettingItem(
+                        title = stringResource(R.string.special_credits),
+                        description = FOXY_DROID_TITLE,
+                        onClick = { context.openLink(FOXY_DROID_URL) },
                     )
                 }
 
-                item {
-                    TextInputSettingItem(
-                        title = stringResource(R.string.proxy_port),
-                        value = settings.proxy.port.toString(),
-                        onValueChange = viewModel::setProxyPort,
+                setting {
+                    val currentVersion = remember {
+                        context.packageManager
+                            .getPackageInfoCompat(context.packageName)!!
+                            .versionName!!
+                    }
+                    ActionSettingItem(
+                        title = stringResource(R.string.application_name),
+                        description = "$currentVersion · dado",
+                        onClick = { context.openLink("https://github.com/PicciHud/openstore") },
                     )
                 }
-            }
 
-            item { SettingHeader(title = stringResource(R.string.import_export)) }
-
-            item {
-                ActionSettingItem(
-                    title = stringResource(R.string.import_settings_title),
-                    description = stringResource(R.string.import_settings_DESC),
-                    onClick = { importSettingsLauncher.launch(arrayOf(BACKUP_MIME_TYPE)) },
-                )
-            }
-
-            item {
-                ActionSettingItem(
-                    title = stringResource(R.string.export_settings_title),
-                    description = stringResource(R.string.export_settings_DESC),
-                    onClick = { exportSettingsLauncher.launch(SETTINGS_BACKUP_NAME) },
-                )
-            }
-
-            item {
-                ActionSettingItem(
-                    title = stringResource(R.string.import_repos_title),
-                    description = stringResource(R.string.import_repos_DESC),
-                    onClick = { importReposLauncher.launch(arrayOf(BACKUP_MIME_TYPE)) },
-                )
-            }
-
-            item {
-                ActionSettingItem(
-                    title = stringResource(R.string.export_repos_title),
-                    description = stringResource(R.string.export_repos_DESC),
-                    onClick = { exportReposLauncher.launch(REPO_BACKUP_NAME) },
-                )
-            }
-
-            item { SettingHeader(title = stringResource(R.string.credits)) }
-
-            item {
-                ActionSettingItem(
-                    title = stringResource(R.string.special_credits),
-                    description = FOXY_DROID_TITLE,
-                    onClick = { context.openLink(FOXY_DROID_URL) },
-                )
-            }
-
-            item {
-                val currentVersion = remember {
-                    context.packageManager
-                        .getPackageInfoCompat(context.packageName)!!
-                        .versionName!!
+                setting {
+                    ActionSettingItem(
+                        title = DROID_IFY_TITLE,
+                        description = "LooKeR",
+                        onClick = { context.openLink(DROID_IFY_URL) },
+                    )
                 }
-                ActionSettingItem(
-                    title = stringResource(R.string.application_name),
-                    description = "$currentVersion · dado",
-                    onClick = { context.openLink("https://github.com/PicciHud/openstore") },
-                )
-            }
 
-            item {
-                ActionSettingItem(
-                    title = DROID_IFY_TITLE,
-                    description = "LooKeR",
-                    onClick = { context.openLink(DROID_IFY_URL) },
-                )
-            }
-
-            item {
-                var showLicenses by rememberSaveable { mutableStateOf(false) }
-                ActionSettingItem(
-                    title = stringResource(R.string.third_party_licenses),
-                    description = stringResource(R.string.third_party_licenses_summary),
-                    onClick = { showLicenses = true },
-                )
-                if (showLicenses) {
-                    LicensesDialog(onDismiss = { showLicenses = false })
+                setting {
+                    var showLicenses by rememberSaveable { mutableStateOf(false) }
+                    ActionSettingItem(
+                        title = stringResource(R.string.third_party_licenses),
+                        description = stringResource(R.string.third_party_licenses_summary),
+                        onClick = { showLicenses = true },
+                    )
+                    if (showLicenses) {
+                        LicensesDialog(onDismiss = { showLicenses = false })
+                    }
                 }
             }
         }
