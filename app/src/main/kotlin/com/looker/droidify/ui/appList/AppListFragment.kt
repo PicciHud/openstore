@@ -35,6 +35,7 @@ import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getPackageInfoCompat
+import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.extension.systemBarsMargin
 import com.looker.droidify.utility.common.extension.systemBarsPadding
 import com.looker.droidify.utility.extension.mainActivity
@@ -155,6 +156,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         }
         if (source == Source.AVAILABLE) {
             scrollToTop.setOnClickListener {
+                it.performTickFeedback()
                 recyclerView.stopScroll()
                 (recyclerView.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(0, 0)
             }
@@ -162,13 +164,19 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         with(binding.searchFab) {
             isVisible = source != Source.UPDATES
             if (isVisible) {
-                setOnClickListener { (parentFragment as? TabsFragment)?.openSearch() }
+                setOnClickListener {
+                    it.performTickFeedback()
+                    (parentFragment as? TabsFragment)?.openSearch()
+                }
                 systemBarsMargin(16.dp)
             }
         }
         with(binding.updateAll) {
             if (source.updateAll) {
-                setOnClickListener { (parentFragment as? TabsFragment)?.updateAll() }
+                setOnClickListener {
+                    it.performTickFeedback()
+                    (parentFragment as? TabsFragment)?.updateAll()
+                }
                 viewLifecycleOwner.lifecycleScope.launch {
                     viewModel.showUpdateAllButton.collect {
                         isVisible = it

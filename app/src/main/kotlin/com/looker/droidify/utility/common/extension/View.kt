@@ -1,7 +1,9 @@
 package com.looker.droidify.utility.common.extension
 
 import android.content.Context
+import android.os.Build
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +35,17 @@ fun ImageRequest.Builder.authentication(base64: String) {
 fun TextView.setTextSizeScaled(size: Int) {
     val realSize = (size * resources.displayMetrics.scaledDensity).roundToInt()
     setTextSize(TypedValue.COMPLEX_UNIT_PX, realSize.toFloat())
+}
+
+/** A light tick that follows the touch feedback setting of the system. */
+fun View.performTickFeedback() {
+    performHapticFeedback(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            HapticFeedbackConstants.SEGMENT_TICK
+        } else {
+            HapticFeedbackConstants.CONTEXT_CLICK
+        },
+    )
 }
 
 val Context.layoutInflater: LayoutInflater

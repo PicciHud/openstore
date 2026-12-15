@@ -2,7 +2,6 @@ package com.looker.droidify.ui.tabsFragment
 
 import android.os.Build
 import android.os.Bundle
-import android.view.HapticFeedbackConstants
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -38,6 +37,7 @@ import com.looker.droidify.ui.ScreenFragment
 import com.looker.droidify.ui.appList.AppListFragment
 import com.looker.droidify.utility.common.Debouncer
 import com.looker.droidify.utility.common.device.Huawei
+import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.sdkAbove
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.widget.FocusSearchView
@@ -518,17 +518,6 @@ class TabsFragment : ScreenFragment() {
         is ProductItem.Section.All -> getString(stringRes.all_applications)
         is ProductItem.Section.Category -> section.name
         is ProductItem.Section.Repository -> section.name
-    }
-
-    /** A light tick that follows the touch feedback setting of the system. */
-    private fun View.performTickFeedback() {
-        performHapticFeedback(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                HapticFeedbackConstants.SEGMENT_TICK
-            } else {
-                HapticFeedbackConstants.CONTEXT_CLICK
-            },
-        )
     }
 
     internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
