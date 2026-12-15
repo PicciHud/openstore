@@ -1,6 +1,6 @@
 # Work notes
 
-Current work: the interface polish on branch `feature/ui-polish`, described in the section "UI polish" at the end. Before it, the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Latest work: the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25`, described in the section "UI polish" at the end. Before it, the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -82,7 +82,10 @@ Not done in this review:
 
 ## Next step
 
-UI refinements (section at the end): merged into `custom` and pushed (`adec49ff`). The maintainer runs the final check of the three cleanup commits that follow on `custom`, then pushes `custom` (commands in that section). Release when the maintainer decides. Screenshots come back when the interface is final.
+1. Check the release `v0.7.8-openstore.25` and the device checks listed in "UI polish".
+2. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
+
+Screenshots come back when the interface is final.
 
 ## Commands
 
@@ -365,10 +368,11 @@ Steps, in order: A bottom bar after scroll to top; B haptic feedback on the bar;
 | `63612220` | Haptic feedback on the search and Update all buttons and the arrow | Tests (172), lint, build; device check only partly reported [DA CONFERMARE] |
 | `9949700b`, `fd65526f` | G: the chosen version is the one installed, tests first | Tests (172), lint, build; device check only partly reported [DA CONFERMARE] |
 | `ca8c141e` | Shizuku permission asked also when a version is chosen | Tests (172), lint, build; device check only partly reported [DA CONFERMARE] |
+| `fba339af` | Edge cases of the downloads on the app page | Tests (172), lint (0 errors), build; device check not reported [DA CONFERMARE] |
 
 Causes of G: the signature of a version row had its own tap that copied it; a finished download was announced in two updates, and the first still held the previous version; the last finished download stayed in the state, so a page built again installed it again.
 
-Review of the branch (H): every changed file read again; no unused import, string, layout or drawable left by the removed features; no string missing from the default file. A second reading before the release (2026-12-15) found three edge cases on the app page, fixed in the last `fix(details)` commit: a page offered the install of another app whose download had finished before; the progress, and with it the disabled version rows, could stay when the next download of the queue started at once; a tap during a rebuild of the list could crash.
+Review of the branch (H): every changed file read again; no unused import, string, layout or drawable left by the removed features; no string missing from the default file. A second reading before the release (2026-12-15) found three edge cases on the app page, fixed in `fba339af`: a page offered the install of another app whose download had finished before; the progress, and with it the disabled version rows, could stay when the next download of the queue started at once; a tap during a rebuild of the list could crash.
 
 ### Open items
 
@@ -378,4 +382,35 @@ Review of the branch (H): every changed file read again; no unused import, strin
 
 ### Release
 
-Authorized by the maintainer on 2026-12-15, after a successful debug build and device check of the last commits: fast-forward `custom` to this branch, push it, then push the tag `v0.7.8-openstore.25`, which starts `build-release.yml`. Pushing a branch starts no workflow.
+State on 2026-12-15, checked against `origin`: `custom` was fast-forwarded to `fba339af` and pushed, and the tag `v0.7.8-openstore.25` on the same commit started `build-release.yml`. The run was still in progress when this was written, so the published release is not verified. [DA CONFERMARE]
+
+### Checks left
+
+On the device, with the debug build or the release:
+
+- Haptic feedback on the search button, the scroll-to-top arrow and Update all. [DA CONFERMARE]
+- An app with several versions (Anemo): choose one, cancel, choose another, cancel, choose the first again; each time the chosen one starts. Rotate and reopen the page: nothing starts by itself. A tap on a signature installs, a long press copies. Update over an older version. [DA CONFERMARE]
+- Shizuku: first request, denied request (a dialog, no download), Shizuku stopped, and the session installer unchanged. [DA CONFERMARE]
+- After the release: the update through Obtainium keeps settings and repositories. [DA CONFERMARE]
+- Opening Settings and Repositories and going back in the release build, to compare with the debug times in Later work. [DA CONFERMARE]
+
+### Commands
+
+Check the release (no login needed):
+
+```sh
+curl -s https://api.github.com/repos/PicciHud/openstore/releases/latest | grep -E '"(tag_name|name|published_at)"'
+```
+
+Expected: `v0.7.8-openstore.25` and `OpenStore-0.7.8-openstore.25.apk`.
+
+Push the notes committed after the tag (starts no workflow):
+
+```sh
+cd ~/git/openstore
+git switch custom
+git log --oneline origin/custom..custom
+git push origin custom
+```
+
+Expected: the `docs:` commits after `fba339af`, then `fba339af..<new>  custom -> custom`.
