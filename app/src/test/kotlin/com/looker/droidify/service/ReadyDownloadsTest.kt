@@ -32,7 +32,7 @@ class ReadyDownloadsTest {
         scope.launch {
             state.collect { state ->
                 val item = state.currentItem
-                if (item is State.Success) installed += item.release.versionCode
+                if (item is State.Success && ready.take(item)) installed += item.release.versionCode
             }
         }
         return installed
@@ -47,20 +47,44 @@ class ReadyDownloadsTest {
         assertEquals(listOf(1L), installed)
     }
 
-    // Current behavior, wrong: the previous version comes first and the installer drops the next.
     @Test
-    fun `another version installs the previous one first`() {
+    fun `another version installs only that version`() {
         val installed = openPage()
         choose(old)
         choose(new)
-        assertEquals(listOf(1L, 1L, 2L), installed)
+        assertEquals(listOf(1L, 2L), installed)
     }
 
-    // Current behavior, wrong: the page is built again on rotation.
     @Test
-    fun `a page opened later installs again`() {
+    fun `the same version can be chosen again`() {
+        val installed = openPage()
+        choose(old)
+        choose(new)
+        choose(old)
+        choose(old)
+        assertEquals(listOf(1L, 2L, 1L, 1L), installed)
+    }
+
+    @Test
+    fun `a page opened later does not install again`() {
         openPage()
         choose(old)
-        assertEquals(listOf(1L), openPage())
+        assertEquals(emptyList<Long>(), openPage())
+    }
+
+    @Test
+    fun `a page leaves the install to the service`() {
+        val installed = openPage()
+        ready.publish("app", old, taken = true)
+        assertEquals(emptyList<Long>(), installed)
+        choose(new)
+        assertEquals(listOf(2L), installed)
+    }
+
+    @Test
+    fun `a finished download leaves the queue`() {
+        state.value = DownloadState(queue = listOf("app", "other"))
+        choose(old)
+        assertEquals(listOf("other"), state.value.queue)
     }
 }

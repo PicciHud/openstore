@@ -89,7 +89,9 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
 
         data class Error(val name: String) : State(name)
         data class Cancel(val name: String) : State(name)
-        data class Success(val name: String, val release: Release) : State(name)
+
+        /** [id] tells apart two downloads of the same release (see [ReadyDownloads]). */
+        data class Success(val name: String, val release: Release, val id: Long) : State(name)
     }
 
     data class DownloadState(
@@ -110,18 +112,8 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                 )
 
         /** The state with [item] as the current one, which leaves the queue. */
-        internal fun withItem(item: State): DownloadState {
-            val newQueue =
-                if (item.packageName in queue) {
-                    queue.updateAsMutable {
-                        removeAll { name -> name == "" }
-                        remove(item.packageName)
-                    }
-                } else {
-                    queue
-                }
-            return copy(currentItem = item, queue = newQueue)
-        }
+        internal fun withItem(item: State): DownloadState =
+            copy(currentItem = item, queue = queue - item.packageName)
     }
 
     private val _downloadState = MutableStateFlow(DownloadState())
@@ -150,6 +142,10 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
 
     inner class Binder : android.os.Binder() {
         val downloadState = _downloadState.asStateFlow()
+
+        /** True once for each finished download: the caller then installs it. */
+        fun takeForInstall(success: State.Success): Boolean = readyDownloads.take(success)
+
         fun enqueue(
             packageName: String,
             name: String,
@@ -316,17 +312,17 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
 
     private suspend fun publishSuccess(task: Task) {
         val currentInstaller = settingsRepository.getInitial().installerType
-        readyDownloads.publish(task.packageName, task.release)
         val autoInstallWithSessionInstaller =
             SdkCheck.canAutoInstall(task.release.targetSdkVersion) &&
                 currentInstaller == InstallerType.SESSION &&
                 task.isUpdate
-
-        showNotificationInstall(task)
-        if (currentInstaller == InstallerType.ROOT ||
+        val installNow = currentInstaller == InstallerType.ROOT ||
             currentInstaller == InstallerType.SHIZUKU ||
             autoInstallWithSessionInstaller
-        ) {
+        readyDownloads.publish(task.packageName, task.release, taken = installNow)
+
+        showNotificationInstall(task)
+        if (installNow) {
             val installItem = InstallItem(
                 packageName = task.packageName.toPackageName(),
                 installFileName = task.release.cacheFileName,

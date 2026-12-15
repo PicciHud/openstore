@@ -115,7 +115,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
         serviceClass = DownloadService::class.java,
         onBind = { _, binder ->
             viewLifecycleOwner.lifecycleScope.launch {
-                binder.downloadState.collect(::updateDownloadState)
+                binder.downloadState.collect { updateDownloadState(it, binder) }
             }
         },
     )
@@ -370,7 +370,10 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
         updateButtons()
     }
 
-    private fun updateDownloadState(state: DownloadService.DownloadState) {
+    private fun updateDownloadState(
+        state: DownloadService.DownloadState,
+        binder: DownloadService.Binder,
+    ) {
         val packageName = viewModel.packageName
         val isPending = packageName in state.queue
         val isDownloading = state isDownloading packageName
@@ -397,7 +400,9 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
             this.downloading = isActive
             updateButtons()
         }
-        if (state.currentItem is DownloadService.State.Success && isResumed) {
+        if (state.currentItem is DownloadService.State.Success && isResumed &&
+            binder.takeForInstall(state.currentItem)
+        ) {
             viewModel.installPackage(
                 state.currentItem.packageName,
                 state.currentItem.release.cacheFileName,

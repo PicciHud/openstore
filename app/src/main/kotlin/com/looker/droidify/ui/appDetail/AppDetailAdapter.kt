@@ -1130,7 +1130,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
             }
 
         val versionsWithMultiSignature = compatibleReleasePairs
-            .filterNot { release?.signature?.isEmpty() == true }
+            .filterNot { (release, _) -> release.signature.isEmpty() }
             .map { (release, _) -> release.versionCode to release.signature }
             .distinct()
             .groupBy { it.first }
@@ -1285,11 +1285,17 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
 
     var status: Status = Status.Idle
         set(value) {
-            if (field != value) {
-                val index = items.indexOf(Item.DownloadStatusItem)
-                if (index > 0) notifyItemChanged(index)
-            }
+            val previous = field
             field = value
+            if (previous == value) return
+            val index = items.indexOf(Item.DownloadStatusItem)
+            if (index > 0) notifyItemChanged(index)
+            // The versions can be chosen only while nothing is in progress.
+            if ((previous == Status.Idle) != (value == Status.Idle)) {
+                items.forEachIndexed { position, item ->
+                    if (item is Item.ReleaseItem) notifyItemChanged(position)
+                }
+            }
         }
 
     override val viewTypeClass: Class<ViewType>
@@ -1928,8 +1934,11 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                             .windowed(2, 2, false)
                     val signature = bytes.joinToString(separator = " ")
                     holder.signature.text = signature
-                    holder.signature.setOnClickListener {
+                    // A tap anywhere on the row installs its version; a long press copies.
+                    holder.signature.setOnClickListener { holder.itemView.performClick() }
+                    holder.signature.setOnLongClickListener {
                         copyLinkToClipboard(it, signature, stringRes.copied_to_clipboard)
+                        true
                     }
                 }
                 with(holder.compatibility) {

@@ -22,8 +22,7 @@ fun updateProgress(
     download: DownloadService.DownloadState,
     installs: Map<PackageName, InstallState>,
 ): Map<String, UpdateProgress> = buildMap {
-    // The download queue may hold an empty placeholder after a finished download.
-    download.queue.filter { it.isNotEmpty() }.forEach { put(it, UpdateProgress.Queued) }
+    download.queue.forEach { put(it, UpdateProgress.Queued) }
     when (val current = download.currentItem) {
         is DownloadService.State.Connecting ->
             put(current.packageName, UpdateProgress.Downloading(0, null))

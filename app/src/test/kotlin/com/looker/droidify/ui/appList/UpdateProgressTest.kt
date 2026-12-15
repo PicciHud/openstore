@@ -22,7 +22,7 @@ class UpdateProgressTest {
     fun `current download, queue and installs`() {
         val download = DownloadState(
             currentItem = State.Downloading("a", DataSize(50), DataSize(200)),
-            queue = listOf("b", ""),
+            queue = listOf("b"),
         )
         val installs = mapOf(
             PackageName("c") to InstallState.Installing,
