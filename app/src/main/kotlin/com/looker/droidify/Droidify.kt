@@ -25,6 +25,7 @@ import com.looker.droidify.content.ProductPreferences
 import com.looker.droidify.database.Database
 import com.looker.droidify.database.deleteLegacyRoomData
 import com.looker.droidify.datastore.SettingsRepository
+import com.looker.droidify.datastore.deleteCustomButtonsFile
 import com.looker.droidify.datastore.get
 import com.looker.droidify.index.RepositoryUpdater
 import com.looker.droidify.installer.InstallManager
@@ -91,6 +92,7 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
                 if (e is CancellationException) throw e
                 log("Legacy Room cleanup failed: $e", "Droidify", Log.WARN)
             }
+            deleteCustomButtonsFile(this@Droidify)
         }
         if (databaseUpdated) {
             appScope.launch {

@@ -131,11 +131,9 @@
     <string name="has_non_free_components">Mempunyai komponen tidak bebas</string>
     <string name="has_security_vulnerabilities">Mempunyai kelemahan keselamatan</string>
     <string name="has_tethered_network">Terikat kepada perkhidmatan rangkaian tertentu</string>
-    <string name="home_screen_swiping">Leretan Skrin Utama</string>
     <plurals name="hours">
         <item quantity="other">%d Jam</item>
     </plurals>
-    <string name="home_screen_swiping_DESC">Benarkan pengguna meleret antara halaman dalam skrin utama</string>
     <string name="http_error_DESC">Respons pelayan tidak sah: %s</string>
     <string name="socket_error_DESC">Pelayan gagal menyediakan paket baharu.</string>
     <string name="connection_error_DESC">Tidak dapat menyambung ke pelayan</string>

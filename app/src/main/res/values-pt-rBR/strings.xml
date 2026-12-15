@@ -193,7 +193,6 @@
     <string name="socket_error_DESC">Falha do servidor ao fornecer um novo pacote</string>
     <string name="connection_error_DESC">Não foi possível conectar ao servidor</string>
     <string name="import_export">Backup e restauração</string>
-    <string name="home_screen_swiping">Deslizamento de página</string>
     <string name="import_settings_title">Importar favoritos e configurações</string>
     <string name="contains_nsfw">Contém conteúdo não apropriado para menores de 18 anos</string>
     <string name="shizuku_not_alive">Shizuku/Sui não está em execução</string>
@@ -203,7 +202,6 @@
     <string name="export_repos_DESC">Exportar repositórios para um arquivo</string>
     <string name="import_repos_title">Importar repositórios</string>
     <string name="export_settings_DESC">Exportar configurações e favoritos para um arquivo</string>
-    <string name="home_screen_swiping_DESC">Deslizar para esquerda ou direita para trocar a página</string>
     <string name="export_repos_title">Exportar repositórios</string>
     <string name="import_repos_DESC">Importar repositórios de um arquivo</string>
     <string name="repository_not_found">O repositório não foi encontrado</string>

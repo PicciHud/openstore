@@ -53,8 +53,6 @@
     <string name="has_non_free_components">Omab mittevabu komponente</string>
     <string name="has_security_vulnerabilities">Omab tuntud turvaauke</string>
     <string name="has_tethered_network">Sõltub konkreetsest võrguteenusest</string>
-    <string name="home_screen_swiping">Lehel nipsamine</string>
-    <string name="home_screen_swiping_DESC">Lehtede vahetamiseks nipsa vasakule või paremale</string>
     <plurals name="hours">
         <item quantity="one">%d tund</item>
         <item quantity="other">%d tundi</item>
@@ -254,20 +252,4 @@
     <string name="by_client">Kliendi järgi</string>
     <string name="monthly">Kuupõhine</string>
     <string name="downloading_rb_logs">Taasloodavuse logide allalaadimine</string>
-    <string name="custom_buttons">Kohandatud nupud</string>
-    <string name="custom_buttons_description">Lisa rakenduse üksikasjade juurde kiirlingid välistele teenustele</string>
-    <string name="custom_buttons_section">Rakenduse info lingid</string>
-    <string name="custom_buttons_export">Ekspordi nupud</string>
-    <string name="custom_buttons_import">Impordi nupud</string>
-    <string name="custom_buttons_imported">Kohandatud nupud imporditud</string>
-    <string name="custom_button_add">Lisa nupp</string>
-    <string name="custom_button_edit">Muuda nuppu</string>
-    <string name="custom_button_label">Silt</string>
-    <string name="custom_button_label_hint">nt Exodus Privacy</string>
-    <string name="custom_button_url">URL-i mall</string>
-    <string name="custom_button_url_hint">https://example.com/{{paketi_nimi}}</string>
-    <string name="custom_button_url_description">Kasuta asendusmärke {{package_name}}, {{app_name}} või {{author_name}}</string>
-    <string name="custom_button_icon">Ikoon</string>
-    <string name="custom_button_templates">Mallid</string>
-    <string name="custom_button_delete_confirmation">Kas kustutada nupp \"%1$s\"?</string>
 </resources>

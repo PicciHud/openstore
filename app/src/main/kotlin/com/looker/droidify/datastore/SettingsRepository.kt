@@ -60,8 +60,6 @@ interface SettingsRepository {
 
     suspend fun updateLastModifiedDownloadStats(date: Date)
 
-    suspend fun setHomeScreenSwiping(value: Boolean)
-
     suspend fun toggleFavourites(packageName: String)
 
     suspend fun setRepoEnabled(repoId: Int, enabled: Boolean)

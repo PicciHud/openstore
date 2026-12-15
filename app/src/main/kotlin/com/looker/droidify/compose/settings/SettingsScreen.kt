@@ -32,7 +32,6 @@ import com.looker.droidify.compose.components.BackButton
 import com.looker.droidify.compose.settings.SettingsViewModel.Companion.cleanUpIntervals
 import com.looker.droidify.compose.settings.SettingsViewModel.Companion.localeCodesList
 import com.looker.droidify.compose.settings.components.ActionSettingItem
-import com.looker.droidify.compose.settings.components.CustomButtonsSettingItem
 import com.looker.droidify.compose.settings.components.AutoUpdateExclusionsItem
 import com.looker.droidify.compose.settings.components.LicensesDialog
 import com.looker.droidify.compose.settings.components.SelectionSettingItem
@@ -56,7 +55,6 @@ import kotlin.time.Duration
 private const val BACKUP_MIME_TYPE = "application/json"
 private const val SETTINGS_BACKUP_NAME = "openstore_settings"
 private const val REPO_BACKUP_NAME = "openstore_repos"
-private const val CUSTOM_BUTTONS_BACKUP_NAME = "custom_buttons"
 
 private const val FOXY_DROID_TITLE = "FoxyDroid"
 private const val FOXY_DROID_URL = "https://github.com/kitsunyan/foxy-droid"
@@ -71,7 +69,6 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val customButtons by viewModel.customButtons.collectAsStateWithLifecycle()
     val isBackgroundAllowed by viewModel.isBackgroundAllowed.collectAsStateWithLifecycle()
 
     // Check again on every resume: the answer arrives after the system dialog closes (R-48).
@@ -95,14 +92,6 @@ fun SettingsScreen(
     val importReposLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let { viewModel.importRepos(it) } }
-
-    val exportCustomButtonsLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE),
-    ) { uri -> uri?.let { viewModel.exportCustomButtons(it) } }
-
-    val importCustomButtonsLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri -> uri?.let { viewModel.importCustomButtons(it) } }
 
     Scaffold(
         topBar = {
@@ -155,15 +144,6 @@ fun SettingsScreen(
                         onCheckedChange = viewModel::setDynamicTheme,
                     )
                 }
-            }
-
-            item {
-                SwitchSettingItem(
-                    title = stringResource(R.string.home_screen_swiping),
-                    description = stringResource(R.string.home_screen_swiping_DESC),
-                    checked = settings.homeScreenSwiping,
-                    onCheckedChange = viewModel::setHomeScreenSwiping,
-                )
             }
 
             item { SettingHeader(title = stringResource(R.string.updates)) }
@@ -346,19 +326,6 @@ fun SettingsScreen(
                     title = stringResource(R.string.export_repos_title),
                     description = stringResource(R.string.export_repos_DESC),
                     onClick = { exportReposLauncher.launch(REPO_BACKUP_NAME) },
-                )
-            }
-
-            item { SettingHeader(title = stringResource(R.string.custom_buttons_section)) }
-
-            item {
-                CustomButtonsSettingItem(
-                    buttons = customButtons,
-                    onAddButton = viewModel::addCustomButton,
-                    onUpdateButton = viewModel::updateCustomButton,
-                    onRemoveButton = viewModel::removeCustomButton,
-                    onExport = { exportCustomButtonsLauncher.launch(CUSTOM_BUTTONS_BACKUP_NAME) },
-                    onImport = { importCustomButtonsLauncher.launch(arrayOf(BACKUP_MIME_TYPE)) },
                 )
             }
 

@@ -74,8 +74,6 @@
     <string name="has_non_free_components">Has non-free components</string>
     <string name="has_security_vulnerabilities">Has known security vulnerabilities</string>
     <string name="has_tethered_network">Depends on a certain instance of a network service</string>
-    <string name="home_screen_swiping">Page swiping</string>
-    <string name="home_screen_swiping_DESC">Swipe left or right to switch the page</string>
     <plurals name="hours">
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>
@@ -276,22 +274,6 @@
     <string name="reproducibility_logs">Reproducibility Logs</string>
     <string name="reproducibility_logs_summary">Fetch and display reproducible build verification logs from IzzyOnDroid. Disabling clears existing reproducibility logs.</string>
 
-    <string name="custom_buttons">Custom buttons</string>
-    <string name="custom_buttons_description">Add quick links to external services in app details</string>
-    <string name="custom_buttons_section">App detail links</string>
-    <string name="custom_button_add">Add button</string>
-    <string name="custom_button_edit">Edit button</string>
-    <string name="custom_button_label">Label</string>
-    <string name="custom_button_label_hint">e.g., Exodus Privacy</string>
-    <string name="custom_button_url">URL template</string>
-    <string name="custom_button_url_hint">https://example.com/{{package_name}}</string>
-    <string name="custom_button_url_description">Use {{package_name}}, {{app_name}}, or {{author_name}} as placeholders</string>
-    <string name="custom_button_templates">Templates</string>
-    <string name="custom_button_icon">Icon</string>
-    <string name="custom_button_delete_confirmation">Delete the button \"%1$s\"?</string>
-    <string name="custom_buttons_export">Export buttons</string>
-    <string name="custom_buttons_import">Import buttons</string>
-    <string name="custom_buttons_imported">Custom buttons imported</string>
     <string name="scan_qr_code">Scan QR code</string>
     <string name="qr_camera_permission_required">Camera permission is required to scan QR codes</string>
     <string name="qr_scan_failed">Failed to scan QR code</string>

@@ -184,13 +184,11 @@
     <string name="settings">설정</string>
     <string name="signed_using_unsafe_algorithm">안전하지 않은 알고리즘을 사용하여 서명됨</string>
     <string name="has_non_free_components">자유롭지 않은 구성 요소를 포함하고 있습니다</string>
-    <string name="home_screen_swiping">홈 화면에서 스와이프 사용</string>
     <string name="contains_nsfw">NSFW 컨텐츠를 포함하고 있음</string>
     <string name="shizuku_not_alive">Shizuku가 실행 중이 아님</string>
     <string name="connection_error_DESC">서버에 연결하지 못했습니다.</string>
     <string name="socket_error_DESC">서버에서 새 패킷을 가져오지 못했습니다.</string>
     <string name="proxy_port_error_not_int">프록시 포트에는 숫자만 입력할 수 있습니다.</string>
-    <string name="home_screen_swiping_DESC">홈 화면에서 스와이프하여 페이지 전환</string>
     <string name="repository_not_found">다음 저장소를 찾지 못했습니다.</string>
     <string name="special_credits">스페셜 크레딧</string>
     <string name="shizuku_not_installed">Shizuku가 설치되어 있지 않음</string>

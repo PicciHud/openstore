@@ -193,8 +193,6 @@
     <string name="shizuku_not_alive">Το Shizuku/Sui δεν εκτελείται</string>
     <string name="special_credits">Ειδικά εύσημα</string>
     <string name="shizuku_not_installed">Το Shizuku/Sui δεν είναι εγκατεστημένο</string>
-    <string name="home_screen_swiping">Κύλιση σελίδας</string>
-    <string name="home_screen_swiping_DESC">Κυλίστε αριστερά ή δεξιά για να αλλάξετε σελίδα</string>
     <string name="repository_not_found">Το αποθετήριο δεν βρέθηκε</string>
     <string name="proxy_port_error_not_int">Η θύρα proxy μπορεί να είναι μόνο ακέραιος</string>
     <string name="import_settings_title">Εισαγωγή αγαπημένων και ρυθμίσεων</string>
@@ -264,19 +262,4 @@
     <string name="download_statistics_summary">Ανάκτηση και να εμφάνιση μηνιαίων λήψεων από IzzyOnDroid. Η απενεργοποίηση καθαρίζει τα υπάρχοντα στατιστικά λήψης.</string>
     <string name="reproducibility_logs">Καταγραφές Αναπαράξιμων</string>
     <string name="reproducibility_logs_summary">Ανάκτηση και εμφάνιση καταγραφών επαλήθευσης αναπαράξιμων δομών από IzzyOnDroid. Η απενεργοποίηση καθαρίζει τα υπάρχοντα αρχεία.</string>
-    <string name="custom_buttons">Προσαρμοσμένα κουμπιά</string>
-    <string name="custom_buttons_description">Προσθέστε γρήγορα συνδέσμους σε εξωτερικές υπηρεσίες στις λεπτομέρειες εφαρμογής</string>
-    <string name="custom_buttons_section">Σύνδεσμοι λεπτομερειών εφαρμογής</string>
-    <string name="custom_button_add">Προσθήκη κουμπιού</string>
-    <string name="custom_button_edit">Επεξεργασία κουμπιού</string>
-    <string name="custom_button_label">Ετικέτα</string>
-    <string name="custom_button_label_hint">π.χ. Exodus Privacy</string>
-    <string name="custom_button_url">Πρότυπο URL</string>
-    <string name="custom_button_url_description">Χρησιμοποιήστε τα {{package_name}}, {{app_name}}, ή το {{author_name}} ως placeholders</string>
-    <string name="custom_button_templates">Πρότυπα</string>
-    <string name="custom_button_icon">Εικονίδιο</string>
-    <string name="custom_button_delete_confirmation">Διαγραφή κουμπιού \"%1$s\";</string>
-    <string name="custom_buttons_export">Εξαγωγή κουμπιών</string>
-    <string name="custom_buttons_import">Εισαγωγή κουμπιών</string>
-    <string name="custom_buttons_imported">Προσαρμοσμένα κουμπιά εισήχθησαν</string>
 </resources>

@@ -205,8 +205,6 @@
     <string name="export_repos_DESC">Repozitoriyaları fayla daşıyın</string>
     <string name="has_non_free_components">Azad olmayan komponentlər var</string>
     <string name="has_tethered_network">Şəbəkə xidmətinin müəyyən nümunəsindən asılıdır</string>
-    <string name="home_screen_swiping">Səhifə sürüşdürmə</string>
-    <string name="home_screen_swiping_DESC">Səhifəni dəyişmək üçün sola ya da sağa sürüşdürün</string>
     <string name="socket_error_DESC">Server yeni paket təmin edə bilmədi</string>
     <string name="connection_error_DESC">Serverə qoşula bilmədi</string>
     <string name="legacyInstallerComponent">Köhnə quraşdırıcı komponenti</string>

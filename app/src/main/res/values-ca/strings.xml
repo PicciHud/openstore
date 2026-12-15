@@ -200,5 +200,4 @@
     <string name="import_repos_DESC">Importa tots els repositoris des de un fitxer</string>
     <string name="export_repos_title">Exporta els repositoris</string>
     <string name="export_repos_DESC">Exporta tots els repositoris a un fitxer</string>
-    <string name="home_screen_swiping">Lliscar la pantalla d\'inici</string>
 </resources>

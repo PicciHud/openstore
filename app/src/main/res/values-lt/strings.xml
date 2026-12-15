@@ -199,8 +199,6 @@
     <string name="repository_not_found">Ši saugykla nerasta</string>
     <string name="contains_nsfw">Sudėtyje yra nesaugus vaikams turinys</string>
     <string name="has_tethered_network">Susieta su tam tikra tinklo paslauga</string>
-    <string name="home_screen_swiping">Pradžios ekrano braukimas</string>
-    <string name="home_screen_swiping_DESC">Leisti vartotojui braukti tarp puslapių pagrindiniame ekrane</string>
     <string name="socket_error_DESC">Serveriui nepavyko pateikti naujo paketo.</string>
     <string name="connection_error_DESC">Nepavyko prisijungti prie serverio</string>
     <string name="special_credits">Specialūs kreditai</string>

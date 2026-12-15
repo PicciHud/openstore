@@ -26,10 +26,6 @@ class TabsViewModel @Inject constructor(
     val currentSection =
         savedStateHandle.getStateFlow<ProductItem.Section>(STATE_SECTION, ProductItem.Section.All)
 
-    val allowHomeScreenSwiping = settingsRepository
-        .get { homeScreenSwiping }
-        .asStateFlow(false)
-
     val sections = combine(
         Database.CategoryAdapter.getAllStream(),
         Database.RepositoryAdapter.getEnabledStream(),

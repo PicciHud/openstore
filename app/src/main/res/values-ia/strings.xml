@@ -157,7 +157,6 @@
     <string name="confirmation">Confirmation</string>
     <string name="fingerprint">Impression digital</string>
     <string name="incompatible_signature_DESC">Iste version es signate con un certificato differente al installate in tu apparato. Disinstalla le prime.</string>
-    <string name="home_screen_swiping">Glissamento per le schermo de initio</string>
     <string name="incompatible_older_DESC">Iste version es plus ancian que le installate in tu apparato. Prime disinstalla illo.</string>
     <string name="root_installer">Installator de radice</string>
     <string name="invalid_metadata_error_DESC">Metadatos non valide.</string>
@@ -195,7 +194,6 @@
     <string name="promotes_non_free_software">Promove le software non libere</string>
     <string name="legacy_installer">Installator ancian</string>
     <string name="search">Cercar</string>
-    <string name="home_screen_swiping_DESC">Permitter al usator glissar inter paginas in le schermo de initio</string>
     <string name="could_not_validate_FORMAT">Non poteva validar %s</string>
     <string name="no_matching_applications_found">Non poteva trovar tal applicationes</string>
     <string name="incompatible_api_min_DESC_FORMAT">Le version minime de API es %d.</string>

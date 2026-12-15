@@ -206,11 +206,6 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                     }
                 }
                 launch {
-                    viewModel.customButtons.collectLatest { buttons ->
-                        (recyclerView?.adapter as? AppDetailAdapter)?.setCustomButtons(buttons)
-                    }
-                }
-                launch {
                     viewModel.installerState.collect(::updateInstallState)
                 }
                 launch {
@@ -503,10 +498,6 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
 
     override fun onFavouriteClicked() {
         viewModel.setFavouriteState()
-    }
-
-    override fun onCustomButtonClick(url: String) {
-        context?.openLink(url)
     }
 
     private fun startLauncherActivity(name: String) {

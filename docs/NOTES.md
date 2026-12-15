@@ -347,5 +347,5 @@ Steps, in order: A bottom bar after scroll to top; B haptic feedback on the bar;
 
 - B: feedback on a tap only, not on the selected item and not on swipes.
 - C: the name of the list order (Recently updated) stays under the toolbar.
-- E: the leftover `custom_buttons.json` is deleted at start-up. Swiping between pages stays on.
+- E: the custom buttons and the Page swiping setting are removed. The leftover `custom_buttons.json` is deleted at start-up. Swiping between pages stays on.
 - G: done last. The maintainer confirmed the case where a tap on the signature in a version row copies it instead of installing that version.

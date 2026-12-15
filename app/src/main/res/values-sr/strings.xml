@@ -17,7 +17,6 @@
     <string name="save">Сачувај</string>
     <string name="sync_repositories_automatically">Аутоматска синхронизација репозиторијума</string>
     <string name="update_all">Ажурирај све</string>
-    <string name="home_screen_swiping">Превлачење странице</string>
     <string name="incompatible_older_DESC">Ова верзија је старија од верзије инсталиране на вашем уређају</string>
     <string name="material_you_desc">Користите Material You боје</string>
     <string name="only_on_wifi_with_charging">Само на Wi-Fi мрежи током пуњења</string>
@@ -155,7 +154,6 @@
         <item quantity="few">%d апликације имају доступна ажурирања</item>
         <item quantity="other">%d апликација има доступна ажурирања</item>
     </plurals>
-    <string name="home_screen_swiping_DESC">Превуците прстом лево или десно да бисте пребацили страницу</string>
     <string name="proxy_type">Врста проксија</string>
     <string name="delete_repository_DESC">Избрисати репозиторијум\?</string>
     <string name="enable_repo">Омогући репозиторијум</string>

@@ -43,7 +43,6 @@ data class Settings(
     val rbLogMirrorIndex: Int = 0,
     val lastModifiedDownloadStats: Long? = null,
     val favouriteApps: Set<String> = emptySet(),
-    val homeScreenSwiping: Boolean = true,
     val enabledRepoIds: Set<Int> = emptySet(),
     val deleteApkOnInstall: Boolean = false,
     val dlStatsEnabled: Boolean = true,
@@ -53,7 +52,8 @@ data class Settings(
 @OptIn(ExperimentalSerializationApi::class)
 object SettingsSerializer : Serializer<Settings> {
 
-    // Files written by older versions may hold settings that were removed since (sortOrder).
+    // Files written by older versions may hold settings that were removed since (sortOrder,
+    // homeScreenSwiping).
     private val json = Json {
         encodeDefaults = true
         ignoreUnknownKeys = true

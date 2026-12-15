@@ -113,13 +113,6 @@ class PreferenceSettingsRepositoryTest {
     }
 
     @Test
-    fun `setHomeScreenSwiping updates swiping setting`() = runTest {
-        repository.setHomeScreenSwiping(false)
-        val settings = repository.getInitial()
-        assertFalse(settings.homeScreenSwiping)
-    }
-
-    @Test
     fun `setDeleteApkOnInstall updates setting`() = runTest {
         repository.setDeleteApkOnInstall(true)
         val settings = repository.getInitial()

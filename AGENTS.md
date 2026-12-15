@@ -72,7 +72,7 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 
 ## Android architecture
 
-Kotlin, Views/XML with View Binding and Material 3 Expressive styles, Compose only in Settings. `MainActivity` manages the Fragment stack; `TabsFragment` hosts the ViewPager2 and child `AppListFragment`s, with a bottom bar in portrait and a navigation rail in landscape (`layout-land/tabs_content.xml`). Preserve the pager, swipe preference, list position, search state, back navigation and notification entry into Updates.
+Kotlin, Views/XML with View Binding and Material 3 Expressive styles, Compose only in Settings. `MainActivity` manages the Fragment stack; `TabsFragment` hosts the ViewPager2 and child `AppListFragment`s, with a bottom bar in portrait and a navigation rail in landscape (`layout-land/tabs_content.xml`). Preserve the pager, swiping between tabs, list position, search state, back navigation and notification entry into Updates.
 
 After UI changes check: light/dark, portrait/landscape, narrow screens, gesture navigation, insets, keyboard. Use a scrollable catalog: FAB clears the bar, last row reachable, active list preserved after scrolling or returning from details. For sync changes test a successful refresh and an offline failure.
 

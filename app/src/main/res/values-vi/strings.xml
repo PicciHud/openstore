@@ -183,14 +183,12 @@
     <string name="force_clean_up_DESC">Dọn dẹp các tệp dư thừa</string>
     <string name="repository_unreachable">Kho lưu trữ không thể truy cập</string>
     <string name="enable_repo">Kích hoạt kho lưu trữ</string>
-    <string name="home_screen_swiping">Vuốt màn hình</string>
     <string name="contains_nsfw">Chứa nội dung không an toàn cho công việc</string>
     <string name="has_non_free_components">Có các thành phần không tự do</string>
     <string name="shizuku_not_alive">Shizuku/Sui không chạy</string>
     <string name="connection_error_DESC">Không thể kết nối tới máy chủ</string>
     <string name="socket_error_DESC">Máy chủ không cung cấp được gói mới</string>
     <string name="proxy_port_error_not_int">Cổng Proxy chỉ có thể là số nguyên</string>
-    <string name="home_screen_swiping_DESC">Cho phép người dùng vuốt trái/phải để chuyển trang</string>
     <string name="repository_not_found">Không tìm thấy kho lưu trữ sau</string>
     <string name="special_credits">Công trạng đặc biệt</string>
     <string name="shizuku_not_installed">Shizuku/Sui chưa được cài đặt</string>

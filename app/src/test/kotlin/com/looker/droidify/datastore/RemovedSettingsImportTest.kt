@@ -7,18 +7,22 @@ import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.di.DatastoreModule
 import io.mockk.every
 import io.mockk.mockk
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Settings files from older versions still read when they hold a removed setting (sortOrder). */
+/** Settings files from older versions still read when they hold removed settings. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemovedSettingsImportTest {
 
-    private val oldFile = """{"sortOrder":"ADDED","autoSync":"NEVER","homeScreenSwiping":false}"""
+    private val oldFile =
+        """{"sortOrder":"ADDED","autoSync":"NEVER","homeScreenSwiping":false,"autoUpdate":true}"""
 
     @Test
     fun `a backup with a removed setting imports the other settings`() = runTest {
@@ -32,7 +36,7 @@ class RemovedSettingsImportTest {
         val settings = exporter.import(mockk<Uri>())
 
         assertEquals(AutoSync.NEVER, settings.autoSync)
-        assertEquals(false, settings.homeScreenSwiping)
+        assertEquals(true, settings.autoUpdate)
     }
 
     @Test
@@ -40,6 +44,19 @@ class RemovedSettingsImportTest {
         val settings = SettingsSerializer.readFrom(oldFile.byteInputStream())
 
         assertEquals(AutoSync.NEVER, settings.autoSync)
-        assertEquals(false, settings.homeScreenSwiping)
+        assertEquals(true, settings.autoUpdate)
+    }
+
+    @Test
+    fun `removed settings are not written again`() = runTest {
+        val settings = SettingsSerializer.readFrom(oldFile.byteInputStream())
+        val output = ByteArrayOutputStream()
+
+        SettingsSerializer.writeTo(settings, output)
+
+        val written = output.toString()
+        assertTrue("autoSync" in written)
+        assertFalse("sortOrder" in written)
+        assertFalse("homeScreenSwiping" in written)
     }
 }

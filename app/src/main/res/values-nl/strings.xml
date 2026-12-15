@@ -196,8 +196,6 @@
     <string name="shizuku_not_alive">Shizuku/Sui is niet actief</string>
     <string name="shizuku_not_installed">Shizuku/Sui is niet geïnstalleerd</string>
     <string name="repository_not_found">De bron is niet gevonden</string>
-    <string name="home_screen_swiping_DESC">Veeg naar links of rechts om de pagina te wisselen</string>
-    <string name="home_screen_swiping">Pagina vegen</string>
     <string name="cannot_open_link">Kan link niet openen</string>
     <string name="import_export">Back-up en herstel</string>
     <string name="import_settings_title">Favorieten en instellingen importeren</string>

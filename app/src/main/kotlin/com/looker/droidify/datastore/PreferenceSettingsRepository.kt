@@ -151,9 +151,6 @@ class PreferenceSettingsRepository(
         }
     }
 
-    override suspend fun setHomeScreenSwiping(value: Boolean) =
-        HOME_SCREEN_SWIPING.update(value)
-
     override suspend fun toggleFavourites(packageName: String) {
         dataStore.edit { preference ->
             val currentSet = preference[FAVOURITE_APPS] ?: emptySet()
@@ -241,7 +238,6 @@ class PreferenceSettingsRepository(
         val rbLogMirrorIndex = preferences[RB_MIRROR_INDEX] ?: 0
         val lastModifiedDownloadStats = preferences[LAST_MODIFIED_DS]?.takeIf { it > 0L }
         val favouriteApps = preferences[FAVOURITE_APPS] ?: emptySet()
-        val homeScreenSwiping = preferences[HOME_SCREEN_SWIPING] ?: true
         val enabledRepoIds =
             preferences[ENABLED_REPO_IDS]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
         val deleteApkOnInstall = preferences[DELETE_APK_ON_INSTALL] ?: false
@@ -267,7 +263,6 @@ class PreferenceSettingsRepository(
             rbLogMirrorIndex = rbLogMirrorIndex,
             lastModifiedDownloadStats = lastModifiedDownloadStats,
             favouriteApps = favouriteApps,
-            homeScreenSwiping = homeScreenSwiping,
             enabledRepoIds = enabledRepoIds,
             deleteApkOnInstall = deleteApkOnInstall,
             dlStatsEnabled = downloadStatisticsEnabled,
@@ -297,7 +292,6 @@ class PreferenceSettingsRepository(
         val RB_MIRROR_INDEX = intPreferencesKey("key_rb_logs_mirror_index")
         val LAST_MODIFIED_DS = longPreferencesKey("key_last_modified_download_stats")
         val FAVOURITE_APPS = stringSetPreferencesKey("key_favourite_apps")
-        val HOME_SCREEN_SWIPING = booleanPreferencesKey("key_home_swiping")
         val DELETE_APK_ON_INSTALL = booleanPreferencesKey("key_delete_apk_on_install")
         val DOWNLOAD_STATISTICS_ENABLED = booleanPreferencesKey("key_download_statistics_enabled")
         val REPRODUCIBILITY_LOGS_ENABLED = booleanPreferencesKey("key_reproducibility_logs_enabled")
@@ -358,7 +352,6 @@ class PreferenceSettingsRepository(
             set(RB_MIRROR_INDEX, settings.rbLogMirrorIndex)
             settings.lastModifiedDownloadStats?.let { set(LAST_MODIFIED_DS, it) }
             set(FAVOURITE_APPS, settings.favouriteApps)
-            set(HOME_SCREEN_SWIPING, settings.homeScreenSwiping)
             set(ENABLED_REPO_IDS, settings.enabledRepoIds.map { it.toString() }.toSet())
             set(DELETE_APK_ON_INSTALL, settings.deleteApkOnInstall)
             set(DOWNLOAD_STATISTICS_ENABLED, settings.dlStatsEnabled)

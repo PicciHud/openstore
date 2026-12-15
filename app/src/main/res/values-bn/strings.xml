@@ -200,7 +200,6 @@
     <string name="shizuku_not_alive">শিজুকু চলছে না</string>
     <string name="error_shizuku_not_running_DESC">শিজুকু চলছে না। অনুগ্রহ করে শিজুকু অ্যাপ দেখো</string>
     <string name="export_repos_DESC">সব ভাণ্ডার ফাইলে রপ্তানি</string>
-    <string name="home_screen_swiping_DESC">ব্যবহারকারীকে মূলপাতাসমূহের মধ্যে টান দেওয়া অনুমোদন করো</string>
     <string name="connection_error_DESC">সার্ভারে যুক্ত হতে ব্যর্থ</string>
     <string name="shizuku_not_installed">শিজুকু ইন্সটল করা নেই</string>
     <string name="installation_failed">ইন্সটল ব্যর্থ</string>
@@ -217,7 +216,6 @@
     <string name="export_repos_title">ভাণ্ডার রপ্তানি</string>
     <string name="has_non_free_components">অমুক্ত অংশ আছে</string>
     <string name="has_tethered_network">একটি নির্দিষ্ট নেটওয়ার্ক সেবার সাথে আবদ্ধ</string>
-    <string name="home_screen_swiping">মূলপাতা টান দেওয়া(সোয়াইপিং)</string>
     <string name="socket_error_DESC">সার্ভার নতুন প্যাকেট সরবরাহে ব্যর্থ।</string>
     <string name="uninstalled_application_DESC">%s অপসারিত হয়েছে</string>
     <string name="insufficient_storage_DESC">এই অ্যাপটি ইন্সটল করার জন্য পর্যাপ্ত জায়গা নেই। কিছু জায়গা পরিষ্কারের চেষ্টা করো</string>

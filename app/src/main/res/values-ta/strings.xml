@@ -66,8 +66,6 @@
     <string name="has_non_free_components">இலவசமற்ற கூறுகள் உள்ளன</string>
     <string name="has_security_vulnerabilities">பாதுகாப்பு பாதிப்புகளைக் கொண்டுள்ளது</string>
     <string name="has_tethered_network">ஒரு குறிப்பிட்ட பிணைய சேவைக்கு கட்டுப்பட்டது</string>
-    <string name="home_screen_swiping">முகப்புத் திரை ச்வைப்</string>
-    <string name="home_screen_swiping_DESC">முகப்புத் திரையில் பக்கங்களுக்கு இடையில் ச்வைப் செய்ய பயனரை அனுமதிக்கவும்</string>
     <plurals name="hours">
         <item quantity="one">%d மணி</item>
         <item quantity="other">%d மணி</item>

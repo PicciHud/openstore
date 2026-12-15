@@ -192,11 +192,9 @@
     <string name="has_non_free_components">Sadrži komponente koje nisu besplatne</string>
     <string name="connection_error_DESC">Nije bilo moguće spojiti se s poslužiteljem</string>
     <string name="socket_error_DESC">Poslužitelj nije uspio dostaviti novi paket</string>
-    <string name="home_screen_swiping">Listanje stranica</string>
     <string name="contains_nsfw">Sadrži sadržaj koji nije siguran za rad</string>
     <string name="shizuku_not_alive">Shizuku/Sui nije pokrenut</string>
     <string name="proxy_port_error_not_int">Proxy port može biti samo cijeli broj</string>
-    <string name="home_screen_swiping_DESC">Prijeđite prstom lijevo ili desno za listanje stranica</string>
     <string name="repository_not_found">Repozitorij nije pronađen</string>
     <string name="special_credits">Posebne zasluge</string>
     <string name="shizuku_not_installed">Shizuku/Sui nije instaliran</string>
@@ -257,20 +255,4 @@
     <string name="force_sync_repositories">Prisili sinkronizaciju repozitorija</string>
     <string name="copy_error_details">Kopiraj detalje greške</string>
     <string name="copied_to_clipboard">Kopirano</string>
-    <string name="custom_buttons">Prilagođeni gumbi</string>
-    <string name="custom_buttons_description">Dodaj brze poveznice na eksterne usluge u detalje aplikacije</string>
-    <string name="custom_buttons_section">Poveznice detalja aplikacije</string>
-    <string name="custom_button_add">Dodaj gumb</string>
-    <string name="custom_button_edit">Uredi gumb</string>
-    <string name="custom_button_label">Oznaka</string>
-    <string name="custom_button_label_hint">npr., Exodus Privacy</string>
-    <string name="custom_button_url">Predložak URL-a</string>
-    <string name="custom_button_url_hint">https://example.com/{{package_name}}</string>
-    <string name="custom_button_url_description">Koristi {{package_name}}, {{app_name}} ili {{author_name}} kao rezervirana mjesta</string>
-    <string name="custom_button_templates">Predlošci</string>
-    <string name="custom_button_icon">Ikona</string>
-    <string name="custom_button_delete_confirmation">Izbrisati gumb „%1$s”?</string>
-    <string name="custom_buttons_export">Izvezi gumbove</string>
-    <string name="custom_buttons_import">Uvezi gumbove</string>
-    <string name="custom_buttons_imported">Prilagođeni gumbi su uvezeni</string>
 </resources>

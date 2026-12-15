@@ -84,7 +84,6 @@
     <string name="light">Lys</string>
     <string name="link_copied_to_clipboard">Link kopieret</string>
     <string name="links">Links</string>
-    <string name="home_screen_swiping">Sidestrygning</string>
     <string name="socket_error_DESC">Server kunne ikke levere ny pakke</string>
     <string name="http_proxy">HTTP-proxy</string>
     <string name="incompatible_platforms_DESC_FORMAT">Din arkitektur %1$s er ikke understøttet. Understøttede arkitekturer: %2$s</string>
@@ -175,7 +174,6 @@
     <string name="export_settings_DESC">Eksportér indstillinger og favoritter til en fil</string>
     <string name="has_non_free_components">Har ikke-frie komponenter</string>
     <string name="has_tethered_network">Afhænger af en bestemt instans af en netværkstjeneste</string>
-    <string name="home_screen_swiping_DESC">Stryg til venstre eller højre for at skifte siden</string>
     <string name="ignore_this_update">Ignorer denne version</string>
     <string name="incompatible_signature_DESC">Denne version er signeret med en anden signatur end den, der er installeret på din enhed</string>
     <string name="installed">Installeret</string>

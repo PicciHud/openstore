@@ -186,14 +186,12 @@
     <string name="waiting_to_start_installation">Odotetaan asennuksen aloittamista…</string>
     <string name="auto_update">Päivitä sovelluksia automaattisesti</string>
     <string name="auto_update_apps">Yritä asentaa päivitykset automaattisesti</string>
-    <string name="home_screen_swiping">Sivun pyyhkäisy</string>
     <string name="contains_nsfw">Sisältää NSFW-sisältöä</string>
     <string name="has_non_free_components">Sisältää ei-vapaita komponentteja</string>
     <string name="shizuku_not_alive">Shizuku ei ole käynnissä</string>
     <string name="connection_error_DESC">Palvelimeen ei saatu yhteyttä</string>
     <string name="socket_error_DESC">Palvelin ei pystynyt toimittamaan uutta pakettia</string>
     <string name="proxy_port_error_not_int">Välityspalvelimen portti voi olla vain kokonaisluku</string>
-    <string name="home_screen_swiping_DESC">Pyyhkäise vasemmalle tai oikealle vaihtaaksesi sivua</string>
     <string name="repository_not_found">Seuraavaa ohjelmavarastoa ei löytynyt</string>
     <string name="special_credits">Erityiskiitokset</string>
     <string name="shizuku_not_installed">Shizuku ei ole asennettu</string>
@@ -240,20 +238,6 @@
     <string name="total">Yhteensä</string>
     <string name="monthly">Kuukausittain</string>
     <string name="downloading_download_stats">Ladataan lataustilastoja</string>
-    <string name="custom_buttons">Muokatut painikkeet</string>
-    <string name="custom_buttons_description">Lisää pikalinkkejä ulkoisiin palveluihin sovelluksen asetuksissa</string>
-    <string name="custom_button_add">Lisää painike</string>
-    <string name="custom_button_edit">Muokkaa painiketta</string>
-    <string name="custom_button_label_hint">esimerkiksi Exodus Privacy</string>
-    <string name="custom_button_url">URL-malli</string>
-    <string name="custom_button_url_hint">https://example.com/{{package_name}}</string>
-    <string name="custom_button_url_description">Käytä {{package_name}}, {{app_name}}, tai {{author_name}} placeholderina</string>
-    <string name="custom_button_templates">Mallit</string>
-    <string name="custom_button_icon">Kuvake</string>
-    <string name="custom_button_delete_confirmation">Poistetaanko painike \"%1$s\"?</string>
-    <string name="custom_buttons_export">Vie painikkeet</string>
-    <string name="custom_buttons_import">Tuo painikkeet</string>
-    <string name="custom_buttons_imported">Muokatut painikeet tuotu</string>
     <string name="delete_apk_on_install_summary">Poista automaattisesti APK-tiedostot onnistuneen asennuksen jälkeen</string>
     <string name="shizuku_legacy_installer">Shizuku/Sui legacy-asennusohjelma</string>
     <string name="requires_authentication">Vaatiiko tunnistautumista?</string>
@@ -265,6 +249,4 @@
     <string name="copy_error_details">Kopioi virheen tiedot</string>
     <string name="copied_to_clipboard">Kopioitu</string>
     <string name="rb_info">Jos build on uudelleenluotava, se tarkoittaa, että kyseisen apk:n build on kyseisestä lähteestä</string>
-    <string name="custom_buttons_section">Sovelluksen lisätietojen linkit</string>
-    <string name="custom_button_label">Merkki</string>
 </resources>

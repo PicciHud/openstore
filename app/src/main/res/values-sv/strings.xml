@@ -192,8 +192,6 @@
     <string name="contains_nsfw">Innehåller olämpligt innehåll (NSFW)</string>
     <string name="shizuku_not_alive">Shizuku/Sui körs inte</string>
     <string name="shizuku_not_installed">Shizuku/Sui är inte installerat</string>
-    <string name="home_screen_swiping">Svep på sidor</string>
-    <string name="home_screen_swiping_DESC">Svep höger eller vänster för att byta sida</string>
     <string name="special_credits">Särskilda tack</string>
     <string name="import_settings_title">Importera favoriter och inställningar</string>
     <string name="import_export">Säkerhetskopiera och återställ</string>

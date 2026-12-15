@@ -199,7 +199,6 @@
     <string name="export_repos_title">Exportar repositorios</string>
     <string name="error_shizuku_not_granted">Permiso de Shizuku ou Sui non concedido</string>
     <string name="export_settings_DESC">Exportar configuración e favoritos a un ficheiro</string>
-    <string name="home_screen_swiping_DESC">Permite ao usuario escorregar entre páxinas na pantalla de inicio</string>
     <string name="socket_error_DESC">O servidor fallou ao proporcionar un novo paquete.</string>
     <string name="connection_error_DESC">Non se puido conectar ao servidor</string>
     <string name="shizuku_not_alive">Shizuku non se está executando</string>
@@ -227,7 +226,6 @@
     <string name="contains_nsfw">Contén contido para adultos</string>
     <string name="uninstalled_application">Desinstalado</string>
     <string name="error_shizuku_not_installed">Shizuku ou Sui non instalado</string>
-    <string name="home_screen_swiping">Escorregamento pola pantalla de inicio</string>
     <string name="repository_not_found">O seguinte repositorio non foi atopado</string>
     <string name="has_non_free_components">Ten compoñentes non libres</string>
     <string name="ignore_signature_summary">*Advertencia* Ignorar a verificación de sinatura cando se instala un APK, para usuarios de LSPosed ou usuarios avanzados</string>

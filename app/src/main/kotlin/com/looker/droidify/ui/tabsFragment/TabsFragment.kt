@@ -294,11 +294,6 @@ class TabsFragment : ScreenFragment() {
                     }
                 }
                 launch {
-                    viewModel.allowHomeScreenSwiping.collect {
-                        viewPager?.isUserInputEnabled = it
-                    }
-                }
-                launch {
                     viewModel.backAction.collect {
                         onBackPressedCallback?.isEnabled = it != BackAction.None
                     }

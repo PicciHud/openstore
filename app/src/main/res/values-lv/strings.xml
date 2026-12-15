@@ -202,7 +202,6 @@
     <string name="export_repos_title">Izgūt repozitorijus</string>
     <string name="error_shizuku_service_unavailable">Shizuku/Sui pakalpojums nav palaists</string>
     <string name="error_shizuku_not_running_DESC">Shizuku/Sui pakalpojums nedarbojas</string>
-    <string name="home_screen_swiping_DESC">Ļauj lietotājam mainīt sadaļas sākuma ekrānā pavelkot ar pirkstu pa kreisi vai labi</string>
     <string name="error_shizuku_not_granted">Trūkst Shizuku/Sui atļauja</string>
     <string name="error_shizuku_not_granted_DESC">Shizuku/Sui atļauja nav piešķirta</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui nav uzstādīts</string>
@@ -215,7 +214,6 @@
     <string name="uninstalled_application">Noņemta</string>
     <string name="uninstalled_application_DESC">%s noņemta</string>
     <string name="ignore_signature_summary">Neveikt paraksta pārbaudi, kad uzstāda lietotni</string>
-    <string name="home_screen_swiping">Iespējot sadaļas nomaiņu pavelkot ar pirkstu</string>
     <string name="has_tethered_network">Atkarīga no konkrēta tīkla pakalpojuma</string>
     <string name="socket_error_DESC">Serveris nevarēja nodrošināt jaunu paketi</string>
     <string name="connection_error_DESC">Nevarēja izveidot savienojumu ar serveri</string>
@@ -253,21 +251,6 @@
     <string name="by_client">Pēc klienta</string>
     <string name="monthly">Mēnesī</string>
     <string name="downloading_download_stats">Lejupielādē lejupielādes statistiku</string>
-    <string name="custom_buttons">Pielāgotas pogas</string>
-    <string name="custom_buttons_description">Pievieno ātrās saites uz ārējiem pakalpojumiem lietotņu informācijas sadaļā</string>
-    <string name="custom_button_add">Pievienot pogu</string>
-    <string name="custom_button_edit">Rediģēt pogu</string>
-    <string name="custom_button_label">Birka</string>
-    <string name="custom_button_label_hint">piem., Exodus Privacy</string>
-    <string name="custom_button_icon">Ikona</string>
-    <string name="custom_button_delete_confirmation">Vai tiešām vēlaties dzēst \"%1$s\" pogu?</string>
-    <string name="custom_buttons_export">Izgūt pogas</string>
-    <string name="custom_buttons_import">Ievietot pogas</string>
-    <string name="custom_buttons_imported">Pielāgotās pogas ievietotas</string>
-    <string name="custom_button_url_hint">https://piemers.lv/{{package_name}}</string>
-    <string name="custom_button_templates">Veidnes</string>
-    <string name="custom_button_url">URL adreses veidne</string>
     <string name="rb_badge_unknown">Nezināms stāvoklis</string>
-    <string name="custom_buttons_section">Lietotnes detalizētas informācijas saites</string>
     <string name="downloading_rb_logs">Lejupielādē atkārtojamības žurnālus</string>
 </resources>

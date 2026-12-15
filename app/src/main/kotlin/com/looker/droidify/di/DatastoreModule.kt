@@ -68,7 +68,8 @@ object DatastoreModule {
         json = Json {
             encodeDefaults = true
             prettyPrint = true
-            // Backups from older versions may hold settings that were removed since (sortOrder).
+            // Backups from older versions may hold settings that were removed since (sortOrder,
+            // homeScreenSwiping).
             ignoreUnknownKeys = true
         },
     )
