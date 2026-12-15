@@ -192,6 +192,7 @@ class TabsFragment : ScreenFragment() {
                 .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_ALWAYS)
                 .setOnMenuItemClickListener {
                     if (childFragmentManager.findFragmentByTag(HomeMenuSheet.TAG) == null) {
+                        toolbar.performTickFeedback()
                         HomeMenuSheet().show(childFragmentManager, HomeMenuSheet.TAG)
                     }
                     true
@@ -237,7 +238,7 @@ class TabsFragment : ScreenFragment() {
         }
         navigation.setOnItemSelectedListener { item ->
             // Called for taps only, also on the selected item, which gives no feedback.
-            if (item.order != viewPager?.currentItem) navigation.performTabHapticFeedback()
+            if (item.order != viewPager?.currentItem) navigation.performTickFeedback()
             viewPager?.currentItem = item.order
             true
         }
@@ -520,7 +521,7 @@ class TabsFragment : ScreenFragment() {
     }
 
     /** A light tick that follows the touch feedback setting of the system. */
-    private fun View.performTabHapticFeedback() {
+    private fun View.performTickFeedback() {
         performHapticFeedback(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 HapticFeedbackConstants.SEGMENT_TICK
