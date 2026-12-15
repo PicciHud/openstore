@@ -15,6 +15,7 @@ import com.looker.droidify.compose.settings.SettingsScreen
 import com.looker.droidify.compose.settings.SettingsViewModel
 import com.looker.droidify.compose.theme.DroidifyTheme
 import com.looker.droidify.datastore.model.Theme
+import com.looker.droidify.utility.common.isIgnoreBatteryEnabled
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -31,6 +32,8 @@ class SettingsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
+        // Before the first frame, so the battery notice does not push the list down later.
+        viewModel.updateBackgroundAccessState(requireContext().isIgnoreBatteryEnabled())
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {

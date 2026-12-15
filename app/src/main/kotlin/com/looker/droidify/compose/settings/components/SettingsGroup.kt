@@ -16,11 +16,15 @@ import com.looker.droidify.R
 import com.looker.droidify.widget.Segment
 
 class SettingsGroupScope internal constructor() {
-    internal val settings = mutableListOf<@Composable () -> Unit>()
+    internal val settings = mutableListOf<Pair<Any, @Composable () -> Unit>>()
 
-    /** Adds a row. Rows that are not shown must not be added: the ends of the group are round. */
-    fun setting(content: @Composable () -> Unit) {
-        settings += content
+    /**
+     * Adds a row. Rows that are not shown must not be added: the ends of the group are round.
+     * [key] is unique in the whole list (the title of the setting), so the other rows keep their
+     * state when a row appears or disappears.
+     */
+    fun setting(key: Any, content: @Composable () -> Unit) {
+        settings += key to content
     }
 }
 
@@ -30,9 +34,9 @@ fun LazyListScope.settingsGroup(
     content: SettingsGroupScope.() -> Unit,
 ) {
     val settings = SettingsGroupScope().apply(content).settings
-    item { SettingHeader(title = stringResource(title)) }
-    settings.forEachIndexed { index, setting ->
-        item { SettingSegment(Segment.of(index, settings.size), setting) }
+    item(key = "group $title") { SettingHeader(title = stringResource(title)) }
+    settings.forEachIndexed { index, (key, setting) ->
+        item(key = key) { SettingSegment(Segment.of(index, settings.size), setting) }
     }
 }
 

@@ -6,7 +6,9 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -116,8 +118,11 @@ fun SettingsScreen(
                 .padding(contentPadding),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
-            if (!isBackgroundAllowed && settings.autoSync != AutoSync.NEVER) {
-                item {
+            // Always present and never empty: the list keeps its first visible item in place, so a
+            // notice added above it would stay out of sight.
+            item(key = "battery notice") {
+                Spacer(modifier = Modifier.height(1.dp))
+                if (!isBackgroundAllowed && settings.autoSync != AutoSync.NEVER) {
                     WarningBanner(
                         title = stringResource(R.string.require_background_access),
                         description = stringResource(R.string.require_background_access_DESC),
@@ -129,14 +134,14 @@ fun SettingsScreen(
             }
 
             settingsGroup(R.string.prefs_personalization) {
-                setting {
+                setting(R.string.prefs_language_title) {
                     LanguageSetting(
                         selectedLanguage = settings.language,
                         onLanguageSelected = viewModel::setLanguage,
                     )
                 }
 
-                setting {
+                setting(R.string.theme) {
                     ThemeSetting(
                         selectedTheme = settings.theme,
                         onThemeSelected = viewModel::setTheme,
@@ -144,7 +149,7 @@ fun SettingsScreen(
                 }
 
                 if (SdkCheck.isSnowCake) {
-                    setting {
+                    setting(R.string.material_you) {
                         SwitchSettingItem(
                             title = stringResource(R.string.material_you),
                             description = stringResource(R.string.material_you_desc),
@@ -156,7 +161,7 @@ fun SettingsScreen(
             }
 
             settingsGroup(R.string.updates) {
-                setting {
+                setting(R.string.auto_update) {
                     SwitchSettingItem(
                         title = stringResource(R.string.auto_update),
                         description = stringResource(R.string.auto_update_apps),
@@ -165,9 +170,9 @@ fun SettingsScreen(
                     )
                 }
 
-                setting { AutoUpdateExclusionsItem(enabled = settings.autoUpdate) }
+                setting(R.string.auto_update_exclusions) { AutoUpdateExclusionsItem(enabled = settings.autoUpdate) }
 
-                setting {
+                setting(R.string.notify_about_updates) {
                     SwitchSettingItem(
                         title = stringResource(R.string.notify_about_updates),
                         description = stringResource(R.string.notify_about_updates_summary),
@@ -176,7 +181,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.unstable_updates) {
                     SwitchSettingItem(
                         title = stringResource(R.string.unstable_updates),
                         description = stringResource(R.string.unstable_updates_summary),
@@ -185,7 +190,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.incompatible_versions) {
                     SwitchSettingItem(
                         title = stringResource(R.string.incompatible_versions),
                         description = stringResource(R.string.incompatible_versions_summary),
@@ -194,7 +199,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.ignore_signature) {
                     SwitchSettingItem(
                         title = stringResource(R.string.ignore_signature),
                         description = stringResource(R.string.ignore_signature_summary),
@@ -205,14 +210,14 @@ fun SettingsScreen(
             }
 
             settingsGroup(R.string.sync_repositories) {
-                setting {
+                setting(R.string.sync_repositories_automatically) {
                     AutoSyncSetting(
                         selectedAutoSync = settings.autoSync,
                         onAutoSyncSelected = viewModel::setAutoSync,
                     )
                 }
 
-                setting {
+                setting(R.string.cleanup_title) {
                     CleanUpIntervalSetting(
                         selectedInterval = settings.cleanUpInterval,
                         onIntervalSelected = viewModel::setCleanUpInterval,
@@ -220,7 +225,7 @@ fun SettingsScreen(
                 }
 
                 if (settings.cleanUpInterval == Duration.INFINITE) {
-                    setting {
+                    setting(R.string.force_clean_up) {
                         ActionSettingItem(
                             title = stringResource(R.string.force_clean_up),
                             description = stringResource(R.string.force_clean_up_DESC),
@@ -229,7 +234,7 @@ fun SettingsScreen(
                     }
                 }
 
-                setting {
+                setting(R.string.download_stats) {
                     SwitchSettingItem(
                         title = stringResource(R.string.download_stats),
                         description = stringResource(R.string.download_statistics_summary),
@@ -238,7 +243,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.reproducibility_logs) {
                     SwitchSettingItem(
                         title = stringResource(R.string.reproducibility_logs),
                         description = stringResource(R.string.reproducibility_logs_summary),
@@ -249,7 +254,7 @@ fun SettingsScreen(
             }
 
             settingsGroup(R.string.install_types) {
-                setting {
+                setting(R.string.installer) {
                     InstallerTypeSetting(
                         selectedInstaller = settings.installerType,
                         onInstallerSelected = { viewModel.setInstaller(context, it) },
@@ -257,7 +262,7 @@ fun SettingsScreen(
                 }
 
                 if (settings.installerType == InstallerType.LEGACY) {
-                    setting {
+                    setting(R.string.legacyInstallerComponent) {
                         LegacyInstallerComponentSetting(
                             selectedComponent = settings.legacyInstallerComponent,
                             onComponentSelected = viewModel::setLegacyInstallerComponent,
@@ -266,7 +271,7 @@ fun SettingsScreen(
                 }
 
                 if (settings.installerType != InstallerType.LEGACY) {
-                    setting {
+                    setting(R.string.delete_apk_on_install) {
                         SwitchSettingItem(
                             title = stringResource(R.string.delete_apk_on_install),
                             description = stringResource(R.string.delete_apk_on_install_summary),
@@ -278,7 +283,7 @@ fun SettingsScreen(
             }
 
             settingsGroup(R.string.proxy) {
-                setting {
+                setting(R.string.proxy_type) {
                     ProxyTypeSetting(
                         selectedProxyType = settings.proxy.type,
                         onProxyTypeSelected = viewModel::setProxyType,
@@ -286,7 +291,7 @@ fun SettingsScreen(
                 }
 
                 if (settings.proxy.type != ProxyType.DIRECT) {
-                    setting {
+                    setting(R.string.proxy_host) {
                         TextInputSettingItem(
                             title = stringResource(R.string.proxy_host),
                             value = settings.proxy.host,
@@ -294,7 +299,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    setting {
+                    setting(R.string.proxy_port) {
                         TextInputSettingItem(
                             title = stringResource(R.string.proxy_port),
                             value = settings.proxy.port.toString(),
@@ -305,7 +310,7 @@ fun SettingsScreen(
             }
 
             settingsGroup(R.string.import_export) {
-                setting {
+                setting(R.string.import_settings_title) {
                     ActionSettingItem(
                         title = stringResource(R.string.import_settings_title),
                         description = stringResource(R.string.import_settings_DESC),
@@ -313,7 +318,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.export_settings_title) {
                     ActionSettingItem(
                         title = stringResource(R.string.export_settings_title),
                         description = stringResource(R.string.export_settings_DESC),
@@ -321,7 +326,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.import_repos_title) {
                     ActionSettingItem(
                         title = stringResource(R.string.import_repos_title),
                         description = stringResource(R.string.import_repos_DESC),
@@ -329,7 +334,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.export_repos_title) {
                     ActionSettingItem(
                         title = stringResource(R.string.export_repos_title),
                         description = stringResource(R.string.export_repos_DESC),
@@ -339,7 +344,7 @@ fun SettingsScreen(
             }
 
             settingsGroup(R.string.credits) {
-                setting {
+                setting(R.string.special_credits) {
                     ActionSettingItem(
                         title = stringResource(R.string.special_credits),
                         description = FOXY_DROID_TITLE,
@@ -347,7 +352,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.application_name) {
                     val currentVersion = remember {
                         context.packageManager
                             .getPackageInfoCompat(context.packageName)!!
@@ -360,7 +365,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(DROID_IFY_TITLE) {
                     ActionSettingItem(
                         title = DROID_IFY_TITLE,
                         description = "LooKeR",
@@ -368,7 +373,7 @@ fun SettingsScreen(
                     )
                 }
 
-                setting {
+                setting(R.string.third_party_licenses) {
                     var showLicenses by rememberSaveable { mutableStateOf(false) }
                     ActionSettingItem(
                         title = stringResource(R.string.third_party_licenses),

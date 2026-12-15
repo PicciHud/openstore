@@ -38,8 +38,8 @@ import kotlinx.coroutines.withContext
 private data class ExcludedApp(val packageName: String, val label: String)
 
 /** The apps kept out of automatic updates (switch on the app page), by name. */
-private fun Context.excludedApps(): List<ExcludedApp> =
-    ProductPreferences.excludedFromAutoUpdate().map { packageName ->
+private fun Context.excludedApps(packageNames: List<String>): List<ExcludedApp> =
+    packageNames.map { packageName ->
         val label = packageManager.getPackageInfoCompat(packageName, 0)
             ?.applicationInfo?.loadLabel(packageManager)?.toString()
         ExcludedApp(packageName, label ?: packageName)
@@ -54,9 +54,8 @@ fun AutoUpdateExclusionsItem(enabled: Boolean) {
     val context = LocalContext.current
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
-    val excluded by produceState(initialValue = emptyList<ExcludedApp>(), reload) {
-        value = withContext(Dispatchers.IO) { context.excludedApps() }
-    }
+    // Read at once, so the row does not change after it appears. Only the dialog needs the labels.
+    val excluded = remember(reload) { ProductPreferences.excludedFromAutoUpdate() }
     ActionSettingItem(
         title = stringResource(R.string.auto_update_exclusions),
         description = if (excluded.isEmpty()) {
@@ -68,13 +67,18 @@ fun AutoUpdateExclusionsItem(enabled: Boolean) {
         enabled = enabled && excluded.isNotEmpty(),
     )
     if (showDialog && excluded.isNotEmpty()) {
-        ExclusionsDialog(
-            apps = excluded,
-            onDismiss = {
-                showDialog = false
-                reload++
-            },
-        )
+        val apps by produceState<List<ExcludedApp>?>(initialValue = null, excluded) {
+            value = withContext(Dispatchers.IO) { context.excludedApps(excluded) }
+        }
+        apps?.let {
+            ExclusionsDialog(
+                apps = it,
+                onDismiss = {
+                    showDialog = false
+                    reload++
+                },
+            )
+        }
     }
 }
 

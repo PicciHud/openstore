@@ -36,7 +36,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.util.*
 import javax.inject.Inject
 import kotlin.time.Duration
@@ -53,7 +55,11 @@ class SettingsViewModel @Inject constructor(
 
     val snackbarHostState = SnackbarHostState()
 
-    val settings = settingsRepository.data.asStateFlow(Settings())
+    // The first frame needs the stored values: with the defaults the screen opened in another
+    // theme and the switches moved. MainActivity has already read them, so this does not wait.
+    val settings = settingsRepository.data.asStateFlow(
+        runBlocking { settingsRepository.data.firstOrNull() } ?: Settings(),
+    )
 
     private val _isBackgroundAllowed = MutableStateFlow(true)
     val isBackgroundAllowed = _isBackgroundAllowed.asStateFlow()

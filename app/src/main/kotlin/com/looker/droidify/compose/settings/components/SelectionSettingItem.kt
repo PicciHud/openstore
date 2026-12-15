@@ -1,12 +1,11 @@
 package com.looker.droidify.compose.settings.components
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -69,8 +68,9 @@ private fun <T> SelectionDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = title) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                values.forEach { value ->
+            // Lazy: the language list is long and made the dialog open late.
+            LazyColumn {
+                items(values) { value ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
