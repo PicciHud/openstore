@@ -57,7 +57,7 @@ Not part of this review. Each item needs its own characterization tests and devi
 - Replace the deprecated `Shizuku.newProcess` in `installer/installers/shizuku/ShizukuInstaller.kt` with a Shizuku UserService. The warning is suppressed there until then.
 - A Gradle plugin uses the deprecated `Configuration.setVisible`. Which plugin is not verified. [DA CONFERMARE]
 - Memory and network measurements for M-0 (optional).
-- Back from a page opened over the tabs (app details, Settings, Repositories, Favourites) rebuilds the tabs page from scratch: `MainActivity.kt` keeps its own page stack and replaces the fragment, so the lists, chips and toolbar are created again on every return. Keeping the tabs page alive (for example with the FragmentManager back stack) would make the return faster. Needs its own characterization tests for list position, search state and deep links. Noted by the maintainer, 2026-12-14.
+- Back from a page opened over the tabs (app details, Settings, Repositories, Favourites) rebuilds the tabs page from scratch: `MainActivity.kt` keeps its own page stack and replaces the fragment, so the lists, chips and toolbar are created again on every return. Keeping the tabs page alive (for example with the FragmentManager back stack) would make the return faster. Needs its own characterization tests for list position, search state and deep links. Noted by the maintainer, 2026-12-14, and again on 2026-12-15. Log of a debug build on the device (2026-12-15, one run, system animations at half duration): from the tap in the gear menu to the end of the transition, Settings about 0.67 s the first time and 0.31 s the second, Repositories about 0.22 s; every return creates the tabs page and its lists again. Not measured in a release build. Points to handle: the Back callback of the tabs page must be off while it is hidden, its toolbar must not get the Back arrow when the activity is recreated, the update notification blocker must be released, and deep links, rotation and process death must restore the same page.
 - Other findings stay in the private report until they are fixed, because the repository is public.
 
 Not tested: device-to-device transfer of S3, because the phone has no device-to-device test transport. [DA CONFERMARE]
@@ -372,6 +372,7 @@ Review of the branch (H): every changed file read again; no unused import, strin
 
 ### Open items
 
+- Revoking the Shizuku permission while the app is open restarts the app (seen by the maintainer on the device).
 - With Shizuku selected but not permitted, an update started from the Updates tab or by automatic updates fails without a message: only the app page checks the permission.
 - Older unused resources, not from this branch and not removed: drawables `ic_edit`, `ic_gpp_bad`, `ic_gpp_good`, `ic_proxy`, `ic_sync_disabled`, `ic_sync_type`, `ic_themes`, `ic_time`; strings `action_enable_repo`, `action_sync_repo`, `by_client`, `download_stats_from_izzy`, `rb_info`, `repository_not_found_by_id`, `shizuku_legacy_installer`, `signature_FORMAT`, `total_downloads`; the import `kotlinx.coroutines.cancel` in `Droidify.kt`. Found by a text search: check each before removing it.
 
