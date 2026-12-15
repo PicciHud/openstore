@@ -57,6 +57,7 @@ import com.looker.droidify.utility.extension.startUpdate
 import com.looker.droidify.utility.getParcelableCompat
 import com.stfalcon.imageviewer.StfalconImageViewer
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -106,6 +107,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
     private var installed: Installed? = null
     private var downloading = false
     private var installing: InstallState? = null
+    private var shizukuCheck: Job? = null
 
     private var recyclerView: RecyclerView? = null
     private var detailAdapter: AppDetailAdapter? = null
@@ -419,21 +421,9 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                     MessageDialog(Message.InsufficientStorage).show(childFragmentManager)
                     return
                 }
-                val context = requireContext()
                 val installedItem = installed?.installedItem
                 val currentProducts = products
-                // The Shizuku permission request waits for the user: never block the main thread.
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val shizukuState = viewModel.shizukuState(context)
-                    if (shizukuState != null && shizukuState.check) {
-                        shizukuDialog(
-                            context = context,
-                            shizukuState = shizukuState,
-                            openShizuku = { launchShizuku(context) },
-                            switchInstaller = { viewModel.setDefaultInstaller() },
-                        ).show()
-                        return@launch
-                    }
+                whenShizukuReady {
                     downloadConnection.startUpdate(
                         packageName = viewModel.packageName,
                         installedItem = installedItem,
@@ -603,13 +593,39 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
             product.releases.any { it == release }
         }
         if (productRepository != null) {
-            downloadConnection.binder?.enqueue(
-                viewModel.packageName,
-                productRepository.first.name,
-                productRepository.second,
-                release,
-                installedItem != null,
-            )
+            whenShizukuReady {
+                downloadConnection.binder?.enqueue(
+                    viewModel.packageName,
+                    productRepository.first.name,
+                    productRepository.second,
+                    release,
+                    installedItem != null,
+                )
+            }
+        }
+    }
+
+    /**
+     * Runs [install] at once, unless Shizuku is the installer: then it asks for a missing
+     * permission first, and explains why nothing is installed when Shizuku cannot be used.
+     */
+    private fun whenShizukuReady(install: suspend () -> Unit) {
+        val context = requireContext()
+        // A new choice replaces one that still waits for the permission.
+        shizukuCheck?.cancel()
+        // The permission request waits for the user: never block the main thread.
+        shizukuCheck = viewLifecycleOwner.lifecycleScope.launch {
+            val shizukuState = viewModel.shizukuState(context)
+            if (shizukuState != null && shizukuState.check) {
+                shizukuDialog(
+                    context = context,
+                    shizukuState = shizukuState,
+                    openShizuku = { launchShizuku(context) },
+                    switchInstaller = { viewModel.setDefaultInstaller() },
+                ).show()
+            } else {
+                install()
+            }
         }
     }
 
