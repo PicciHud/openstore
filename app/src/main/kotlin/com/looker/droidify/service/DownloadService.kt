@@ -108,9 +108,24 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                     currentItem is State.Success ||
                     currentItem is State.Idle
                 )
+
+        /** The state with [item] as the current one, which leaves the queue. */
+        internal fun withItem(item: State): DownloadState {
+            val newQueue =
+                if (item.packageName in queue) {
+                    queue.updateAsMutable {
+                        removeAll { name -> name == "" }
+                        remove(item.packageName)
+                    }
+                } else {
+                    queue
+                }
+            return copy(currentItem = item, queue = newQueue)
+        }
     }
 
     private val _downloadState = MutableStateFlow(DownloadState())
+    private val readyDownloads = ReadyDownloads(_downloadState)
 
     private class Task(
         val packageName: String,
@@ -301,8 +316,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
 
     private suspend fun publishSuccess(task: Task) {
         val currentInstaller = settingsRepository.getInitial().installerType
-        updateCurrentQueue { add("") }
-        updateCurrentState(State.Success(task.packageName, task.release))
+        readyDownloads.publish(task.packageName, task.release)
         val autoInstallWithSessionInstaller =
             SdkCheck.canAutoInstall(task.release.targetSdkVersion) &&
                 currentInstaller == InstallerType.SESSION &&
@@ -537,18 +551,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
     }
 
     private fun updateCurrentState(state: State) {
-        _downloadState.update {
-            val newQueue =
-                if (state.packageName in it.queue) {
-                    it.queue.updateAsMutable {
-                        removeAll { name -> name == "" }
-                        remove(state.packageName)
-                    }
-                } else {
-                    it.queue
-                }
-            it.copy(currentItem = state, queue = newQueue)
-        }
+        _downloadState.update { it.withItem(state) }
     }
 
     private fun updateCurrentQueue(block: MutableList<String>.() -> Unit) {
