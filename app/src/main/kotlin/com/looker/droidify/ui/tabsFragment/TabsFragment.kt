@@ -523,6 +523,13 @@ class TabsFragment : ScreenFragment() {
         // The rail never hides: it takes no height from the list.
         val bar = layout?.navigation?.takeIf { it !is NavigationRailView } ?: return
         if (hidden == navigationHidden || bar.height == 0) return
+        // A list jump (scroll to top, a new filter) reports its position during the layout pass.
+        // The bar is laid out later in the same pass, which would drop its new margin and leave it
+        // off screen: wait for the pass to end.
+        if (bar.isInLayout) {
+            bar.post { setNavigationHidden(hidden) }
+            return
+        }
         navigationHidden = hidden
         productFragments.forEach { it.setSearchFabVisible(!hidden) }
 

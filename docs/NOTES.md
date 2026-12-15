@@ -1,6 +1,6 @@
 # Work notes
 
-Current work: the simplified navigation on branch `feature/simplify-navigation`, described in the section "Simplified navigation" at the end. Before it, the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Current work: the interface polish on branch `feature/ui-polish`, described in the section "UI polish" at the end. Before it, the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -336,3 +336,16 @@ git push origin custom
 ```
 
 Expected: empty status, the three commits after `adec49ff`, then `adec49ff..<new>  custom -> custom`. The push of `custom` starts no workflow: `build-release.yml` runs only on a `v*` tag or a manual dispatch.
+
+## UI polish
+
+Branch `feature/ui-polish`, created from `custom` (`23bdc247`). The maintainer's annotated mockups are in `local/mockups/ui-polish/` (not tracked). One commit per step; the maintainer builds and checks each step after its commit.
+
+Steps, in order: A bottom bar after scroll to top; B haptic feedback on the bar; E custom buttons and page swiping setting removed; C tab title in the toolbar; D empty state of Updates; F Settings in the style of the lists; G the chosen version is the one installed; H review, cleanup and docs.
+
+### Decisions (maintainer, 2026-12-15)
+
+- B: feedback on a tap only, not on the selected item and not on swipes.
+- C: the name of the list order (Recently updated) stays under the toolbar.
+- E: the leftover `custom_buttons.json` is deleted at start-up. Swiping between pages stays on.
+- G: done last. The maintainer confirmed the case where a tap on the signature in a version row copies it instead of installing that version.
