@@ -117,7 +117,12 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
         serviceClass = DownloadService::class.java,
         onBind = { _, binder ->
             viewLifecycleOwner.lifecycleScope.launch {
-                binder.downloadState.collect { updateDownloadState(it, binder) }
+                // A download of another app that finished before this page opened is not for it.
+                val earlier = binder.downloadState.value.currentItem
+                    .takeIf { it.packageName != viewModel.packageName }
+                binder.downloadState.collect { state ->
+                    updateDownloadState(state, binder, canInstall = state.currentItem !== earlier)
+                }
             }
         },
     )
@@ -375,6 +380,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
     private fun updateDownloadState(
         state: DownloadService.DownloadState,
         binder: DownloadService.Binder,
+        canInstall: Boolean,
     ) {
         val packageName = viewModel.packageName
         val isPending = packageName in state.queue
@@ -395,14 +401,23 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                 else -> AppDetailAdapter.Status.Idle
             }
         }
-        if (isCompleted) {
+        // The end of a download can be missed when the next one in the queue starts at once.
+        val isStale = !isActive && when (detailAdapter?.status) {
+            AppDetailAdapter.Status.Pending,
+            AppDetailAdapter.Status.Connecting,
+            is AppDetailAdapter.Status.Downloading,
+                -> true
+
+            else -> false
+        }
+        if (isCompleted || isStale) {
             detailAdapter?.status = AppDetailAdapter.Status.Idle
         }
         if (this.downloading != isActive) {
             this.downloading = isActive
             updateButtons()
         }
-        if (state.currentItem is DownloadService.State.Success && isResumed &&
+        if (state.currentItem is DownloadService.State.Success && canInstall && isResumed &&
             binder.takeForInstall(state.currentItem)
         ) {
             viewModel.installPackage(

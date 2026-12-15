@@ -1460,11 +1460,14 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
 
             ViewType.RELEASE -> ReleaseViewHolder(parent.inflate(R.layout.release_item)).apply {
                 itemView.setOnClickListener {
-                    val releaseItem = items[absoluteAdapterPosition] as Item.ReleaseItem
+                    // No position while the list is being rebuilt.
+                    val releaseItem = items.getOrNull(absoluteAdapterPosition) as? Item.ReleaseItem
+                        ?: return@setOnClickListener
                     callbacks.onReleaseClick(releaseItem.release)
                 }
                 itemView.setOnLongClickListener {
-                    val releaseItem = items[absoluteAdapterPosition] as Item.ReleaseItem
+                    val releaseItem = items.getOrNull(absoluteAdapterPosition) as? Item.ReleaseItem
+                        ?: return@setOnLongClickListener false
                     copyLinkToClipboard(
                         itemView,
                         releaseItem.release.getDownloadUrl(releaseItem.repository),
