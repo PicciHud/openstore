@@ -2,7 +2,6 @@
 <resources>
     <string name="add_repository">Paketquelle hinzufügen</string>
     <string name="all_applications">Alle Apps</string>
-    <string name="all_applications_up_to_date">Alle Apps sind aktuell</string>
     <string name="already_exists">Bereits vorhanden</string>
     <string name="always">Immer</string>
     <string name="address">Adresse</string>

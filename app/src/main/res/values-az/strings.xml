@@ -101,7 +101,6 @@
     <string name="plus_more_FORMAT">+%d daha</string>
     <string name="processing_FORMAT">%1$s işlənir…</string>
     <string name="action_failed">Hadisə uğursuz oldu</string>
-    <string name="all_applications_up_to_date">Bütün applikasiyalarınız güncəldir</string>
     <string name="auto_update_apps">Güncəlləmələri avtomatik etməyə çalış</string>
     <string name="checking_repository">Repozitoriya yoxlanılır…</string>
     <string name="contains_non_free_media">Tərkibində azad olmayan media var</string>

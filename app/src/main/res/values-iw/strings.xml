@@ -112,7 +112,6 @@
     <string name="action_failed">פעולה נכשלה</string>
     <string name="add_repository">הוסף מאגר</string>
     <string name="all_applications">כל האפליקציות</string>
-    <string name="all_applications_up_to_date">כל האפליקציות שלך מעודכנות</string>
     <string name="author_website">אתר היוצר</string>
     <string name="contains_non_free_media">מכיל קוד שאינו חופשי</string>
     <string name="could_not_validate_FORMAT">לא ניתן היה לאמת את %s</string>

@@ -127,6 +127,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 onClick = mainActivity::navigateProduct,
                 onUpdate = { (parentFragment as? TabsFragment)?.updateApp(it) },
                 onCancel = { downloadConnection.binder?.cancel(it) },
+                onCheckForUpdates = { (parentFragment as? TabsFragment)?.refreshRepositories() },
             )
             adapter = if (source == Source.UPDATES) {
                 val header = UpdatesHeaderAdapter(::showSignerMismatches)
@@ -217,6 +218,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
                 if (source == Source.UPDATES) {
                     launch {
+                        (requireParentFragment() as TabsFragment).refreshInProgress.collect {
+                            appListAdapter.syncing = it
+                        }
+                    }
+                    launch {
                         viewModel.signerMismatches.collect { updatesHeader?.signerMismatches = it }
                     }
                     launch {
@@ -286,6 +292,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             updatesHeader?.summary = cursor?.let { infos.size to infos.values.sumOf { it.size } }
         }
         appListAdapter.cursor = cursor
+        appListAdapter.upToDate = source == Source.UPDATES && searchQuery.isEmpty()
         appListAdapter.emptyText = when {
             cursor == null -> ""
             searchQuery.isNotEmpty() -> {
@@ -295,7 +302,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             else -> when (source) {
                 Source.AVAILABLE -> getString(stringRes.no_applications_available)
                 Source.INSTALLED -> getString(stringRes.no_applications_installed)
-                Source.UPDATES -> getString(stringRes.all_applications_up_to_date)
+                // The list shows its own empty state (upToDate).
+                Source.UPDATES -> ""
             }
         }
         layoutManagerState?.let {

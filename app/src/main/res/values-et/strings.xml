@@ -64,7 +64,6 @@
     <string name="incompatible_older_DESC">See versioon on vanem kui seadmesse paigaldatud versioon</string>
     <string name="incompatible_version">Ühildumatu versioon</string>
     <string name="action_failed">Toiming nurjus</string>
-    <string name="all_applications_up_to_date">Kõik rakendused on ajakohased</string>
     <plurals name="days">
         <item quantity="one">%d päev</item>
         <item quantity="other">%d päeva</item>

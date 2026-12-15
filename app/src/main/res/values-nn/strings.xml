@@ -172,7 +172,6 @@
     <string name="signature_FORMAT">%s-opphavsstadfesting</string>
     <string name="proxy">Mellomtenar</string>
     <string name="signed_using_unsafe_algorithm">Opphav stadfesta ved bruk av ein utrygg algoritme</string>
-    <string name="all_applications_up_to_date">Alle appane dine er av nyaste utgåve</string>
     <string name="validation_index_error_DESC">Kunne ikkje stadfeste indeksen.</string>
     <string name="io_error_DESC">Kan ikkje gjere somme gjerder.</string>
     <string name="favourites">Likar</string>

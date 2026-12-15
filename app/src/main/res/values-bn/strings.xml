@@ -17,7 +17,6 @@
     <string name="add_repository">ভাণ্ডার যোগ করো</string>
     <string name="address">ঠিকানা</string>
     <string name="all_applications">সব অ্যাপ্লিকেশন</string>
-    <string name="all_applications_up_to_date">তোমার সব অ্যাপ্লিকেশন হালনাগাদকৃত</string>
     <string name="already_exists">আগে থেকেই আছে</string>
     <string name="always">সর্বদা</string>
     <string name="could_not_validate_FORMAT">%s সত্যায়িত করা সম্ভব হয়নি</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="add_repository">Přidat repozitář</string>
     <string name="address">Adresa</string>
-    <string name="all_applications_up_to_date">Všechny vaše aplikace jsou aktuální</string>
     <string name="application_not_found">Aplikace nebyla nalezena</string>
     <string name="available">Procházet</string>
     <string name="bug_tracker">Sledování chyb</string>

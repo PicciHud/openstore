@@ -52,7 +52,6 @@
     <string name="open_DESC_FORMAT">Ĉu malfermi %s\?</string>
     <string name="validation_index_error_DESC">Indekso ne povis esti validigita</string>
     <string name="new_updates_available">Novaj ĝisdatigoj disponeblaj</string>
-    <string name="all_applications_up_to_date">Ĉiuj viaj apoj estas ĝisdataj</string>
     <string name="has_non_free_dependencies">Dependas de aliaj neliberaj aplikaĵoj</string>
     <string name="changelog">Ŝanĝprotokolo</string>
     <string name="shizuku_not_alive">Shizuku/Sui ne funkcias nun</string>

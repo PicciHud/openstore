@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="address">Địa chỉ</string>
-    <string name="all_applications_up_to_date">Tất cả ứng dụng của bạn đã được cập nhật</string>
     <string name="already_exists">Đã tồn tại</string>
     <string name="author_email">E-mail của tác giả</string>
     <string name="author_website">Website của tác giả</string>

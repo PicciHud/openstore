@@ -2,7 +2,6 @@
 <resources>
     <string name="address">Osoite</string>
     <string name="all_applications">Kaikki sovellukset</string>
-    <string name="all_applications_up_to_date">Kaikki sovelluksesi ovat ajan tasalla</string>
     <string name="already_exists">On jo olemassa</string>
     <string name="always">Aina</string>
     <string name="anti_features">Anti-ominaisuudet</string>

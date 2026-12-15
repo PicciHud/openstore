@@ -16,7 +16,6 @@
     <string name="cant_edit_sync_DESC">Tidak dapat menyunting repositori saat sedang disinkronkan</string>
     <string name="changelog">Log perubahan</string>
     <string name="action_failed">Tindakan gagal</string>
-    <string name="all_applications_up_to_date">Semua aplikasi Anda sudah diperbarui</string>
     <string name="contains_non_free_media">Berisi media tidak-bebas</string>
     <string name="could_not_download_FORMAT">Tidak bisa mengunduh %s</string>
     <string name="could_not_sync_FORMAT">Tidak bisa menyinkronkan %s</string>

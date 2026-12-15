@@ -36,16 +36,18 @@ import kotlin.system.measureTimeMillis
 import com.google.android.material.R as MaterialR
 
 private const val PAYLOAD_PROGRESS = "progress"
+private const val PAYLOAD_SYNCING = "syncing"
 
 class AppListAdapter(
     private val source: AppListFragment.Source,
     private val onClick: (packageName: String) -> Unit,
     private val onUpdate: (packageName: String) -> Unit = {},
     private val onCancel: (packageName: String) -> Unit = {},
+    private val onCheckForUpdates: () -> Unit = {},
 ) : CursorRecyclerAdapter<AppListAdapter.ViewType, RecyclerView.ViewHolder>() {
 
-    // UPDATE is last, so the ordinals of the other types stay the same.
-    enum class ViewType { PRODUCT, LOADING, EMPTY, UPDATE }
+    // New types go last, so the ordinals of the other types stay the same.
+    enum class ViewType { PRODUCT, LOADING, EMPTY, UPDATE, UP_TO_DATE }
 
     // Positions inside this adapter: the Updates list also shows a header (ConcatAdapter).
     private inner class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -200,6 +202,47 @@ class AppListAdapter(
         }
     }
 
+    /** The Updates list without updates: an icon or the sync indicator, a text and a button. */
+    private inner class UpToDateViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val icon = itemView.findViewById<View>(R.id.updates_empty_icon)!!
+        private val indicator = itemView.findViewById<View>(R.id.updates_empty_indicator)!!
+        private val text = itemView.findViewById<TextView>(R.id.updates_empty_text)!!
+        private val check = itemView.findViewById<MaterialButton>(R.id.check_for_updates)!!
+
+        init {
+            check.setOnClickListener { onCheckForUpdates() }
+        }
+
+        fun bind() {
+            icon.isVisible = !syncing
+            indicator.isVisible = syncing
+            text.setText(if (syncing) R.string.syncing else R.string.no_updates_available)
+            check.isEnabled = !syncing
+        }
+    }
+
+    /** True while the repositories sync: the empty Updates list shows it. */
+    var syncing: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                // The payload keeps the same views, and with them the accessibility focus.
+                if (itemCount == 1 && getItemEnumViewType(0) == ViewType.UP_TO_DATE) {
+                    notifyItemChanged(0, PAYLOAD_SYNCING)
+                }
+            }
+        }
+
+    /** True when an empty list means that there are no updates, not an unmatched search. */
+    var upToDate: Boolean = false
+        @SuppressLint("NotifyDataSetChanged")
+        set(value) {
+            if (field != value) {
+                field = value
+                if (isEmpty) notifyDataSetChanged()
+            }
+        }
+
     var repositories: Map<Long, Repository> = emptyMap()
         set(value) {
             field = value
@@ -231,6 +274,7 @@ class AppListAdapter(
             !isEmpty && source == AppListFragment.Source.UPDATES -> ViewType.UPDATE
             !isEmpty -> ViewType.PRODUCT
             cursor == null -> ViewType.LOADING
+            upToDate -> ViewType.UP_TO_DATE
             else -> ViewType.EMPTY
         }
     }
@@ -252,6 +296,7 @@ class AppListAdapter(
             ViewType.UPDATE -> UpdateViewHolder(parent.inflate(R.layout.update_item))
             ViewType.LOADING -> LoadingViewHolder(parent.context)
             ViewType.EMPTY -> EmptyViewHolder(parent.context)
+            ViewType.UP_TO_DATE -> UpToDateViewHolder(parent.inflate(R.layout.updates_empty))
         }
     }
 
@@ -369,6 +414,11 @@ class AppListAdapter(
             ViewType.EMPTY -> {
                 holder as EmptyViewHolder
                 holder.text.text = emptyText
+            }
+
+            ViewType.UP_TO_DATE -> {
+                holder as UpToDateViewHolder
+                holder.bind()
             }
         }
     }

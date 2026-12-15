@@ -9,7 +9,6 @@
     <string name="connecting">कनेक्ट हो रहा है…</string>
     <string name="could_not_validate_FORMAT">%s मान्य नहीं हो सका</string>
     <string name="all_applications">सभी एप्लीकेशन</string>
-    <string name="all_applications_up_to_date">आपके सभी एप्लीकेशन नवीनतम हैं</string>
     <string name="already_exists">पहले से ही मौजूद है</string>
     <string name="anti_features">विरोधी-विशेषताएं</string>
     <string name="application">एप्लीकेशन</string>

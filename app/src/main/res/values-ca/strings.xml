@@ -124,7 +124,6 @@
     <string name="fingerprint">Empremta digital</string>
     <string name="incompatible_platforms_DESC_FORMAT">El vostre %1$s el programa no és recolzat. Programes recolzats: %2$s.</string>
     <string name="all_applications">Totes les aplicacions</string>
-    <string name="all_applications_up_to_date">Totes les vostres aplicacions s\'han actualitzat</string>
     <string name="application">Aplicació</string>
     <string name="bug_tracker">Rastrejador d\'incidències</string>
     <string name="downloading">Descarregant</string>

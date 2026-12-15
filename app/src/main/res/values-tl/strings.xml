@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="all_applications_up_to_date">Ang lahat ng aplikasyon ay nasa pinakabagong bersyon</string>
     <string name="already_exists">Mayroon na</string>
     <string name="anti_features">Hindi kanais-nais na features</string>
     <string name="application">Aplikasyon</string>

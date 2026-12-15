@@ -2,7 +2,6 @@
 <resources>
     <string name="add_repository">Dodaj skladišče</string>
     <string name="all_applications">Vse aplikacije</string>
-    <string name="all_applications_up_to_date">Vse posodobljene aplikacije</string>
     <string name="already_exists">Že obstaja</string>
     <string name="always">Vedno</string>
     <string name="address">Naslov</string>

@@ -80,7 +80,6 @@
     <string name="unknown_FORMAT">Inconnu : %s</string>
     <string name="unknown_error_DESC">Erreur inconnue</string>
     <string name="add_repository">Ajouter un dépôt</string>
-    <string name="all_applications_up_to_date">Toutes vos applications sont à jour</string>
     <string name="repository">Dépôt</string>
     <string name="promotes_non_free_network_services">Promeut ou dépend entièrement de services réseau non libres</string>
     <string name="promotes_non_free_software">Promeut des compléments non libres</string>

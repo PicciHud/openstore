@@ -53,7 +53,6 @@
     <string name="open_DESC_FORMAT">Отворити %s\?</string>
     <string name="validation_index_error_DESC">Није могуће потврдити индекс</string>
     <string name="new_updates_available">Доступна су нова ажурирања</string>
-    <string name="all_applications_up_to_date">Све ваше апликације су ажуриране</string>
     <string name="has_non_free_dependencies">Зависи од других апликација које нису бесплатне</string>
     <string name="changelog">Евиденција промена</string>
     <string name="shizuku_not_alive">Shizuku/Sui није покренут</string>

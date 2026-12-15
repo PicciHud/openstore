@@ -6,7 +6,6 @@
     <string name="add_repository">Add repository</string>
     <string name="address">Address</string>
     <string name="all_applications">All apps</string>
-    <string name="all_applications_up_to_date">All your apps are up-to-date</string>
     <string name="already_exists">Already exists</string>
     <string name="always">Always</string>
     <string name="anti_features">Anti-features</string>
@@ -22,6 +21,7 @@
     <string name="cannot_open_link">Can\'t open link</string>
     <string name="cant_edit_sync_DESC">Can\'t edit repository while it\'s syncing</string>
     <string name="changelog">Changelog</string>
+    <string name="check_for_updates">Check for updates</string>
     <string name="checking_repository">Checking repository…</string>
     <string name="cleanup_title">APK cleanup interval</string>
     <string name="compiled_for_debugging">Compiled for debugging</string>
@@ -149,6 +149,7 @@
     <string name="no_description_available_DESC">No description available</string>
     <string name="no_matching_applications_found">No results</string>
     <string name="no_proxy">No proxy</string>
+    <string name="no_updates_available">No updates available</string>
     <string name="notify_about_updates">Notify for updates</string>
     <string name="notify_about_updates_summary">Show a notification when a new app version is available</string>
     <string name="number_of_applications">Number of apps</string>

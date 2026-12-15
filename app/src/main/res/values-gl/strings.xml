@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_failed">Acción fallada</string>
-    <string name="all_applications_up_to_date">Todas as túas aplicacións están actualizadas</string>
     <string name="always">Sempre</string>
     <string name="author_website">Sitio web do autor</string>
     <string name="add_repository">Engadir repositorio</string>

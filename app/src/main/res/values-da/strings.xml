@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_failed">Handling mislykkedes</string>
-    <string name="all_applications_up_to_date">Alle dine apps er opdaterede</string>
     <string name="all_applications">Alle apps</string>
     <string name="already_exists">Findes allerede</string>
     <string name="always">Altid</string>

@@ -85,7 +85,6 @@
     <string name="version_FORMAT">Versjon %s</string>
     <string name="waiting_to_start_download">Venter på å laste ned…</string>
     <string name="action_failed">Handlingen mislyktes</string>
-    <string name="all_applications_up_to_date">Alle appene dine er oppdatert</string>
     <string name="launch">Kjør</string>
     <string name="notify_about_updates_summary">Vis en merknad når nye versjoner er tilgjengelig</string>
     <string name="add_repository">Legg til pakkebrønn</string>

@@ -3,7 +3,6 @@
     <string name="could_not_download_FORMAT">Non es possibile discargar %s</string>
     <string name="action_failed">Falleva le action</string>
     <string name="auto_update_apps">Essayar le installation de actualisationes automaticamente</string>
-    <string name="all_applications_up_to_date">Tote le applicationes es actualisate</string>
     <plurals name="days">
         <item quantity="one">%d Die</item>
         <item quantity="other">%d Dies</item>
