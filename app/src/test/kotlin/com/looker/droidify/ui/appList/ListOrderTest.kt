@@ -2,6 +2,7 @@ package com.looker.droidify.ui.appList
 
 import com.looker.droidify.database.CursorOwner.Request
 import com.looker.droidify.datastore.model.SortOrder
+import com.looker.droidify.model.ProductFilter
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -9,7 +10,7 @@ import org.junit.Test
 class ListOrderTest {
 
     private fun order(source: AppListFragment.Source): SortOrder =
-        when (val request = AppListState().toRequest(source, searchQuery = "")) {
+        when (val request = AppListState().toRequest(source, searchQuery = "", filter = ProductFilter.NONE)) {
             is Request.Available -> request.order
             is Request.Installed -> request.order
             is Request.Updates -> request.order

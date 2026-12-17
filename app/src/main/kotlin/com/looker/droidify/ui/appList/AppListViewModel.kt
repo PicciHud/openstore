@@ -1,7 +1,6 @@
 package com.looker.droidify.ui.appList
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.looker.droidify.database.CursorOwner.Request.Available
 import com.looker.droidify.database.CursorOwner.Request.Installed
 import com.looker.droidify.database.CursorOwner.Request.Updates
@@ -10,18 +9,15 @@ import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.get
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.installer.InstallManager
-import com.looker.droidify.model.ProductItem
-import com.looker.droidify.model.ProductItem.Section.All
+import com.looker.droidify.model.ProductFilter
 import com.looker.droidify.utility.common.extension.asStateFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class AppListViewModel
@@ -37,17 +33,9 @@ class AppListViewModel
         .get { ignoreSignature }
         .asStateFlow(false)
 
-    private val sections = MutableStateFlow<ProductItem.Section>(All)
-
-    val state = combine(
-        skipSignatureStream,
-        sections,
-    ) { skipSignature, section ->
-        AppListState(
-            sections = section,
-            skipSignatureCheck = skipSignature,
-        )
-    }.asStateFlow(AppListState())
+    val state = skipSignatureStream
+        .map { AppListState(skipSignatureCheck = it) }
+        .asStateFlow(AppListState())
 
     val reposStream = Database.RepositoryAdapter
         .getAllStream()
@@ -75,22 +63,20 @@ class AppListViewModel
     val signerMismatches = skipSignatureStream.flatMapLatest { skip ->
         if (skip) flowOf(emptyList()) else Database.ProductAdapter.getSignerMismatchesStream()
     }.asStateFlow(emptyList())
-
-    fun setSection(newSection: ProductItem.Section) {
-        viewModelScope.launch {
-            sections.emit(newSection)
-        }
-    }
 }
 
 data class AppListState(
-    val sections: ProductItem.Section = All,
     val skipSignatureCheck: Boolean = false,
 ) {
-    fun toRequest(source: AppListFragment.Source, searchQuery: String) = when (source) {
+    /** The [filter] applies to Explore only. */
+    fun toRequest(
+        source: AppListFragment.Source,
+        searchQuery: String,
+        filter: ProductFilter,
+    ) = when (source) {
         AppListFragment.Source.AVAILABLE -> Available(
             searchQuery = searchQuery,
-            section = sections,
+            filter = filter,
             order = source.order,
             skipSignatureCheck = skipSignatureCheck,
         )

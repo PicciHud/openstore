@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -31,6 +32,7 @@ import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.service.Connection
 import com.looker.droidify.service.DownloadService
+import com.looker.droidify.ui.tabsFragment.ExploreFilterViewModel
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
@@ -81,6 +83,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     val source by lazy { Source.valueOf(requireArguments().getString(EXTRA_SOURCE)!!) }
 
     private val viewModel: AppListViewModel by viewModels()
+    private val exploreFilter: ExploreFilterViewModel by activityViewModels()
 
     private var _binding: RecyclerViewWithFabBinding? = null
     private val binding get() = _binding!!
@@ -215,7 +218,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
         mainActivity.cursorOwner.attach(
             callback = this,
-            request = viewModel.state.value.toRequest(source, searchQuery),
+            request = currentRequest(),
         )
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -244,10 +247,15 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     }
                 }
                 launch {
-                    viewModel.state.collect {
+                    val requests = if (source == Source.AVAILABLE) {
+                        combine(viewModel.state, exploreFilter.filter) { _, _ -> }
+                    } else {
+                        viewModel.state
+                    }
+                    requests.collect {
                         mainActivity.cursorOwner.attach(
                             callback = this@AppListFragment,
-                            request = it.toRequest(source, searchQuery),
+                            request = currentRequest(),
                         )
                     }
                 }
@@ -407,12 +415,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             searchQuery = newSearchQuery
             mainActivity.cursorOwner.attach(
                 callback = this,
-                request = viewModel.state.value.toRequest(source, searchQuery),
+                request = currentRequest(),
             )
         }
     }
 
-    fun setSection(section: ProductItem.Section) {
-        viewModel.setSection(section)
-    }
+    private fun currentRequest() =
+        viewModel.state.value.toRequest(source, searchQuery, exploreFilter.filter.value)
 }

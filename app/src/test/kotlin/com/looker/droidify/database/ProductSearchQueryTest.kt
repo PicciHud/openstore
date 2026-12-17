@@ -1,7 +1,6 @@
 package com.looker.droidify.database
 
 import com.looker.droidify.datastore.model.SortOrder
-import com.looker.droidify.model.ProductItem
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -47,7 +46,6 @@ class ProductSearchQueryTest {
             installed = false,
             updates = false,
             searchQuery = query,
-            section = ProductItem.Section.All,
             order = order,
             signal = null,
         ).use { cursor ->

@@ -15,6 +15,7 @@ import com.looker.droidify.database.table.Table
 import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.model.InstalledItem
 import com.looker.droidify.model.Product
+import com.looker.droidify.model.ProductFilter
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
 import com.looker.droidify.utility.common.extension.Json
@@ -501,7 +502,6 @@ object Database {
                     updates = true,
                     searchQuery = "",
                     skipSignatureCheck = skipSignatureCheck,
-                    section = ProductItem.Section.All,
                     order = SortOrder.NAME,
                     signal = null,
                 ).use {
@@ -602,7 +602,7 @@ object Database {
             updates: Boolean,
             skipSignatureCheck: Boolean = false,
             searchQuery: String,
-            section: ProductItem.Section,
+            filter: ProductFilter = ProductFilter.NONE,
             order: SortOrder,
             signal: CancellationSignal?,
         ): Cursor {
@@ -674,7 +674,8 @@ object Database {
             builder += """JOIN ${Schema.Installed.name} AS installed
         ON product.${Schema.Product.ROW_PACKAGE_NAME} = installed.${Schema.Installed.ROW_PACKAGE_NAME}"""
 
-            if (section is ProductItem.Section.Category) {
+            if (filter.categories.isNotEmpty()) {
+                // An app in several of the categories gives several rows: GROUP BY merges them.
                 builder += """JOIN ${Schema.Category.name} AS category
           ON product.${Schema.Product.ROW_PACKAGE_NAME} = category.${Schema.Product.ROW_PACKAGE_NAME}"""
             }
@@ -682,12 +683,14 @@ object Database {
             builder += """WHERE repository.${Schema.Repository.ROW_ENABLED} != 0 AND
         repository.${Schema.Repository.ROW_DELETED} == 0"""
 
-            if (section is ProductItem.Section.Category) {
-                builder += "AND category.${Schema.Category.ROW_NAME} = ?"
-                builder %= section.name
-            } else if (section is ProductItem.Section.Repository) {
+            if (filter.categories.isNotEmpty()) {
+                val names = filter.categories.joinToString(separator = ",") { "?" }
+                builder += "AND category.${Schema.Category.ROW_NAME} IN ($names)"
+                builder %= filter.categories.toList()
+            }
+            if (filter.repositoryId != null) {
                 builder += "AND product.${Schema.Product.ROW_REPOSITORY_ID} = ?"
-                builder %= section.id.toString()
+                builder %= filter.repositoryId.toString()
             }
 
             if (fuzzyMatches != null) {

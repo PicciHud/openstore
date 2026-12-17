@@ -2,7 +2,6 @@ package com.looker.droidify.database
 
 import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.model.InstalledItem
-import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -38,7 +37,6 @@ class UpdatesProductDataTest {
         installed = installed,
         updates = updates,
         searchQuery = "",
-        section = ProductItem.Section.All,
         order = SortOrder.NAME,
         signal = null,
     )

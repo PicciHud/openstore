@@ -17,6 +17,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -30,7 +31,6 @@ import com.looker.droidify.R
 import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.TabsContentBinding
 import com.looker.droidify.databinding.TabsToolbarBinding
-import com.looker.droidify.model.ProductItem
 import com.looker.droidify.service.Connection
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.ui.ScreenFragment
@@ -52,7 +52,7 @@ import com.looker.droidify.R.string as stringRes
 class TabsFragment : ScreenFragment() {
 
     enum class BackAction {
-        ProductAll,
+        ClearFilter,
         CollapseSearchView,
         None,
     }
@@ -61,6 +61,7 @@ class TabsFragment : ScreenFragment() {
     private val tabsBinding get() = _tabsBinding!!
 
     private val viewModel: TabsViewModel by viewModels()
+    private val exploreFilter: ExploreFilterViewModel by activityViewModels()
 
     companion object {
         private const val STATE_PAGE = "homePage"
@@ -78,8 +79,6 @@ class TabsFragment : ScreenFragment() {
     private var searchMenuItem: MenuItem? = null
     private var menuSheetItem: MenuItem? = null
     private var layout: Layout? = null
-    private var repositorySections: List<ProductItem.Section.Repository> = emptyList()
-    private var categorySections: List<ProductItem.Section.Category> = emptyList()
     private var viewPager: ViewPager2? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
 
@@ -226,7 +225,7 @@ class TabsFragment : ScreenFragment() {
             setOnClickListener { showCategoryFilter() }
             setOnCloseIconClickListener { showCategoryFilter() }
         }
-        bindSectionChips()
+        bindFilterChips()
 
         for (source in AppListFragment.Source.entries) {
             val icon = when (source) {
@@ -278,10 +277,8 @@ class TabsFragment : ScreenFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
-                    viewModel.sections.collect(::updateSections)
-                }
-                launch {
-                    viewModel.currentSection.collect(::updateSection)
+                    combine(exploreFilter.options, exploreFilter.filter) { _, _ -> }
+                        .collect { bindFilterChips() }
                 }
                 launch {
                     viewModel.updatesCount.collect { count ->
@@ -294,8 +291,11 @@ class TabsFragment : ScreenFragment() {
                     }
                 }
                 launch {
-                    viewModel.backAction.collect {
-                        onBackPressedCallback?.isEnabled = it != BackAction.None
+                    combine(
+                        exploreFilter.filter,
+                        viewModel.isSearchActionItemExpanded,
+                    ) { _, _ -> }.collect {
+                        onBackPressedCallback?.isEnabled = backAction != BackAction.None
                     }
                 }
                 launch {
@@ -320,7 +320,10 @@ class TabsFragment : ScreenFragment() {
             }
         }
 
-        onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
+        // The filter can be active already: it outlives this view.
+        onBackPressedCallback = object : OnBackPressedCallback(
+            enabled = backAction != BackAction.None,
+        ) {
             override fun handleOnBackPressed() {
                 performOnBackPressed()
             }
@@ -382,10 +385,17 @@ class TabsFragment : ScreenFragment() {
         viewPager?.let { updateTitle(AppListFragment.Source.entries[it.currentItem]) }
     }
 
+    private val backAction: BackAction
+        get() = when {
+            exploreFilter.filter.value.isActive -> BackAction.ClearFilter
+            viewModel.isSearchActionItemExpanded.value -> BackAction.CollapseSearchView
+            else -> BackAction.None
+        }
+
     private fun performOnBackPressed() {
-        when (viewModel.backAction.value) {
-            BackAction.ProductAll -> {
-                viewModel.setSection(ProductItem.Section.All)
+        when (backAction) {
+            BackAction.ClearFilter -> {
+                exploreFilter.clear()
             }
 
             BackAction.CollapseSearchView -> {
@@ -437,87 +447,68 @@ class TabsFragment : ScreenFragment() {
     }
 
     /**
-     * Two chips filter Explore, each opening a choice: one repository, when there are
-     * repositories, and one category (All apps first). The current section is one category or one
-     * repository, as before.
+     * Shows the filter on the two chips of Explore, each opening a choice: one repository, when
+     * there are repositories, and one category (All apps first). Also called after a click, which
+     * toggles the checked state of a filter chip, and when a choice is dismissed.
      */
-    private fun updateSections(sections: List<ProductItem.Section>) {
-        repositorySections = sections.filterIsInstance<ProductItem.Section.Repository>()
-        categorySections = sections.filterIsInstance<ProductItem.Section.Category>()
-        bindSectionChips()
-    }
-
-    private fun updateSection(section: ProductItem.Section) {
-        bindSectionChips()
-        productFragments.filter { it.source.sections }.forEach { it.setSection(section) }
-    }
-
-    /**
-     * Shows the current section on the chips. Also called after a click, which toggles the checked
-     * state of a filter chip, and when a choice is dismissed.
-     */
-    private fun bindSectionChips() {
+    private fun bindFilterChips() {
         val layout = layout ?: return
-        val current = viewModel.currentSection.value
+        val options = exploreFilter.options.value
+        val filter = exploreFilter.filter.value
         with(layout.repositoryChip) {
-            val repository = current as? ProductItem.Section.Repository
-            isVisible = repositorySections.isNotEmpty()
+            val repository = options.repositories.find { it.id == filter.repositoryId }
+            isVisible = options.repositories.isNotEmpty()
             text = repository?.name ?: getString(stringRes.repositories)
             isChecked = repository != null
         }
         with(layout.categoryChip) {
-            val category = current as? ProductItem.Section.Category
-            isVisible = categorySections.isNotEmpty()
-            text = category?.name ?: getString(stringRes.all_applications)
+            val category = filter.categories.singleOrNull()
+            isVisible = options.categories.isNotEmpty()
+            text = category ?: getString(stringRes.all_applications)
             isChecked = category != null
         }
     }
 
     private fun showRepositoryFilter() {
-        showSectionChoice(
+        val repositories = exploreFilter.options.value.repositories
+        val current = exploreFilter.filter.value.repositoryId
+        showFilterChoice(
             title = stringRes.repositories,
             allLabel = getString(stringRes.all_repositories),
-            sections = repositorySections,
-        )
+            names = repositories.map { it.name },
+            current = repositories.indexOfFirst { it.id == current },
+        ) { exploreFilter.setRepository(repositories.getOrNull(it)?.id) }
     }
 
     private fun showCategoryFilter() {
-        showSectionChoice(
+        val categories = exploreFilter.options.value.categories
+        val current = exploreFilter.filter.value.categories.singleOrNull()
+        showFilterChoice(
             title = stringRes.categories,
             allLabel = getString(stringRes.all_applications),
-            sections = categorySections,
-        )
+            names = categories,
+            current = categories.indexOf(current),
+        ) { exploreFilter.setCategories(setOfNotNull(categories.getOrNull(it))) }
     }
 
-    /** A single choice of [sections] after an "all" item; the list scrolls when it is long. */
-    private fun showSectionChoice(
+    /** A single choice of [names] after an "all" item, which has index -1; long lists scroll. */
+    private fun showFilterChoice(
         @StringRes title: Int,
         allLabel: String,
-        sections: List<ProductItem.Section>,
+        names: List<String>,
+        current: Int,
+        onChosen: (index: Int) -> Unit,
     ) {
-        val current = viewModel.currentSection.value
-        val names = buildList<CharSequence> {
-            add(allLabel)
-            sections.mapTo(this) { sectionName(it) }
-        }
-        val checked = sections.indexOfFirst { it == current } + 1
+        val items = listOf(allLabel) + names
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(title)
-            .setSingleChoiceItems(names.toTypedArray(), checked) { dialog, which ->
-                viewModel.setSection(
-                    if (which == 0) ProductItem.Section.All else sections[which - 1],
-                )
+            .setSingleChoiceItems(items.toTypedArray<CharSequence>(), current + 1) { dialog, which ->
+                onChosen(which - 1)
                 dialog.dismiss()
             }
             .setNegativeButton(stringRes.cancel, null)
-            .setOnDismissListener { bindSectionChips() }
+            .setOnDismissListener { bindFilterChips() }
             .show()
-    }
-
-    private fun sectionName(section: ProductItem.Section): String = when (section) {
-        is ProductItem.Section.All -> getString(stringRes.all_applications)
-        is ProductItem.Section.Category -> section.name
-        is ProductItem.Section.Repository -> section.name
     }
 
     internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
