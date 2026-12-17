@@ -121,6 +121,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         val viewModel = viewModel
 
         val scrollToTop = binding.scrollToTop
+        // Updates has neither the arrow nor the search button.
+        val hasScrollToTop = source != Source.UPDATES
         recyclerView = binding.recyclerView.apply {
             layoutManager = LinearLayoutManager(context)
             isMotionEventSplittingEnabled = false
@@ -156,7 +158,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     val atTop = !recyclerView.canScrollVertically(-1)
-                    scrollToTop.isVisible = source == Source.AVAILABLE && !atTop
+                    scrollToTop.isVisible = hasScrollToTop && !atTop
                     if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
                         (parentFragment as? TabsFragment)?.setListNavigationHidden(source, dy > 0 && !atTop)
                     }
@@ -166,7 +168,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 (parentFragment as? TabsFragment)?.setListNavigationHidden(source, scrollingDown)
             }
         }
-        if (source == Source.AVAILABLE) {
+        if (hasScrollToTop) {
             scrollToTop.setOnClickListener {
                 it.performTickFeedback()
                 recyclerView.stopScroll()
