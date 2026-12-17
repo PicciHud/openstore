@@ -523,7 +523,7 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 
 - [ ] "New apps" section in Explore, separate from the apps that were only updated. The database already has the date an app was added (`ROW_ADDED`).
 - [ ] Other apps by the same author, on the app page. The author is only inside the serialized product (`Product.author`), not in a column: find a fast way to query it.
-- [ ] Similar apps at the bottom of the app page. To define what "similar" means (for example shared categories and words in name and summary); computed on the device, without new network requests.
+- [ ] Similar apps at the bottom of the app page. Decided (maintainer, 2026-12-17): computed on the device from shared categories and words, without sending data to anyone.
 - [ ] Faster search in the descriptions with a dedicated index (the FTS index of "Later work"): needs a database migration and its tests.
 
 ### Repositories
@@ -540,5 +540,5 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 
 ### Security and cleanup
 
-- [ ] "Ignore signature verification": remove it, or show a very clear warning. Open decision. If removed, settings and backups that contain it must still be read.
+- [ ] Remove the option "Ignore signature verification". Decided (maintainer, 2026-12-17): Android normally refuses an update signed with a different key anyway, so the option is of little use and can confuse. Settings and backups that contain it must still be read, and its strings go from all the translations.
 - [ ] Unused resources left from Droid-ify: the lists are in "UI polish" and "Explore filters"; check each one before removing it.
