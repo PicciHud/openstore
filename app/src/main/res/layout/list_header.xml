@@ -1,15 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Header of the Explore and Installed lists (ListHeaderAdapter): the name of the fixed order. The
-     tab name is the title of the toolbar (TabsFragment). -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Header of the Explore and Installed lists (ListHeaderAdapter): the name of the fixed order and,
+     in Explore, the filter button. The tab name is the title of the toolbar (TabsFragment).
+     The last 16dp of the list belong to the fast scroller: the button stays outside them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:accessibilityHeading="true"
     android:gravity="center_vertical"
     android:minHeight="56dp"
-    android:paddingHorizontal="20dp"
-    android:paddingVertical="8dp"
-    android:textAppearance="?textAppearanceTitleLarge"
-    tools:ignore="UnusedAttribute"
-    tools:text="Recently updated" />
+    android:orientation="horizontal"
+    android:paddingStart="20dp"
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:id="@+id/order_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:accessibilityHeading="true"
+        android:paddingVertical="8dp"
+        android:textAppearance="?textAppearanceTitleLarge"
+        tools:ignore="UnusedAttribute"
+        tools:text="Recently updated" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/filter"
+        style="@style/Widget.OpenStore.FilterButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/filter_apps"
+        android:visibility="gone"
+        app:icon="@drawable/ic_filter_list"
+        tools:visibility="visible" />
+</LinearLayout>

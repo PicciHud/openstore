@@ -550,6 +550,12 @@ class TabsFragment : ScreenFragment() {
             .start()
     }
 
+    internal fun openFilters() {
+        if (childFragmentManager.findFragmentByTag(FilterSheet.TAG) == null) {
+            FilterSheet().show(childFragmentManager, FilterSheet.TAG)
+        }
+    }
+
     internal fun openSearch() {
         val item = searchMenuItem ?: return
         if (item.isActionViewExpanded) {

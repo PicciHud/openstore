@@ -184,6 +184,12 @@
         <item name="android:textColor">?colorOnSurface</item>
     </style>
 
+    <!-- Filter button of Explore (list_header.xml): activated while a filter is active. -->
+    <style name="Widget.OpenStore.FilterButton" parent="Widget.Material3.Button.IconButton">
+        <item name="backgroundTint">@color/filter_button_background</item>
+        <item name="iconTint">@color/filter_button_icon</item>
+    </style>
+
     <!-- A choice of the filter sheet (filter_chip.xml). Not a Chip, whose text has one line only;
          FilterSheet gives every choice the same height. -->
     <style name="Widget.OpenStore.FilterChip" parent="Widget.Material3.Button.OutlinedButton">

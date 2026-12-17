@@ -324,6 +324,9 @@
     <string name="auto_update_exclusions_hint">Untick an app to update it automatically again.</string>
     <string name="needs_confirmation">Asks to confirm</string>
     <!-- Filter sheet of Explore -->
+    <string name="filter_apps">Filter apps</string>
+    <!-- State of the filter button, read by TalkBack -->
+    <string name="filter_active">Filter active</string>
     <string name="filter_apps_by">Filter apps by</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>

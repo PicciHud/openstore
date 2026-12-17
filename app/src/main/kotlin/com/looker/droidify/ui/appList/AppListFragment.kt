@@ -91,6 +91,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private lateinit var recyclerView: RecyclerView
     private lateinit var appListAdapter: AppListAdapter
     private var updatesHeader: UpdatesHeaderAdapter? = null
+    private var listHeader: ListHeaderAdapter? = null
 
     /** Last cursor of the Updates list, to read its rows again when a setting changes. */
     private var updatesCursor: Cursor? = null
@@ -138,7 +139,16 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 updatesHeader = header
                 ConcatAdapter(header, appListAdapter)
             } else {
-                val header = ListHeaderAdapter(requireContext().sortOrderName(source.order))
+                val header = ListHeaderAdapter(
+                    orderName = requireContext().sortOrderName(source.order),
+                    onFilterClick = if (source == Source.AVAILABLE) {
+                        { (parentFragment as? TabsFragment)?.openFilters() }
+                    } else {
+                        null
+                    },
+                )
+                header.filterActive = exploreFilter.filter.value.isActive
+                listHeader = header
                 // Shared view types keep the recycled view pool setting above for the rows.
                 val config = ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build()
                 ConcatAdapter(config, header, appListAdapter)
@@ -227,6 +237,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                         appListAdapter.repositories = repos.associateBy { it.id }
                     }
                 }
+                if (source == Source.AVAILABLE) {
+                    launch {
+                        exploreFilter.filter.collect { listHeader?.filterActive = it.isActive }
+                    }
+                }
                 if (source == Source.UPDATES) {
                     launch {
                         (requireParentFragment() as TabsFragment).refreshInProgress.collect {
@@ -295,6 +310,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         }
         _binding = null
         updatesHeader = null
+        listHeader = null
         updatesCursor = null
         scroller = null
         mainActivity.cursorOwner.detach(this)
