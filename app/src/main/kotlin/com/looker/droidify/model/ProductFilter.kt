@@ -1,19 +1,19 @@
 package com.looker.droidify.model
 
 /**
- * Filter of the Explore list: the apps of any of the [categories] that are also in the repository
- * [repositoryId]. No categories and a null repository mean no limit.
+ * Filter of the Explore list: the apps with a category of the [group] that are also in the
+ * repository [repositoryId]. Null means no limit.
  */
 data class ProductFilter(
-    val categories: Set<String> = emptySet(),
+    val group: CategoryGroup? = null,
     val repositoryId: Long? = null,
 ) {
     val isActive: Boolean
-        get() = categories.isNotEmpty() || repositoryId != null
+        get() = group != null || repositoryId != null
 
     /** Drops what no longer exists, for example after a repository was disabled. */
-    fun retain(categories: Set<String>, repositoryIds: Set<Long>) = ProductFilter(
-        categories = this.categories intersect categories,
+    fun retain(groups: Collection<CategoryGroup>, repositoryIds: Set<Long>) = ProductFilter(
+        group = group?.takeIf { it in groups },
         repositoryId = repositoryId?.takeIf { it in repositoryIds },
     )
 

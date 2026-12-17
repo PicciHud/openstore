@@ -13,6 +13,7 @@ import com.looker.droidify.data.local.model.RBLog
 import com.looker.droidify.database.table.DatabaseHelper
 import com.looker.droidify.database.table.Table
 import com.looker.droidify.datastore.model.SortOrder
+import com.looker.droidify.model.CategoryGroup
 import com.looker.droidify.model.InstalledItem
 import com.looker.droidify.model.Product
 import com.looker.droidify.model.ProductFilter
@@ -674,8 +675,8 @@ object Database {
             builder += """JOIN ${Schema.Installed.name} AS installed
         ON product.${Schema.Product.ROW_PACKAGE_NAME} = installed.${Schema.Installed.ROW_PACKAGE_NAME}"""
 
-            if (filter.categories.isNotEmpty()) {
-                // An app in several of the categories gives several rows: GROUP BY merges them.
+            if (filter.group != null) {
+                // An app in several categories of the group gives several rows: GROUP BY merges them.
                 builder += """JOIN ${Schema.Category.name} AS category
           ON product.${Schema.Product.ROW_PACKAGE_NAME} = category.${Schema.Product.ROW_PACKAGE_NAME}"""
             }
@@ -683,10 +684,14 @@ object Database {
             builder += """WHERE repository.${Schema.Repository.ROW_ENABLED} != 0 AND
         repository.${Schema.Repository.ROW_DELETED} == 0"""
 
-            if (filter.categories.isNotEmpty()) {
-                val names = filter.categories.joinToString(separator = ",") { "?" }
-                builder += "AND category.${Schema.Category.ROW_NAME} IN ($names)"
-                builder %= filter.categories.toList()
+            if (filter.group != null) {
+                // Other is every category that no group lists.
+                val isOther = filter.group == CategoryGroup.OTHER
+                val names = if (isOther) CategoryGroup.knownCategories else filter.group.categories
+                val operator = if (isOther) "NOT IN" else "IN"
+                val placeholders = names.joinToString(separator = ",") { "?" }
+                builder += "AND category.${Schema.Category.ROW_NAME} $operator ($placeholders)"
+                builder %= names.toList()
             }
             if (filter.repositoryId != null) {
                 builder += "AND product.${Schema.Product.ROW_REPOSITORY_ID} = ?"

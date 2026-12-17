@@ -7,28 +7,32 @@ import org.junit.Test
 
 class ProductFilterTest {
 
+    private val filter = ProductFilter(group = CategoryGroup.GAMES, repositoryId = 1)
+
     @Test
-    fun `a filter is active with categories or a repository`() {
+    fun `a filter is active with a group or a repository`() {
         assertFalse(ProductFilter.NONE.isActive)
-        assertTrue(ProductFilter(categories = setOf("Clock")).isActive)
+        assertTrue(ProductFilter(group = CategoryGroup.GAMES).isActive)
         assertTrue(ProductFilter(repositoryId = 1).isActive)
     }
 
     @Test
     fun `retain keeps what still exists`() {
-        val filter = ProductFilter(categories = setOf("Clock", "Timer"), repositoryId = 1)
         assertEquals(
-            ProductFilter(categories = setOf("Clock"), repositoryId = 1),
-            filter.retain(categories = setOf("Clock", "Email"), repositoryIds = setOf(1, 2)),
+            filter,
+            filter.retain(listOf(CategoryGroup.GAMES, CategoryGroup.OTHER), setOf(1L, 2L)),
         )
     }
 
     @Test
-    fun `retain drops a missing repository and missing categories`() {
-        val filter = ProductFilter(categories = setOf("Clock"), repositoryId = 1)
+    fun `retain drops a missing group or repository`() {
         assertEquals(
-            ProductFilter.NONE,
-            filter.retain(categories = setOf("Email"), repositoryIds = setOf(2)),
+            ProductFilter(repositoryId = 1),
+            filter.retain(listOf(CategoryGroup.OTHER), setOf(1L)),
+        )
+        assertEquals(
+            ProductFilter(group = CategoryGroup.GAMES),
+            filter.retain(listOf(CategoryGroup.GAMES), setOf(2L)),
         )
     }
 }

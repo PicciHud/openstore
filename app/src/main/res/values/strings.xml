@@ -323,4 +323,23 @@
     </plurals>
     <string name="auto_update_exclusions_hint">Untick an app to update it automatically again.</string>
     <string name="needs_confirmation">Asks to confirm</string>
+    <!-- Filter sheet of Explore -->
+    <string name="filter_apps_by">Filter apps by</string>
+    <string name="expanded">Expanded</string>
+    <string name="collapsed">Collapsed</string>
+    <!-- Groups of the categories that repositories give to apps -->
+    <string name="category_group_games">Games</string>
+    <string name="category_group_communication">Communication</string>
+    <string name="category_group_internet">Internet &amp; network</string>
+    <string name="category_group_audio_video">Audio &amp; video</string>
+    <string name="category_group_photos_graphics">Photos &amp; graphics</string>
+    <string name="category_group_personalization">Personalization</string>
+    <string name="category_group_reading_writing">Reading &amp; writing</string>
+    <string name="category_group_time_tasks">Time &amp; tasks</string>
+    <string name="category_group_health_fitness">Health &amp; fitness</string>
+    <string name="category_group_money_daily_life">Money &amp; daily life</string>
+    <string name="category_group_science_education">Science &amp; education</string>
+    <string name="category_group_maps_travel">Maps &amp; travel</string>
+    <string name="category_group_system_tools">System &amp; tools</string>
+    <string name="category_group_security_privacy">Security &amp; privacy</string>
 </resources>

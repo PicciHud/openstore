@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Title of a section of the filter sheet, which opens and closes it (FilterSheet). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.OpenStore.MenuSheetRow"
+    android:accessibilityHeading="true"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    tools:ignore="UnusedAttribute"
+    tools:text="Categories" />

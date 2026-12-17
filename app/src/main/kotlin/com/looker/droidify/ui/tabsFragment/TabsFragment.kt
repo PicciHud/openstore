@@ -448,7 +448,7 @@ class TabsFragment : ScreenFragment() {
 
     /**
      * Shows the filter on the two chips of Explore, each opening a choice: one repository, when
-     * there are repositories, and one category (All apps first). Also called after a click, which
+     * there are repositories, and one category group (All apps first). Also called after a click, which
      * toggles the checked state of a filter chip, and when a choice is dismissed.
      */
     private fun bindFilterChips() {
@@ -462,10 +462,9 @@ class TabsFragment : ScreenFragment() {
             isChecked = repository != null
         }
         with(layout.categoryChip) {
-            val category = filter.categories.singleOrNull()
-            isVisible = options.categories.isNotEmpty()
-            text = category ?: getString(stringRes.all_applications)
-            isChecked = category != null
+            isVisible = options.groups.isNotEmpty()
+            text = getString(filter.group?.titleResId ?: stringRes.all_applications)
+            isChecked = filter.group != null
         }
     }
 
@@ -481,14 +480,13 @@ class TabsFragment : ScreenFragment() {
     }
 
     private fun showCategoryFilter() {
-        val categories = exploreFilter.options.value.categories
-        val current = exploreFilter.filter.value.categories.singleOrNull()
+        val groups = exploreFilter.options.value.groups
         showFilterChoice(
             title = stringRes.categories,
             allLabel = getString(stringRes.all_applications),
-            names = categories,
-            current = categories.indexOf(current),
-        ) { exploreFilter.setCategories(setOfNotNull(categories.getOrNull(it))) }
+            names = groups.map { getString(it.titleResId) },
+            current = groups.indexOf(exploreFilter.filter.value.group),
+        ) { exploreFilter.setGroup(groups.getOrNull(it)) }
     }
 
     /** A single choice of [names] after an "all" item, which has index -1; long lists scroll. */

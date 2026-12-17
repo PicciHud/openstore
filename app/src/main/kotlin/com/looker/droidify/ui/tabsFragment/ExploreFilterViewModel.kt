@@ -2,6 +2,7 @@ package com.looker.droidify.ui.tabsFragment
 
 import androidx.lifecycle.ViewModel
 import com.looker.droidify.database.Database
+import com.looker.droidify.model.CategoryGroup
 import com.looker.droidify.model.ProductFilter
 import com.looker.droidify.model.Repository
 import com.looker.droidify.utility.common.extension.asStateFlow
@@ -20,26 +21,30 @@ import kotlinx.coroutines.flow.update
 class ExploreFilterViewModel : ViewModel() {
 
     data class Options(
-        val categories: List<String> = emptyList(),
+        val groups: List<CategoryGroup> = emptyList(),
         val repositories: List<Repository> = emptyList(),
     )
 
     private val _filter = MutableStateFlow(ProductFilter.NONE)
     val filter: StateFlow<ProductFilter> = _filter.asStateFlow()
 
-    /** The categories and the enabled repositories. A filter on a missing one is dropped. */
+    /**
+     * The category groups with a category in use and the enabled repositories. A filter on a
+     * missing one is dropped.
+     */
     val options = combine(
         Database.CategoryAdapter.getAllStream(),
         Database.RepositoryAdapter.getEnabledStream(),
     ) { categories, repositories ->
+        val groups = categories.mapTo(sortedSetOf<CategoryGroup>()) { CategoryGroup.of(it) }.toList()
         val repositoryIds = repositories.mapTo(mutableSetOf()) { it.id }
-        _filter.update { it.retain(categories, repositoryIds) }
-        Options(categories.sorted(), repositories)
+        _filter.update { it.retain(groups, repositoryIds) }
+        Options(groups, repositories)
     }.catch { it.printStackTrace() }
         .asStateFlow(Options())
 
-    fun setCategories(categories: Set<String>) {
-        _filter.update { it.copy(categories = categories) }
+    fun setGroup(group: CategoryGroup?) {
+        _filter.update { it.copy(group = group) }
     }
 
     fun setRepository(id: Long?) {

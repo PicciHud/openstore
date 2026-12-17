@@ -1,6 +1,7 @@
 package com.looker.droidify.database
 
 import com.looker.droidify.datastore.model.SortOrder
+import com.looker.droidify.model.CategoryGroup
 import com.looker.droidify.model.ProductFilter
 import com.looker.droidify.model.Repository
 import org.junit.Assert.assertEquals
@@ -10,7 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The filter of Explore in Database.ProductAdapter.query: categories and repository. */
+/** The filter of Explore in Database.ProductAdapter.query: category group and repository. */
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
 class ProductFilterQueryTest {
@@ -31,7 +32,7 @@ class ProductFilterQueryTest {
         putApps(
             second,
             "com.example.cards" to listOf("Card Game"),
-            "com.example.mail" to listOf("Email"),
+            "com.example.mail" to listOf("Email", "New Category"),
         )
     }
 
@@ -59,18 +60,24 @@ class ProductFilterQueryTest {
             buildList { while (cursor.moveToNext()) add(cursor.getString(column)) }
         }
 
-    private val games = setOf("Board Game", "Card Game", "Puzzle Game")
-
     @Test
     fun `no filter lists every app`() {
         assertEquals(4, query(ProductFilter.NONE).size)
     }
 
     @Test
-    fun `categories list the apps of any of them, each once`() {
+    fun `a group lists the apps of any of its categories, each once`() {
         assertEquals(
             listOf("com.example.cards", "com.example.chess"),
-            query(ProductFilter(categories = games)),
+            query(ProductFilter(group = CategoryGroup.GAMES)),
+        )
+    }
+
+    @Test
+    fun `the group Other lists the apps of unknown categories`() {
+        assertEquals(
+            listOf("com.example.mail"),
+            query(ProductFilter(group = CategoryGroup.OTHER)),
         )
     }
 
@@ -83,20 +90,20 @@ class ProductFilterQueryTest {
     }
 
     @Test
-    fun `categories and repository apply together`() {
+    fun `group and repository apply together`() {
         assertEquals(
             listOf("com.example.cards"),
-            query(ProductFilter(categories = games, repositoryId = second.id)),
+            query(ProductFilter(CategoryGroup.GAMES, second.id)),
         )
         assertEquals(
             emptyList<String>(),
-            query(ProductFilter(categories = setOf("Email"), repositoryId = first.id)),
+            query(ProductFilter(CategoryGroup.COMMUNICATION, first.id)),
         )
     }
 
     @Test
     fun `the filter applies to a search too`() {
-        val filter = ProductFilter(categories = games, repositoryId = first.id)
+        val filter = ProductFilter(CategoryGroup.GAMES, first.id)
         assertEquals(listOf("com.example.chess"), query(filter, "chess"))
         assertEquals(emptyList<String>(), query(filter, "mail"))
     }
