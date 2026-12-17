@@ -91,6 +91,8 @@ class UpdatesHeaderAdapter(
             holder.binding.updatesActivityProgress.showProgress(activity.current?.percent)
         }
         val mismatches = signerMismatches
+        holder.binding.updatesHeaderContent.isVisible =
+            count > 0 || activity != null || mismatches.isNotEmpty()
         holder.binding.signerChanged.isVisible = mismatches.isNotEmpty()
         if (mismatches.isNotEmpty()) {
             val resources = holder.itemView.resources

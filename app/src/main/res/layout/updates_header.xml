@@ -1,85 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Header of the Updates list. With nothing to show only 1px is left of it: the space of an empty
+     header would make the empty state scroll. Not 0, because RecyclerFastScroller divides by the
+     height of the first row. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="20dp"
-    android:paddingTop="16dp"
-    android:paddingBottom="20dp">
+    android:minHeight="1px">
 
-    <TextView
-        android:id="@+id/updates_summary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textAppearance="?textAppearanceBodyLarge"
-        android:textColor="?colorOnSurfaceVariant"
-        tools:text="5 available · 48.0 MB" />
-
-    <!-- Shown while updates are downloading or installing. -->
     <LinearLayout
-        android:id="@+id/updates_activity"
+        android:id="@+id/updates_header_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/background_updates_activity"
         android:orientation="vertical"
-        android:padding="20dp"
-        android:visibility="gone"
-        tools:visibility="visible">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="20dp">
 
         <TextView
-            android:id="@+id/updates_activity_title"
+            android:id="@+id/updates_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:textAppearance="?textAppearanceTitleMedium"
-            android:textColor="?colorOnPrimaryContainer"
-            tools:text="Updating 2 apps" />
+            android:textAppearance="?textAppearanceBodyLarge"
+            android:textColor="?colorOnSurfaceVariant"
+            tools:text="5 available · 48.0 MB" />
 
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/updates_activity_progress"
-            style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+        <!-- Shown while updates are downloading or installing. -->
+        <LinearLayout
+            android:id="@+id/updates_activity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
+            android:layout_marginTop="16dp"
+            android:background="@drawable/background_updates_activity"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/updates_activity_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="?textAppearanceTitleMedium"
+                android:textColor="?colorOnPrimaryContainer"
+                tools:text="Updating 2 apps" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/updates_activity_progress"
+                style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
+        </LinearLayout>
+
+        <!-- Updates hidden because the signer changed: tap for the list of the apps. -->
+        <LinearLayout
+            android:id="@+id/signer_changed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/background_anti_features"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?selectableItemBackground"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/signer_changed_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawablePadding="12dp"
+                android:gravity="center_vertical"
+                android:textAppearance="?textAppearanceTitleMedium"
+                android:textColor="?colorOnTertiaryContainer"
+                app:drawableStartCompat="@drawable/ic_gpp_maybe"
+                app:drawableTint="?colorOnTertiaryContainer"
+                tools:text="2 updates hidden" />
+
+            <TextView
+                android:id="@+id/signer_changed_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textAppearance="?textAppearanceBodyMedium"
+                android:textColor="?colorOnTertiaryContainer"
+                tools:text="Signed with a different key than the installed app: App One, App Two." />
+        </LinearLayout>
     </LinearLayout>
-
-    <!-- Updates hidden because the signer changed: tap for the list of the apps. -->
-    <LinearLayout
-        android:id="@+id/signer_changed"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/background_anti_features"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?selectableItemBackground"
-        android:orientation="vertical"
-        android:padding="20dp"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <TextView
-            android:id="@+id/signer_changed_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:drawablePadding="12dp"
-            android:gravity="center_vertical"
-            android:textAppearance="?textAppearanceTitleMedium"
-            android:textColor="?colorOnTertiaryContainer"
-            app:drawableStartCompat="@drawable/ic_gpp_maybe"
-            app:drawableTint="?colorOnTertiaryContainer"
-            tools:text="2 updates hidden" />
-
-        <TextView
-            android:id="@+id/signer_changed_body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textAppearance="?textAppearanceBodyMedium"
-            android:textColor="?colorOnTertiaryContainer"
-            tools:text="Signed with a different key than the installed app: App One, App Two." />
-    </LinearLayout>
-</LinearLayout>
+</FrameLayout>

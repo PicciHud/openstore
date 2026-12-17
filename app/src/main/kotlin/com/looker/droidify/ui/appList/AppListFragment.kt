@@ -54,6 +54,13 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import com.looker.droidify.R.string as stringRes
 
+/**
+ * Whether the bottom bar leaves its space to the list: while scrolling down among the apps, never
+ * at the top or in a list without apps.
+ */
+internal fun hidesNavigation(scrollingDown: Boolean, atTop: Boolean, hasApps: Boolean): Boolean =
+    scrollingDown && !atTop && hasApps
+
 @AndroidEntryPoint
 class AppListFragment() : Fragment(), CursorOwner.Callback {
     companion object {
@@ -161,12 +168,12 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     val atTop = !recyclerView.canScrollVertically(-1)
                     scrollToTop.isInvisible = !hasScrollToTop || atTop
                     if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
-                        (parentFragment as? TabsFragment)?.setListNavigationHidden(source, dy > 0 && !atTop)
+                        updateNavigation(scrollingDown = dy > 0, atTop = atTop)
                     }
                 }
             })
             RecyclerFastScroller(this) { scrollingDown ->
-                (parentFragment as? TabsFragment)?.setListNavigationHidden(source, scrollingDown)
+                updateNavigation(scrollingDown = scrollingDown, atTop = false)
             }
         }
         if (hasScrollToTop) {
@@ -344,6 +351,17 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             layoutManagerState = null
             recyclerView.layoutManager?.onRestoreInstanceState(it)
         }
+        // The last app can leave the list while the bar is hidden: bring the bar back.
+        if (cursor != null && !appListAdapter.hasApps) {
+            updateNavigation(scrollingDown = false, atTop = true)
+        }
+    }
+
+    private fun updateNavigation(scrollingDown: Boolean, atTop: Boolean) {
+        (parentFragment as? TabsFragment)?.setListNavigationHidden(
+            source = source,
+            hidden = hidesNavigation(scrollingDown, atTop, appListAdapter.hasApps),
+        )
     }
 
     @OptIn(FlowPreview::class)

@@ -270,6 +270,10 @@ class AppListAdapter(
     private val isEmpty: Boolean
         get() = super.getItemCount() == 0
 
+    /** False also while the list shows its loading or empty state, which is a row too. */
+    val hasApps: Boolean
+        get() = !isEmpty
+
     override fun getItemCount(): Int = if (isEmpty) 1 else super.getItemCount()
     override fun getItemId(position: Int): Long = if (isEmpty) -1 else super.getItemId(position)
 
