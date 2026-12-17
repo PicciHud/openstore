@@ -67,7 +67,7 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 
 ## Branches
 
-- Repository and release source: `https://github.com/PicciHud/openstore`. Work on `custom` (default branch, release source). The fork's `main` is unused for publishing.
+- Repository and release source: `https://github.com/PicciHud/openstore`. `custom` is the default branch, the release source and the only permanent branch: work on it or on a `feature/` branch created from it, and delete that branch after the merge.
 - Droid-ify (`https://github.com/Droid-ify/client`, mirror of Codeberg) is the historical base. The fork no longer syncs with it.
 
 ## Android architecture

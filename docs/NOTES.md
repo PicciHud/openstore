@@ -382,7 +382,7 @@ Review of the branch (H): every changed file read again; no unused import, strin
 
 ### Release
 
-State on 2026-12-15, checked against `origin`: `custom` was fast-forwarded to `fba339af` and pushed, and the tag `v0.7.8-openstore.25` on the same commit started `build-release.yml`. The run was still in progress when this was written, so the published release is not verified. [DA CONFERMARE]
+State on 2026-12-15, checked against `origin`: `custom` was fast-forwarded to `fba339af` and pushed, and the tag `v0.7.8-openstore.25` on the same commit started `build-release.yml`. The release was published on the same day (checked on 2026-12-17 with the GitHub API).
 
 ### Checks left
 
@@ -451,7 +451,13 @@ Cause of J: the horizontal `LinearLayout` aligned baselines, so each layout firs
 
 Review of the branch (I): every changed file read again, no error found. A text search gives the same unused resources as on `custom`: the branch leaves none.
 
-Final check (maintainer, 2026-12-17): build, lint and the whole device checklist passed; 198 unit tests, no failure. Release APK (`assembleRelease`, unsigned, minified) 5,865,325 bytes, 32,623 bytes (0.6%) less than the 5,897,948 of 2026-12-13. The difference includes the UI polish, so the share of this branch alone is not known.
+Final check (maintainer, 2026-12-17): build, lint and the whole device checklist passed; 198 unit tests, no failure. Release APK (`assembleRelease`, unsigned, minified) 5,865,325 bytes, 32,623 bytes (0.6%) less than the 5,897,948 of 2026-12-13. The difference includes the UI polish, so it is not the share of this branch: the signed APK of release 26 is 38,036 bytes (0.6%) larger than that of release 25.
+
+### Release (2026-12-17)
+
+`v0.7.8-openstore.26` published from `custom` (`5b63dec6`) by a manual dispatch of `build-release.yml`, which ended with success; asset `OpenStore-0.7.8-openstore.26.apk`, 5,948,496 bytes, signed (checked with the GitHub API). The update on a device through Obtainium or Tern, with settings and repositories kept, is not reported yet. [DA CONFERMARE]
+
+After it the maintainer deleted the merged branches and `main`, which stood at the Droid-ify base `1e1550ba`: `custom` contains all of them and is the only branch left.
 
 ### Open items
 
