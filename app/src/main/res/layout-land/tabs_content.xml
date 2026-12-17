@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Landscape: a navigation rail instead of the bottom bar, which takes too much height on
-     phones. TabsFragment finds the bar by id as a NavigationBarView. -->
+     phones. TabsFragment finds the bar by id as a NavigationBarView.
+     baselineAligned must stay false: otherwise each layout first measures the lists without a
+     height, which drops their rows, cancels the touch and goes back to the first row. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?colorSurfaceContainer"
+    android:baselineAligned="false"
     android:orientation="horizontal">
 
     <!-- Insets are applied by TabsFragment on the root: the rail sits below the app bar.
