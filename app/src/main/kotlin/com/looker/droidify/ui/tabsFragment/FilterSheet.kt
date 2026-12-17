@@ -76,6 +76,9 @@ class FilterSheet : BottomSheetDialogFragment() {
             }
         }
         binding.filters.adapter = adapter
+        // The sheet takes its new height at once, while the animator still draws the rows at their old
+        // place: closing Categories would hide the title of Repositories for a moment.
+        binding.filters.itemAnimator = null
         binding.reset.setOnClickListener { exploreFilter.clear() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
