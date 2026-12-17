@@ -33,8 +33,8 @@ import com.looker.droidify.R.string as stringRes
 
 /**
  * Filters of Explore: one category group and one repository, each in a section that opens on a
- * tap. A tap on a choice filters the list behind the sheet at once, a second tap removes it, and
- * Reset removes both filters.
+ * tap and closes the other one. A tap on a choice filters the list behind the sheet at once, a
+ * second tap removes it, and Reset removes both filters.
  * Back, a drag down or a tap outside close the sheet.
  */
 class FilterSheet : BottomSheetDialogFragment() {
@@ -52,14 +52,12 @@ class FilterSheet : BottomSheetDialogFragment() {
 
     private val exploreFilter: ExploreFilterViewModel by activityViewModels()
 
-    /** The open sections: none when the sheet opens, kept on rotation. */
-    private val expanded = MutableStateFlow(emptySet<Section>())
+    /** The open section: none when the sheet opens, kept on rotation. */
+    private val expanded = MutableStateFlow<Section?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        savedInstanceState?.getStringArrayList(STATE_EXPANDED)?.let { names ->
-            expanded.value = names.mapTo(mutableSetOf(), Section::valueOf)
-        }
+        expanded.value = savedInstanceState?.getString(STATE_EXPANDED)?.let(Section::valueOf)
     }
 
     override fun onCreateView(
@@ -87,15 +85,15 @@ class FilterSheet : BottomSheetDialogFragment() {
                 combine(exploreFilter.options, exploreFilter.filter, expanded) { options, filter, open ->
                     buildList<Item> {
                         if (options.groups.isNotEmpty()) {
-                            add(Item.Header(Section.CATEGORIES, Section.CATEGORIES in open))
+                            add(Item.Header(Section.CATEGORIES, open == Section.CATEGORIES))
                         }
-                        if (Section.CATEGORIES in open) {
+                        if (open == Section.CATEGORIES) {
                             options.groups.mapTo(this) { Item.Group(it, it == filter.group) }
                         }
                         if (options.repositories.isNotEmpty()) {
-                            add(Item.Header(Section.REPOSITORIES, Section.REPOSITORIES in open))
+                            add(Item.Header(Section.REPOSITORIES, open == Section.REPOSITORIES))
                         }
-                        if (Section.REPOSITORIES in open) {
+                        if (open == Section.REPOSITORIES) {
                             options.repositories.mapTo(this) {
                                 Item.Repository(it.id, it.name, it.id == filter.repositoryId)
                             }
@@ -118,14 +116,12 @@ class FilterSheet : BottomSheetDialogFragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putStringArrayList(STATE_EXPANDED, expanded.value.mapTo(ArrayList()) { it.name })
+        outState.putString(STATE_EXPANDED, expanded.value?.name)
     }
 
     private fun onItemClick(item: Item) {
         when (item) {
-            is Item.Header -> expanded.update {
-                if (item.section in it) it - item.section else it + item.section
-            }
+            is Item.Header -> expanded.update { open -> item.section.takeIf { it != open } }
             is Item.Group -> exploreFilter.setGroup(item.group.takeUnless { item.selected })
             is Item.Repository -> exploreFilter.setRepository(item.id.takeUnless { item.selected })
         }
