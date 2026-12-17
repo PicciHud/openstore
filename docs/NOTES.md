@@ -84,6 +84,7 @@ Not done in this review:
 
 1. Proposed, not started: an error message when an update started from the Updates tab or by automatic updates fails because Shizuku is selected but not permitted (open items of "UI polish").
 2. Review of the default repositories: remove some, add others (section "Default repositories"). Requested by the maintainer, not started.
+   The other features chosen by the maintainer are in the section "Feature plan".
 3. The device checks still open, listed in "UI polish".
 4. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
 
@@ -513,3 +514,31 @@ Requested by the maintainer on 2026-12-17, not started. The list is `defaultRepo
 ### Decision (maintainer, 2026-12-17)
 
 - On existing installations, remove a repository only where it is not enabled; an enabled one stays. `removeRepositories` must change for this: it now ignores whether the repository is enabled.
+
+## Feature plan
+
+Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is started and the order is not decided. They add to the steps already in these notes (Shizuku error message, default repositories, landscape app page). Each item needs its own branch or commit, tests and device check.
+
+### Explore and app page
+
+- [ ] "New apps" section in Explore, separate from the apps that were only updated. The database already has the date an app was added (`ROW_ADDED`).
+- [ ] Other apps by the same author, on the app page. The author is only inside the serialized product (`Product.author`), not in a column: find a fast way to query it.
+- [ ] Similar apps at the bottom of the app page. To define what "similar" means (for example shared categories and words in name and summary); computed on the device, without new network requests.
+- [ ] Faster search in the descriptions with a dedicated index (the FTS index of "Later work"): needs a database migration and its tests.
+
+### Repositories
+
+- [ ] State of each repository: last sync and last error, to recognize the discontinued ones. `Repository` stores the dates (`updated`, `timestamp`) but no error. Helps the review of the default repositories.
+
+### Look and navigation
+
+- [ ] Launcher shortcuts: long press on the icon for Search and Updates.
+- [ ] Themed icon: the adaptive icon already has a `monochrome` layer. First find out what the maintainer sees on the device, then decide whether there is anything to change. [DA CONFERMARE]
+- [ ] Two panes on tablets and foldables: list and app page together.
+- [ ] Accent color to choose, for those who do not use Material You.
+- [ ] Keep the tabs page alive, so that Back does not rebuild it (details in "Later work").
+
+### Security and cleanup
+
+- [ ] "Ignore signature verification": remove it, or show a very clear warning. Open decision. If removed, settings and backups that contain it must still be read.
+- [ ] Unused resources left from Droid-ify: the lists are in "UI polish" and "Explore filters"; check each one before removing it.
