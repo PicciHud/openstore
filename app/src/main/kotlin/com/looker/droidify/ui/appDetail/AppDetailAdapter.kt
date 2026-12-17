@@ -80,6 +80,7 @@ import com.looker.droidify.utility.extension.resources.sizeScaled
 import com.looker.droidify.utility.text.formatHtml
 import com.looker.droidify.widget.ScallopDrawable
 import com.looker.droidify.widget.StableRecyclerAdapter
+import com.looker.droidify.widget.showProgress
 import java.text.NumberFormat
 import java.util.*
 import kotlin.math.PI
@@ -1583,17 +1584,17 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 val status = status
                 holder.itemView.isVisible = status != Status.Idle
                 holder.statusText.isVisible = status != Status.Idle
-                holder.progress.isVisible = status != Status.Idle
+                if (status == Status.Idle) holder.progress.isVisible = false
                 if (status != Status.Idle) {
                     when (status) {
                         is Status.Pending -> {
                             holder.statusText.setText(stringRes.waiting_to_start_download)
-                            holder.progress.isIndeterminate = true
+                            holder.progress.showProgress(null)
                         }
 
                         is Status.Connecting -> {
                             holder.statusText.setText(stringRes.connecting)
-                            holder.progress.isIndeterminate = true
+                            holder.progress.showProgress(null)
                         }
 
                         is Status.Downloading -> {
@@ -1605,23 +1606,19 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                                     "${status.read} / ${status.total}"
                                 },
                             )
-                            holder.progress.isIndeterminate = status.total == null
-                            if (status.total != null) {
-                                holder.progress.setProgressCompat(
-                                    status.read.value percentBy status.total.value,
-                                    true,
-                                )
-                            }
+                            holder.progress.showProgress(
+                                (status.read percentBy status.total).takeIf { it >= 0 },
+                            )
                         }
 
                         Status.Installing -> {
                             holder.statusText.setText(stringRes.installing)
-                            holder.progress.isIndeterminate = true
+                            holder.progress.showProgress(null)
                         }
 
                         Status.PendingInstall -> {
                             holder.statusText.setText(stringRes.waiting_to_start_installation)
-                            holder.progress.isIndeterminate = true
+                            holder.progress.showProgress(null)
                         }
 
                         Status.Idle -> {}

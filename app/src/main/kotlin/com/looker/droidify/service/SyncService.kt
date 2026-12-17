@@ -125,12 +125,14 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
         data object Finish : State("")
 
-        val progress: Int
+        /** 0-100, or null while it is unknown: connecting, or a download without a size. */
+        val percent: Int?
             get() = when (this) {
-                is Connecting -> Int.MIN_VALUE
-                Finish -> Int.MAX_VALUE
+                is Connecting, Finish -> null
                 is Syncing -> when (stage) {
-                    RepositoryUpdater.Stage.DOWNLOAD -> ((read percentBy total) * 0.4F).roundToInt()
+                    RepositoryUpdater.Stage.DOWNLOAD ->
+                        (read percentBy total).takeIf { it >= 0 }?.let { (it * 0.4F).roundToInt() }
+
                     RepositoryUpdater.Stage.PROCESS -> 50
                     RepositoryUpdater.Stage.MERGE -> 75
                     RepositoryUpdater.Stage.COMMIT -> 90

@@ -101,7 +101,7 @@
         tools:ignore="KeyboardInaccessibleWidget">
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
-            style="@style/Theme.Progress"
+            style="@style/Widget.OpenStore.WavyProgress"
             android:layout_width="200dp"
             android:layout_height="wrap_content"
             android:indeterminate="true" />

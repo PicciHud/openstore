@@ -249,10 +249,9 @@
         <item name="boxCornerRadiusTopStart">@dimen/shape_medium_corner</item>
     </style>
 
-    <style name="Theme.Progress" parent="Widget.Material3.LinearProgressIndicator">
-        <item name="trackThickness">8dp</item>
-        <item name="trackCornerRadius">4dp</item>
-    </style>
+    <!-- Every progress bar of the app. Material does not list the wavy style as public: this is
+         the only place that names it. -->
+    <style name="Widget.OpenStore.WavyProgress" parent="Widget.Material3Expressive.LinearProgressIndicator.Wavy" />
 
     <style name="FavouriteTheme" parent="Widget.Material3.Button.IconButton">
         <item name="backgroundTint">?colorSurface</item>

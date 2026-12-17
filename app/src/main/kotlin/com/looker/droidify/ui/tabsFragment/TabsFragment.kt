@@ -11,7 +11,6 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
-import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -39,6 +38,7 @@ import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.sdkAbove
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.widget.FocusSearchView
+import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -268,20 +268,10 @@ class TabsFragment : ScreenFragment() {
                 }
                 launch {
                     SyncService.syncState.collect {
-                        when (it) {
-                            is SyncService.State.Connecting -> {
-                                syncState.isVisible = true
-                                syncState.isIndeterminate = true
-                            }
-
-                            SyncService.State.Finish -> {
-                                syncState.isGone = true
-                            }
-
-                            is SyncService.State.Syncing -> {
-                                syncState.isVisible = true
-                                syncState.setProgressCompat(it.progress, true)
-                            }
+                        if (it == SyncService.State.Finish) {
+                            syncState.isVisible = false
+                        } else {
+                            syncState.showProgress(it.percent)
                         }
                     }
                 }

@@ -20,7 +20,7 @@
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
-        style="@style/Theme.Progress"
+        style="@style/Widget.OpenStore.WavyProgress"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
