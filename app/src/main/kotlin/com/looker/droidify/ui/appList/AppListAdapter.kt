@@ -24,6 +24,7 @@ import com.looker.droidify.utility.common.extension.corneredBackground
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.common.extension.inflate
+import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.extension.setTextSizeScaled
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.nullIfEmpty
@@ -210,7 +211,10 @@ class AppListAdapter(
         private val check = itemView.findViewById<MaterialButton>(R.id.check_for_updates)!!
 
         init {
-            check.setOnClickListener { onCheckForUpdates() }
+            check.setOnClickListener {
+                it.performTickFeedback()
+                onCheckForUpdates()
+            }
         }
 
         fun bind() {
