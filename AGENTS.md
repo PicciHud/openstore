@@ -19,7 +19,7 @@ OpenStore is the maintainer's hard fork of Droid-ify (Android client for F-Droid
 - Preserve unrelated work. No incidental refactors, dependency upgrades or package renames.
 - Keep builds reproducible from source and credentials out of the repo.
 - The repository is public. Keep security review findings that are not yet fixed out of commits, docs and issues: they stay in the private, untracked report `REVIEW-PRIVATE.md` in the project root. That file, `measure/` and `*.log` are excluded through `.git/info/exclude`, not `.gitignore`.
-- At the end of every task, update the docs that the change affects: `docs/CHANGES.md` (fork changes), `docs/FDROID.md` (submission status), and this file (commands, rules, Code map paths).
+- At the end of every task, update the docs that the change affects: `CHANGELOG.md` (what users notice, see CI/CD), `docs/CHANGES.md` (fork changes), `docs/FDROID.md` (submission status), and this file (commands, rules, Code map paths).
 
 ## License and dependencies
 
@@ -111,7 +111,8 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Build the unsigned APK with read-only repository access. Sign on a separate runner using the artifact from that build. Keep signing secrets scoped to the signing step and keep checkout and Gradle out of the signing job.
 - Release scheme (keep it): version name `<versionName>-openstore.<N>`, where `<versionName>` is the numeric base in `app/build.gradle.kts` (0.7.8 at the fork), tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + N`. Never break the increasing counter.
 - Immediately before publishing, check all published OpenStore release numbers. Fail a stale retry before creating a release or modifying a draft if a higher number is already public.
-- Release notes name the Droid-ify release the fork started from and list the commits since the previous OpenStore release.
+- Release notes name the Droid-ify release the fork started from, then give the Unreleased section of `CHANGELOG.md` and a link to all the commits. `tools/release_notes.sh <previous tag>` prints that part, also locally. Without new text it falls back to the `feat`, `fix` and `perf` commits.
+- `CHANGELOG.md` is for users: under `## Unreleased`, with the headings `### New` and `### Fixed`, write in plain English only what changes in the app compared with the last release. Leave out docs, refactors and fixes of features not yet released. After a release, rename the section to its tag and add a new empty `## Unreleased` above it: text left there would be published again.
 
 ## Signing (rules)
 

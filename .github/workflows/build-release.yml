@@ -144,16 +144,17 @@ jobs:
           notes="$RUNNER_TEMP/release-input/release-notes.md"
           printf 'Hard fork of Droid-ify **%s** plus development commits up to [%s](https://github.com/Droid-ify/client/commit/%s).\n' \
             "$FORK_VERSION" "${FORK_COMMIT:0:8}" "$FORK_COMMIT" > "$notes"
-          if [[ -n "$previous" ]] && git merge-base --is-ancestor "$previous" HEAD; then
-            printf '\n### Changes since %s\n\n' "$previous" >> "$notes"
-            changes=$(git log --no-merges --reverse --format='- %s (%h)' "$previous..HEAD")
-            printf '%s\n' "${changes:-No changes.}" >> "$notes"
-          elif [[ -n "$previous" ]]; then
-            echo "::warning::$previous is not an ancestor of this commit. Listing no changes."
-            printf '\n### Changes\n\nThe previous release %s is not an ancestor of this commit.\n' "$previous" >> "$notes"
+          base=${previous:-$FORK_COMMIT}
+          if git merge-base --is-ancestor "$base" HEAD; then
+            {
+              printf '\n## Changes since %s\n\n' "${previous:-Droid-ify ${FORK_COMMIT:0:8}}"
+              bash tools/release_notes.sh "$base"
+              printf '\n[All commits](https://github.com/%s/compare/%s...%s)\n' \
+                "$GITHUB_REPOSITORY" "$base" "$(git rev-parse HEAD)"
+            } >> "$notes"
           else
-            printf '\n### Changes since Droid-ify %s\n\n' "${FORK_COMMIT:0:8}" >> "$notes"
-            git log --no-merges --reverse --format='- %s (%h)' "$FORK_COMMIT..HEAD" >> "$notes"
+            echo "::warning::$base is not an ancestor of this commit. Listing no changes."
+            printf '\n## Changes\n\nThe previous release %s is not an ancestor of this commit.\n' "$base" >> "$notes"
           fi
           printf '\nBuilt from %s with openstoreBuildNumber=%s.\n' "$(git rev-parse HEAD)" "$BUILD_NUMBER" >> "$notes"
 
