@@ -50,13 +50,15 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Hidden as invisible, not gone: the list can show it during a layout pass (a restored
+         position), when a gone view would get no size and stay out of sight. -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/scroll_to_top"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:contentDescription="@string/scroll_to_top"
-        android:visibility="gone"
+        android:visibility="invisible"
         app:srcCompat="@drawable/arrow_up"
         app:layout_constraintBottom_toTopOf="@id/search_fab"
         app:layout_constraintEnd_toEndOf="@id/search_fab"

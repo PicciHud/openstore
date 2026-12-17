@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -158,7 +159,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     val atTop = !recyclerView.canScrollVertically(-1)
-                    scrollToTop.isVisible = hasScrollToTop && !atTop
+                    scrollToTop.isInvisible = !hasScrollToTop || atTop
                     if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
                         (parentFragment as? TabsFragment)?.setListNavigationHidden(source, dy > 0 && !atTop)
                     }
