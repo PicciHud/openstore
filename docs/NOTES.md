@@ -451,6 +451,8 @@ Cause of J: the horizontal `LinearLayout` aligned baselines, so each layout firs
 
 Review of the branch (I): every changed file read again, no error found. A text search gives the same unused resources as on `custom`: the branch leaves none.
 
+Final check (maintainer, 2026-12-17): build, lint and the whole device checklist passed; 198 unit tests, no failure. Release APK (`assembleRelease`, unsigned, minified) 5,865,325 bytes, 32,623 bytes (0.6%) less than the 5,897,948 of 2026-12-13. The difference includes the UI polish, so the share of this branch alone is not known.
+
 ### Open items
 
 - With the system animations off, a bar with an unknown percentage shows only its empty track: this is how Material draws it.
