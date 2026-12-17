@@ -82,8 +82,9 @@ Not done in this review:
 
 ## Next step
 
-1. Check the release `v0.7.8-openstore.25` and the device checks listed in "UI polish".
-2. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
+1. Proposed, not started: an error message when an update started from the Updates tab or by automatic updates fails because Shizuku is selected but not permitted (open items of "UI polish").
+2. The device checks still open, listed in "UI polish".
+3. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
 
 Screenshots come back when the interface is final.
 
@@ -465,3 +466,24 @@ After it the maintainer deleted the merged branches and `main`, which stood at t
 - The category names come from the maintainer's device (F-Droid) and from the test data (IzzyOnDroid, whose site could not be reached). A new name works, under Other, until it is added to `CategoryGroup.kt`.
 - Unused resources older than this branch, besides those listed in "UI polish": `mipmap/ic_launcher_round`, strings `monthly` and `repository_not_synced_or_enabled`. Found by a text search: check each before removing it.
 - App details in landscape: little room for the content and large buttons (phase 9 of the redesign).
+
+## Release notes
+
+Work on `custom`, commit `012cccce`, pushed by the maintainer. The app does not change.
+
+- Done: the notes of a release give the Unreleased section of `CHANGELOG.md` and a link to all the commits; without new text they list the `feat`, `fix` and `perf` commits (`tools/release_notes.sh`, called by `build-release.yml`). The maintainer rewrote the notes of release 26 on GitHub with the same text.
+- Decision (maintainer, 2026-12-17): a written changelog, with the filtered commits as a fallback.
+- Checked locally, in a temporary clone: new text, no text, text already published, documentation commits only, and the workflow step with a simulated previous release.
+- Open: the first run on GitHub comes with release 27. [DA CONFERMARE]
+- After each release: rename `## Unreleased` to the tag and add a new empty one above it.
+
+### Commands
+
+Preview the notes of the next release (changes nothing):
+
+```sh
+cd ~/git/openstore
+bash tools/release_notes.sh v0.7.8-openstore.26
+```
+
+Expected while the app has no changes after release 26: a `::warning::` line and `No changes in the app.`
