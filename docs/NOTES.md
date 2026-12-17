@@ -1,6 +1,6 @@
 # Work notes
 
-Latest work: the filter of Explore, landscape fixes and wavy progress bars, on the branch `feature/explore-filters`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Latest work: the filter of Explore, landscape fixes and wavy progress bars, merged into `custom`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -417,7 +417,7 @@ Expected: the `docs:` commits after `fba339af`, then `fba339af..<new>  custom ->
 
 ## Explore filters
 
-Branch `feature/explore-filters`, created from `custom` (`bdaa7a42`). The maintainer's reference screenshots are in `local/mockups/explore-filters/` (not tracked). One commit per step; the maintainer builds and checks each step after its commit.
+Branch `feature/explore-filters`, created from `custom` (`bdaa7a42`), merged into it with a fast-forward and pushed by the maintainer on 2026-12-17 (`d1b6df9e`). The maintainer's reference screenshots are in `local/mockups/explore-filters/` (not tracked). One commit per step; the maintainer builds and checks each step after its commit.
 
 ### Decisions (maintainer, 2026-12-17)
 
