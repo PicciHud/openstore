@@ -1,6 +1,6 @@
 # Work notes
 
-Latest work: the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25`, described in the section "UI polish" at the end. Before it, the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Latest work: the filter of Explore, landscape fixes and wavy progress bars, on the branch `feature/explore-filters`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -226,7 +226,7 @@ Branch `feature/expressive-ui`, created from `custom`. Visual redesign with Mate
 4. Updates screen and changelog in the list (done).
 5. App details screen (done).
 6. Explore and Installed (done, landscape apart). 6a lists and sort header (done); in landscape a navigation rail replaces the bottom bar and the large title is hidden below 480dp of height. 6b-1 category chips and repository filter, sort menu removed from the toolbar (done). 6b-2 search bar at the top of Explore (done). The top bar that scrolls away moves to phase 9 (landscape).
-   - Landscape, open issue (tests by the maintainer, 2026-12-13): at the top of Explore the list neither scrolls nor opens apps; away from the top it works, and Installed works. The view hierarchy (`dumpsys activity`) shows no view over the rows. With pull to refresh disabled (during a sync) taps work but scrolling still does not, so the pull to refresh `SwipeRefreshLayout` takes the taps and something else in the nested scrolling chain (`CoordinatorLayout`, app bar) takes the scroll. Not yet checked: whether the release build before the redesign has the same issue.
+   - Landscape, solved on 2026-12-17 in `87909269` (section "Explore filters"). As first reported (tests by the maintainer, 2026-12-13): at the top of Explore the list neither scrolls nor opens apps; away from the top it works, and Installed works. The view hierarchy (`dumpsys activity`) shows no view over the rows. With pull to refresh disabled (during a sync) taps work but scrolling still does not, so the pull to refresh `SwipeRefreshLayout` takes the taps and something else in the nested scrolling chain (`CoordinatorLayout`, app bar) takes the scroll. Not yet checked: whether the release build before the redesign has the same issue.
 7. Independent features: installer declaration fix (done), signer change notice (done), permission diff (done), auto-update exclusions (7d-1 switch on the app page, done; 7d-2 list in the settings and Manual label in Updates, done), background install check (done). Phase 7 done.
    - Performance checked on the device (debug build, 2026-12-13): fuzzy search 380-584 ms instead of 1464-1732 ms; returning from an app page no longer skips about 32 frames (one skip of 38 frames was still logged once, action not identified).
 8. Advanced search filters with the database migration, and the local search history. Postponed to a later cycle, after the merge of this branch (maintainer, 2026-12-13).
@@ -414,3 +414,46 @@ git push origin custom
 ```
 
 Expected: the `docs:` commits after `fba339af`, then `fba339af..<new>  custom -> custom`.
+
+## Explore filters
+
+Branch `feature/explore-filters`, created from `custom` (`bdaa7a42`). The maintainer's reference screenshots are in `local/mockups/explore-filters/` (not tracked). One commit per step; the maintainer builds and checks each step after its commit.
+
+### Decisions (maintainer, 2026-12-17)
+
+- One button and one sheet instead of the two chips. Single choice in each section, combined with AND; a second tap removes a choice. No result counter.
+- The categories are grouped: the repositories define more than a hundred. Names that no group lists go to Other.
+- The active filter is shown by the color of the button. The filters are never stored.
+- The filter applies during a search too. Back clears both filters, then closes the search.
+- One icon for all the repositories. The icons are Material Icons (Apache-2.0) as vector drawables, already covered by the third-party notices: no new dependency.
+- One section of the sheet open at a time.
+- Wavy progress bars everywhere a bar was used; circular indicators stay.
+
+### Done (2026-12-17)
+
+| Commit | Step | Verification |
+| --- | --- | --- |
+| `66805568` | A: a category and a repository together | Tests, lint, device |
+| `5cc50b64` | B: category groups and filter sheet | Tests, lint, device |
+| `005afc36` | C: an icon for each group | Tests, lint, device |
+| `ef2771d2`, `f4648ce7` | D: filter button in the list header, icon centered | Tests, lint, device |
+| `e3f5f066` | E: Reset | Tests, lint, device |
+| `67bcfbd5` | F: the two chips removed | Tests, lint, device |
+| `67d5364b` | G: scroll-to-top arrow in Installed | Tests, lint, device |
+| `02c16c28` | H: haptic feedback on Check for updates | Tests, lint, device |
+| `87909269` | J: scrolling in landscape, test first | Tests, lint, device |
+| `c96fba51` | Scroll-to-top arrow after a rotation | Tests, lint, device |
+| `4863ad3d` | K: bottom bar with an empty list | Tests, lint, device |
+| `ba1e43ef` | L: wavy progress bars | Tests, lint, device |
+| `c6af2f02`, `532d89f2` | One section open at a time, without a flash | Tests, lint, device |
+
+Cause of J: the horizontal `LinearLayout` aligned baselines, so each layout first measured the weighted list area without a height. The lists were laid out with no height, dropped their rows, cancelled the touch and went back to the first row. Pull to refresh asks for a layout at each touch at the top, and so did the scroll-to-top arrow when it appeared: that is why Explore did not scroll and Installed stopped when it got the arrow in step G.
+
+Review of the branch (I): every changed file read again, no error found. A text search gives the same unused resources as on `custom`: the branch leaves none.
+
+### Open items
+
+- With the system animations off, a bar with an unknown percentage shows only its empty track: this is how Material draws it.
+- The category names come from the maintainer's device (F-Droid) and from the test data (IzzyOnDroid, whose site could not be reached). A new name works, under Other, until it is added to `CategoryGroup.kt`.
+- Unused resources older than this branch, besides those listed in "UI polish": `mipmap/ic_launcher_round`, strings `monthly` and `repository_not_synced_or_enabled`. Found by a text search: check each before removing it.
+- App details in landscape: little room for the content and large buttons (phase 9 of the redesign).
