@@ -455,7 +455,7 @@ Final check (maintainer, 2026-12-17): build, lint and the whole device checklist
 
 ### Release (2026-12-17)
 
-`v0.7.8-openstore.26` published from `custom` (`5b63dec6`) by a manual dispatch of `build-release.yml`, which ended with success; asset `OpenStore-0.7.8-openstore.26.apk`, 5,948,496 bytes, signed (checked with the GitHub API). The update on a device through Obtainium or Tern, with settings and repositories kept, is not reported yet. [DA CONFERMARE]
+`v0.7.8-openstore.26` published from `custom` (`5b63dec6`) by a manual dispatch of `build-release.yml`, which ended with success; asset `OpenStore-0.7.8-openstore.26.apk`, 5,948,496 bytes, signed (checked with the GitHub API). The maintainer updated the app on a device through Obtainium with success and closed this check (2026-12-17).
 
 After it the maintainer deleted the merged branches and `main`, which stood at the Droid-ify base `1e1550ba`: `custom` contains all of them and is the only branch left.
 
