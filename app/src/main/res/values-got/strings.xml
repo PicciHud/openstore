@@ -97,7 +97,6 @@
     <string name="label_sdk_version">𐌼𐌿𐌽𐌳𐍂𐌴𐌹𐌽𐍃: 𐌰𐌽𐌳𐍂𐌰𐌿𐌳 %1$s | 𐌼𐌹𐌽𐌽𐌹𐍃𐍄: 𐌰𐌽𐌳𐍂𐌰𐌿𐌳 %2$s</string>
     <string name="select_installer">𐌲𐌰𐍃𐌿𐌻𐌾𐌰𐌽 𐍅𐌰𐌻𐌾𐌰𐌽</string>
     <string name="action_failed">𐍄𐌰𐌿𐌹 𐌽𐌹 𐍅𐌰𐍂𐌸</string>
-    <string name="all_applications">𐌰𐌻𐌻𐌰 𐌰𐍀𐍀𐌰</string>
     <string name="author_website">𐌽𐌰𐍄𐌾𐌰𐍃𐍄𐌰𐌸𐍃 𐌱𐍉𐌺𐌰𐍂𐌴𐌹𐍃</string>
     <string name="available">𐍆𐌹𐌽𐌸𐌰𐌽</string>
     <string name="confirmation">𐌲𐌰𐍄𐌿𐌻𐌲𐌴𐌹𐌽𐍃</string>

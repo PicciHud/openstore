@@ -87,7 +87,6 @@
     <string name="username">Корисничко име</string>
     <string name="version_FORMAT">Верзија %s</string>
     <string name="light">Светла</string>
-    <string name="all_applications">Све апликације</string>
     <string name="proxy_port">Порт проксија</string>
     <string name="requires_FORMAT">Захтева %s</string>
     <string name="delete">Избриши</string>

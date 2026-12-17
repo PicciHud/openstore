@@ -3,7 +3,6 @@
     <string name="details">Detail</string>
     <string name="file_format_error_DESC">Format berkas tidak valid</string>
     <string name="install_types">Pemasangan</string>
-    <string name="all_applications">Semua aplikasi</string>
     <string name="checking_repository">Memeriksa repositori…</string>
     <string name="already_exists">Sudah ada</string>
     <string name="anti_features">Anti-fitur</string>

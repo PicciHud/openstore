@@ -1,58 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Below the toolbar of the tabs: the category chips of Explore (TabsFragment), then the sync
-     progress. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<!-- Below the toolbar of the tabs (TabsFragment): the sync progress. -->
+<com.google.android.material.progressindicator.LinearProgressIndicator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sync_state"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
-
-    <!-- Height is set at runtime by TabsFragment while swiping between tabs: this area shows on
-         Explore only. Its child keeps a fixed height. -->
-    <FrameLayout
-        android:id="@+id/section_layout"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        tools:ignore="Suspicious0dp">
-
-        <LinearLayout
-            android:id="@+id/section_content"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:orientation="vertical">
-
-            <!-- The repository filter and the category filter, each opening a choice
-                 (TabsFragment). Scrolls sideways when long names do not fit. -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:clipToPadding="false"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <include
-                        android:id="@+id/repository_chip"
-                        layout="@layout/section_menu_chip" />
-
-                    <include
-                        android:id="@+id/category_chip"
-                        layout="@layout/section_menu_chip" />
-                </LinearLayout>
-            </HorizontalScrollView>
-        </LinearLayout>
-    </FrameLayout>
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/sync_state"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="gone" />
-</LinearLayout>
+    android:visibility="gone" />

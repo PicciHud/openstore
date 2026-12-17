@@ -85,7 +85,6 @@
     <string name="username">Uzantnomo</string>
     <string name="version_FORMAT">Versio %s</string>
     <string name="light">Hela</string>
-    <string name="all_applications">Ĉiuj apoj</string>
     <string name="proxy_port">Prokura haveno</string>
     <string name="requires_FORMAT">Postulas %s</string>
     <string name="delete">Forigi</string>

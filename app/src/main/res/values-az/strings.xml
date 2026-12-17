@@ -2,7 +2,6 @@
 <resources>
     <string name="add_repository">Yeni repozitoriya əlavə et</string>
     <string name="address">Ünvan</string>
-    <string name="all_applications">Bütün applikasiyalar</string>
     <string name="already_exists">Zatən mövcuddur</string>
     <string name="always">Hər zaman</string>
     <string name="anti_features">Anti-özəlliklər</string>

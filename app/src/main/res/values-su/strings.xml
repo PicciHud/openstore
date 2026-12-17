@@ -2,7 +2,6 @@
 <resources>
     <string name="add_repository">Tambah repositori</string>
     <string name="address">Alamat</string>
-    <string name="all_applications">Kabéh apl</string>
     <string name="already_exists">Enggeus aya</string>
     <string name="always">Salawasna</string>
     <string name="application_not_found">Apl teu kapanggih</string>

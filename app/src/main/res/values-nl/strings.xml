@@ -2,7 +2,6 @@
 <resources>
     <string name="address">Adres</string>
     <string name="already_exists">Bestaat al</string>
-    <string name="all_applications">Alle apps</string>
     <string name="action_failed">Actie mislukt</string>
     <string name="add_repository">Bron toevoegen</string>
     <string name="always">Altijd</string>

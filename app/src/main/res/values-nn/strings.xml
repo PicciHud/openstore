@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="address">Adresse</string>
-    <string name="all_applications">Alle appar</string>
     <string name="already_exists">Finst alt</string>
     <string name="add_repository">Legg til ei samling</string>
     <string name="application">App</string>

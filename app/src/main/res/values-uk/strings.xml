@@ -8,7 +8,6 @@
     <string name="no_applications_available">Немає доступних програм</string>
     <string name="no_matching_applications_found">Немає результатів</string>
     <string name="incompatible_features_DESC">Відсутні функції</string>
-    <string name="all_applications">Усі програми</string>
     <string name="cancel">Скасувати</string>
     <string name="checking_repository">Перевірка репозиторія…</string>
     <string name="application">Застосунок</string>

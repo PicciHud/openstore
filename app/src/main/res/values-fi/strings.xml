@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="address">Osoite</string>
-    <string name="all_applications">Kaikki sovellukset</string>
     <string name="already_exists">On jo olemassa</string>
     <string name="always">Aina</string>
     <string name="anti_features">Anti-ominaisuudet</string>

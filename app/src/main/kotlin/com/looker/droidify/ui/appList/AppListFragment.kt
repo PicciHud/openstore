@@ -65,13 +65,12 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     /** Each list has a fixed order: the most recently updated apps first in Explore, by name elsewhere. */
     enum class Source(
         val titleResId: Int,
-        val sections: Boolean,
         val updateAll: Boolean,
         val order: SortOrder,
     ) {
-        AVAILABLE(stringRes.available, true, false, SortOrder.UPDATED),
-        INSTALLED(stringRes.installed, false, false, SortOrder.NAME),
-        UPDATES(stringRes.updates, false, true, SortOrder.NAME),
+        AVAILABLE(stringRes.available, false, SortOrder.UPDATED),
+        INSTALLED(stringRes.installed, false, SortOrder.NAME),
+        UPDATES(stringRes.updates, true, SortOrder.NAME),
     }
 
     constructor(source: Source) : this() {

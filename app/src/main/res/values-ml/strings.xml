@@ -17,7 +17,6 @@
     <string name="confirmation">സ്ഥിരീകരണം</string>
     <string name="connecting">ബന്ധിപ്പിക്കുന്നു…</string>
     <string name="add_repository">റെപ്പോസിറ്റോറി ചേർക്കുക</string>
-    <string name="all_applications">എല്ലാ ആപ്പ്ലിക്കേഷനുകളും</string>
     <string name="auto_update">ആപ്പുകൾ സ്വയമേവ അപ്ഡേറ്റ് ചെയ്യുക</string>
     <string name="bug_tracker">ബഗ് ട്രാക്കർ</string>
     <string name="changelog">ചേഞ്ച്ലോഗ്</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="add_repository">Προσθήκη αποθετηρίου</string>
     <string name="address">Διεύθυνση</string>
-    <string name="all_applications">Όλες οι εφαρμογές</string>
     <string name="already_exists">Υπάρχει ήδη</string>
     <string name="always">Πάντα</string>
     <string name="anti_features">Ανεπιθύμητα χαρακτηριστικά</string>

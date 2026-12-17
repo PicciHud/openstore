@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="add_repository">Dodaj skladišče</string>
-    <string name="all_applications">Vse aplikacije</string>
     <string name="already_exists">Že obstaja</string>
     <string name="always">Vedno</string>
     <string name="address">Naslov</string>

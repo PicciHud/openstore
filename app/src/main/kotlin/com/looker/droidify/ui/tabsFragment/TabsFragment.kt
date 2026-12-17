@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.OnBackPressedCallback
-import androidx.annotation.StringRes
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,7 +23,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigationrail.NavigationRailView
 import com.looker.droidify.R
@@ -42,7 +40,6 @@ import com.looker.droidify.utility.common.sdkAbove
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.widget.FocusSearchView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -57,9 +54,6 @@ class TabsFragment : ScreenFragment() {
         None,
     }
 
-    private var _tabsBinding: TabsToolbarBinding? = null
-    private val tabsBinding get() = _tabsBinding!!
-
     private val viewModel: TabsViewModel by viewModels()
     private val exploreFilter: ExploreFilterViewModel by activityViewModels()
 
@@ -70,15 +64,9 @@ class TabsFragment : ScreenFragment() {
         private const val SEARCH_DEBOUNCE_MILLIS = 300L
     }
 
-    private class Layout(view: TabsToolbarBinding, val navigation: NavigationBarView) {
-        val sectionLayout = view.sectionLayout
-        val repositoryChip = view.repositoryChip.root
-        val categoryChip = view.categoryChip.root
-    }
-
     private var searchMenuItem: MenuItem? = null
     private var menuSheetItem: MenuItem? = null
-    private var layout: Layout? = null
+    private var navigation: NavigationBarView? = null
     private var viewPager: ViewPager2? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
 
@@ -111,11 +99,6 @@ class TabsFragment : ScreenFragment() {
         } else {
             childFragmentManager.fragments.asSequence().mapNotNull { it as? AppListFragment }
         }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        _tabsBinding = TabsToolbarBinding.inflate(layoutInflater)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -201,8 +184,8 @@ class TabsFragment : ScreenFragment() {
         searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
         setSearchQuery(searchQuery)
 
-        val toolbarExtra = fragmentBinding.toolbarExtra
-        toolbarExtra.addView(tabsBinding.root)
+        val syncState =
+            TabsToolbarBinding.inflate(layoutInflater, fragmentBinding.toolbarExtra, true).syncState
         val home = TabsContentBinding.inflate(layoutInflater, fragmentBinding.fragmentContent, true)
         val content = home.pageContent
         // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
@@ -213,19 +196,7 @@ class TabsFragment : ScreenFragment() {
         // second frame: the container behind has the same color as the bar.
         navigation.alpha = 0f
         navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
-        val layout = Layout(tabsBinding, navigation)
-        this.layout = layout
-        with(layout.repositoryChip) {
-            closeIconContentDescription = getString(stringRes.repositories)
-            setOnClickListener { showRepositoryFilter() }
-            setOnCloseIconClickListener { showRepositoryFilter() }
-        }
-        with(layout.categoryChip) {
-            closeIconContentDescription = getString(stringRes.categories)
-            setOnClickListener { showCategoryFilter() }
-            setOnCloseIconClickListener { showCategoryFilter() }
-        }
-        bindFilterChips()
+        this.navigation = navigation
 
         for (source in AppListFragment.Source.entries) {
             val icon = when (source) {
@@ -276,18 +247,15 @@ class TabsFragment : ScreenFragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch {
-                    combine(exploreFilter.options, exploreFilter.filter) { _, _ -> }
-                        .collect { bindFilterChips() }
-                }
+                // Collected here too, not only by the sheet: a filter on a repository or category
+                // that no longer exists is dropped while the sheet is closed.
+                launch { exploreFilter.options.collect {} }
                 launch {
                     viewModel.updatesCount.collect { count ->
-                        layout?.navigation
-                            ?.getOrCreateBadge(AppListFragment.Source.UPDATES.titleResId)
-                            ?.apply {
-                                isVisible = count > 0
-                                number = count
-                            }
+                        navigation.getOrCreateBadge(AppListFragment.Source.UPDATES.titleResId).apply {
+                            isVisible = count > 0
+                            number = count
+                        }
                     }
                 }
                 launch {
@@ -302,17 +270,17 @@ class TabsFragment : ScreenFragment() {
                     SyncService.syncState.collect {
                         when (it) {
                             is SyncService.State.Connecting -> {
-                                tabsBinding.syncState.isVisible = true
-                                tabsBinding.syncState.isIndeterminate = true
+                                syncState.isVisible = true
+                                syncState.isIndeterminate = true
                             }
 
                             SyncService.State.Finish -> {
-                                tabsBinding.syncState.isGone = true
+                                syncState.isGone = true
                             }
 
                             is SyncService.State.Syncing -> {
-                                tabsBinding.syncState.isVisible = true
-                                tabsBinding.syncState.setProgressCompat(it.progress, true)
+                                syncState.isVisible = true
+                                syncState.setProgressCompat(it.progress, true)
                             }
                         }
                     }
@@ -351,15 +319,14 @@ class TabsFragment : ScreenFragment() {
 
         searchMenuItem = null
         menuSheetItem = null
-        layout?.navigation?.animate()?.cancel()
-        layout = null
+        navigation?.animate()?.cancel()
+        navigation = null
         navigationHidden = false
         viewPager?.unregisterOnPageChangeCallback(pageChangeCallback)
         viewPager = null
 
         syncConnection.unbind(requireContext())
 
-        _tabsBinding = null
         onBackPressedCallback = null
     }
 
@@ -446,76 +413,13 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
-    /**
-     * Shows the filter on the two chips of Explore, each opening a choice: one repository, when
-     * there are repositories, and one category group (All apps first). Also called after a click, which
-     * toggles the checked state of a filter chip, and when a choice is dismissed.
-     */
-    private fun bindFilterChips() {
-        val layout = layout ?: return
-        val options = exploreFilter.options.value
-        val filter = exploreFilter.filter.value
-        with(layout.repositoryChip) {
-            val repository = options.repositories.find { it.id == filter.repositoryId }
-            isVisible = options.repositories.isNotEmpty()
-            text = repository?.name ?: getString(stringRes.repositories)
-            isChecked = repository != null
-        }
-        with(layout.categoryChip) {
-            isVisible = options.groups.isNotEmpty()
-            text = getString(filter.group?.titleResId ?: stringRes.all_applications)
-            isChecked = filter.group != null
-        }
-    }
-
-    private fun showRepositoryFilter() {
-        val repositories = exploreFilter.options.value.repositories
-        val current = exploreFilter.filter.value.repositoryId
-        showFilterChoice(
-            title = stringRes.repositories,
-            allLabel = getString(stringRes.all_repositories),
-            names = repositories.map { it.name },
-            current = repositories.indexOfFirst { it.id == current },
-        ) { exploreFilter.setRepository(repositories.getOrNull(it)?.id) }
-    }
-
-    private fun showCategoryFilter() {
-        val groups = exploreFilter.options.value.groups
-        showFilterChoice(
-            title = stringRes.categories,
-            allLabel = getString(stringRes.all_applications),
-            names = groups.map { getString(it.titleResId) },
-            current = groups.indexOf(exploreFilter.filter.value.group),
-        ) { exploreFilter.setGroup(groups.getOrNull(it)) }
-    }
-
-    /** A single choice of [names] after an "all" item, which has index -1; long lists scroll. */
-    private fun showFilterChoice(
-        @StringRes title: Int,
-        allLabel: String,
-        names: List<String>,
-        current: Int,
-        onChosen: (index: Int) -> Unit,
-    ) {
-        val items = listOf(allLabel) + names
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(title)
-            .setSingleChoiceItems(items.toTypedArray<CharSequence>(), current + 1) { dialog, which ->
-                onChosen(which - 1)
-                dialog.dismiss()
-            }
-            .setNegativeButton(stringRes.cancel, null)
-            .setOnDismissListener { bindFilterChips() }
-            .show()
-    }
-
     internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
         if (viewPager?.currentItem == source.ordinal) setNavigationHidden(hidden)
     }
 
     private fun setNavigationHidden(hidden: Boolean) {
         // The rail never hides: it takes no height from the list.
-        val bar = layout?.navigation?.takeIf { it !is NavigationRailView } ?: return
+        val bar = navigation?.takeIf { it !is NavigationRailView } ?: return
         if (hidden == navigationHidden || bar.height == 0) return
         // A list jump (scroll to top, a new filter) reports its position during the layout pass.
         // The bar is laid out later in the same pass, which would drop its new margin and leave it
@@ -586,38 +490,10 @@ class TabsFragment : ScreenFragment() {
     }
 
     private val pageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
-        override fun onPageScrolled(
-            position: Int,
-            positionOffset: Float,
-            positionOffsetPixels: Int,
-        ) {
-            val layout = layout!!
-            val fromSections = AppListFragment.Source.entries[position].sections
-            val toSections = if (positionOffset <= 0f) {
-                fromSections
-            } else {
-                AppListFragment.Source.entries[position + 1].sections
-            }
-            val offset = if (fromSections != toSections) {
-                if (fromSections) 1f - positionOffset else positionOffset
-            } else {
-                if (fromSections) 1f else 0f
-            }
-            assert(layout.sectionLayout.childCount == 1)
-            val child = layout.sectionLayout.getChildAt(0)
-            val height = child.layoutParams.height
-            assert(height > 0)
-            val currentHeight = (offset * height).roundToInt()
-            if (layout.sectionLayout.layoutParams.height != currentHeight) {
-                layout.sectionLayout.layoutParams.height = currentHeight
-                layout.sectionLayout.requestLayout()
-            }
-        }
-
         override fun onPageSelected(position: Int) {
             setNavigationHidden(false)
             val source = AppListFragment.Source.entries[position]
-            layout?.navigation?.menu?.findItem(source.titleResId)?.isChecked = true
+            navigation?.menu?.findItem(source.titleResId)?.isChecked = true
             updateTitle(source)
             updateUpdateNotificationBlocker(source)
         }

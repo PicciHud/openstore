@@ -156,7 +156,6 @@
     <string name="unstable_updates_summary">Gợi ý cài đặt các phiên bản không ổn định</string>
     <string name="waiting_to_start_download">Chờ để tải về…</string>
     <string name="show_less">Ẩn bớt</string>
-    <string name="all_applications">Tất cả ứng dụng</string>
     <string name="cleanup_title">Khoảng thời gian dọn dẹp APK</string>
     <plurals name="days">
         <item quantity="other">%d Ngày</item>

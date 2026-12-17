@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="address">ଠିକଣା</string>
-    <string name="all_applications">ସମସ୍ତ ଆପ୍ଲିକେସନ୍ ଗୁଡିକ</string>
     <string name="application_not_found">ସେହି ଅନୁପ୍ରୟୋଗ ମିଳିଲା ନାହିଁ</string>
     <string name="dark">ଅନ୍ଧାର</string>
     <string name="fingerprint">ଆଙ୍ଗୁଠି ଛାପ</string>

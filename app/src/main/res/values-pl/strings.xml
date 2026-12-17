@@ -31,7 +31,6 @@
     <string name="versions">Wersje</string>
     <string name="system">System</string>
     <string name="action_failed">Działanie nieudane</string>
-    <string name="all_applications">Wszystkie aplikacje</string>
     <string name="connecting">Podłączenie…</string>
     <string name="contains_non_free_media">Zawiera media niezawierające substancji wolnych</string>
     <string name="could_not_sync_FORMAT">Nie można zsynchronizować %s</string>

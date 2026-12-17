@@ -2,7 +2,6 @@
 <resources>
     <string name="action_failed">Veiksmas nepavyko</string>
     <string name="address">Adresas</string>
-    <string name="all_applications">Visos programėlės</string>
     <string name="author_email">Autoriaus el. paštas</string>
     <string name="changelog">Pakeitimų žurnalas</string>
     <string name="dark">Tamsi</string>

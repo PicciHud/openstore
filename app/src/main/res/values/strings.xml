@@ -5,7 +5,6 @@
     <string name="action_failed">Action failed</string>
     <string name="add_repository">Add repository</string>
     <string name="address">Address</string>
-    <string name="all_applications">All apps</string>
     <string name="already_exists">Already exists</string>
     <string name="always">Always</string>
     <string name="anti_features">Anti-features</string>
@@ -303,7 +302,6 @@
     </plurals>
     <!-- A label with a number, e.g. "Permissions (6)" -->
     <string name="label_with_count">%1$s (%2$d)</string>
-    <string name="all_repositories">All repositories</string>
     <string name="categories">Categories</string>
     <!-- Read by TalkBack for a screenshot of the app details, e.g. "Screenshot 2 of 5" -->
     <string name="screenshot_description">Screenshot %1$d of %2$d</string>

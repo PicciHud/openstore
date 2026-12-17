@@ -83,7 +83,6 @@
     <string name="repository">Dépôt</string>
     <string name="promotes_non_free_network_services">Promeut ou dépend entièrement de services réseau non libres</string>
     <string name="promotes_non_free_software">Promeut des compléments non libres</string>
-    <string name="all_applications">Toutes les applications</string>
     <string name="tap_to_install_DESC">Appuyez pour installer</string>
     <string name="provided_by_FORMAT">Fourni par %s</string>
     <string name="project_website">Site internet</string>

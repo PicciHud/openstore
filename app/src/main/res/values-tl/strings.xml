@@ -7,7 +7,6 @@
     <string name="author_website">Website ng awtor</string>
     <string name="author_email">E-mail ng awtor</string>
     <string name="add_repository">Magdagdag ng repository</string>
-    <string name="all_applications">Lahat ng mga aplikasyon</string>
     <string name="auto_update">Awtomatikong i-update ang mga app</string>
     <string name="auto_update_apps">Subukang awtomatikong mag-install ng mga update</string>
     <string name="could_not_download_FORMAT">Hindi ma-download ang %s</string>
