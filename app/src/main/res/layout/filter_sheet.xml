@@ -10,16 +10,35 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:accessibilityHeading="true"
         android:gravity="center_vertical"
         android:minHeight="48dp"
-        android:paddingHorizontal="24dp"
-        android:text="@string/filter_apps_by"
-        android:textAppearance="?textAppearanceTitleMedium"
-        tools:ignore="UnusedAttribute" />
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/filter_apps_by"
+            android:textAppearance="?textAppearanceTitleMedium"
+            tools:ignore="UnusedAttribute" />
+
+        <!-- Enabled while a filter is active. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/reset"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:enabled="false"
+            android:minHeight="48dp"
+            android:text="@string/reset_filters" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/filters"

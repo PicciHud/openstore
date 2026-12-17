@@ -33,7 +33,8 @@ import com.looker.droidify.R.string as stringRes
 
 /**
  * Filters of Explore: one category group and one repository, each in a section that opens on a
- * tap. A tap on a choice filters the list behind the sheet at once, and a second tap removes it.
+ * tap. A tap on a choice filters the list behind the sheet at once, a second tap removes it, and
+ * Reset removes both filters.
  * Back, a drag down or a tap outside close the sheet.
  */
 class FilterSheet : BottomSheetDialogFragment() {
@@ -77,8 +78,12 @@ class FilterSheet : BottomSheetDialogFragment() {
             }
         }
         binding.filters.adapter = adapter
+        binding.reset.setOnClickListener { exploreFilter.clear() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    exploreFilter.filter.collect { binding.reset.isEnabled = it.isActive }
+                }
                 combine(exploreFilter.options, exploreFilter.filter, expanded) { options, filter, open ->
                     buildList<Item> {
                         if (options.groups.isNotEmpty()) {

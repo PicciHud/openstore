@@ -328,6 +328,8 @@
     <!-- State of the filter button, read by TalkBack -->
     <string name="filter_active">Filter active</string>
     <string name="filter_apps_by">Filter apps by</string>
+    <!-- Button of the filter sheet that removes every filter -->
+    <string name="reset_filters">Reset</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>
     <!-- Groups of the categories that repositories give to apps -->
