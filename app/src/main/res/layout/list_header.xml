@@ -24,14 +24,17 @@
         tools:ignore="UnusedAttribute"
         tools:text="Recently updated" />
 
-    <com.google.android.material.button.MaterialButton
+    <!-- Not a MaterialButton, which draws the icon off the center of the circle. -->
+    <ImageButton
         android:id="@+id/filter"
-        style="@style/Widget.OpenStore.FilterButton"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_marginStart="8dp"
+        android:background="@drawable/background_filter_button"
         android:contentDescription="@string/filter_apps"
+        android:scaleType="center"
         android:visibility="gone"
-        app:icon="@drawable/ic_filter_list"
+        app:srcCompat="@drawable/ic_filter_list"
+        app:tint="@color/filter_button_icon"
         tools:visibility="visible" />
 </LinearLayout>
