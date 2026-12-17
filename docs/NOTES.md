@@ -83,8 +83,9 @@ Not done in this review:
 ## Next step
 
 1. Proposed, not started: an error message when an update started from the Updates tab or by automatic updates fails because Shizuku is selected but not permitted (open items of "UI polish").
-2. The device checks still open, listed in "UI polish".
-3. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
+2. Review of the default repositories: remove some, add others (section "Default repositories"). Requested by the maintainer, not started.
+3. The device checks still open, listed in "UI polish".
+4. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
 
 Screenshots come back when the interface is final.
 
@@ -487,3 +488,28 @@ bash tools/release_notes.sh v0.7.8-openstore.26
 ```
 
 Expected while the app has no changes after release 26: a `::warning::` line and `No changes in the app.`
+
+## Default repositories
+
+Requested by the maintainer on 2026-12-17, not started. The list is `defaultRepositories` in `model/Repository.kt`: 44 entries, 43 addresses (Cromite is there twice). Only F-Droid and IzzyOnDroid are enabled on a new installation.
+
+### Steps
+
+1. [ ] Remove from the defaults the repositories named by the maintainer:
+   - Brave Browser Beta: `https://brave-browser-apk-beta.s3.brave.com/fdroid/repo`
+   - Brave Browser Nightly: `https://brave-browser-apk-nightly.s3.brave.com/fdroid/repo`
+   - Cromite, both entries: `https://www.cromite.org/fdroid/repo`
+2. [ ] Check every other address: does it answer, is its index valid and signed with the fingerprint in the code, when was it last updated. List the result for the maintainer. No address has been checked yet.
+3. [ ] Remove those discontinued or not working, after the maintainer approves the list. A single failed request is not enough: repeat it at another time.
+4. [ ] Add new repositories. The maintainer gives the list; for each, take the address and the fingerprint from the official source of the project.
+5. [ ] Tests first for new installations and for updates, then `CHANGELOG.md` and `docs/CHANGES.md`.
+
+### How the code works
+
+- A change to `defaultRepositories` reaches only new installations (`DatabaseHelper.onCreate`).
+- For existing installations, `addressesToRemove()` and `newRepos()` (both empty now) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 6) increases.
+- `removeRepositories` marks as deleted every repository with a listed address, also one that the user enabled or added by hand.
+
+### Open decision
+
+- On existing installations: remove the repositories also there, only where they are not enabled, or leave them. To ask before step 1.
