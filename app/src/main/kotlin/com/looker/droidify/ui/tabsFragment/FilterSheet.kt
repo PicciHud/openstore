@@ -39,7 +39,7 @@ import com.looker.droidify.R.string as stringRes
 class FilterSheet : BottomSheetDialogFragment() {
 
     private enum class Section(@StringRes val titleResId: Int, @DrawableRes val iconResId: Int) {
-        CATEGORIES(stringRes.categories, R.drawable.ic_list),
+        CATEGORIES(stringRes.categories, R.drawable.ic_category),
         REPOSITORIES(stringRes.repositories, R.drawable.ic_storage),
     }
 
@@ -161,7 +161,7 @@ class FilterSheet : BottomSheetDialogFragment() {
                 is Item.Group -> bindChip(
                     chip = (holder as ChipViewHolder).chip,
                     name = holder.chip.context.getString(item.group.titleResId),
-                    iconResId = null,
+                    iconResId = item.group.iconResId,
                     selected = item.selected,
                 )
                 is Item.Repository -> bindChip(
@@ -191,12 +191,12 @@ class FilterSheet : BottomSheetDialogFragment() {
         private fun bindChip(
             chip: MaterialButton,
             name: String,
-            @DrawableRes iconResId: Int?,
+            @DrawableRes iconResId: Int,
             selected: Boolean,
         ) {
             chip.text = name
             chip.isChecked = selected
-            chip.setIconResource(if (selected) R.drawable.ic_check else iconResId ?: 0)
+            chip.setIconResource(if (selected) R.drawable.ic_check else iconResId)
         }
     }
 

@@ -21,6 +21,13 @@ class CategoryGroupTest {
         )
     }
 
+    @Test
+    fun `each group has its own icon and title`() {
+        val groups = CategoryGroup.entries
+        assertEquals(groups.size, groups.map { it.iconResId }.toSet().size)
+        assertEquals(groups.size, groups.map { it.titleResId }.toSet().size)
+    }
+
     // The 17 categories that F-Droid had before the detailed ones. Smaller repositories still
     // use them.
     @Test
