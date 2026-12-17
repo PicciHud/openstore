@@ -510,6 +510,6 @@ Requested by the maintainer on 2026-12-17, not started. The list is `defaultRepo
 - For existing installations, `addressesToRemove()` and `newRepos()` (both empty now) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 6) increases.
 - `removeRepositories` marks as deleted every repository with a listed address, also one that the user enabled or added by hand.
 
-### Open decision
+### Decision (maintainer, 2026-12-17)
 
-- On existing installations: remove the repositories also there, only where they are not enabled, or leave them. To ask before step 1.
+- On existing installations, remove a repository only where it is not enabled; an enabled one stays. `removeRepositories` must change for this: it now ignores whether the repository is enabled.
