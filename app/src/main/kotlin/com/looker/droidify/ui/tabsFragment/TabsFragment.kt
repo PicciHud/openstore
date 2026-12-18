@@ -1,15 +1,19 @@
 package com.looker.droidify.ui.tabsFragment
 
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
+import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -119,6 +123,9 @@ class TabsFragment : ScreenFragment() {
         newApps = childFragmentManager.findFragmentByTag(NEW_APPS) as? NewAppsFragment
         // Move focus from SearchView to Toolbar
         toolbar.isFocusable = true
+        toolbar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+            alignNewAppsTitle(bar as Toolbar)
+        }
 
         val searchView = FocusSearchView(toolbar.context).apply {
             maxWidth = Int.MAX_VALUE
@@ -415,6 +422,24 @@ class TabsFragment : ScreenFragment() {
     /** A restored pager can select Explore while its New apps screen is still open. */
     private fun updateTitle(source: AppListFragment.Source) {
         toolbar.title = getString(if (newApps != null) stringRes.new_applications else source.titleResId)
+    }
+
+    /** Center the visible glyphs on the back arrow, including after closing toolbar search. */
+    private fun alignNewAppsTitle(bar: Toolbar) {
+        val label = bar.children.filterIsInstance<TextView>().firstOrNull { it.text == bar.title }
+            ?: return
+        // The toolbar reuses its title view when returning to the tabs.
+        if (newApps == null || label.layout == null || label.lineCount != 1) {
+            label.translationY = 0f
+            return
+        }
+        val text = label.text.toString()
+        val bounds = Rect()
+        label.paint.getTextBounds(text, 0, text.length, bounds)
+        val center = label.top + label.baseline + bounds.exactCenterY()
+        label.translationY = if (bounds.isEmpty || bounds.height() > bar.height) 0f else {
+            bar.height / 2f - center
+        }
     }
 
     internal fun selectUpdates() {
