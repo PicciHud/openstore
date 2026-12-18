@@ -5,30 +5,33 @@ import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.get
 import com.looker.droidify.model.ProductItem
+import com.looker.droidify.model.Repository
 import com.looker.droidify.utility.common.extension.asStateFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+
+data class FavouriteApp(val item: ProductItem, val repository: Repository)
 
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
-    val favouriteApps: StateFlow<List<ProductItem>> =
-        settingsRepository
-            .get { favouriteApps }
-            .map { favourites ->
-                favourites.mapNotNull { app ->
-                    val products = Database.ProductAdapter.get(app, null)
-                    val product = products.firstOrNull() ?: return@mapNotNull null
-                    val installed = Database.InstalledAdapter.get(app, null)
-
-                    product.item().apply {
-                        this.installedVersion = installed?.version.orEmpty()
-                        this.canUpdate = product.canUpdate(installed)
-                    }
-                }
-            }.asStateFlow(emptyList())
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val favouriteApps: StateFlow<List<FavouriteApp>> = settingsRepository
+        .get { this.favouriteApps.toList() to ignoreSignature }
+        .flatMapLatest { (packages, skip) ->
+            Database.ProductAdapter.getFavouritesStream(packages, skip)
+        }
+        .combine(Database.RepositoryAdapter.getEnabledStream()) { items, repositories ->
+            val byId = repositories.associateBy { it.id }
+            items.mapNotNull { item ->
+                byId[item.repositoryId]?.let { FavouriteApp(item, it) }
+            }
+        }
+        .asStateFlow(emptyList())
 }

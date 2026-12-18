@@ -8,6 +8,10 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 - App and repository icons now share a rounded square shape. Transparent logos get a background based on their colors. Missing icons show an Android symbol in your theme colors.
 
+### Fixed
+
+- Favourites now shows the same version and icon as unfiltered Explore when several repositories offer an app. The list refreshes after a sync and keeps your saved order.
+
 ## v0.7.8-openstore.26
 
 ### New

@@ -34,6 +34,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -230,10 +231,12 @@ object Database {
             }
         }
 
-    fun flowCollection(subject: Subject): Flow<Unit> = callbackFlow {
+    fun flowCollection(subject: Subject, emitInitial: Boolean = false): Flow<Unit> = callbackFlow {
         val callback: () -> Unit = { trySend(Unit) }
         val dataObservable = dataObservable(subject)
         dataObservable(true, callback)
+        // Register before the first read so a sync during that read cannot be missed.
+        if (emitInitial) callback()
 
         awaitClose { dataObservable(false, callback) }
     }.flowOn(Dispatchers.IO)
@@ -365,10 +368,10 @@ object Database {
             .map { getAll() }
             .flowOn(Dispatchers.IO)
 
-        fun getEnabledStream(): Flow<List<Repository>> = flowOf(Unit)
-            .onCompletion { if (it == null) emitAll(flowCollection(Subject.Repositories)) }
-            .map { getEnabled() }
-            .flowOn(Dispatchers.IO)
+        fun getEnabledStream(): Flow<List<Repository>> =
+            flowCollection(Subject.Repositories, emitInitial = true)
+                .map { getEnabled() }
+                .flowOn(Dispatchers.IO)
 
         private suspend fun getEnabled(): List<Repository> = withContext(Dispatchers.IO) {
             db.query(
@@ -491,6 +494,38 @@ object Database {
 
     object ProductAdapter {
 
+        /** Use Explore's selection for each saved package, then restore the order from settings. */
+        fun getFavouritesStream(
+            packageNames: List<String>,
+            skipSignatureCheck: Boolean,
+        ): Flow<List<ProductItem>> {
+            if (packageNames.isEmpty()) return flowOf(emptyList())
+            return flowCollection(Subject.Products, emitInitial = true)
+                .conflate()
+                .map {
+                    val items = mutableMapOf<String, ProductItem>()
+                    // Older Android SQLite versions allow only 999 bound parameters.
+                    for (batch in packageNames.chunked(999)) {
+                        query(
+                            installed = false,
+                            updates = false,
+                            skipSignatureCheck = skipSignatureCheck,
+                            searchQuery = "",
+                            order = SortOrder.UPDATED,
+                            signal = null,
+                            packageNames = batch,
+                        ).use { cursor ->
+                            while (cursor.moveToNext()) {
+                                val item = transformItem(cursor)
+                                items[item.packageName] = item
+                            }
+                        }
+                    }
+                    packageNames.mapNotNull(items::get)
+                }
+                .flowOn(Dispatchers.IO)
+        }
+
         fun getStream(packageName: String): Flow<List<Product>> = flowOf(Unit)
             .onCompletion { if (it == null) emitAll(flowCollection(Subject.Products)) }
             .map { get(packageName, null) }
@@ -606,6 +641,7 @@ object Database {
             filter: ProductFilter = ProductFilter.NONE,
             order: SortOrder,
             signal: CancellationSignal?,
+            packageNames: List<String>? = null,
         ): Cursor {
             val builder = QueryBuilder()
 
@@ -661,9 +697,17 @@ object Database {
                 }
             }
 
+            // Explore and Favourites can visit rows in different orders. For equal ranks and
+            // versions, invert the repository id so MAX prefers the lower id for both lists.
+            val versionRank = if (!installed && !updates) {
+                "PRINTF('%016X%016X', product.${Schema.Product.ROW_VERSION_CODE}, " +
+                    "~product.${Schema.Product.ROW_REPOSITORY_ID})"
+            } else {
+                "PRINTF('%016X', product.${Schema.Product.ROW_VERSION_CODE})"
+            }
             builder += """MAX((product.${Schema.Product.ROW_COMPATIBLE} AND
         (installed.${Schema.Installed.ROW_SIGNATURE} IS NULL OR $signatureMatches)) ||
-        PRINTF('%016X', product.${Schema.Product.ROW_VERSION_CODE})) FROM ${Schema.Product.name} AS product"""
+        $versionRank) FROM ${Schema.Product.name} AS product"""
             builder += """JOIN ${Schema.Repository.name} AS repository
         ON product.${Schema.Product.ROW_REPOSITORY_ID} = repository.${Schema.Repository.ROW_ID}"""
             builder += """LEFT JOIN ${Schema.Lock.name} AS lock
@@ -683,6 +727,12 @@ object Database {
 
             builder += """WHERE repository.${Schema.Repository.ROW_ENABLED} != 0 AND
         repository.${Schema.Repository.ROW_DELETED} == 0"""
+
+            if (packageNames != null) {
+                val placeholders = packageNames.joinToString(",") { "?" }
+                builder += "AND product.${Schema.Product.ROW_PACKAGE_NAME} IN ($placeholders)"
+                builder %= packageNames
+            }
 
             if (filter.group != null) {
                 // Other is every category that no group lists.

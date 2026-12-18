@@ -3,10 +3,10 @@ package com.looker.droidify.ui.favourites
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.databinding.ProductItemBinding
-import com.looker.droidify.model.ProductItem
-import com.looker.droidify.model.Repository
 import com.looker.droidify.utility.common.extension.corneredBackground
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getColorFromAttr
@@ -16,7 +16,7 @@ import com.google.android.material.R as MaterialR
 
 class FavouriteFragmentAdapter(
     private val onProductClick: (String) -> Unit,
-) : RecyclerView.Adapter<FavouriteFragmentAdapter.ViewHolder>() {
+) : ListAdapter<FavouriteApp, FavouriteFragmentAdapter.ViewHolder>(Diff) {
 
     class ViewHolder(binding: ProductItemBinding) : RecyclerView.ViewHolder(binding.root) {
         val icon = binding.icon
@@ -25,17 +25,18 @@ class FavouriteFragmentAdapter(
         val version = binding.status
     }
 
-    var apps: List<ProductItem> = emptyList()
-        set(value) {
-            field = value
-            notifyDataSetChanged()
-        }
+    private object Diff : DiffUtil.ItemCallback<FavouriteApp>() {
+        override fun areItemsTheSame(oldItem: FavouriteApp, newItem: FavouriteApp) =
+            oldItem.item.packageName == newItem.item.packageName
 
-    var repositories: Map<Long, Repository> = emptyMap()
-        set(value) {
-            field = value
-            notifyDataSetChanged()
+        override fun areContentsTheSame(oldItem: FavouriteApp, newItem: FavouriteApp): Boolean {
+            // A new sync timestamp alone does not change the row or the icon request.
+            val old = oldItem.repository
+            val new = newItem.repository
+            return oldItem.item == newItem.item && old.address == new.address &&
+                old.version == new.version && old.authentication == new.authentication
         }
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(
@@ -46,16 +47,15 @@ class FavouriteFragmentAdapter(
             ),
         ).apply {
             itemView.setOnClickListener {
-                if (apps.isNotEmpty()) {
-                    onProductClick(apps[absoluteAdapterPosition].packageName)
+                val position = bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    onProductClick(getItem(position).item.packageName)
                 }
             }
         }
 
-    override fun getItemCount(): Int = apps.size
-
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = apps[position]
+        val (item, repository) = getItem(position)
         val context = holder.itemView.context
         val installedVersion = item.installedVersion.nullIfEmpty()
 
@@ -63,7 +63,7 @@ class FavouriteFragmentAdapter(
         holder.summary.isVisible = item.summary.isNotEmpty()
         holder.summary.text = item.summary
 
-        holder.icon.loadAppIcon(item, repositories[item.repositoryId])
+        holder.icon.loadAppIcon(item, repository)
 
         holder.version.apply {
             text = installedVersion ?: item.version

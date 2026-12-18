@@ -6,18 +6,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.R
-import com.looker.droidify.database.Database
 import com.looker.droidify.ui.ScreenFragment
 import com.looker.droidify.utility.common.extension.systemBarsPadding
 import com.looker.droidify.utility.extension.mainActivity
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -25,15 +22,13 @@ class FavouritesFragment : ScreenFragment() {
 
     private val viewModel: FavouritesViewModel by viewModels()
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var recyclerViewAdapter: FavouriteFragmentAdapter
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
         super.onCreateView(inflater, container, savedInstanceState)
+        val favourites = FavouriteFragmentAdapter { mainActivity.navigateProduct(it) }
         val view = fragmentBinding.root.apply {
             val content = fragmentBinding.fragmentContent
             content.addView(
@@ -42,29 +37,16 @@ class FavouritesFragment : ScreenFragment() {
                     layoutManager = LinearLayoutManager(context)
                     isVerticalScrollBarEnabled = false
                     setHasFixedSize(true)
-                    recyclerViewAdapter =
-                        FavouriteFragmentAdapter { mainActivity.navigateProduct(it) }
-                    this.adapter = recyclerViewAdapter
+                    favourites.stateRestorationPolicy =
+                        RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+                    adapter = favourites
                     systemBarsPadding(fabPadding = 0)
-                    recyclerView = this
                 },
             )
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch {
-                    viewModel.favouriteApps.collect { apps ->
-                        recyclerViewAdapter.apps = apps
-                    }
-                }
-                launch {
-                    Database.RepositoryAdapter
-                        .getAllStream()
-                        .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.RESUMED)
-                        .collectLatest { repositories ->
-                            recyclerViewAdapter.repositories = repositories.associateBy { it.id }
-                        }
-                }
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.favouriteApps.collect { favourites.submitList(it) }
             }
         }
 
