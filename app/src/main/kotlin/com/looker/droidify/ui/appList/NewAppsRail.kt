@@ -61,7 +61,9 @@ internal class NewAppsRail(
             val params = child.layoutParams as RecyclerView.LayoutParams
             params.leftMargin = if (last) -paddingLeft else 0
             params.rightMargin = if (last) -paddingRight else 0
-            child.setPaddingRelative(0, 0, if (last) 0 else 4.dp, 0)
+            with(child) {
+                setPaddingRelative(0, 0, if (last) 0 else 4.dp, 0)
+            }
             super.measureChildWithMargins(child, widthUsed, heightUsed)
         }
     }
