@@ -82,6 +82,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 
 - The home toolbar shows the launcher icon and the name of the current tab (`updateTitle` in `TabsFragment.kt`); search hides both. Navigation and toolbar search use `MainActivity.kt` and `ui/tabsFragment/TabsFragment.kt`. The gear in the home toolbar opens `ui/tabsFragment/HomeMenuSheet.kt` (Favourites, Repositories, Settings).
 - Themes are System, Light and Dark. `datastore/model/Theme.kt` reads the removed black themes of older settings and backups as Dark and System; keep that mapping.
+- The home toolbar uses `widget/ThemeToggle.kt` and `toolbar_theme_button.xml`. The shortcut reads the applied theme and writes the opposite explicit choice through `TabsViewModel` to the same preference as Settings. Hide it together with the gear during search.
 - List scrolling, the search FAB, the scroll-to-top button of Explore and Installed and pull-to-refresh use `ui/appList/AppListFragment.kt`. `hidesNavigation` there decides when the bottom bar hides: only among apps.
 - In `layout-land/tabs_content.xml` keep `baselineAligned="false"`, and keep the scroll-to-top button `invisible`, not `gone`, while hidden: both avoid layout problems that only show in landscape or after a rotation (`TabsContentLayoutTest`, `ScrollToTopLayoutTest`).
 - Fast-scroller gestures in `widget/RecyclerFastScroller.kt` report their direction to the active app list.

@@ -38,6 +38,7 @@ import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.sdkAbove
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.widget.FocusSearchView
+import com.looker.droidify.widget.addThemeToggle
 import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +67,7 @@ class TabsFragment : ScreenFragment() {
 
     private var searchMenuItem: MenuItem? = null
     private var menuSheetItem: MenuItem? = null
+    private var themeMenuItem: MenuItem? = null
     private var navigation: NavigationBarView? = null
     private var viewPager: ViewPager2? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
@@ -152,6 +154,7 @@ class TabsFragment : ScreenFragment() {
                         override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = true
                             menuSheetItem?.isVisible = false
+                            themeMenuItem?.isVisible = false
                             // Typing three letters starts the fuzzy search: have its index ready.
                             lifecycleScope.launch(Dispatchers.IO) {
                                 Database.ProductAdapter.warmSearchIndex()
@@ -162,6 +165,7 @@ class TabsFragment : ScreenFragment() {
                         override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
                             viewModel.isSearchActionItemExpanded.value = false
                             menuSheetItem?.isVisible = true
+                            themeMenuItem?.isVisible = true
                             return true
                         }
                     },
@@ -181,6 +185,7 @@ class TabsFragment : ScreenFragment() {
                 }
         }
 
+        themeMenuItem = toolbar.addThemeToggle(viewModel::setTheme)
         searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
         setSearchQuery(searchQuery)
 
@@ -309,6 +314,7 @@ class TabsFragment : ScreenFragment() {
 
         searchMenuItem = null
         menuSheetItem = null
+        themeMenuItem = null
         navigation?.animate()?.cancel()
         navigation = null
         navigationHidden = false

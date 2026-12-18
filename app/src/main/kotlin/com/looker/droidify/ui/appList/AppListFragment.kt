@@ -347,12 +347,15 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 Source.UPDATES -> ""
             }
         }
+        // A loader reset can deliver null while restoring the list after a theme change.
+        // Keep the saved position until the rows are available.
+        if (cursor == null) return
         layoutManagerState?.let {
             layoutManagerState = null
             recyclerView.layoutManager?.onRestoreInstanceState(it)
         }
         // The last app can leave the list while the bar is hidden: bring the bar back.
-        if (cursor != null && !appListAdapter.hasApps) {
+        if (!appListAdapter.hasApps) {
             updateNavigation(scrollingDown = false, atTop = true)
         }
     }

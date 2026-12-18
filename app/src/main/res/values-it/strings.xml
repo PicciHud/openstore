@@ -134,6 +134,8 @@
     <string name="syncing_FORMAT">Sincronizzazione di %s in corso…</string>
     <string name="system">Sistema</string>
     <string name="tap_to_install_DESC">Tocca per installare</string>
+    <string name="switch_to_dark_theme">Passa al tema scuro</string>
+    <string name="switch_to_light_theme">Passa al tema chiaro</string>
     <string name="theme">Tema</string>
     <string name="themes">Temi</string>
     <string name="tracks_or_reports_your_activity">Traccia o riferisce le tue attività</string>
