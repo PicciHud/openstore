@@ -6,20 +6,43 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.R
+import com.looker.droidify.databinding.ExploreHeaderBinding
 import com.looker.droidify.databinding.ListHeaderBinding
 import com.looker.droidify.utility.common.extension.performTickFeedback
+import kotlinx.coroutines.CoroutineScope
 
-/**
- * Header of the Explore and Installed lists: the name of the fixed order of the list, and the
- * filter button when there is an [onFilterClick] (Explore). The tab name is the title of the
- * toolbar.
- */
-class ListHeaderAdapter(
+/** Explore includes the rail above its sort order. Installed only needs the order label. */
+internal class ListHeaderAdapter(
+    private val scope: CoroutineScope,
+    private val open: (NewApp) -> Unit,
+    private val seeAll: () -> Unit,
     private val orderName: String,
     private val onFilterClick: (() -> Unit)? = null,
 ) : RecyclerView.Adapter<ListHeaderAdapter.ViewHolder>() {
 
-    class ViewHolder(val binding: ListHeaderBinding) : RecyclerView.ViewHolder(binding.root)
+    class ViewHolder(
+        val binding: ListHeaderBinding,
+        root: ViewGroup,
+        val rail: NewAppsRail?,
+    ) : RecyclerView.ViewHolder(root)
+
+    var page = 0
+    var searching = false
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyItemChanged(0, Unit)
+        }
+
+    var apps: List<NewApp>? = null
+        set(value) {
+            if (field == value) return
+            if (!field.isNullOrEmpty() && field?.firstOrNull()?.item?.packageName != value?.firstOrNull()?.item?.packageName) {
+                page = 0
+            }
+            field = value
+            notifyItemChanged(0, Unit)
+        }
 
     /** Colors the filter button, so a filtered list is not mistaken for the whole catalog. */
     var filterActive: Boolean = false
@@ -38,7 +61,9 @@ class ListHeaderAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        val binding = ListHeaderBinding.inflate(inflater, parent, false)
+        val explore = if (onFilterClick != null) ExploreHeaderBinding.inflate(inflater, parent, false) else null
+        val binding = explore?.heading ?: ListHeaderBinding.inflate(inflater, parent, false)
+        val rail = explore?.let { NewAppsRail(it, scope, open, seeAll) { index -> page = index } }
         onFilterClick?.let { onClick ->
             binding.filter.isVisible = true
             binding.filter.setOnClickListener {
@@ -46,11 +71,12 @@ class ListHeaderAdapter(
                 onClick()
             }
         }
-        return ViewHolder(binding)
+        return ViewHolder(binding, explore?.root ?: binding.root, rail)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.binding.orderName.text = orderName
+        if (holder.rail == null) holder.binding.orderName.text = orderName
+        holder.rail?.bind(apps, filterActive, searching, page)
         val filter = holder.binding.filter
         filter.isActivated = filterActive
         ViewCompat.setStateDescription(

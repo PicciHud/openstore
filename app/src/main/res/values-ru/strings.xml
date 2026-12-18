@@ -269,4 +269,5 @@
     <string name="scan_qr_code">Сканировать QR-код</string>
     <string name="qr_camera_permission_required">Для сканирования QR-кодов требуется разрешение на доступ к камере</string>
     <string name="qr_scan_failed">Невозможно сканировать QR-код</string>
+    <string name="new_applications">Новые приложения</string>
 </resources>

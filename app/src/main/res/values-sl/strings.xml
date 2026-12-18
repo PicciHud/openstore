@@ -190,4 +190,5 @@
     <string name="waiting_to_start_installation">Čakanje na začetek namestitve …</string>
     <string name="auto_update">Samodejno posodobite aplikacije</string>
     <string name="auto_update_apps">Poskusite samodejno namestiti posodobitve</string>
+    <string name="new_applications">Nove aplikacije</string>
 </resources>

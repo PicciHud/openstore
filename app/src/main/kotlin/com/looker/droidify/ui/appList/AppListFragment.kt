@@ -64,6 +64,7 @@ internal fun hidesNavigation(scrollingDown: Boolean, atTop: Boolean, hasApps: Bo
 @AndroidEntryPoint
 class AppListFragment() : Fragment(), CursorOwner.Callback {
     companion object {
+        private const val STATE_RAIL_PAGE = "railPage"
         private const val STATE_LAYOUT_MANAGER = "layoutManager"
 
         private const val EXTRA_SOURCE = "source"
@@ -149,6 +150,9 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 ConcatAdapter(header, appListAdapter)
             } else {
                 val header = ListHeaderAdapter(
+                    scope = viewLifecycleOwner.lifecycleScope,
+                    open = { mainActivity.navigateProduct(it.item.packageName) },
+                    seeAll = { mainActivity.navigateNewApps() },
                     orderName = requireContext().sortOrderName(source.order),
                     onFilterClick = if (source == Source.AVAILABLE) {
                         { (parentFragment as? TabsFragment)?.openFilters() }
@@ -157,6 +161,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     },
                 )
                 header.filterActive = exploreFilter.filter.value.isActive
+                header.page = savedInstanceState?.getInt(STATE_RAIL_PAGE) ?: 0
+                header.searching = searchQuery.isNotEmpty()
                 listHeader = header
                 // Shared view types keep the recycled view pool setting above for the rows.
                 val config = ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build()
@@ -250,6 +256,9 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     launch {
                         exploreFilter.filter.collect { listHeader?.filterActive = it.isActive }
                     }
+                    launch {
+                        viewModel.newApps(exploreFilter.filter, RAIL_LIMIT).collect { listHeader?.apps = it }
+                    }
                 }
                 if (source == Source.UPDATES) {
                     launch {
@@ -307,6 +316,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         if (managerState != null) {
             outState.putParcelable(STATE_LAYOUT_MANAGER, managerState)
         }
+        listHeader?.let { outState.putInt(STATE_RAIL_PAGE, it.page) }
         outState.putString(EXTRA_SEARCH_QUERY, searchQuery)
     }
 
@@ -452,6 +462,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     fun setSearchQuery(newSearchQuery: String) {
         if (view != null) {
             searchQuery = newSearchQuery
+            if (source == Source.AVAILABLE) listHeader?.searching = newSearchQuery.isNotEmpty()
             mainActivity.cursorOwner.attach(
                 callback = this,
                 request = currentRequest(),

@@ -237,4 +237,5 @@
     <string name="action_enable_repo">Aktivera</string>
     <string name="copy_error_details">Kopiera felmeddelandet till urklipp</string>
     <string name="copied_to_clipboard">Kopierad</string>
+    <string name="new_applications">Nya applikationer</string>
 </resources>

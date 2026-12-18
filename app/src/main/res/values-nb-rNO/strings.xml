@@ -193,4 +193,5 @@
     <string name="repository_not_found">Følgende pakkebrønner ble funnet</string>
     <string name="special_credits">Spesiell takk til</string>
     <string name="shizuku_not_installed">Shizuku er ikke installert</string>
+    <string name="new_applications">Nye</string>
 </resources>

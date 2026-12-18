@@ -230,4 +230,5 @@
     <string name="label_sdk_version">هدف: اندروید %1$s | حداقل: اندروید %2$s</string>
     <string name="always_choose">همیشه بپرس</string>
     <string name="select_installer">انتخاب نصاب</string>
+    <string name="new_applications">کاره‌های جدید</string>
 </resources>

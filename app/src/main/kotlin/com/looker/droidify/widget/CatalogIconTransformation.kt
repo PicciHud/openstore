@@ -58,6 +58,9 @@ internal object CatalogIconTransformation : Transformation() {
     }
 }
 
+/** Reuse the catalog histogram on the software bitmap already decoded by Coil. */
+internal fun Bitmap.catalogColor(): Int = inspectIcon(this, neutralCorners()).dominantColor
+
 private class IconArtwork(
     val bounds: Rect,
     val solidBounds: Rect,

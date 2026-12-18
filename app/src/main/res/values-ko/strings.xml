@@ -222,4 +222,5 @@
     <string name="ignore_signature_summary">서명 검증을 무시하고 APK 파일을 설치합니다. LSPosed 사용자 및 고급 사용자용 기능입니다.</string>
     <string name="label_open_video">동영상</string>
     <string name="shizuku_legacy_installer">Shizuku 레거시 설치관리자</string>
+    <string name="new_applications">새로운 애플리케이션</string>
 </resources>

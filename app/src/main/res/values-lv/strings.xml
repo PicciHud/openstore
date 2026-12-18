@@ -251,4 +251,5 @@
     <string name="downloading_download_stats">Lejupielādē lejupielādes statistiku</string>
     <string name="rb_badge_unknown">Nezināms stāvoklis</string>
     <string name="downloading_rb_logs">Lejupielādē atkārtojamības žurnālus</string>
+    <string name="new_applications">Jaunas aplikācijas</string>
 </resources>

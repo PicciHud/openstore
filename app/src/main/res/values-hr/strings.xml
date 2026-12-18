@@ -253,4 +253,5 @@
     <string name="force_sync_repositories">Prisili sinkronizaciju repozitorija</string>
     <string name="copy_error_details">Kopiraj detalje greške</string>
     <string name="copied_to_clipboard">Kopirano</string>
+    <string name="new_applications">Nove aplikacije</string>
 </resources>

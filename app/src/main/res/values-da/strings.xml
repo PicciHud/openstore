@@ -229,4 +229,5 @@
     <string name="unspecified">Uspecificeret</string>
     <string name="label_sdk_version">Mål: Android %1$s | Minimum: Android %2$s</string>
     <string name="shizuku_legacy_installer">Shizuku/Sui ældre installatør</string>
+    <string name="new_applications">Nye applikationer</string>
 </resources>

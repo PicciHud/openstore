@@ -24,6 +24,23 @@
         tools:ignore="UnusedAttribute"
         tools:text="Recently updated" />
 
+    <TextView
+        android:id="@+id/see_all"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:drawableEnd="@drawable/ic_see_all"
+        android:drawablePadding="6dp"
+        android:background="?attr/selectableItemBackground"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="@string/see_all"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:textColor="?attr/colorPrimary"
+        android:visibility="gone" />
+
     <!-- Not a MaterialButton, which draws the icon off the center of the circle. -->
     <ImageButton
         android:id="@+id/filter"

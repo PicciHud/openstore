@@ -247,4 +247,5 @@
     <string name="copy_error_details">Kopioi virheen tiedot</string>
     <string name="copied_to_clipboard">Kopioitu</string>
     <string name="rb_info">Jos build on uudelleenluotava, se tarkoittaa, että kyseisen apk:n build on kyseisestä lähteestä</string>
+    <string name="new_applications">Uudet sovellukset</string>
 </resources>

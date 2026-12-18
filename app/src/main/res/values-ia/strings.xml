@@ -216,4 +216,5 @@
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Incognite (%d)</string>
     <string name="open_shizuku">Aperir Shizuku</string>
+    <string name="new_applications">Nove applicationes</string>
 </resources>

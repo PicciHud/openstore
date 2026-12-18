@@ -6,6 +6,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ### New
 
+- Explore shows new apps from the last 30 days. Swipe through the latest additions or tap See all for the full list. Both follow your category and repository filters.
 - App and repository icons now share a rounded square shape. OpenStore extends the icon’s background where possible and gives transparent logos a matching backdrop. Missing icons show an Android symbol in your theme colors.
 - On the app details screen, the chips below the title are centered when they fit. Longer rows still scroll sideways.
 - Tap the moon or sun in Explore, Installed or Updates to switch between light and dark themes. To follow the system again, choose System in Settings.

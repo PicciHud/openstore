@@ -260,4 +260,5 @@
     <string name="scan_qr_code">QRコードをスキャン</string>
     <string name="qr_camera_permission_required">QRコードをスキャンするにはカメラの権限が必要です</string>
     <string name="qr_scan_failed">QRコードのスキャンに失敗しました</string>
+    <string name="new_applications">新しいアプリ</string>
 </resources>

@@ -322,4 +322,9 @@
     <string name="category_group_maps_travel">Mappe e viaggi</string>
     <string name="category_group_system_tools">Sistema e strumenti</string>
     <string name="category_group_security_privacy">Sicurezza e privacy</string>
+    <string name="new_applications">Nuove app</string>
+    <string name="see_all">Vedi tutte</string>
+    <string name="no_new_apps">Nessuna nuova app negli ultimi 30 giorni.</string>
+    <string name="no_new_apps_filtered">Nessuna nuova app con questi filtri.</string>
+    <string name="new_apps_page">Pagina %1$d di %2$d</string>
 </resources>

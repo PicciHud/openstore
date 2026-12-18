@@ -494,6 +494,29 @@ object Database {
 
     object ProductAdapter {
 
+        /** The index dates products separately from releases. Missing dates are zero. */
+        fun newApps(
+            filter: ProductFilter,
+            skipSignatureCheck: Boolean,
+            limit: Int? = null,
+            now: Long = System.currentTimeMillis(),
+        ): List<Pair<ProductItem, Long>> = query(
+            installed = false,
+            updates = false,
+            skipSignatureCheck = skipSignatureCheck,
+            searchQuery = "",
+            filter = filter,
+            order = SortOrder.UPDATED,
+            signal = null,
+            addedRange = (now - 30L * 24 * 60 * 60 * 1000).coerceAtLeast(1)..now,
+            limit = limit,
+        ).use { cursor ->
+            val added = cursor.getColumnIndexOrThrow(Schema.Product.ROW_ADDED)
+            buildList {
+                while (cursor.moveToNext()) add(transformItem(cursor) to cursor.getLong(added))
+            }
+        }
+
         /** Use Explore's selection for each saved package, then restore the order from settings. */
         fun getFavouritesStream(
             packageNames: List<String>,
@@ -642,6 +665,8 @@ object Database {
             order: SortOrder,
             signal: CancellationSignal?,
             packageNames: List<String>? = null,
+            addedRange: LongRange? = null,
+            limit: Int? = null,
         ): Cursor {
             val builder = QueryBuilder()
 
@@ -661,6 +686,7 @@ object Database {
         COALESCE(installed.${Schema.Installed.ROW_VERSION_CODE}, 0xffffffff) AND $signatureMatches)
         AS ${Schema.Synthetic.ROW_CAN_UPDATE}, product.${Schema.Product.ROW_COMPATIBLE},
         product.${Schema.Product.ROW_DATA_ITEM},"""
+            if (addedRange != null) builder += "product.${Schema.Product.ROW_ADDED},"
             // The Updates list shows the new version, its size and its changes from the full
             // product. Only that list reads it, so other lists do not load the larger column.
             if (updates) builder += "product.${Schema.Product.ROW_DATA},"
@@ -728,6 +754,12 @@ object Database {
             builder += """WHERE repository.${Schema.Repository.ROW_ENABLED} != 0 AND
         repository.${Schema.Repository.ROW_DELETED} == 0"""
 
+            if (addedRange != null) {
+                builder += "AND product.${Schema.Product.ROW_ADDED} BETWEEN ? AND ?"
+                builder %= addedRange.first.toString()
+                builder %= addedRange.last.toString()
+            }
+
             if (packageNames != null) {
                 val placeholders = packageNames.joinToString(",") { "?" }
                 builder += "AND product.${Schema.Product.ROW_PACKAGE_NAME} IN ($placeholders)"
@@ -769,10 +801,18 @@ object Database {
                 builder += """${Schema.Synthetic.ROW_MATCH_RANK} DESC,"""
             }
 
-            if (order == SortOrder.UPDATED) {
-                builder += "product.${Schema.Product.ROW_UPDATED} DESC,"
+            if (addedRange != null) {
+                builder += "product.${Schema.Product.ROW_ADDED} DESC, product.${Schema.Product.ROW_PACKAGE_NAME}"
+            } else {
+                if (order == SortOrder.UPDATED) {
+                    builder += "product.${Schema.Product.ROW_UPDATED} DESC,"
+                }
+                builder += "product.${Schema.Product.ROW_NAME} COLLATE LOCALIZED ASC"
             }
-            builder += "product.${Schema.Product.ROW_NAME} COLLATE LOCALIZED ASC"
+            if (limit != null) {
+                builder += "LIMIT ?"
+                builder %= limit.toString()
+            }
 
             return builder.query(db, signal).observable(Subject.Products)
         }

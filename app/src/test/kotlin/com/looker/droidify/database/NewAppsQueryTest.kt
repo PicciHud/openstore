@@ -1,0 +1,80 @@
+package com.looker.droidify.database
+
+import com.looker.droidify.model.CategoryGroup
+import com.looker.droidify.model.ProductFilter
+import com.looker.droidify.model.Repository
+import com.looker.droidify.ui.appList.NewApp
+import com.looker.droidify.ui.appList.RAIL_LIMIT
+import com.looker.droidify.ui.appList.railColumns
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(manifest = Config.NONE)
+class NewAppsQueryTest {
+    private val day = 86_400_000L
+    private val now = 100 * day
+    private lateinit var repo: Repository
+
+    @Before
+    fun setUp() {
+        initLegacyDatabase()
+        repo = putTestRepository("https://example.org/new/repo")
+    }
+
+    private fun store(source: Repository, dates: List<Long>) {
+        Database.UpdaterAdapter.createTemporaryTable()
+        Database.UpdaterAdapter.putTemporary(
+            dates.mapIndexed { index, date ->
+                val release = testRelease(1, "aaaa").copy(added = now)
+                testProduct(source.id, "com.example.app$index", listOf(release)).copy(
+                    added = date,
+                    updated = now,
+                    categories = if (index == 0) listOf("Clock") else listOf("Games"),
+                )
+            },
+        )
+        Database.UpdaterAdapter.finishTemporary(source, true)
+    }
+
+    private fun query(filter: ProductFilter = ProductFilter.NONE, limit: Int? = null) =
+        Database.ProductAdapter.newApps(filter, false, limit, now)
+
+    @Test
+    fun `a newly synced repository uses product dates and skips missing old and future dates`() {
+        val boundary = now - 30 * day
+        store(repo, listOf(0L, boundary, boundary - 1, now + 1, now))
+        assertEquals(listOf(now, boundary), query().map { it.second })
+    }
+
+    @Test
+    fun `filters and deduplication precede the limit`() {
+        store(repo, (0..12).map { now - it * day })
+        val other = putTestRepository("https://example.org/other/repo")
+        store(other, listOf(now))
+        assertEquals(13, query().size)
+        val filtered = query(ProductFilter(CategoryGroup.GAMES, repo.id), RAIL_LIMIT)
+        assertEquals((1..10).map { now - it * day }, filtered.map { it.second })
+        assertEquals(1, query(ProductFilter(repositoryId = other.id)).size)
+    }
+
+    @Test
+    fun `columns end in a single see all slot after even and odd counts`() {
+        store(repo, (0..9).map { now - it * day })
+        val apps = query().map { (item, date) -> NewApp(item, date, repo) }
+        assertTrue(railColumns(emptyList()).isEmpty())
+        for (size in 1..10) {
+            val pages = railColumns(apps.take(size))
+            assertEquals(size / 2 + 1, pages.size)
+            assertEquals(apps.take(size), pages.flatMap { listOfNotNull(it.top, it.bottom) })
+            assertNull(pages.last().bottom)
+            assertEquals(size % 2 == 0, pages.last().top == null)
+        }
+    }
+}

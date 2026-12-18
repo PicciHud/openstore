@@ -210,4 +210,5 @@
     <string name="import_repos_DESC">Importuoti visas saugyklas iš failo</string>
     <string name="export_repos_title">Eksportuoti saugyklas</string>
     <string name="export_repos_DESC">Eksportuoti visas saugyklas į failą</string>
+    <string name="new_applications">Naujos programėlės</string>
 </resources>

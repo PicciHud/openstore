@@ -30,6 +30,7 @@ import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.service.ManualRefreshViewModel
 import com.looker.droidify.ui.appDetail.AppDetailFragment
+import com.looker.droidify.ui.appList.NewAppsFragment
 import com.looker.droidify.ui.favourites.FavouritesFragment
 import com.looker.droidify.ui.repository.EditRepositoryFragment
 import com.looker.droidify.ui.repository.RepositoriesFragment
@@ -356,6 +357,8 @@ class MainActivity : AppCompatActivity() {
         val tabsFragment = currentFragment as TabsFragment
         tabsFragment.activateSearch(query)
     }
+
+    fun navigateNewApps() = pushFragment(NewAppsFragment())
 
     fun navigateFavourites() = pushFragment(FavouritesFragment())
     fun navigateProduct(packageName: String, repoAddress: String? = null) =

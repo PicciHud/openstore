@@ -263,4 +263,5 @@
     <string name="scan_qr_code">QR kodu tara</string>
     <string name="qr_camera_permission_required">QR kodu taramak için kamera izni gereklidir</string>
     <string name="qr_scan_failed">QR kodu taranamadı</string>
+    <string name="new_applications">Yeni uygulamalar</string>
 </resources>

@@ -260,4 +260,5 @@
     <string name="download_statistics_summary">Ανάκτηση και να εμφάνιση μηνιαίων λήψεων από IzzyOnDroid. Η απενεργοποίηση καθαρίζει τα υπάρχοντα στατιστικά λήψης.</string>
     <string name="reproducibility_logs">Καταγραφές Αναπαράξιμων</string>
     <string name="reproducibility_logs_summary">Ανάκτηση και εμφάνιση καταγραφών επαλήθευσης αναπαράξιμων δομών από IzzyOnDroid. Η απενεργοποίηση καθαρίζει τα υπάρχοντα αρχεία.</string>
+    <string name="new_applications">Νέες εφαρμογές</string>
 </resources>

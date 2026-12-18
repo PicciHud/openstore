@@ -1,20 +1,27 @@
 package com.looker.droidify.ui.appList
 
 import androidx.lifecycle.ViewModel
+import com.looker.droidify.database.Database
 import com.looker.droidify.database.CursorOwner.Request.Available
 import com.looker.droidify.database.CursorOwner.Request.Installed
 import com.looker.droidify.database.CursorOwner.Request.Updates
-import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.get
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.model.ProductFilter
+import com.looker.droidify.model.ProductItem
+import com.looker.droidify.model.Repository
 import com.looker.droidify.utility.common.extension.asStateFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -41,6 +48,22 @@ class AppListViewModel
         .getAllStream()
         .asStateFlow(emptyList())
 
+    internal fun newApps(filter: Flow<ProductFilter>, limit: Int? = null): Flow<List<NewApp>> =
+        combine(
+            filter,
+            skipSignatureStream,
+            Database.flowCollection(Database.Subject.Products, emitInitial = true).conflate(),
+        ) { selection, skip, _ ->
+            Database.ProductAdapter.newApps(selection, skip, limit)
+        }.combine(reposStream) { apps, repositories ->
+            val byId = repositories.associateBy { it.id }
+            apps.mapNotNull { (item, added) ->
+                byId[item.repositoryId]?.let { NewApp(item, added, it) }
+            }
+        }.distinctUntilChanged { old, new ->
+            old.size == new.size && old.indices.all { old[it].sameRow(new[it]) }
+        }.flowOn(Dispatchers.IO)
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val showUpdateAllButton = skipSignatureStream.flatMapLatest { skip ->
         Database.ProductAdapter
@@ -63,6 +86,16 @@ class AppListViewModel
     val signerMismatches = skipSignatureStream.flatMapLatest { skip ->
         if (skip) flowOf(emptyList()) else Database.ProductAdapter.getSignerMismatchesStream()
     }.asStateFlow(emptyList())
+}
+
+internal data class NewApp(val item: ProductItem, val added: Long, val repository: Repository)
+
+/** A repository sync timestamp alone does not affect a tile or a row. */
+internal fun NewApp?.sameRow(other: NewApp?): Boolean {
+    if (this == null || other == null) return this == other
+    return item == other.item && added == other.added && repository.name == other.repository.name &&
+        repository.address == other.repository.address && repository.version == other.repository.version &&
+        repository.authentication == other.repository.authentication
 }
 
 data class AppListState(

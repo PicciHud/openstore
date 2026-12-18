@@ -348,4 +348,9 @@
     <string name="category_group_maps_travel">Maps &amp; travel</string>
     <string name="category_group_system_tools">System &amp; tools</string>
     <string name="category_group_security_privacy">Security &amp; privacy</string>
+    <string name="new_applications">New apps</string>
+    <string name="see_all">See all</string>
+    <string name="no_new_apps">No new apps in the last 30 days.</string>
+    <string name="no_new_apps_filtered">No new apps match these filters.</string>
+    <string name="new_apps_page">Page %1$d of %2$d</string>
 </resources>

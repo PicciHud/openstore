@@ -224,4 +224,5 @@
     <string name="repository_not_found">এই ভাণ্ডারগুলো পাওয়া যায়নি</string>
     <string name="switch_to_default_installer">সহজাতে পরিবর্তন করো</string>
     <string name="label_unknown_sdk">অজানা (%d)</string>
+    <string name="new_applications">নতুন অ্যাপ্লিকেশন</string>
 </resources>

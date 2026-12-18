@@ -256,4 +256,5 @@
     <string name="monthly">Miesięcznie</string>
     <string name="downloading_rb_logs">Pobieranie dzienników odtwarzalności</string>
     <string name="downloading_download_stats">Pobieranie statystyk pobierania</string>
+    <string name="new_applications">Nowe aplikacje</string>
 </resources>
