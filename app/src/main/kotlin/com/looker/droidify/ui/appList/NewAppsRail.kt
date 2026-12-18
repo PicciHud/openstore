@@ -107,7 +107,7 @@ internal class NewAppsRail(
                     val dot = View(context)
                     dot.background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
-                        setColor(MaterialColors.getColor(dot, MaterialR.attr.colorPrimary))
+                        setColor(MaterialColors.getColor(dot, androidx.appcompat.R.attr.colorPrimary))
                     }
                     addView(dot, android.widget.LinearLayout.LayoutParams(6.dp, 6.dp).apply {
                         marginStart = 3.dp
