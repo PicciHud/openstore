@@ -4,6 +4,8 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+## v0.7.8-openstore.27
+
 ### New
 
 - **New apps in Explore.** Browse apps added to repositories in the last 30 days. Tap **See all** to search the full list, grouped by date, or switch between newest and oldest first. Your Explore filters apply to both views.

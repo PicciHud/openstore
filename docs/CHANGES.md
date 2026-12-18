@@ -63,6 +63,10 @@ OpenStore is a hard fork of Droid-ify 0.7.8 plus the Droid-ify development commi
 
 Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` keeps the Droid-ify selection, search and restore logic.
 
+## Release notes
+
+Starting with [release 27](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.27), `.github/workflows/build-release.yml` uses `tools/release_notes.sh` to include the hand-written Unreleased section of [CHANGELOG.md](../CHANGELOG.md). When the section is empty or unchanged from the previous release, the script lists feature, fix and performance commits. The workflow adds the fork base, comparison link, source commit and build number.
+
 ## Files changed for name and applicationId
 
 OpenStore uses `com.dado.openstore` and launcher artwork from `assets/openstore.svg` (`feat: use the OpenStore launcher icon`).

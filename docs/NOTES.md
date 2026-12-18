@@ -1,6 +1,6 @@
 # Work notes
 
-Latest work on `feature/new-apps-and-theme` covers New apps, quick theme switching, catalog artwork, filters and typography. See [Changes](CHANGES.md) for the code map. The previous work covers the filter of Explore, landscape fixes and wavy progress bars, merged into `custom`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Release 27 includes the merged work from `feature/new-apps-and-theme`. See [Release 27](#release-27) below for verification and remaining device checks. The previous work covers the filter of Explore, landscape fixes and wavy progress bars, merged into `custom`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -476,19 +476,31 @@ Work on `custom`, commit `012cccce`, pushed by the maintainer. The app does not 
 - Done: the notes of a release give the Unreleased section of `CHANGELOG.md` and a link to all the commits; without new text they list the `feat`, `fix` and `perf` commits (`tools/release_notes.sh`, called by `build-release.yml`). The maintainer rewrote the notes of release 26 on GitHub with the same text.
 - Decision (maintainer, 2026-12-17): a written changelog, with the filtered commits as a fallback.
 - Checked locally, in a temporary clone: new text, no text, text already published, documentation commits only, and the workflow step with a simulated previous release.
-- Open: the first run on GitHub comes with release 27. [DA CONFERMARE]
+- The first GitHub run with the written notes succeeded for release 27.
 - After each release: rename `## Unreleased` to the tag and add a new empty one above it.
 
-### Commands
+### Release 27
 
-Preview the notes of the next release (changes nothing):
+- Done on 2026-12-18. The [tag workflow](https://github.com/PicciHud/openstore/actions/runs/50394147536) succeeded. [Release 27](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.27) is public and lists `OpenStore-0.7.8-openstore.27.apk` (5,986,204 bytes). Its notes contain the written New and Fixed sections and the tag's source commit (`1e2313f2`).
+- The merged changes cover New apps, the quick theme switch, filters, catalog icons, Favourites, app detail chips and typography. See [Changes](CHANGES.md). The source icon was renamed to `assets/android-icon.svg` after publication in `74241132`. The release tag remains unchanged.
+- Open decisions for this release: none. [DA CONFERMARE] Update from 26 through Obtainium or Tern and check that settings, repositories and favourites survive. Check New apps, search, filters, theme switching and Back on the signed build.
+- Next step: after the update, check the installed version on the connected device.
 
 ```sh
 cd ~/git/openstore
-bash tools/release_notes.sh v0.7.8-openstore.26
+adb shell dumpsys package com.dado.openstore | grep -E 'versionCode=|versionName='
 ```
 
-For the first release after 26, expect the written New and Fixed sections without a fallback warning. After publication, compare the release notes with this preview and verify the signed APK before moving Unreleased to the published tag.
+Expected for release 27: `versionCode=1000027` and `versionName=0.7.8-openstore.27`.
+
+Preview the next release after adding new Unreleased text:
+
+```sh
+cd ~/git/openstore
+bash tools/release_notes.sh v0.7.8-openstore.27
+```
+
+Expected: the new text. An empty section triggers the commit fallback.
 
 ## Default repositories
 

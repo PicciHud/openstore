@@ -116,7 +116,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Release scheme (keep it): version name `<versionName>-openstore.<N>`, where `<versionName>` is the numeric base in `app/build.gradle.kts` (0.7.8 at the fork), tag `v<version name>`, asset `OpenStore-<version name>.apk`, versionCode `1_000_000 + N`. Never break the increasing counter.
 - Immediately before publishing, check all published OpenStore release numbers. Fail a stale retry before creating a release or modifying a draft if a higher number is already public.
 - Release notes name the Droid-ify release the fork started from, then give the Unreleased section of `CHANGELOG.md` and a link to all the commits. `tools/release_notes.sh <previous tag>` prints that part, also locally. Without new text it falls back to the `feat`, `fix` and `perf` commits.
-- `CHANGELOG.md` is for users: under `## Unreleased`, with the headings `### New` and `### Fixed`, write in plain English only what changes in the app compared with the last release. Leave out docs, refactors and fixes of features not yet released. After a release, rename the section to its tag and add a new empty `## Unreleased` above it: text left there would be published again.
+- `CHANGELOG.md` is for users: under `## Unreleased`, with the headings `### New` and `### Fixed`, write in plain English only what changes in the app compared with the last release. Leave out docs, refactors and fixes of features not yet released. After confirming that the release is public, compare its notes with the preview and check the APK asset. Rename the section to the published tag and add a new empty `## Unreleased` above it. The workflow never edits the changelog.
 
 ## Signing (rules)
 

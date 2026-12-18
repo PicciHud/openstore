@@ -56,7 +56,7 @@ The full list, with the affected files, is in [Changes from Droid-ify](docs/CHAN
 
 **Requirements:** Android 7.0 (API 24) or later. This applies from the first release after the 2026 code review. Earlier releases also run on Android 6.0, but receive no further updates there.
 
-Releases are named `<version>-openstore.<N>`. Each release's notes list the changes since the previous release, also in the [changelog](CHANGELOG.md). OpenStore is not available on F-Droid.
+Releases are named `<version>-openstore.<N>`. From [release 27](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.27), GitHub release notes include the changes from the [changelog](CHANGELOG.md) and a link to the full commit comparison. OpenStore is not available on F-Droid.
 
 ## Screenshots
 
