@@ -483,8 +483,10 @@ Work on `custom`, commit `012cccce`, pushed by the maintainer. The app does not 
 
 - Done on 2026-12-18. The [tag workflow](https://github.com/PicciHud/openstore/actions/runs/50394147536) succeeded. [Release 27](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.27) is public and lists `OpenStore-0.7.8-openstore.27.apk` (5,986,204 bytes). Its notes contain the written New and Fixed sections and the tag's source commit (`1e2313f2`).
 - The merged changes cover New apps, the quick theme switch, filters, catalog icons, Favourites, app detail chips and typography. See [Changes](CHANGES.md). The source icon was renamed to `assets/android-icon.svg` after publication in `74241132`. The release tag remains unchanged.
-- Open decisions for this release: none. [DA CONFERMARE] Update from 26 through Obtainium or Tern and check that settings, repositories and favourites survive. Check New apps, search, filters, theme switching and Back on the signed build.
-- Next step: after the update, check the installed version on the connected device.
+- The maintainer successfully updated from release 26 to 27 through Obtainium on the device. Settings, repositories and favourites were preserved.
+- [DA CONFERMARE] Check New apps, search, filters, theme switching and Back on the signed build.
+
+To inspect the installed version on a connected device:
 
 ```sh
 cd ~/git/openstore
