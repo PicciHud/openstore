@@ -65,6 +65,18 @@ class NewAppsQueryTest {
     }
 
     @Test
+    fun `a local search honors filters and dates before returning newest first`() {
+        store(repo, listOf(now - day, now - 31 * day, now))
+        fun search(query: String, filter: ProductFilter = ProductFilter.NONE) =
+            Database.ProductAdapter.newApps(filter, false, now = now, searchQuery = query)
+                .map { it.first.packageName }
+
+        assertEquals(listOf("com.example.app2", "com.example.app0"), search("app"))
+        assertEquals(listOf("com.example.app0"), search("app", ProductFilter(CategoryGroup.TIME_TASKS)))
+        assertTrue(search("p1").isEmpty())
+    }
+
+    @Test
     fun `columns end in a single see all slot after even and odd counts`() {
         store(repo, (0..9).map { now - it * day })
         val apps = query().map { (item, date) -> NewApp(item, date, repo) }

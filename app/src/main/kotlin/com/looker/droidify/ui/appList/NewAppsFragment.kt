@@ -1,74 +1,103 @@
 package com.looker.droidify.ui.appList
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.R
-import com.looker.droidify.databinding.ProductItemBinding
-import com.looker.droidify.ui.ScreenFragment
+import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.ui.tabsFragment.ExploreFilterViewModel
-import com.looker.droidify.utility.common.extension.loadAppIcon
-import com.looker.droidify.utility.common.extension.systemBarsPadding
+import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.extension.mainActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
+/** A separate screen in the home content area. Explore keeps its pager and scroll position. */
 @AndroidEntryPoint
-class NewAppsFragment : ScreenFragment() {
+class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
     private val viewModel: AppListViewModel by viewModels()
     private val filters: ExploreFilterViewModel by activityViewModels()
+    private val oldestFirst = MutableStateFlow(false)
+    private val search = MutableStateFlow("")
+    private var binding: RecyclerViewWithFabBinding? = null
+
+    internal fun setSearchQuery(query: String) {
+        search.value = query
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        oldestFirst.value = savedInstanceState?.getBoolean(ORDER) == true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(ORDER, oldestFirst.value)
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        mainActivity.onToolbarCreated(toolbar)
-        toolbar.setTitle(R.string.new_applications)
-        val rows = Rows { mainActivity.navigateProduct(it.item.packageName) }
+        val tabs = requireParentFragment() as TabsFragment
+        val controls = RecyclerViewWithFabBinding.bind(view)
+        binding = controls
+        controls.pullToRefresh.isEnabled = false
+        controls.searchFab.contentDescription = getString(R.string.search_new_apps)
+        val rows = NewAppsAdapter(
+            toggleOrder = { oldestFirst.value = !oldestFirst.value },
+            open = { mainActivity.navigateProduct(it) },
+        )
         rows.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-        fragmentBinding.fragmentContent.addView(RecyclerView(requireContext()).apply {
-            id = android.R.id.list
-            layoutManager = LinearLayoutManager(context)
+        val manager = LinearLayoutManager(requireContext())
+        controls.recyclerView.apply {
+            layoutManager = manager
             adapter = rows
-            systemBarsPadding(fabPadding = 0)
-        })
+            itemAnimator = null
+        }
+        controls.bindListControls(true, tabs::openSearch) { down, top ->
+            tabs.setNewAppsNavigationHidden(hidesNavigation(down, top, rows.hasApps))
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.newApps(filters.filter).collect { rows.submitList(it) }
+                val apps = viewModel.newApps(filters.filter, search = search)
+                combine(apps, oldestFirst) { result, oldest ->
+                    newAppsRows(result, oldest)
+                }.flowOn(Dispatchers.Default).collect { items ->
+                    // Keep the anchor across syncs, rotation and a trip to app details.
+                    val before = rows.currentList.firstOrNull() as? NewAppsRow.Header
+                    val after = items.first() as NewAppsRow.Header
+                    rows.submitList(items) {
+                        if (binding !== controls) return@submitList
+                        if (before != null && before.selection != after.selection) {
+                            controls.recyclerView.stopScroll()
+                            manager.scrollToPositionWithOffset(0, 0)
+                            tabs.setNewAppsNavigationHidden(false)
+                        }
+                    }
+                }
             }
         }
     }
 
-    private class Row(val binding: ProductItemBinding) : RecyclerView.ViewHolder(binding.root)
-
-    private class Rows(private val open: (NewApp) -> Unit) : ListAdapter<NewApp, Row>(Diff) {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            Row(ProductItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
-        override fun onBindViewHolder(holder: Row, position: Int) {
-            val app = getItem(position)
-            with(holder.binding) {
-                name.text = app.item.name
-                summary.text = app.item.summary
-                status.text = app.repository.name
-                icon.loadAppIcon(app.item, app.repository)
-                root.setOnClickListener { open(app) }
-            }
-        }
+    internal fun setSearchFabVisible(visible: Boolean) {
+        binding?.setSearchFabVisible(visible)
     }
 
-    private object Diff : DiffUtil.ItemCallback<NewApp>() {
-        override fun areItemsTheSame(oldItem: NewApp, newItem: NewApp) =
-            oldItem.item.packageName == newItem.item.packageName
+    override fun onDestroyView() {
+        binding = null
+        super.onDestroyView()
+    }
 
-        override fun areContentsTheSame(oldItem: NewApp, newItem: NewApp) = oldItem.sameRow(newItem)
+    private companion object {
+        const val ORDER = "newAppsOldestFirst"
     }
 }

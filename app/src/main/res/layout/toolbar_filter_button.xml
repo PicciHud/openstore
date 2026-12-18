@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/toolbar_filter"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:background="@drawable/background_filter_button"
+    android:contentDescription="@string/filter_apps"
+    android:scaleType="center"
+    android:focusable="true"
+    app:srcCompat="@drawable/ic_filter_list"
+    app:tint="@color/filter_button_icon" />

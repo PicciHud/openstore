@@ -500,11 +500,12 @@ object Database {
             skipSignatureCheck: Boolean,
             limit: Int? = null,
             now: Long = System.currentTimeMillis(),
+            searchQuery: String = "",
         ): List<Pair<ProductItem, Long>> = query(
             installed = false,
             updates = false,
             skipSignatureCheck = skipSignatureCheck,
-            searchQuery = "",
+            searchQuery = searchQuery,
             filter = filter,
             order = SortOrder.UPDATED,
             signal = null,
@@ -797,7 +798,7 @@ object Database {
             }
             builder += "ORDER BY"
 
-            if (searchQuery.isNotEmpty()) {
+            if (searchQuery.isNotEmpty() && addedRange == null) {
                 builder += """${Schema.Synthetic.ROW_MATCH_RANK} DESC,"""
             }
 

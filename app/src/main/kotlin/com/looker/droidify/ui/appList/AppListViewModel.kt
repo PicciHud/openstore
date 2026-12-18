@@ -21,9 +21,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 @HiltViewModel
@@ -48,21 +49,30 @@ class AppListViewModel
         .getAllStream()
         .asStateFlow(emptyList())
 
-    internal fun newApps(filter: Flow<ProductFilter>, limit: Int? = null): Flow<List<NewApp>> =
-        combine(
-            filter,
-            skipSignatureStream,
-            Database.flowCollection(Database.Subject.Products, emitInitial = true).conflate(),
-        ) { selection, skip, _ ->
-            Database.ProductAdapter.newApps(selection, skip, limit)
-        }.combine(reposStream) { apps, repositories ->
-            val byId = repositories.associateBy { it.id }
-            apps.mapNotNull { (item, added) ->
-                byId[item.repositoryId]?.let { NewApp(item, added, it) }
-            }
-        }.distinctUntilChanged { old, new ->
-            old.size == new.size && old.indices.all { old[it].sameRow(new[it]) }
-        }.flowOn(Dispatchers.IO)
+    internal fun newApps(
+        filter: Flow<ProductFilter>,
+        limit: Int? = null,
+        search: Flow<String> = flowOf(""),
+    ): Flow<NewAppsResult> = combine(
+        filter,
+        search,
+        skipSignatureStream,
+        Database.flowCollection(Database.Subject.Products, emitInitial = true).conflate(),
+    ) { selection, query, skip, _ ->
+        val items = Database.ProductAdapter.newApps(selection, skip, limit, searchQuery = query)
+        Triple(selection, query, items)
+    }.combine(reposStream) { (selection, query, items), repositories ->
+        // The initial empty repository list must not consume a saved scroll position.
+        if (items.isNotEmpty() && repositories.isEmpty()) return@combine null
+        val byId = repositories.associateBy { it.id }
+        val apps = items.mapNotNull { (item, added) ->
+            byId[item.repositoryId]?.let { NewApp(item, added, it) }
+        }
+        NewAppsResult(selection, query, apps)
+    }.filterNotNull().distinctUntilChanged { old, new ->
+        old.filter == new.filter && old.query == new.query &&
+            old.apps.size == new.apps.size && old.apps.indices.all { old.apps[it].sameRow(new.apps[it]) }
+    }.flowOn(Dispatchers.IO)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val showUpdateAllButton = skipSignatureStream.flatMapLatest { skip ->
@@ -87,6 +97,8 @@ class AppListViewModel
         if (skip) flowOf(emptyList()) else Database.ProductAdapter.getSignerMismatchesStream()
     }.asStateFlow(emptyList())
 }
+
+internal data class NewAppsResult(val filter: ProductFilter, val query: String, val apps: List<NewApp>)
 
 internal data class NewApp(val item: ProductItem, val added: Long, val repository: Repository)
 

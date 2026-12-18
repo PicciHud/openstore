@@ -9,7 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -40,10 +39,8 @@ import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getPackageInfoCompat
 import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.extension.systemBarsMargin
-import com.looker.droidify.utility.common.extension.systemBarsPadding
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.utility.getParcelableCompat
-import com.looker.droidify.widget.RecyclerFastScroller
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import kotlinx.coroutines.FlowPreview
@@ -129,7 +126,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
         val viewModel = viewModel
 
-        val scrollToTop = binding.scrollToTop
         // Updates has neither the arrow nor the search button.
         val hasScrollToTop = source != Source.UPDATES
         recyclerView = binding.recyclerView.apply {
@@ -152,7 +148,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 val header = ListHeaderAdapter(
                     scope = viewLifecycleOwner.lifecycleScope,
                     open = { mainActivity.navigateProduct(it.item.packageName) },
-                    seeAll = { mainActivity.navigateNewApps() },
+                    seeAll = { (parentFragment as? TabsFragment)?.openNewApps() },
                     orderName = requireContext().sortOrderName(source.order),
                     onFilterClick = if (source == Source.AVAILABLE) {
                         { (parentFragment as? TabsFragment)?.openFilters() }
@@ -168,37 +164,12 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 val config = ConcatAdapter.Config.Builder().setIsolateViewTypes(false).build()
                 ConcatAdapter(config, header, appListAdapter)
             }
-            systemBarsPadding()
-            addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    val atTop = !recyclerView.canScrollVertically(-1)
-                    scrollToTop.isInvisible = !hasScrollToTop || atTop
-                    if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
-                        updateNavigation(scrollingDown = dy > 0, atTop = atTop)
-                    }
-                }
-            })
-            RecyclerFastScroller(this) { scrollingDown ->
-                updateNavigation(scrollingDown = scrollingDown, atTop = false)
-            }
         }
-        if (hasScrollToTop) {
-            scrollToTop.setOnClickListener {
-                it.performTickFeedback()
-                recyclerView.stopScroll()
-                (recyclerView.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(0, 0)
-            }
-        }
-        with(binding.searchFab) {
-            isVisible = source != Source.UPDATES
-            if (isVisible) {
-                setOnClickListener {
-                    it.performTickFeedback()
-                    (parentFragment as? TabsFragment)?.openSearch()
-                }
-                systemBarsMargin(16.dp)
-            }
-        }
+        binding.bindListControls(
+            enabled = hasScrollToTop,
+            onSearch = { (parentFragment as? TabsFragment)?.openSearch() },
+            onScroll = ::updateNavigation,
+        )
         with(binding.updateAll) {
             if (source.updateAll) {
                 setOnClickListener {
@@ -257,7 +228,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                         exploreFilter.filter.collect { listHeader?.filterActive = it.isActive }
                     }
                     launch {
-                        viewModel.newApps(exploreFilter.filter, RAIL_LIMIT).collect { listHeader?.apps = it }
+                        viewModel.newApps(exploreFilter.filter, RAIL_LIMIT).collect { listHeader?.apps = it.apps }
                     }
                 }
                 if (source == Source.UPDATES) {
@@ -455,8 +426,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     internal fun setSearchFabVisible(visible: Boolean) {
         if (source == Source.UPDATES) return
-        val fab = _binding?.searchFab ?: return
-        if (visible) fab.show() else fab.hide()
+        _binding?.setSearchFabVisible(visible)
     }
 
     fun setSearchQuery(newSearchQuery: String) {

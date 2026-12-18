@@ -327,4 +327,22 @@
     <string name="no_new_apps">Nessuna nuova app negli ultimi 30 giorni.</string>
     <string name="no_new_apps_filtered">Nessuna nuova app con questi filtri.</string>
     <string name="new_apps_page">Pagina %1$d di %2$d</string>
+    <string name="back_to_explore">Torna a Esplora</string>
+    <string name="search_new_apps">Cerca nelle novità</string>
+    <string name="new_apps_newest">↓ Più recenti</string>
+    <string name="new_apps_oldest">↑ Meno recenti</string>
+    <string name="new_apps_today">Oggi</string>
+    <string name="new_apps_yesterday">Ieri</string>
+    <string name="new_apps_days">Da 2 a 6 giorni fa</string>
+    <string name="new_apps_week">Una settimana fa o più</string>
+    <plurals name="new_apps_count">
+        <item quantity="one">%1$d app · Tutte le fonti</item>
+        <item quantity="many">%1$d app · Tutte le fonti</item>
+        <item quantity="other">%1$d app · Tutte le fonti</item>
+    </plurals>
+    <plurals name="new_apps_filtered_count">
+        <item quantity="one">%1$d app · Filtrate</item>
+        <item quantity="many">%1$d app · Filtrate</item>
+        <item quantity="other">%1$d app · Filtrate</item>
+    </plurals>
 </resources>

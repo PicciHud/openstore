@@ -353,4 +353,20 @@
     <string name="no_new_apps">No new apps in the last 30 days.</string>
     <string name="no_new_apps_filtered">No new apps match these filters.</string>
     <string name="new_apps_page">Page %1$d of %2$d</string>
+    <string name="back_to_explore">Back to Explore</string>
+    <string name="search_new_apps">Search new apps</string>
+    <string name="new_apps_newest">↓ Newest first</string>
+    <string name="new_apps_oldest">↑ Oldest first</string>
+    <string name="new_apps_today">Today</string>
+    <string name="new_apps_yesterday">Yesterday</string>
+    <string name="new_apps_days">2 to 6 days ago</string>
+    <string name="new_apps_week">A week ago or more</string>
+    <plurals name="new_apps_count">
+        <item quantity="one">%1$d app · All sources</item>
+        <item quantity="other">%1$d apps · All sources</item>
+    </plurals>
+    <plurals name="new_apps_filtered_count">
+        <item quantity="one">%1$d app · Filtered</item>
+        <item quantity="other">%1$d apps · Filtered</item>
+    </plurals>
 </resources>
