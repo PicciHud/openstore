@@ -16,7 +16,7 @@ import android.text.format.DateUtils
 import android.text.method.LinkMovementMethod
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
-import android.text.style.TypefaceSpan
+import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -70,12 +70,10 @@ import com.looker.droidify.utility.common.extension.getMutatedIcon
 import com.looker.droidify.utility.common.extension.inflate
 import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.extension.open
-import com.looker.droidify.utility.common.extension.setTextSizeScaled
 import com.looker.droidify.utility.common.formatDate
 import com.looker.droidify.utility.common.nullIfEmpty
 import com.looker.droidify.utility.common.sdkName
 import com.looker.droidify.utility.extension.android.Android
-import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.utility.extension.resources.sizeScaled
 import com.looker.droidify.utility.text.formatHtml
 import com.looker.droidify.widget.ScallopDrawable
@@ -598,7 +596,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         init {
             with(itemView as TextView) {
                 setTextIsSelectable(true)
-                setTextSizeScaled(15)
+                setTextAppearance(R.style.TextAppearance_OpenStore_Body)
                 16.dp.let { itemView.setPadding(it, it, it, it) }
                 movementMethod = LinkMovementMethod()
                 layoutParams = RecyclerView.LayoutParams(
@@ -632,7 +630,6 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         val link = itemView.findViewById<TextView>(R.id.link)!!
 
         init {
-            text.typeface = TypefaceExtra.medium
             val margin = measurement.invalidate(itemView.resources) {
                 @SuppressLint("SetTextI18n")
                 text.text = "measure"
@@ -716,17 +713,15 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 val title = TextView(context)
                 with(title) {
                     gravity = Gravity.CENTER
-                    typeface = TypefaceExtra.medium
+                    setTextAppearance(R.style.TextAppearance_OpenStore_Section)
                     setTextColor(context.getColorFromAttr(android.R.attr.colorPrimary))
-                    setTextSizeScaled(20)
                     setText(stringRes.application_not_found)
                     setPadding(0, 12.dp, 0, 12.dp)
                 }
                 with(packageName) {
                     gravity = Gravity.CENTER
+                    setTextAppearance(R.style.TextAppearance_OpenStore_Name)
                     setTextColor(context.getColorFromAttr(MaterialR.attr.colorOutline))
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextSizeScaled(16)
                     background = context.corneredBackground
                     setPadding(0, 12.dp, 0, 12.dp)
                 }
@@ -755,16 +750,14 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 imageView.load(bitmap)
                 with(repoTitle) {
                     gravity = Gravity.CENTER
-                    typeface = TypefaceExtra.medium
+                    setTextAppearance(R.style.TextAppearance_OpenStore_Section)
                     setTextColor(context.getColorFromAttr(android.R.attr.colorPrimary))
-                    setTextSizeScaled(20)
                     setPadding(0, 0, 0, 12.dp)
                 }
                 with(repoAddress) {
                     gravity = Gravity.CENTER
+                    setTextAppearance(R.style.TextAppearance_OpenStore_Name)
                     setTextColor(context.getColorFromAttr(MaterialR.attr.colorOutline))
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextSizeScaled(16)
                     background = context.corneredBackground
                     setPadding(0, 12.dp, 0, 12.dp)
                 }
@@ -949,7 +942,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 insert(0, productRepository.first.summary)
                 if (isNotEmpty()) {
                     setSpan(
-                        TypefaceSpan("sans-serif-medium"),
+                        StyleSpan(Typeface.BOLD),
                         0,
                         productRepository.first.summary.length,
                         SpannableStringBuilder.SPAN_EXCLUSIVE_EXCLUSIVE,

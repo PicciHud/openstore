@@ -2,12 +2,10 @@ package com.looker.droidify.utility.common.extension
 
 import android.content.Context
 import android.os.Build
-import android.util.TypedValue
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil3.network.NetworkHeaders
@@ -29,12 +27,6 @@ fun ImageRequest.Builder.authentication(base64: String) {
         networkHeader["Authorization"] = base64
         httpHeaders(networkHeader.build())
     }
-}
-
-@Suppress("DEPRECATION")
-fun TextView.setTextSizeScaled(size: Int) {
-    val realSize = (size * resources.displayMetrics.scaledDensity).roundToInt()
-    setTextSize(TypedValue.COMPLEX_UNIT_PX, realSize.toFloat())
 }
 
 /** A light tick that follows the touch feedback setting of the system. */

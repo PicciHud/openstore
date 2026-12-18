@@ -46,7 +46,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:ellipsize="end"
-        android:textAppearance="?textAppearanceBodyMedium"
-        android:textSize="15sp"
+        android:textAppearance="?textAppearanceBodyLarge"
         tools:text="New player with gesture controls" />
 </LinearLayout>

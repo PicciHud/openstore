@@ -34,8 +34,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textAppearance="?textAppearanceTitleMedium" />
 
         <TextView
             android:id="@+id/summary"
@@ -43,6 +42,6 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textSize="13sp" />
+            android:textAppearance="?textAppearanceBodyMedium" />
     </LinearLayout>
 </LinearLayout>

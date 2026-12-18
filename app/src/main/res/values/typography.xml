@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Compose reads the same appearances. Keep sizes and line heights in sp. -->
+    <declare-styleable name="OpenStoreType">
+        <attr name="android:textSize" />
+        <attr name="lineHeight" />
+        <attr name="android:letterSpacing" />
+        <attr name="android:textStyle" />
+        <attr name="android:textFontWeight" />
+    </declare-styleable>
+
+    <style name="TextAppearance.OpenStore" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Android 7 and 8 use textStyle when numeric weights are unavailable. -->
+    <style name="TextAppearance.OpenStore.ScreenTitle">
+        <item name="android:textSize">36sp</item>
+        <item name="lineHeight">44sp</item>
+        <item name="android:letterSpacing">-0.044</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">750</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.ToolbarTitle">
+        <item name="android:textSize">20sp</item>
+        <item name="lineHeight">26sp</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">650</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.Section">
+        <item name="android:textSize">19sp</item>
+        <item name="lineHeight">25sp</item>
+        <item name="android:letterSpacing">-0.021</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">650</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.Name">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">700</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.Button">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.Body">
+        <item name="android:textSize">15sp</item>
+        <item name="lineHeight">22sp</item>
+        <item name="android:textFontWeight" tools:targetApi="p">400</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.Secondary">
+        <item name="android:textSize">13sp</item>
+        <item name="lineHeight">18sp</item>
+        <item name="android:textFontWeight" tools:targetApi="p">400</item>
+    </style>
+
+    <style name="TextAppearance.OpenStore.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textFontWeight" tools:targetApi="p">400</item>
+    </style>
+</resources>
