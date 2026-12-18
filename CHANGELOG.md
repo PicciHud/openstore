@@ -9,8 +9,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 - App and repository icons now share a rounded square shape. OpenStore extends the icon’s background where possible and gives transparent logos a matching backdrop. Missing icons show an Android symbol in your theme colors.
 - On the app details screen, the chips below the title are centered when they fit. Longer rows still scroll sideways.
 - Tap the moon or sun in Explore, Installed or Updates to switch between light and dark themes. To follow the system again, choose System in Settings.
-
-- Explore filters now have colored icons and a check mark on each selected choice. Opening Categories or Repositories gives a light vibration.
+- Explore filters now have a distinct colored icon for each category and a check mark on each selected choice. Opening Categories or Repositories gives a light vibration.
 
 ### Fixed
 

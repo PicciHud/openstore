@@ -31,7 +31,7 @@ enum class CategoryGroup(
     ),
     INTERNET(
         R.string.category_group_internet,
-        R.drawable.ic_public,
+        R.drawable.ic_category_internet,
         "Bookmark", "Browser", "Cloud Storage & File Sync", "Connectivity", "DNS & Hosts",
         "Download", "File Transfer", "Internet", "Network Analyzer", "Remote Access",
         "Remote Controller", "VPN & Proxy",
@@ -88,7 +88,7 @@ enum class CategoryGroup(
     ),
     SYSTEM_TOOLS(
         R.string.category_group_system_tools,
-        R.drawable.ic_settings,
+        R.drawable.ic_category_tools,
         "App Manager", "App Store & Updater", "Automation", "Battery", "Code & Forge",
         "Development", "File Manager", "Flashlight", "Notification", "System", "Xposed",
     ),
