@@ -4,6 +4,10 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### New
+
+- Apps with missing icons now show an Android symbol in your theme colors.
+
 ## v0.7.8-openstore.26
 
 ### New

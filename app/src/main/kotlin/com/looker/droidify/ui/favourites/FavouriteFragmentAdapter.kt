@@ -4,14 +4,13 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import coil3.load
 import com.looker.droidify.databinding.ProductItemBinding
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
-import com.looker.droidify.utility.common.extension.authentication
 import com.looker.droidify.utility.common.extension.corneredBackground
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getColorFromAttr
+import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.nullIfEmpty
 import com.google.android.material.R as MaterialR
 
@@ -60,17 +59,11 @@ class FavouriteFragmentAdapter(
         val context = holder.itemView.context
         val installedVersion = item.installedVersion.nullIfEmpty()
 
-        val repository: Repository? = repositories[item.repositoryId]
         holder.name.text = item.name
         holder.summary.isVisible = item.summary.isNotEmpty()
         holder.summary.text = item.summary
 
-        if (repository != null) {
-            val iconUrl = item.icon(holder.icon, repository)
-            holder.icon.load(iconUrl) {
-                authentication(repository.authentication)
-            }
-        }
+        holder.icon.loadAppIcon(item, repositories[item.repositoryId])
 
         holder.version.apply {
             text = installedVersion ?: item.version

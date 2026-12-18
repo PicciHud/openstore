@@ -13,17 +13,16 @@ import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import androidx.recyclerview.widget.RecyclerView
-import coil3.load
 import com.google.android.material.imageview.ShapeableImageView
 import com.looker.droidify.R
 import com.looker.droidify.database.Database
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
-import com.looker.droidify.utility.common.extension.authentication
 import com.looker.droidify.utility.common.extension.corneredBackground
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.common.extension.inflate
+import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.extension.setTextSizeScaled
 import com.looker.droidify.utility.common.log
@@ -324,13 +323,7 @@ class AppListAdapter(
                 holder.summary.text = productItem.summary
                 holder.summary.isVisible = productItem.summary.isNotEmpty() &&
                     productItem.name != productItem.summary
-                val repository = repositories[productItem.repositoryId]
-                if (repository != null) {
-                    val iconUrl = productItem.icon(view = holder.icon, repository = repository)
-                    holder.icon.load(iconUrl) {
-                        authentication(repository.authentication)
-                    }
-                }
+                holder.icon.loadAppIcon(productItem, repositories[productItem.repositoryId])
                 with(holder.status) {
                     val versionText = if (source == AppListFragment.Source.UPDATES) {
                         productItem.version
@@ -393,13 +386,7 @@ class AppListAdapter(
                 holder.itemView.applySegment(Segment.of(position, super.getItemCount()))
                 holder.name.text = productItem.name
                 bindProgress(holder, productItem)
-                val repository = repositories[productItem.repositoryId]
-                if (repository != null) {
-                    val iconUrl = productItem.icon(view = holder.icon, repository = repository)
-                    holder.icon.load(iconUrl) {
-                        authentication(repository.authentication)
-                    }
-                }
+                holder.icon.loadAppIcon(productItem, repositories[productItem.repositoryId])
                 val newPermissions = info?.newPermissions.orEmpty()
                 holder.newPermissions.isVisible = newPermissions.isNotEmpty()
                 if (newPermissions.isNotEmpty()) {

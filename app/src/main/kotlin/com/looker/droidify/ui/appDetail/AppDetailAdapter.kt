@@ -60,7 +60,6 @@ import com.looker.droidify.model.findSuggested
 import com.looker.droidify.network.DataSize
 import com.looker.droidify.network.percentBy
 import com.looker.droidify.utility.PackageItemResolver
-import com.looker.droidify.utility.common.extension.authentication
 import com.looker.droidify.utility.common.extension.copyToClipboard
 import com.looker.droidify.utility.common.extension.corneredBackground
 import com.looker.droidify.utility.common.extension.dp
@@ -69,6 +68,7 @@ import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.common.extension.getDrawableCompat
 import com.looker.droidify.utility.common.extension.getMutatedIcon
 import com.looker.droidify.utility.common.extension.inflate
+import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.extension.open
 import com.looker.droidify.utility.common.extension.setTextSizeScaled
 import com.looker.droidify.utility.common.formatDate
@@ -1528,11 +1528,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 holder as AppInfoViewHolder
                 item as Item.AppInfoItem
                 var showAuthor = item.product.author.name.isNotEmpty()
-                val iconUrl =
-                    item.product.item().icon(view = holder.icon, repository = item.repository)
-                holder.icon.load(iconUrl) {
-                    authentication(item.repository.authentication)
-                }
+                holder.icon.loadAppIcon(item.product.item(), item.repository)
                 val authorText =
                     if (showAuthor) {
                         buildSpannedString {
