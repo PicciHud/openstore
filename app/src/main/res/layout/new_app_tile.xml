@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?textAppearanceTitleMedium" />
+            android:textAppearance="@style/TextAppearance.OpenStore.Name" />
 
         <TextView
             android:id="@+id/summary"
@@ -42,6 +42,6 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?textAppearanceBodyMedium" />
+            android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

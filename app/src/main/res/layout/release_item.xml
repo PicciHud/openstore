@@ -59,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:singleLine="true"
-                android:textAppearance="?textAppearanceBodyMedium" />
+                android:textSize="14sp" />
 
         </LinearLayout>
 
@@ -75,7 +75,7 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:textColor="?android:attr/textColorSecondary"
-                android:textAppearance="?textAppearanceBodyMedium" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/size"
@@ -84,7 +84,7 @@
                 android:layout_marginStart="16dp"
                 android:singleLine="true"
                 android:textColor="?android:attr/textColorSecondary"
-                android:textAppearance="?textAppearanceBodyMedium" />
+                android:textSize="14sp" />
 
         </LinearLayout>
 
@@ -94,7 +94,7 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:textColor="?android:attr/textColorSecondary"
-            android:textAppearance="?textAppearanceBodyMedium" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/sdk_ver"
@@ -102,7 +102,7 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:textColor="?android:attr/textColorSecondary"
-            android:textAppearance="?textAppearanceBodyMedium" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/signature"
@@ -112,7 +112,7 @@
             android:textColor="?android:attr/textColorSecondary"
             android:layout_marginTop="4dp"
             android:typeface="monospace"
-            android:textAppearance="?textAppearanceBodyMedium" />
+            android:textSize="14sp" />
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

@@ -1,6 +1,7 @@
 package com.looker.droidify.compose.settings.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,7 +40,7 @@ internal fun SettingText(
     modifier: Modifier = Modifier,
 ) {
     fun Color.orDisabled() = if (enabled) this else copy(alpha = 0.38f)
-    Column(modifier = modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = title,
             style = MaterialTheme.typography.bodyLarge,

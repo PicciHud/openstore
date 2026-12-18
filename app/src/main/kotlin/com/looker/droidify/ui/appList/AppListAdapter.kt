@@ -26,6 +26,7 @@ import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.nullIfEmpty
+import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.widget.CursorRecyclerAdapter
 import com.looker.droidify.widget.Segment
 import com.looker.droidify.widget.applySegment
@@ -189,8 +190,9 @@ class AppListAdapter(
             with(itemView as TextView) {
                 gravity = Gravity.CENTER
                 setPadding(20.dp, 20.dp, 20.dp, 20.dp)
-                setTextAppearance(R.style.TextAppearance_OpenStore_Section)
+                typeface = TypefaceExtra.light
                 setTextColor(context.getColorFromAttr(android.R.attr.colorPrimary))
+                textSize = 20f
                 layoutParams = RecyclerView.LayoutParams(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.MATCH_PARENT,

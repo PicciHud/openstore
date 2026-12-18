@@ -53,8 +53,32 @@ internal class NewAppsRail(
     private val onPage: (Int) -> Unit,
 ) {
     private val columns = Columns(scope, open, seeAll)
-    private val manager = LinearLayoutManager(binding.root.context, RecyclerView.HORIZONTAL, false)
-    private val snap = PagerSnapHelper()
+    private val manager = object : LinearLayoutManager(binding.root.context, RecyclerView.HORIZONTAL, false) {
+        override fun measureChildWithMargins(child: View, widthUsed: Int, heightUsed: Int) {
+            // The final column has no next preview. Reclaim its inset while preserving
+            // the decorated stride used by the snap helper, including after a filter change.
+            val last = getPosition(child) == itemCount - 1
+            val params = child.layoutParams as RecyclerView.LayoutParams
+            params.leftMargin = if (last) -paddingLeft else 0
+            params.rightMargin = if (last) -paddingRight else 0
+            child.setPaddingRelative(0, 0, if (last) 0 else 4.dp, 0)
+            super.measureChildWithMargins(child, widthUsed, heightUsed)
+        }
+    }
+    private val snap = object : PagerSnapHelper() {
+        override fun calculateDistanceToFinalSnap(
+            layoutManager: RecyclerView.LayoutManager,
+            targetView: View,
+        ): IntArray = intArrayOf(startDistance(targetView), 0)
+    }
+
+    private fun startDistance(view: View): Int =
+        if (binding.pages.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            view.right - binding.pages.width
+        } else {
+            view.left
+        }
+
     private var selectedPage = -1
 
     init {
@@ -100,11 +124,9 @@ internal class NewAppsRail(
     private fun endProgress(): Float {
         if (!columns.hasEndPage) return 0f
         val end = manager.findViewByPosition(columns.itemCount - 1) ?: return 0f
-        if (end.width == 0) return 0f
-        val offset = if (binding.pages.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-            binding.pages.width - end.right
-        } else end.left
-        return (1f - offset.toFloat() / end.width).coerceIn(0f, 1f)
+        val stride = binding.pages.width - binding.pages.paddingEnd
+        if (stride <= 0) return 0f
+        return (1f - kotlin.math.abs(startDistance(end)).toFloat() / stride).coerceIn(0f, 1f)
     }
 
     private fun selectPage(page: Int) {

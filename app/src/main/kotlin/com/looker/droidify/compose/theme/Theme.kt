@@ -8,7 +8,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 private val lightScheme = lightColorScheme(
@@ -95,9 +94,9 @@ fun DroidifyTheme(
     @Composable()
     () -> Unit,
 ) {
-    val context = LocalContext.current
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
@@ -107,7 +106,7 @@ fun DroidifyTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = remember(context) { context.openStoreTypography() },
+        typography = Typography,
         content = content,
     )
 }

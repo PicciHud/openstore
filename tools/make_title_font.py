@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build assets/fonts/roboto_flex_title.ttf, the archived OpenStore title font.
+"""Build app/src/main/res/font/roboto_flex_title.ttf, the font of OpenStore titles.
 
 Source: Roboto Flex 3.000 (SIL Open Font License 1.1), the variable font that Android Studio ships as
 plugins/design-tools/resources/layoutlib/data/fonts/RobotoFlex-Regular.ttf
@@ -10,7 +10,7 @@ other axes at their defaults), so titles look the same on every Android version,
 Latin, Greek, Cyrillic and common punctuation. Hinting is dropped. Requires only Python and the
 HarfBuzz subset library (MIT, libharfbuzz-subset.so.0), tested with 14.4.0:
 
-    python3 tools/make_title_font.py <RobotoFlex-Regular.ttf> assets/fonts/roboto_flex_title.ttf
+    python3 tools/make_title_font.py <RobotoFlex-Regular.ttf> app/src/main/res/font/roboto_flex_title.ttf
 """
 import ctypes
 import hashlib

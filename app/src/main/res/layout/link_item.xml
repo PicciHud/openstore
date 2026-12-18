@@ -29,14 +29,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:textAppearance="?textAppearanceTitleMedium" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/link"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:singleLine="true"
-            android:textAppearance="?textAppearanceBodyMedium" />
+            android:textSize="14sp" />
 
     </LinearLayout>
 </LinearLayout>
