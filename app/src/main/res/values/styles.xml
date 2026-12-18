@@ -184,8 +184,6 @@
         <item name="android:textColor">?colorOnSurface</item>
     </style>
 
-    <!-- A choice of the filter sheet (filter_chip.xml). Not a Chip, whose text has one line only;
-         FilterSheet gives every choice the same height. -->
     <style name="Widget.OpenStore.FilterChip" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:checkable">true</item>
         <item name="android:ellipsize">end</item>
@@ -193,14 +191,14 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:maxLines">2</item>
-        <item name="android:maxWidth">640dp</item>
-        <item name="android:paddingStart">12dp</item>
+        <item name="android:minHeight">61dp</item>
+        <item name="android:paddingStart">50dp</item>
         <item name="android:paddingEnd">8dp</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">4dp</item>
-        <item name="iconGravity">start</item>
-        <item name="iconPadding">8dp</item>
-        <item name="shapeAppearance">?attr/shapeAppearanceCornerMedium</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="toggleCheckedStateOnClick">false</item>
     </style>
 
     <!-- Information tiles of the app details header. parent="" stops the dotted names from

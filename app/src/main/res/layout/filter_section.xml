@@ -1,10 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Title of a section of the filter sheet, which opens and closes it (FilterSheet). -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.OpenStore.MenuSheetRow"
     android:accessibilityHeading="true"
+    android:orientation="horizontal"
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
-    tools:ignore="UnusedAttribute"
-    tools:text="Categories" />
+    tools:ignore="UnusedAttribute">
+
+    <TextView
+        android:id="@+id/section_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawablePadding="10dp"
+        android:gravity="center_vertical"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Categories" />
+
+    <TextView
+        android:id="@+id/summary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:drawablePadding="8dp"
+        android:gravity="center_vertical"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorPrimary"
+        tools:text="All" />
+</LinearLayout>

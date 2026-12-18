@@ -1,14 +1,15 @@
 package com.looker.droidify.ui.tabsFragment
 
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
-import androidx.core.view.updateLayoutParams
+import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -20,11 +21,18 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.button.MaterialButton
+import com.google.android.material.R as MaterialR
 import com.looker.droidify.R
+import com.looker.droidify.databinding.FilterChipBinding
+import com.looker.droidify.databinding.FilterSectionBinding
 import com.looker.droidify.databinding.FilterSheetBinding
 import com.looker.droidify.model.CategoryGroup
 import com.looker.droidify.utility.common.extension.dp
+import com.looker.droidify.utility.common.extension.getColorFromAttr
+import com.looker.droidify.utility.common.extension.isLightTheme
+import com.looker.droidify.utility.common.extension.performTickFeedback
+import java.text.NumberFormat
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
@@ -45,9 +53,9 @@ class FilterSheet : BottomSheetDialogFragment() {
     }
 
     private sealed interface Item {
-        data class Header(val section: Section, val expanded: Boolean) : Item
+        data class Header(val section: Section, val expanded: Boolean, val active: Boolean) : Item
         data class Group(val group: CategoryGroup, val selected: Boolean) : Item
-        data class Repository(val id: Long, val name: String, val selected: Boolean) : Item
+        data class Repository(val id: Long, val name: String, val index: Int, val selected: Boolean) : Item
     }
 
     private val exploreFilter: ExploreFilterViewModel by activityViewModels()
@@ -88,17 +96,29 @@ class FilterSheet : BottomSheetDialogFragment() {
                 combine(exploreFilter.options, exploreFilter.filter, expanded) { options, filter, open ->
                     buildList<Item> {
                         if (options.groups.isNotEmpty()) {
-                            add(Item.Header(Section.CATEGORIES, open == Section.CATEGORIES))
+                            add(
+                                Item.Header(
+                                    Section.CATEGORIES,
+                                    open == Section.CATEGORIES,
+                                    filter.group != null,
+                                ),
+                            )
                         }
                         if (open == Section.CATEGORIES) {
                             options.groups.mapTo(this) { Item.Group(it, it == filter.group) }
                         }
                         if (options.repositories.isNotEmpty()) {
-                            add(Item.Header(Section.REPOSITORIES, open == Section.REPOSITORIES))
+                            add(
+                                Item.Header(
+                                    Section.REPOSITORIES,
+                                    open == Section.REPOSITORIES,
+                                    filter.repositoryId != null,
+                                ),
+                            )
                         }
                         if (open == Section.REPOSITORIES) {
-                            options.repositories.mapTo(this) {
-                                Item.Repository(it.id, it.name, it.id == filter.repositoryId)
+                            options.repositories.mapIndexedTo(this) { index, repo ->
+                                Item.Repository(repo.id, repo.name, index, repo.id == filter.repositoryId)
                             }
                         }
                     }
@@ -134,25 +154,68 @@ class FilterSheet : BottomSheetDialogFragment() {
         private val onClick: (Item) -> Unit,
     ) : ListAdapter<Item, RecyclerView.ViewHolder>(ItemCallback) {
 
-        private class HeaderViewHolder(val title: TextView) : RecyclerView.ViewHolder(title)
+        private class HeaderViewHolder(val binding: FilterSectionBinding) :
+            RecyclerView.ViewHolder(binding.root)
 
-        private class ChipViewHolder(val chip: MaterialButton) : RecyclerView.ViewHolder(chip)
+        private class ChipViewHolder(val binding: FilterChipBinding) :
+            RecyclerView.ViewHolder(binding.root) {
+            private val light = itemView.context.isLightTheme
+            private val surface = itemView.context.getColorFromAttr(MaterialR.attr.colorSurfaceContainerHighest)
+            private val neutralText = itemView.context.getColorFromAttr(MaterialR.attr.colorOnSurface)
+            private val iconShape = GradientDrawable()
+            private val badge = GradientDrawable().apply { shape = GradientDrawable.OVAL }
+
+            init {
+                binding.glyph.background = iconShape
+                binding.check.background = badge
+            }
+
+            fun bind(name: String, @DrawableRes icon: Int, index: Int, selected: Boolean) {
+                val pair = FilterColors.forIndex(index)
+                val baseColor = ColorStateList.valueOf(if (light) pair.pastel else pair.dark)
+                val inkColor = ColorStateList.valueOf(if (light) pair.dark else pair.pastel)
+                with(binding.choice) {
+                    setText(name)
+                    isChecked = selected
+                    isSelected = selected
+                    backgroundTintList = if (selected) baseColor else surface
+                    setTextColor(if (selected) inkColor else neutralText)
+                    cornerRadius = if (selected) 26.dp else 20.dp
+                    strokeColor = inkColor
+                    strokeWidth = if (selected) (1.6f * resources.displayMetrics.density).roundToInt() else 0
+                }
+                with(binding.glyph) {
+                    setImageResource(icon)
+                    imageTintList = if (selected) baseColor else inkColor
+                    iconShape.cornerRadius = (if (selected) 17.dp else 12.dp).toFloat()
+                    iconShape.setColor(if (selected) inkColor else baseColor)
+                }
+                binding.check.isVisible = selected
+                if (selected) {
+                    badge.setColor(inkColor)
+                    binding.check.imageTintList = baseColor
+                }
+            }
+        }
 
         override fun getItemViewType(position: Int): Int =
             if (getItem(position) is Item.Header) R.layout.filter_section else R.layout.filter_chip
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val view = LayoutInflater.from(parent.context).inflate(viewType, parent, false)
-            val holder = if (viewType == R.layout.filter_section) {
-                HeaderViewHolder(view as TextView)
-            } else {
-                // The same height for every chip: two lines of text, whatever the font size.
-                val chip = view as MaterialButton
-                val textHeight = with(chip) { lineHeight * 2 + 16.dp }
-                chip.updateLayoutParams { height = maxOf(height, textHeight) }
-                ChipViewHolder(chip)
+            if (viewType == R.layout.filter_section) {
+                val holder = HeaderViewHolder(FilterSectionBinding.bind(view))
+                view.setOnClickListener {
+                    val position = holder.bindingAdapterPosition
+                    if (position == RecyclerView.NO_POSITION) return@setOnClickListener
+                    val header = getItem(position) as Item.Header
+                    if (!header.expanded) it.performTickFeedback()
+                    onClick(header)
+                }
+                return holder
             }
-            view.setOnClickListener {
+            val holder = ChipViewHolder(FilterChipBinding.bind(view))
+            holder.binding.choice.setOnClickListener {
                 val position = holder.bindingAdapterPosition
                 if (position != RecyclerView.NO_POSITION) onClick(getItem(position))
             }
@@ -161,46 +224,39 @@ class FilterSheet : BottomSheetDialogFragment() {
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val item = getItem(position)) {
-                is Item.Header -> bindHeader((holder as HeaderViewHolder).title, item)
-                is Item.Group -> bindChip(
-                    chip = (holder as ChipViewHolder).chip,
-                    name = holder.chip.context.getString(item.group.titleResId),
-                    iconResId = item.group.iconResId,
-                    selected = item.selected,
+                is Item.Header -> bindHeader((holder as HeaderViewHolder).binding, item)
+                is Item.Group -> (holder as ChipViewHolder).bind(
+                    holder.itemView.context.getString(item.group.titleResId),
+                    item.group.iconResId,
+                    item.group.ordinal,
+                    item.selected,
                 )
-                is Item.Repository -> bindChip(
-                    chip = (holder as ChipViewHolder).chip,
-                    name = item.name,
-                    iconResId = R.drawable.ic_storage,
-                    selected = item.selected,
+                is Item.Repository -> (holder as ChipViewHolder).bind(
+                    item.name, R.drawable.ic_storage, item.index, item.selected,
                 )
             }
         }
 
-        private fun bindHeader(title: TextView, item: Item.Header) {
-            title.setText(item.section.titleResId)
-            title.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                item.section.iconResId,
-                0,
-                if (item.expanded) R.drawable.ic_remove else R.drawable.ic_add,
-                0,
+        private fun bindHeader(binding: FilterSectionBinding, item: Item.Header) {
+            binding.sectionTitle.setText(item.section.titleResId)
+            binding.sectionTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(item.section.iconResId, 0, 0, 0)
+            val all = when (item.section) {
+                Section.CATEGORIES -> stringRes.filter_all_categories
+                Section.REPOSITORIES -> stringRes.filter_all_repositories
+            }
+            val context = binding.root.context
+            binding.summary.text = if (item.active) {
+                NumberFormat.getIntegerInstance().format(1)
+            } else {
+                context.getString(all)
+            }
+            binding.summary.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                0, 0, if (item.expanded) R.drawable.ic_remove else R.drawable.ic_add, 0,
             )
             ViewCompat.setStateDescription(
-                title,
-                title.context.getString(if (item.expanded) stringRes.expanded else stringRes.collapsed),
+                binding.root,
+                context.getString(if (item.expanded) stringRes.expanded else stringRes.collapsed),
             )
-        }
-
-        /** A selected chip has a check mark besides the color. TalkBack reads its checked state. */
-        private fun bindChip(
-            chip: MaterialButton,
-            name: String,
-            @DrawableRes iconResId: Int,
-            selected: Boolean,
-        ) {
-            chip.text = name
-            chip.isChecked = selected
-            chip.setIconResource(if (selected) R.drawable.ic_check else iconResId)
         }
     }
 
@@ -227,10 +283,10 @@ private const val SHEET_MAX_WIDTH_DP = 640
 private const val SHEET_PADDING_DP = 24
 
 /** Margins, padding and icon of a chip. */
-private const val CHIP_FIXED_WIDTH_DP = 54
+private const val CHIP_FIXED_WIDTH_DP = 66
 
-/** The longest word of the category groups at the default font size. */
-private const val CHIP_TEXT_WIDTH_DP = 100
+/** Space for the label at 13 sp, with up to two lines. */
+private const val CHIP_TEXT_WIDTH_DP = 94
 
 /** As many equal columns as leave room for the longest word: two on most phones. */
 internal fun filterColumns(screenWidthDp: Int, fontScale: Float): Int {

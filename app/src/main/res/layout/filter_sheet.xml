@@ -24,8 +24,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:accessibilityHeading="true"
-            android:text="@string/filter_apps_by"
-            android:textAppearance="?textAppearanceTitleMedium"
+            android:text="@string/filter_apps"
+            android:textAppearance="?textAppearanceTitleLarge"
             tools:ignore="UnusedAttribute" />
 
         <!-- Enabled while a filter is active. -->

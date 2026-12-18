@@ -17,9 +17,15 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.content.res.use
 import androidx.core.net.toUri
 import com.looker.droidify.R
 import com.looker.droidify.utility.common.log
+
+/** An explicit theme in Settings can override system night mode. */
+internal val Context.isLightTheme: Boolean
+    get() = obtainStyledAttributes(intArrayOf(androidx.appcompat.R.attr.isLightTheme))
+        .use { it.getBoolean(0, true) }
 
 inline val Context.clipboardManager: ClipboardManager?
     get() = getSystemService()

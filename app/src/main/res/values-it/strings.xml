@@ -300,4 +300,26 @@
     </plurals>
     <string name="auto_update_exclusions_hint">Togli la spunta a un\'app per aggiornarla di nuovo in automatico.</string>
     <string name="needs_confirmation">Chiede conferma</string>
+    <string name="filter_apps">Filtra app</string>
+    <string name="filter_active">Filtro attivo</string>
+    <string name="filter_all_categories">Tutte</string>
+    <string name="filter_all_repositories">Tutti</string>
+    <string name="categories">Categorie</string>
+    <string name="reset_filters">Azzera</string>
+    <string name="expanded">Espansa</string>
+    <string name="collapsed">Compressa</string>
+    <string name="category_group_games">Giochi</string>
+    <string name="category_group_communication">Comunicazione</string>
+    <string name="category_group_internet">Internet e reti</string>
+    <string name="category_group_audio_video">Audio e video</string>
+    <string name="category_group_photos_graphics">Foto e grafica</string>
+    <string name="category_group_personalization">Personalizzazione</string>
+    <string name="category_group_reading_writing">Lettura e scrittura</string>
+    <string name="category_group_time_tasks">Tempo e attività</string>
+    <string name="category_group_health_fitness">Salute e fitness</string>
+    <string name="category_group_money_daily_life">Finanze e vita quotidiana</string>
+    <string name="category_group_science_education">Scienza e istruzione</string>
+    <string name="category_group_maps_travel">Mappe e viaggi</string>
+    <string name="category_group_system_tools">Sistema e strumenti</string>
+    <string name="category_group_security_privacy">Sicurezza e privacy</string>
 </resources>
