@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import androidx.core.graphics.ColorUtils
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import com.looker.droidify.R
 import com.looker.droidify.databinding.ExploreHeaderBinding
@@ -34,6 +36,8 @@ class NewAppsRailTest {
         )
         val inflater = LayoutInflater.from(context)
         val header = ExploreHeaderBinding.inflate(inflater)
+        // NewAppsRail normally installs this before the adapter inflates a column.
+        header.pages.layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
         val column = NewAppsColumnBinding.inflate(inflater, header.pages, false)
         assertEquals(context.getString(R.string.see_all), header.heading.seeAll.text)
         assertTrue(column.topTile.root.isFocusable)
