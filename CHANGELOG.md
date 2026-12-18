@@ -6,16 +6,15 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ### New
 
-- App names appear in bold in lists and app details. Settings have more space between titles and descriptions.
-- Explore shows new apps from the last 30 days. Swipe past the last pair or tap See all for the full list. Both follow your category and repository filters. The full list groups apps by date and lets you search within new apps or show the oldest first.
-- App and repository icons now share a rounded square shape. OpenStore extends the icon’s background where possible and gives transparent logos a matching backdrop. Missing icons show an Android symbol in your theme colors.
-- On the app details screen, the chips below the title are centered when they fit. Longer rows still scroll sideways.
-- Tap the moon or sun in Explore, Installed or Updates to switch between light and dark themes. To follow the system again, choose System in Settings.
-- Explore filters now have a distinct colored icon for each category and a check mark on each selected choice. A red badge marks each active section. Opening a section or switching themes gives a light vibration.
+- **New apps in Explore.** Browse apps added to repositories in the last 30 days. Tap **See all** to search the full list, grouped by date, or switch between newest and oldest first. Your Explore filters apply to both views.
+- **Quick theme switch.** Tap the moon or sun in the top bar to switch between light and dark. Choose **System** in Settings to follow your device again.
+- **Explore filters.** Colored category icons, check marks and red counters show your selections. Opening a filter section or switching themes gives a light vibration when touch feedback is enabled.
+- App and repository icons now have rounded corners. Missing icons use an Android symbol in your theme colors.
+- App names appear in bold. The chips in app details are centered when they fit and scroll sideways when they don’t. Settings have more space between titles and descriptions.
 
 ### Fixed
 
-- Favourites now shows the same version and icon as unfiltered Explore when several repositories offer an app. The list refreshes after a sync and keeps your saved order.
+- When several repositories offer the same app, Favourites now shows the same version and icon as unfiltered Explore. The list refreshes after a sync and keeps your saved order.
 
 ## v0.7.8-openstore.26
 

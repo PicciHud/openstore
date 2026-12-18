@@ -34,7 +34,6 @@ import com.looker.droidify.service.Connection
 import com.looker.droidify.service.DownloadService
 import com.looker.droidify.ui.tabsFragment.ExploreFilterViewModel
 import com.looker.droidify.ui.tabsFragment.TabsFragment
-import com.looker.droidify.utility.common.Scroller
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getPackageInfoCompat
 import com.looker.droidify.utility.common.extension.performTickFeedback
@@ -107,8 +106,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         onBind = { _, binder -> collectProgress(binder) },
     )
     private var progressJob: Job? = null
-    private var scroller: Scroller? = null
-    private var shortAnimationDuration: Int = 0
     private var layoutManagerState: Parcelable? = null
 
     private var searchQuery: String = ""
@@ -119,8 +116,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         savedInstanceState: Bundle?,
     ): View {
         _binding = RecyclerViewWithFabBinding.inflate(inflater, container, false)
-
-        shortAnimationDuration = resources.getInteger(android.R.integer.config_shortAnimTime)
 
         searchQuery = savedInstanceState?.getString(EXTRA_SEARCH_QUERY).orEmpty()
 
@@ -302,7 +297,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         updatesHeader = null
         listHeader = null
         updatesCursor = null
-        scroller = null
         mainActivity.cursorOwner.detach(this)
     }
 

@@ -14,6 +14,10 @@ import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
 import com.looker.droidify.widget.CatalogIconTransformation
 
+/** Repository metadata such as the sync timestamp does not change the icon request. */
+internal fun Repository.sameIconSource(other: Repository): Boolean =
+    address == other.address && version == other.version && authentication == other.authentication
+
 fun ImageView.loadAppIcon(
     item: ProductItem,
     repository: Repository?,

@@ -363,13 +363,15 @@ object Database {
             ).use { it.firstOrNull()?.let(::transform) }
         }
 
-        fun getAllStream(): Flow<List<Repository>> = flowOf(Unit)
-            .onCompletion { if (it == null) emitAll(flowCollection(Subject.Repositories)) }
-            .map { getAll() }
-            .flowOn(Dispatchers.IO)
+        fun getAllStream(): Flow<List<Repository>> =
+            flowCollection(Subject.Repositories, emitInitial = true)
+                .conflate()
+                .map { getAll() }
+                .flowOn(Dispatchers.IO)
 
         fun getEnabledStream(): Flow<List<Repository>> =
             flowCollection(Subject.Repositories, emitInitial = true)
+                .conflate()
                 .map { getEnabled() }
                 .flowOn(Dispatchers.IO)
 
@@ -894,10 +896,11 @@ object Database {
 
     object CategoryAdapter {
 
-        fun getAllStream(): Flow<Set<String>> = flowOf(Unit)
-            .onCompletion { if (it == null) emitAll(flowCollection(Subject.Products)) }
-            .map { getAll() }
-            .flowOn(Dispatchers.IO)
+        fun getAllStream(): Flow<Set<String>> =
+            flowCollection(Subject.Products, emitInitial = true)
+                .conflate()
+                .map { getAll() }
+                .flowOn(Dispatchers.IO)
 
         private suspend fun getAll(): Set<String> = withContext(Dispatchers.IO) {
             val builder = QueryBuilder()

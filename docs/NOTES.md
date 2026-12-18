@@ -1,6 +1,6 @@
 # Work notes
 
-Latest work: the filter of Explore, landscape fixes and wavy progress bars, merged into `custom`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+Latest work on `feature/new-apps-and-theme` covers New apps, quick theme switching, catalog artwork, filters and typography. See [Changes](CHANGES.md) for the code map. The previous work covers the filter of Explore, landscape fixes and wavy progress bars, merged into `custom`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -488,7 +488,7 @@ cd ~/git/openstore
 bash tools/release_notes.sh v0.7.8-openstore.26
 ```
 
-Expected while the app has no changes after release 26: a `::warning::` line and `No changes in the app.`
+For the first release after 26, expect the written New and Fixed sections without a fallback warning. After publication, compare the release notes with this preview and verify the signed APK before moving Unreleased to the published tag.
 
 ## Default repositories
 

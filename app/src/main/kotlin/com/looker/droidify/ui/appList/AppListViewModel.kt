@@ -13,6 +13,7 @@ import com.looker.droidify.model.ProductFilter
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
 import com.looker.droidify.utility.common.extension.asStateFlow
+import com.looker.droidify.utility.common.extension.sameIconSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -105,9 +106,12 @@ internal data class NewApp(val item: ProductItem, val added: Long, val repositor
 /** A repository sync timestamp alone does not affect a tile or a row. */
 internal fun NewApp?.sameRow(other: NewApp?): Boolean {
     if (this == null || other == null) return this == other
-    return item == other.item && added == other.added && repository.name == other.repository.name &&
-        repository.address == other.repository.address && repository.version == other.repository.version &&
-        repository.authentication == other.repository.authentication
+    // Installation status, match rank and repository labels are not displayed in New apps.
+    val next = other.item
+    return added == other.added && item.packageName == next.packageName &&
+        item.name == next.name && item.summary == next.summary && item.version == next.version &&
+        item.icon == next.icon && item.metadataIcon == next.metadataIcon &&
+        item.repositoryId == next.repositoryId && repository.sameIconSource(other.repository)
 }
 
 data class AppListState(

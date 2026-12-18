@@ -24,6 +24,7 @@ import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.common.extension.inflate
 import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.extension.performTickFeedback
+import com.looker.droidify.utility.common.extension.sameIconSource
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.nullIfEmpty
 import com.looker.droidify.utility.extension.resources.TypefaceExtra
@@ -247,7 +248,11 @@ class AppListAdapter(
 
     var repositories: Map<Long, Repository> = emptyMap()
         set(value) {
+            val changed = field.size != value.size || value.any { (id, repo) ->
+                field[id]?.sameIconSource(repo) != true
+            }
             field = value
+            if (!changed) return
             notifyDataSetChanged()
         }
 

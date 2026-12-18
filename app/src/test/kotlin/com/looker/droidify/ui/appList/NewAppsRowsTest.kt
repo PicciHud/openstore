@@ -9,6 +9,8 @@ import com.looker.droidify.widget.Segment
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NewAppsRowsTest {
@@ -20,6 +22,19 @@ class NewAppsRowsTest {
         val product = testProduct(1, "com.example.app$days", listOf(testRelease(1, "aaaa")))
         val added = today.minusDays(days).atStartOfDay(zone).toInstant().toEpochMilli()
         return NewApp(product.item(), added, repo)
+    }
+
+    @Test
+    fun `only changes affecting the row or icon require a new bind`() {
+        val original = app(1)
+        val refreshed = original.copy(
+            item = original.item.copy(installedVersion = "2", matchRank = 7),
+            repository = repo.copy(name = "Renamed", timestamp = 42L),
+        )
+        assertTrue(original.sameRow(refreshed))
+        assertFalse(original.sameRow(original.copy(item = original.item.copy(summary = "Changed"))))
+        assertFalse(original.sameRow(original.copy(repository = repo.copy(address = "https://example.org/new"))))
+        assertFalse(original.sameRow(original.copy(added = original.added + 1)))
     }
 
     @Test

@@ -82,6 +82,7 @@ internal class NewAppsRail(
         }
 
     private var selectedPage = -1
+    private var released = false
 
     init {
         binding.heading.seeAll.setOnClickListener { seeAll() }
@@ -90,7 +91,6 @@ internal class NewAppsRail(
             adapter = columns
             itemAnimator = null
             snap.attachToRecyclerView(this)
-            var released = false
             onDragEnd = { released = it && columns.hasEndPage }
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -145,6 +145,8 @@ internal class NewAppsRail(
     }
 
     fun bind(apps: List<NewApp>?, filtered: Boolean, searching: Boolean, page: Int) {
+        // A refresh or a filter change can move the end page underneath a settling swipe.
+        released = false
         val pages = railColumns(apps.orEmpty())
         val visible = !searching && pages.isNotEmpty()
         binding.heading.orderName.setText(
@@ -277,7 +279,7 @@ internal class NewAppsRail(
             binding.summary.text = item.summary
             binding.root.contentDescription =
                 listOf(item.name, item.summary).filter { it.isNotBlank() }.joinToString()
-            val key = IconKey(item.packageName, item.version, item.repositoryId, item.icon, item.metadataIcon)
+            val key = IconKey(item.packageName, item.version, item.icon(binding.icon, app.repository))
             val cached = tones.get(key)
             if (cached != null) {
                 paint(cached)
@@ -317,7 +319,7 @@ internal class NewAppsRail(
     }
 }
 
-private data class IconKey(val pkg: String, val version: String, val repo: Long, val icon: String, val metadata: String)
+private data class IconKey(val pkg: String, val version: String, val url: String?)
 private val tones = LruCache<IconKey, Tones>(100)
 
 internal data class Tones(val light: Int, val dark: Int)

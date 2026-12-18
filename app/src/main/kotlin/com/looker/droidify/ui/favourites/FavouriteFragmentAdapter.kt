@@ -11,6 +11,7 @@ import com.looker.droidify.utility.common.extension.corneredBackground
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.common.extension.loadAppIcon
+import com.looker.droidify.utility.common.extension.sameIconSource
 import com.looker.droidify.utility.common.nullIfEmpty
 import com.google.android.material.R as MaterialR
 
@@ -30,11 +31,7 @@ class FavouriteFragmentAdapter(
             oldItem.item.packageName == newItem.item.packageName
 
         override fun areContentsTheSame(oldItem: FavouriteApp, newItem: FavouriteApp): Boolean {
-            // A new sync timestamp alone does not change the row or the icon request.
-            val old = oldItem.repository
-            val new = newItem.repository
-            return oldItem.item == newItem.item && old.address == new.address &&
-                old.version == new.version && old.authentication == new.authentication
+            return oldItem.item == newItem.item && oldItem.repository.sameIconSource(newItem.repository)
         }
     }
 
