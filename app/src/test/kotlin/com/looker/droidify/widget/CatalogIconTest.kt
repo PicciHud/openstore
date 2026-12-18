@@ -36,6 +36,80 @@ class CatalogIconTest {
     }
 
     @Test
+    fun `a coloured tile with a soft shadow keeps its own background`() = runTest {
+        val input = createBitmap(100, 100)
+        val navy = Color.rgb(44, 45, 65)
+        val paint = Paint().apply { color = Color.argb(50, 0, 0, 0) }
+        with(Canvas(input)) {
+            drawRoundRect(6f, 6f, 94f, 96f, 10f, 10f, paint)
+            paint.color = navy
+            drawRoundRect(10f, 10f, 90f, 90f, 8f, 8f, paint)
+            paint.color = Color.CYAN
+            drawCircle(50f, 50f, 12f, paint)
+        }
+        val result = frame(input)
+        assertEquals(navy, result.getPixel(1, 50))
+        assertEquals(navy, result.getPixel(50, 97))
+        assertEquals(Color.CYAN, result.getPixel(50, 50))
+    }
+
+    @Test
+    fun `a coloured circle extends into neutral corners without erasing a matching symbol`() = runTest {
+        for (matte in listOf(Color.BLACK, Color.WHITE)) {
+            val input = createBitmap(100, 100).apply { eraseColor(matte) }
+            val teal = Color.rgb(15, 105, 98)
+            val paint = Paint().apply { color = teal }
+            with(Canvas(input)) {
+                drawCircle(50f, 50f, 50f, paint)
+                paint.color = matte
+                drawRect(42f, 30f, 58f, 70f, paint)
+            }
+            input.setHasAlpha(false)
+            val result = frame(input)
+            assertEquals(teal, result.getPixel(10, 15))
+            assertEquals(teal, result.getPixel(89, 84))
+            assertEquals(matte, result.getPixel(50, 50))
+            assertEquals(matte, input.getPixel(10, 15))
+        }
+    }
+
+    @Test
+    fun `wide black padding around a coloured tile is removed but its lettering remains`() = runTest {
+        val input = createBitmap(100, 100).apply { eraseColor(Color.BLACK) }
+        val green = Color.rgb(38, 166, 154)
+        val paint = Paint().apply { color = green }
+        with(Canvas(input)) {
+            drawRect(17f, 17f, 83f, 83f, paint)
+            paint.color = Color.BLACK
+            drawRect(30f, 45f, 70f, 55f, paint)
+        }
+        val result = frame(input)
+        assertEquals(green, result.getPixel(50, 3))
+        assertEquals(Color.BLACK, result.getPixel(50, 50))
+    }
+
+    @Test
+    fun `a plain symbol on a neutral background does not lose its outline`() = runTest {
+        for (symbol in listOf(Color.BLACK, Color.BLUE)) {
+            val input = createBitmap(100, 100).apply { eraseColor(Color.WHITE) }
+            Canvas(input).drawCircle(50f, 50f, 40f, Paint().apply { color = symbol })
+            assertSame(input, frame(input))
+        }
+    }
+
+    @Test
+    fun `a thin black outline around a square badge stays intact`() = runTest {
+        val input = createBitmap(100, 100).apply { eraseColor(Color.BLACK) }
+        val paint = Paint().apply { color = Color.BLUE }
+        with(Canvas(input)) {
+            drawRect(3f, 3f, 97f, 97f, paint)
+            paint.color = Color.WHITE
+            drawCircle(50f, 50f, 16f, paint)
+        }
+        assertSame(input, frame(input))
+    }
+
+    @Test
     fun `uneven transparent padding is removed and a wide logo keeps its proportions`() = runTest {
         val input = createBitmap(60, 60)
         Canvas(input).drawRect(4f, 10f, 44f, 30f, Paint().apply { color = Color.BLUE })
@@ -59,7 +133,8 @@ class CatalogIconTest {
             val result = frame(input)
             val background = result.getPixel(50, 2)
             assertEquals(255, Color.alpha(background))
-            assertTrue(ColorUtils.calculateContrast(logo, background) >= 3)
+            val contrast = ColorUtils.calculateContrast(logo, background)
+            assertTrue(contrast in 3.0..3.2)
             assertEquals(logo, result.getPixel(50, 50))
         }
     }
