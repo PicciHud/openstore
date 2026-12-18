@@ -10,7 +10,6 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.color.MaterialColors
 import com.looker.droidify.R
 import com.looker.droidify.databinding.NewAppsHeaderBinding
 import com.looker.droidify.databinding.NewAppsHeadingBinding
@@ -91,10 +90,8 @@ internal class NewAppsAdapter(
             }
             R.layout.new_apps_heading -> Heading(NewAppsHeadingBinding.inflate(inflater, parent, false).root)
             else -> Row(ProductItemBinding.inflate(inflater, parent, false)).apply {
-                binding.status.setTextColor(
-                    MaterialColors.getColor(itemView, androidx.appcompat.R.attr.colorPrimary),
-                )
-                for (text in listOf(binding.name, binding.summary, binding.status)) {
+                binding.status.isVisible = false
+                for (text in listOf(binding.name, binding.summary)) {
                     text.setSingleLine(false)
                     text.maxLines = 2
                     text.ellipsize = TextUtils.TruncateAt.END
@@ -134,7 +131,6 @@ internal class NewAppsAdapter(
                 name.text = item.name
                 summary.text = item.summary
                 summary.isVisible = item.summary.isNotBlank()
-                status.text = app.repository.name
                 icon.loadAppIcon(item, app.repository)
                 root.setOnClickListener { open(item.packageName) }
             }

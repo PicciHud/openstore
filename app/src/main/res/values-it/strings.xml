@@ -302,8 +302,6 @@
     <string name="needs_confirmation">Chiede conferma</string>
     <string name="filter_apps">Filtra app</string>
     <string name="filter_active">Filtro attivo</string>
-    <string name="filter_all_categories">Tutte</string>
-    <string name="filter_all_repositories">Tutti</string>
     <string name="categories">Categorie</string>
     <string name="reset_filters">Azzera</string>
     <string name="expanded">Espansa</string>

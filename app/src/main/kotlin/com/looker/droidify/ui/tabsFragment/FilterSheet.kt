@@ -240,19 +240,10 @@ class FilterSheet : BottomSheetDialogFragment() {
         private fun bindHeader(binding: FilterSectionBinding, item: Item.Header) {
             binding.sectionTitle.setText(item.section.titleResId)
             binding.sectionTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(item.section.iconResId, 0, 0, 0)
-            val all = when (item.section) {
-                Section.CATEGORIES -> stringRes.filter_all_categories
-                Section.REPOSITORIES -> stringRes.filter_all_repositories
-            }
             val context = binding.root.context
-            binding.summary.text = if (item.active) {
-                NumberFormat.getIntegerInstance().format(1)
-            } else {
-                context.getString(all)
-            }
-            binding.summary.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                0, 0, if (item.expanded) R.drawable.ic_remove else R.drawable.ic_add, 0,
-            )
+            binding.summary.isVisible = item.active
+            if (item.active) binding.summary.text = NumberFormat.getIntegerInstance().format(1)
+            binding.expandIcon.setImageResource(if (item.expanded) R.drawable.ic_remove else R.drawable.ic_add)
             ViewCompat.setStateDescription(
                 binding.root,
                 context.getString(if (item.expanded) stringRes.expanded else stringRes.collapsed),

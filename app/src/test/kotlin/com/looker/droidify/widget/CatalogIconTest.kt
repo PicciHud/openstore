@@ -27,6 +27,16 @@ import kotlin.math.roundToInt
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CatalogIconTest {
+    @Test
+    fun `rail prefers a colored symbol on charcoal but ignores isolated specks`() {
+        val bitmap = createBitmap(48, 48).apply { eraseColor(Color.rgb(20, 19, 26)) }
+        val violet = Color.rgb(135, 49, 233)
+        bitmap.setPixel(4, 4, violet)
+        assertEquals(Color.rgb(20, 19, 26), bitmap.catalogColor())
+        Canvas(bitmap).drawRect(12f, 12f, 36f, 36f, Paint().apply { color = violet })
+        assertEquals(violet, bitmap.catalogColor())
+    }
+
     private suspend fun frame(input: Bitmap) = CatalogIconTransformation.transform(input, Size(100, 100))
 
     @Test

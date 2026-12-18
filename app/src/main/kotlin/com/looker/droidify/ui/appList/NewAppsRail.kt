@@ -64,14 +64,47 @@ internal class NewAppsRail(
             adapter = columns
             itemAnimator = null
             snap.attachToRecyclerView(this)
+            var released = false
+            onDragEnd = { released = it && columns.hasEndPage }
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    if (newState != RecyclerView.SCROLL_STATE_IDLE || !released) return
+                    if (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE) return
+                    released = false
+                    val last = columns.itemCount - 1
+                    if (!columns.hasEndPage || endProgress() < 0.99f) return
+                    // Return to the last pair on Back. Never navigate on restoration or a data change.
+                    manager.scrollToPositionWithOffset(last - 1, 0)
+                    selectPage(last - 1)
+                    seeAll()
+                }
+
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    val progress = endProgress()
+                    binding.heading.seeAll.alpha = 1f - progress
+                    if (columns.hasEndPage) {
+                        val holder = recyclerView.findViewHolderForAdapterPosition(columns.itemCount - 1) as? Column
+                        holder?.top?.binding?.icon?.apply {
+                            scaleX = 1f + progress * 0.65f
+                            scaleY = scaleX
+                        }
+                    }
                     val view = snap.findSnapView(manager) ?: return
                     val page = manager.getPosition(view)
                     if (page >= 0) selectPage(page)
                 }
             })
         }
+    }
+
+    private fun endProgress(): Float {
+        if (!columns.hasEndPage) return 0f
+        val end = manager.findViewByPosition(columns.itemCount - 1) ?: return 0f
+        if (end.width == 0) return 0f
+        val offset = if (binding.pages.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            binding.pages.width - end.right
+        } else end.left
+        return (1f - offset.toFloat() / end.width).coerceIn(0f, 1f)
     }
 
     private fun selectPage(page: Int) {
@@ -121,6 +154,7 @@ internal class NewAppsRail(
             if (paddingEnd != inset) setPaddingRelative(0, 0, inset, 0)
         }
         columns.submitList(pages) {
+            if (!columns.hasEndPage) binding.heading.seeAll.alpha = 1f
             if (pages.isNotEmpty() && !searching) {
                 val target = page.coerceIn(pages.indices)
                 manager.scrollToPositionWithOffset(target, 0)
@@ -134,12 +168,15 @@ internal class NewAppsRail(
         val open: (NewApp) -> Unit,
         val seeAll: () -> Unit,
     ) : ListAdapter<RailColumn, Column>(Diff) {
+        val hasEndPage: Boolean get() = itemCount > 1 && getItem(itemCount - 1).top == null
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             Column(NewAppsColumnBinding.inflate(LayoutInflater.from(parent.context), parent, false), scope)
 
         override fun onBindViewHolder(holder: Column, position: Int) {
             val column = getItem(position)
             holder.top.bind(column.top, open, seeAll, single = column.top == null)
+            holder.gap.isVisible = column.top != null
             holder.bottom.binding.root.isVisible = column.top != null
             if (column.top != null) holder.bottom.bind(column.bottom, open, seeAll) else holder.bottom.clear()
         }
@@ -160,6 +197,7 @@ internal class NewAppsRail(
 
     private class Column(binding: NewAppsColumnBinding, scope: CoroutineScope) :
         RecyclerView.ViewHolder(binding.root) {
+        val gap = binding.rowGap
         val top = Tile(binding.topTile, scope, true)
         val bottom = Tile(binding.bottomTile, scope, false)
     }
@@ -196,10 +234,12 @@ internal class NewAppsRail(
                 val b = (if (!upperTile || single) 20.dp else 6.dp).toFloat()
                 shape.cornerRadii = floatArrayOf(a, a, a, a, b, b, b, b)
                 val row = maxOf(78.dp, binding.name.lineHeight + binding.summary.lineHeight + 16.dp)
-                updateLayoutParams { height = if (single) row * 2 else row }
+                updateLayoutParams { height = if (single) row * 2 + 4.dp else row }
                 setOnClickListener { if (app == null) seeAll() else open(app) }
             }
             binding.summary.isVisible = !app?.item?.summary.isNullOrBlank()
+            binding.icon.scaleX = 1f
+            binding.icon.scaleY = 1f
             binding.icon.scaleType = if (app == null) ImageView.ScaleType.CENTER else ImageView.ScaleType.FIT_CENTER
             if (app == null) {
                 binding.name.setText(R.string.see_all)

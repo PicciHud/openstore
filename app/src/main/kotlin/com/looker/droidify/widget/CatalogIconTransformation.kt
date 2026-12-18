@@ -58,8 +58,39 @@ internal object CatalogIconTransformation : Transformation() {
     }
 }
 
-/** Reuse the catalog histogram on the software bitmap already decoded by Coil. */
-internal fun Bitmap.catalogColor(): Int = inspectIcon(this, neutralCorners()).dominantColor
+/** Group gradients by hue so a flat charcoal or white backdrop cannot drown out the logo. */
+internal fun Bitmap.catalogColor(): Int {
+    val weights = IntArray(24)
+    val reds = IntArray(weights.size)
+    val greens = IntArray(weights.size)
+    val blues = IntArray(weights.size)
+    val hsv = FloatArray(3)
+    val row = IntArray(width)
+    var visible = 0
+    var best = 0
+    for (y in 0 until height step maxOf(1, height / 32)) {
+        getPixels(row, 0, width, 0, y, width, 1)
+        for (x in row.indices step maxOf(1, width / 32)) {
+            val pixel = row[x]
+            if (Color.alpha(pixel) < 128) continue
+            visible++
+            Color.colorToHSV(pixel, hsv)
+            // Saturation times value is chroma. Ignore dark shadows and faint tinted margins.
+            val chroma = (hsv[1] * hsv[2] * 255).toInt()
+            if (chroma < 40) continue
+            val bin = ((hsv[0] + 7.5f) / 15f).toInt() % weights.size
+            weights[bin] += chroma
+            reds[bin] += Color.red(pixel) * chroma
+            greens[bin] += Color.green(pixel) * chroma
+            blues[bin] += Color.blue(pixel) * chroma
+            if (weights[bin] > weights[best]) best = bin
+        }
+    }
+    // A tiny colored detail on otherwise monochrome artwork should not tint the whole tile.
+    val weight = weights[best]
+    if (weight <= visible * 4) return inspectIcon(this, neutralCorners()).dominantColor
+    return Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight)
+}
 
 private class IconArtwork(
     val bounds: Rect,

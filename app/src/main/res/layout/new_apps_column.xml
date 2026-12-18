@@ -8,6 +8,7 @@
     <include android:id="@+id/top_tile" layout="@layout/new_app_tile" />
 
     <Space
+        android:id="@+id/row_gap"
         android:layout_width="match_parent"
         android:layout_height="4dp" />
 

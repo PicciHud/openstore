@@ -28,6 +28,7 @@ class NewAppsPager(context: Context, attrs: AttributeSet) : RecyclerView(context
         canvas.restoreToCount(save)
     }
 
+    internal var onDragEnd: ((Boolean) -> Unit)? = null
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var startX = 0f
     private var startY = 0f
@@ -35,6 +36,7 @@ class NewAppsPager(context: Context, attrs: AttributeSet) : RecyclerView(context
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                onDragEnd?.invoke(false)
                 startX = event.x
                 startY = event.y
                 parent.requestDisallowInterceptTouchEvent(true)
@@ -44,8 +46,12 @@ class NewAppsPager(context: Context, attrs: AttributeSet) : RecyclerView(context
                 val dy = abs(event.y - startY)
                 if (dy > slop && dy > dx) parent.requestDisallowInterceptTouchEvent(false)
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val forward = if (layoutDirection == LAYOUT_DIRECTION_RTL) event.x - startX else startX - event.x
+                onDragEnd?.invoke(event.actionMasked == MotionEvent.ACTION_UP &&
+                    scrollState == SCROLL_STATE_DRAGGING && forward > slop)
                 parent.requestDisallowInterceptTouchEvent(false)
+            }
         }
         return super.dispatchTouchEvent(event)
     }
