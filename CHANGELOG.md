@@ -7,6 +7,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 ### New
 
 - App and repository icons now share a rounded square shape. OpenStore extends the icon’s background where possible and gives transparent logos a matching backdrop. Missing icons show an Android symbol in your theme colors.
+- On the app details screen, the chips below the title are centered when they fit. Longer rows still scroll sideways.
 
 ### Fixed
 
