@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:gravity="center_vertical"
-    android:minHeight="72dp"
+    android:minHeight="80dp"
     android:orientation="horizontal"
     android:paddingVertical="12dp"
     android:paddingStart="16dp"
@@ -15,11 +15,11 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/repository_icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="@dimen/catalog_icon_size"
+        android:layout_height="@dimen/catalog_icon_size"
         android:layout_marginEnd="16dp"
         android:importantForAccessibility="no"
-        app:shapeAppearanceOverlay="@style/Shape.Large"
+        app:shapeAppearanceOverlay="@style/Shape.CatalogIcon"
         tools:src="@mipmap/ic_launcher" />
 
     <LinearLayout

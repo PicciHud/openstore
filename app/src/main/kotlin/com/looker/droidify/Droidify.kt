@@ -199,9 +199,10 @@ private class FallbackIconInterceptor : Interceptor {
 
         if (result is SuccessResult) return result
 
-        val fallbackIconUrl = request.newBuilder()
-            .data((request.data as String).replaceAfterLast('/', "icon.png"))
-            .build()
-        return chain.withRequest(fallbackIconUrl).proceed()
+        val url = request.data as? String ?: return result
+        val fallback = url.replaceAfterLast('/', "icon.png")
+        // Repository logos already use icon.png.
+        if (fallback == url) return result
+        return chain.withRequest(request.newBuilder().data(fallback).build()).proceed()
     }
 }

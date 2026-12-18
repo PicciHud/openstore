@@ -23,7 +23,7 @@
             android:layout_height="72dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            app:shapeAppearanceOverlay="@style/Shape.Large" />
+            app:shapeAppearanceOverlay="@style/Shape.CatalogIcon" />
     </FrameLayout>
 
     <com.google.android.material.button.MaterialButton

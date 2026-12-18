@@ -17,9 +17,9 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/icon"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        app:shapeAppearanceOverlay="@style/Shape.Large"
+        android:layout_width="@dimen/catalog_icon_size"
+        android:layout_height="@dimen/catalog_icon_size"
+        app:shapeAppearanceOverlay="@style/Shape.CatalogIcon"
         tools:ignore="ContentDescription" />
 
     <LinearLayout

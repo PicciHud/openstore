@@ -269,8 +269,10 @@
         <item name="cardCornerRadius">@dimen/shape_large_corner</item>
     </style>
 
-    <style name="Shape.Large" parent="ShapeAppearance.Material3.LargeComponent">
-        <item name="cornerSize">@dimen/shape_large_corner</item>
+    <!-- Match the 14 unit corner on the 48 unit canvas of ic_app_fallback at every size. -->
+    <style name="Shape.CatalogIcon" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">29.1667%</item>
     </style>
 
 </resources>

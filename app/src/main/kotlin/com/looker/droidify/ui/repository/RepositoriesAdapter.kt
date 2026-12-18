@@ -3,11 +3,10 @@ package com.looker.droidify.ui.repository
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import coil3.load
 import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.RepositoryItemBinding
 import com.looker.droidify.model.Repository
-import com.looker.droidify.utility.common.extension.authentication
+import com.looker.droidify.utility.common.extension.loadRepositoryIcon
 import com.looker.droidify.widget.CursorRecyclerAdapter
 import com.looker.droidify.widget.Segment
 import com.looker.droidify.widget.applySegment
@@ -72,9 +71,7 @@ class RepositoriesAdapter(
         holder.repoState.isChecked = repository.enabled
         holder.repoState.contentDescription = repository.name
 
-        holder.repoIcon.load(repository.address + "/icons/icon.png") {
-            authentication(repository.authentication)
-        }
+        holder.repoIcon.loadRepositoryIcon(repository)
     }
 
     companion object {
