@@ -3,6 +3,7 @@ package com.looker.droidify.database
 import com.looker.droidify.model.CategoryGroup
 import com.looker.droidify.model.ProductFilter
 import com.looker.droidify.model.Repository
+import com.looker.droidify.ui.appList.NEW_APPS_LIMIT
 import com.looker.droidify.ui.appList.NewApp
 import com.looker.droidify.ui.appList.RAIL_LIMIT
 import com.looker.droidify.ui.appList.railColumns
@@ -62,6 +63,18 @@ class NewAppsQueryTest {
         val filtered = query(ProductFilter(CategoryGroup.GAMES, repo.id), RAIL_LIMIT)
         assertEquals((1..10).map { now - it * day }, filtered.map { it.second })
         assertEquals(1, query(ProductFilter(repositoryId = other.id)).size)
+    }
+
+    @Test
+    fun `the limit of the full list keeps the newest apps by date`() {
+        // Forty apps inside the thirty days: the newest thirty survive, still newest first. They
+        // are half a day apart so that the order has no ties before the limit is applied.
+        val dates = (0 until 40).map { now - it * (day / 2) }
+        store(repo, dates)
+        assertEquals(40, query().size)
+        val kept = query(limit = NEW_APPS_LIMIT)
+        assertEquals(NEW_APPS_LIMIT, kept.size)
+        assertEquals(dates.take(NEW_APPS_LIMIT), kept.map { it.second })
     }
 
     @Test

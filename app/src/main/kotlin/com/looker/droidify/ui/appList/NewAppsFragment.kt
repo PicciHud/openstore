@@ -22,6 +22,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
+/**
+ * The full list keeps the newest apps of the last thirty days. The query drops the duplicates,
+ * orders the rows and only then applies the limit, so the first thirty are the ones kept.
+ */
+internal const val NEW_APPS_LIMIT = 30
+
 /** A separate screen in the home content area. Explore keeps its pager and scroll position. */
 @AndroidEntryPoint
 class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
@@ -68,7 +74,7 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                val apps = viewModel.newApps(filters.filter, search = search)
+                val apps = viewModel.newApps(filters.filter, NEW_APPS_LIMIT, search)
                 combine(apps, oldestFirst) { result, oldest ->
                     newAppsRows(result, oldest)
                 }.flowOn(Dispatchers.Default).collect { items ->
