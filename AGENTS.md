@@ -10,6 +10,9 @@ OpenStore is the maintainer's hard fork of Droid-ify (Android client for F-Droid
 
 - Explain each step briefly in Italian (the maintainer is a first-time Android developer). Repository code, comments, docs and commit messages are in English.
 - Work in small, independently testable steps. After each step report: files changed, verification result, next step. Wait for "avanti" before the next one.
+- Always work on a dedicated `feature/` branch created from `custom`, never directly on `custom`. Merge it back only at the end, when every step is verified, and delete it after the merge.
+- A functional step is committed only after a successful debug build **and** the device checks on the maintainer's phone. Guide him through those checks one at a time, each with its expected result, and distinguish his device results from your own checks.
+- Update the affected docs (`CHANGELOG.md`, `docs/CHANGES.md`, `docs/NOTES.md`, this file) on the same dedicated branch, before the merge.
 - If a material requirement is ambiguous, ask ONE focused question.
 - Do not run local builds or delete files yourself: give the maintainer the exact command and wait for the result.
 - Every step that needs the maintainer's action must include the complete commands, ready to paste, one block at a time from `cd ~/git/openstore` onward, each followed by its expected output. Never reference commands from an earlier message or leave out a step. Distinguish device tests reported by the maintainer from checks you performed.
@@ -67,7 +70,7 @@ Debug uses `.debug` suffix and its own data, and includes LeakCanary. Use the si
 
 ## Branches
 
-- Repository and release source: `https://github.com/PicciHud/openstore`. `custom` is the default branch, the release source and the only permanent branch: work on it or on a `feature/` branch created from it, and delete that branch after the merge.
+- Repository and release source: `https://github.com/PicciHud/openstore`. `custom` is the default branch, the release source and the only permanent branch: never commit directly on it, work on a dedicated `feature/` branch created from it, merge back only when everything is verified, and delete that branch after the merge.
 - Droid-ify (`https://github.com/Droid-ify/client`, mirror of Codeberg) is the historical base. The fork no longer syncs with it.
 
 ## Android architecture

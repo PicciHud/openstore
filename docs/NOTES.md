@@ -82,11 +82,10 @@ Not done in this review:
 
 ## Next step
 
-1. Proposed, not started: an error message when an update started from the Updates tab or by automatic updates fails because Shizuku is selected but not permitted (open items of "UI polish").
-2. Review of the default repositories: remove some, add others (section "Default repositories"). Requested by the maintainer, not started.
+1. Review of the default repositories: remove some, add others (section "Default repositories"). Requested by the maintainer, not started.
    The other features chosen by the maintainer are in the section "Feature plan".
-3. The device checks still open, listed in "UI polish".
-4. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
+2. The device checks still open, listed in "UI polish".
+3. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
 
 Screenshots come back when the interface is final.
 
@@ -380,7 +379,6 @@ Review of the branch (H): every changed file read again; no unused import, strin
 ### Open items
 
 - Revoking the Shizuku permission while the app is open restarts the app (seen by the maintainer on the device).
-- With Shizuku selected but not permitted, an update started from the Updates tab or by automatic updates fails without a message: only the app page checks the permission.
 - Older unused resources, not from this branch and not removed: drawables `ic_edit`, `ic_gpp_bad`, `ic_gpp_good`, `ic_proxy`, `ic_sync_disabled`, `ic_sync_type`, `ic_themes`, `ic_time`; strings `action_enable_repo`, `action_sync_repo`, `by_client`, `download_stats_from_izzy`, `rb_info`, `repository_not_found_by_id`, `shizuku_legacy_installer`, `signature_FORMAT`, `total_downloads`; the import `kotlinx.coroutines.cancel` in `Droidify.kt`. Found by a text search: check each before removing it.
 
 ### Release
@@ -556,3 +554,13 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 
 - [ ] Remove the option "Ignore signature verification". Decided (maintainer, 2026-12-17): Android normally refuses an update signed with a different key anyway, so the option is of little use and can confuse. Settings and backups that contain it must still be read, and its strings go from all the translations.
 - [ ] Unused resources left from Droid-ify: the lists are in "UI polish" and "Explore filters"; check each one before removing it.
+
+## Shizuku update errors
+
+Branch `feature/shizuku-update-error`, created from `custom`. Commit `a8f65642` (code), then a docs commit. Merge into `custom` pending: at the end of the work session, after every confirmed step is verified.
+
+- Done: an update started from the Updates tab (single or Update all) runs the same Shizuku check as the app page before downloading. The check moved from `AppDetailViewModel` to `checkShizuku` in `installer/installers/ShizukuState.kt`, shared with `TabsFragment.whenShizukuReady`; the dialog is the existing `ui/appDetail/ShizukuErrorDialog.kt` (Open Shizuku, Switch to default, Cancel). The app page behavior is unchanged.
+- Done: automatic updates in `SyncService.handleUpdates` are skipped with the notification `shizukuAutoUpdateBlockedNotification` (opens the Updates tab) when `shizukuBlocksAutoUpdate` holds: Shizuku selected, not running or not granted, no Sui. No interactive permission request in background. New strings `auto_update_shizuku_blocked` and `auto_update_shizuku_blocked_DESC`, default language only.
+- Decision (maintainer): dialog before the download on the Updates tab, notification for automatic updates, instead of a message only after a failed install.
+- Verification: `ShizukuStateTest` (5 tests), lint and debug build green; device checks passed (maintainer): single update and Update all show the dialog and download nothing, Shizuku stopped shows the service dialog, Switch to default changes the installer, automatic updates notify and skip, the app page is unchanged, a granted permission updates normally.
+- Still open from "UI polish": revoking the Shizuku permission while the app is open restarts the app.

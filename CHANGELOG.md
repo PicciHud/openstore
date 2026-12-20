@@ -4,6 +4,10 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### Fixed
+
+- Updates started from the Updates tab now explain when Shizuku is selected but not running or not permitted, instead of failing without a message. Automatic updates are skipped with a notification in the same case.
+
 ## v0.7.8-openstore.27
 
 ### New
