@@ -10,10 +10,8 @@ import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.extension.asStateFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -23,10 +21,8 @@ class TabsViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** Number of available updates, for the badge of the Updates tab. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val updatesCount = settingsRepository
-        .get { ignoreSignature }
-        .flatMapLatest { Database.ProductAdapter.getUpdatesStream(it) }
+    val updatesCount = Database.ProductAdapter
+        .getUpdatesStream(skipSignatureCheck = false)
         .map { it.size }
         .catch { it.printStackTrace() }
         .asStateFlow(0)

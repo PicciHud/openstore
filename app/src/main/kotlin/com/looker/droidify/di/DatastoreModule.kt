@@ -69,7 +69,7 @@ object DatastoreModule {
             encodeDefaults = true
             prettyPrint = true
             // Backups from older versions may hold settings that were removed since (sortOrder,
-            // homeScreenSwiping).
+            // homeScreenSwiping, ignoreSignature).
             ignoreUnknownKeys = true
         },
     )

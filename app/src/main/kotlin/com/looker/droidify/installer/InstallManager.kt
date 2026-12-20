@@ -117,7 +117,7 @@ class InstallManager(
                         }
                     }
                     if (result == InstallState.Installed && SyncService.autoUpdating) {
-                        val updates = Database.ProductAdapter.getUpdates(settings.ignoreSignature)
+                        val updates = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
                         when {
                             updates.isEmpty() -> {
                                 SyncService.autoUpdating = false

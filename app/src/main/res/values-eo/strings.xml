@@ -207,8 +207,6 @@
     <string name="uninstalled_application">Malinstalita</string>
     <string name="installation_failed">Instalado malsukcesis</string>
     <string name="installation_failed_DESC">Ne eblis instali: %s</string>
-    <string name="ignore_signature">Ignori kontroladon de subskriboj</string>
-    <string name="ignore_signature_summary">Ignori konfirmadon de subskribo dum instalado de aplikaĵo</string>
     <string name="has_tethered_network">Dependas de specifa servilo de reta servo</string>
     <string name="require_background_access">Malŝalti optimumigon de bateriouzado</string>
     <string name="require_background_access_DESC">Malŝaltado de optimumigo de bateriouzado necesas for ĝusta funkciado de fona sinkronigado</string>

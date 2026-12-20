@@ -77,9 +77,6 @@ class PreferenceSettingsRepository(
     override suspend fun enableUnstableUpdates(enable: Boolean) =
         UNSTABLE_UPDATES.update(enable)
 
-    override suspend fun setIgnoreSignature(enable: Boolean) =
-        IGNORE_SIGNATURE.update(enable)
-
     override suspend fun setTheme(theme: Theme) =
         THEME.update(theme.name)
 
@@ -223,7 +220,6 @@ class PreferenceSettingsRepository(
         val incompatibleVersions = preferences[INCOMPATIBLE_VERSIONS] ?: false
         val notifyUpdate = preferences[NOTIFY_UPDATES] ?: true
         val unstableUpdate = preferences[UNSTABLE_UPDATES] ?: false
-        val ignoreSignature = preferences[IGNORE_SIGNATURE] ?: false
         val theme = Theme.fromStoredName(preferences[THEME])
         val dynamicTheme = preferences[DYNAMIC_THEME] ?: false
         val autoUpdate = preferences[AUTO_UPDATE] ?: false
@@ -249,7 +245,6 @@ class PreferenceSettingsRepository(
             incompatibleVersions = incompatibleVersions,
             notifyUpdate = notifyUpdate,
             unstableUpdate = unstableUpdate,
-            ignoreSignature = ignoreSignature,
             theme = theme,
             dynamicTheme = dynamicTheme,
             installerType = installerType,
@@ -281,7 +276,6 @@ class PreferenceSettingsRepository(
         val INCOMPATIBLE_VERSIONS = booleanPreferencesKey("key_incompatible_versions")
         val NOTIFY_UPDATES = booleanPreferencesKey("key_notify_updates")
         val UNSTABLE_UPDATES = booleanPreferencesKey("key_unstable_updates")
-        val IGNORE_SIGNATURE = booleanPreferencesKey("key_ignore_signature")
         val DYNAMIC_THEME = booleanPreferencesKey("key_dynamic_theme")
         val AUTO_UPDATE = booleanPreferencesKey("key_auto_updates")
         val PROXY_HOST = stringPreferencesKey("key_proxy_host")

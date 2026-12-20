@@ -588,13 +588,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
             }
 
             installedItem != null && installedItem.signature != release.signature -> {
-                lifecycleScope.launch {
-                    if (viewModel.shouldIgnoreSignature()) {
-                        queueReleaseInstall(release, installedItem)
-                    } else {
-                        MessageDialog(Message.ReleaseSignatureMismatch).show(childFragmentManager)
-                    }
-                }
+                MessageDialog(Message.ReleaseSignatureMismatch).show(childFragmentManager)
             }
 
             else -> {

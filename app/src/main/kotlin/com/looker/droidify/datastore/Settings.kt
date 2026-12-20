@@ -28,7 +28,6 @@ data class Settings(
     val incompatibleVersions: Boolean = false,
     val notifyUpdate: Boolean = true,
     val unstableUpdate: Boolean = false,
-    val ignoreSignature: Boolean = false,
     val theme: Theme = Theme.SYSTEM,
     val dynamicTheme: Boolean = false,
     val installerType: InstallerType = InstallerType.Default,
@@ -53,7 +52,7 @@ data class Settings(
 object SettingsSerializer : Serializer<Settings> {
 
     // Files written by older versions may hold settings that were removed since (sortOrder,
-    // homeScreenSwiping).
+    // homeScreenSwiping, ignoreSignature).
     private val json = Json {
         encodeDefaults = true
         ignoreUnknownKeys = true

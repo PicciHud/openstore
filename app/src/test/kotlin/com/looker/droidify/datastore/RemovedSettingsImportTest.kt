@@ -22,7 +22,7 @@ import org.junit.Test
 class RemovedSettingsImportTest {
 
     private val oldFile =
-        """{"sortOrder":"ADDED","autoSync":"NEVER","homeScreenSwiping":false,"autoUpdate":true}"""
+        """{"sortOrder":"ADDED","autoSync":"NEVER","homeScreenSwiping":false,"ignoreSignature":true,"autoUpdate":true}"""
 
     @Test
     fun `a backup with a removed setting imports the other settings`() = runTest {
@@ -58,5 +58,6 @@ class RemovedSettingsImportTest {
         assertTrue("autoSync" in written)
         assertFalse("sortOrder" in written)
         assertFalse("homeScreenSwiping" in written)
+        assertFalse("ignoreSignature" in written)
     }
 }

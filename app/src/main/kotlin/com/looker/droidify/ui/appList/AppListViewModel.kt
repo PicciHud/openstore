@@ -38,9 +38,8 @@ class AppListViewModel
     /** Install state of every app being installed, for the Updates list. */
     val installStates = installManager.state
 
-    private val skipSignatureStream = settingsRepository
-        .get { ignoreSignature }
-        .asStateFlow(false)
+    /** Signature checks are always on: the option to ignore them has been removed. */
+    private val skipSignatureStream = flowOf(false)
 
     val state = skipSignatureStream
         .map { AppListState(skipSignatureCheck = it) }

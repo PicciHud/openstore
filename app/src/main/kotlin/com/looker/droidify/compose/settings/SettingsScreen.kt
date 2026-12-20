@@ -199,14 +199,6 @@ fun SettingsScreen(
                     )
                 }
 
-                setting(R.string.ignore_signature) {
-                    SwitchSettingItem(
-                        title = stringResource(R.string.ignore_signature),
-                        description = stringResource(R.string.ignore_signature_summary),
-                        checked = settings.ignoreSignature,
-                        onCheckedChange = viewModel::setIgnoreSignature,
-                    )
-                }
             }
 
             settingsGroup(R.string.sync_repositories) {

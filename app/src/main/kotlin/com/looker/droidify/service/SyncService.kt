@@ -220,15 +220,13 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         }
 
         suspend fun updateAllApps() = withContext(Dispatchers.IO) {
-            val skipSignature = settingsRepository.getInitial().ignoreSignature
-            val updates = Database.ProductAdapter.getUpdates(skipSignature)
+            val updates = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
             updateAllAppsInternal(updates)
         }
 
         /** Updates one app of the Updates list, as Update all does for every app. */
         suspend fun updateApp(packageName: String) = withContext(Dispatchers.IO) {
-            val skipSignature = settingsRepository.getInitial().ignoreSignature
-            val update = Database.ProductAdapter.getUpdates(skipSignature)
+            val update = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
                 .filter { it.packageName == packageName }
             updateAllAppsInternal(update)
         }
@@ -642,7 +640,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
             val settings = settingsRepository.getInitial()
             val blocked = updateNotificationBlockerFragment?.get()?.isAdded == true
-            val updates = Database.ProductAdapter.getUpdates(settings.ignoreSignature)
+            val updates = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
 
             if (!blocked && updates.isNotEmpty()) {
                 if (settings.notifyUpdate) {

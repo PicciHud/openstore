@@ -203,8 +203,6 @@
     <string name="uninstalled_application_DESC">%s をアンインストールしました</string>
     <string name="installation_failed">インストールに失敗しました</string>
     <string name="installation_failed_DESC">%s のインストールに失敗しました</string>
-    <string name="ignore_signature_summary">アプリのインストール時に署名検証を無視</string>
-    <string name="ignore_signature">署名検証を無視</string>
     <string name="has_tethered_network">特定のネットワークサービスインスタンスに依存</string>
     <string name="cannot_open_link">リンクを開けません</string>
     <string name="require_background_access">バッテリー最適化を無効化</string>

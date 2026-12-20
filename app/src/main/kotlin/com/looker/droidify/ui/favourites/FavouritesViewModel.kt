@@ -23,9 +23,9 @@ class FavouritesViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val favouriteApps: StateFlow<List<FavouriteApp>> = settingsRepository
-        .get { this.favouriteApps.toList() to ignoreSignature }
-        .flatMapLatest { (packages, skip) ->
-            Database.ProductAdapter.getFavouritesStream(packages, skip)
+        .get { this.favouriteApps.toList() }
+        .flatMapLatest { packages ->
+            Database.ProductAdapter.getFavouritesStream(packages, skipSignatureCheck = false)
         }
         .combine(Database.RepositoryAdapter.getEnabledStream()) { items, repositories ->
             val byId = repositories.associateBy { it.id }
