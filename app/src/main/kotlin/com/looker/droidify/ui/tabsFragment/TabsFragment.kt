@@ -305,7 +305,7 @@ class TabsFragment : ScreenFragment() {
                         viewModel.isSearchActionItemExpanded,
                     ) { filter, _ -> filter.isActive }.collect { active ->
                         updateFilterButton(active)
-                        onBackPressedCallback?.isEnabled = backAction != BackAction.None
+                        refreshBackCallback()
                     }
                 }
                 launch {
@@ -322,7 +322,7 @@ class TabsFragment : ScreenFragment() {
 
         // The filter can be active already: it outlives this view.
         onBackPressedCallback = object : OnBackPressedCallback(
-            enabled = backAction != BackAction.None,
+            enabled = !isHidden && backAction != BackAction.None,
         ) {
             override fun handleOnBackPressed() {
                 performOnBackPressed()
@@ -504,7 +504,7 @@ class TabsFragment : ScreenFragment() {
     }
 
     private fun updateUpdateNotificationBlocker(activeSource: AppListFragment.Source) {
-        val blockerFragment = if (activeSource == AppListFragment.Source.UPDATES) {
+        val blockerFragment = if (!isHidden && activeSource == AppListFragment.Source.UPDATES) {
             productFragments.find { it.source == activeSource }
         } else {
             null
@@ -610,7 +610,29 @@ class TabsFragment : ScreenFragment() {
         search.queryHint = getString(if (showing) stringRes.search_new_apps else stringRes.search)
         viewPager?.let { updateTitle(AppListFragment.Source.entries[it.currentItem]) }
         setNavigationHidden(false)
-        onBackPressedCallback?.isEnabled = backAction != BackAction.None
+        refreshBackCallback()
+    }
+
+    /**
+     * Back belongs to this page only while it is visible: the page opened over the tabs handles it
+     * itself, and must not fall through to closing a search or a filter it cannot show.
+     */
+    private fun refreshBackCallback() {
+        onBackPressedCallback?.isEnabled = !isHidden && backAction != BackAction.None
+    }
+
+    /**
+     * The tabs are not rebuilt on the way back: [hidden] is false again when the page over them
+     * closes. The updates notification is blocked only while the Updates list is on screen.
+     */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        refreshBackCallback()
+        if (view == null) return
+        // The toolbar, the title and the arrow follow the state this page kept while covered.
+        if (!hidden) updateHomeScreen()
+        val source = viewPager?.currentItem?.let { AppListFragment.Source.entries[it] }
+        if (source != null) updateUpdateNotificationBlocker(source)
     }
 
     private fun updateFilterButton(active: Boolean) {

@@ -3,7 +3,6 @@ package com.looker.droidify
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Parcelable
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -29,6 +28,7 @@ import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.service.ManualRefreshViewModel
+import com.looker.droidify.ui.PageStack
 import com.looker.droidify.ui.appDetail.AppDetailFragment
 import com.looker.droidify.ui.favourites.FavouritesFragment
 import com.looker.droidify.ui.repository.EditRepositoryFragment
@@ -46,7 +46,6 @@ import com.looker.droidify.utility.common.extension.inputManager
 import com.looker.droidify.utility.common.getInstallPackageName
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.requestNotificationPermission
-import com.looker.droidify.utility.getParcelableArrayListCompat
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.AndroidEntryPoint
@@ -59,12 +58,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import kotlinx.parcelize.Parcelize
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     companion object {
-        private const val STATE_FRAGMENT_STACK = "fragmentStack"
         const val ACTION_UPDATES = "${BuildConfig.APPLICATION_ID}.intent.action.UPDATES"
         const val ACTION_SEARCH = "${BuildConfig.APPLICATION_ID}.intent.action.SEARCH"
         const val EXTRA_CHECK_UPDATES = "check_updates"
@@ -81,25 +78,22 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var installer: InstallManager
 
-    @Parcelize
-    private class FragmentStackItem(
-        val className: String,
-        val arguments: Bundle?,
-        val savedState: Fragment.SavedState?,
-    ) : Parcelable
-
     lateinit var cursorOwner: CursorOwner
         private set
 
     private var onBackPressedCallback: OnBackPressedCallback? = null
 
-    private val fragmentStack = mutableListOf<FragmentStackItem>()
-
-    private val currentFragment: Fragment?
-        get() {
-            supportFragmentManager.executePendingTransactions()
-            return supportFragmentManager.findFragmentById(R.id.main_content)
-        }
+    /** The tabs and the pages over them; the tabs are kept, not rebuilt on the way back. */
+    private val pages by lazy {
+        PageStack(
+            activity = this,
+            containerId = R.id.main_content,
+            createHome = { TabsFragment() },
+            slideIn = R.animator.slide_in,
+            slideInKeep = R.animator.slide_in_keep,
+            slideOut = R.animator.slide_out,
+        )
+    }
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -164,10 +158,9 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.findFragmentByTag(CursorOwner::class.java.name) as CursorOwner
         }
 
-        savedInstanceState?.getParcelableArrayListCompat<FragmentStackItem>(STATE_FRAGMENT_STACK)
-            ?.let { fragmentStack += it }
+        pages.restoreFrom(savedInstanceState)
         if (savedInstanceState == null) {
-            replaceFragment(TabsFragment(), null)
+            pages.startHome()
             if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
                 handleIntent(intent)
             }
@@ -193,7 +186,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putParcelableArrayList(STATE_FRAGMENT_STACK, ArrayList(fragmentStack))
+        pages.saveTo(outState)
     }
 
     private fun backHandler() {
@@ -209,50 +202,18 @@ class MainActivity : AppCompatActivity() {
                 onBackPressedCallback!!,
             )
         }
-        onBackPressedCallback?.isEnabled = fragmentStack.isNotEmpty()
-    }
-
-    private fun replaceFragment(fragment: Fragment, open: Boolean?) {
-        if (open != null) {
-            currentFragment?.view?.translationZ =
-                (if (open) Int.MIN_VALUE else Int.MAX_VALUE).toFloat()
-        }
-        supportFragmentManager.commit {
-            if (open != null) {
-                setCustomAnimations(
-                    if (open) R.animator.slide_in else 0,
-                    if (open) R.animator.slide_in_keep else R.animator.slide_out,
-                )
-            }
-            setReorderingAllowed(true)
-            replace(R.id.main_content, fragment)
-        }
+        onBackPressedCallback?.isEnabled = pages.canGoBack
     }
 
     private fun pushFragment(fragment: Fragment) {
-        currentFragment?.let {
-            fragmentStack.add(
-                FragmentStackItem(
-                    it::class.java.name,
-                    it.arguments,
-                    supportFragmentManager.saveFragmentInstanceState(it),
-                ),
-            )
-        }
-        replaceFragment(fragment, true)
+        pages.push(fragment)
         backHandler()
     }
 
     private fun popFragment(): Boolean {
-        return fragmentStack.isNotEmpty() && run {
-            val stackItem = fragmentStack.removeAt(fragmentStack.size - 1)
-            val fragment = Class.forName(stackItem.className).getDeclaredConstructor().newInstance() as Fragment
-            stackItem.arguments?.let(fragment::setArguments)
-            stackItem.savedState?.let(fragment::setInitialSavedState)
-            replaceFragment(fragment, false)
-            backHandler()
-            true
-        }
+        val popped = pages.pop()
+        if (popped) backHandler()
+        return popped
     }
 
     private fun hideKeyboard() {
@@ -260,7 +221,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun onToolbarCreated(toolbar: Toolbar) {
-        if (fragmentStack.isNotEmpty()) {
+        if (pages.canGoBack) {
             toolbar.navigationIcon = toolbar.context.homeAsUp
             toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         }
@@ -275,7 +236,7 @@ class MainActivity : AppCompatActivity() {
         when (intent?.action) {
             ACTION_UPDATES -> {
                 navigateToTabsFragment()
-                val tabsFragment = currentFragment as TabsFragment
+                val tabsFragment = pages.current as TabsFragment
                 tabsFragment.closeSearch()
                 tabsFragment.selectUpdates()
                 // Only the launcher shortcut asks for a fresh check; the updates notification
@@ -288,7 +249,7 @@ class MainActivity : AppCompatActivity() {
 
             ACTION_SEARCH -> {
                 navigateToTabsFragment()
-                val tabsFragment = currentFragment as TabsFragment
+                val tabsFragment = pages.current as TabsFragment
                 tabsFragment.closeSearch()
                 tabsFragment.selectExplore()
                 tabsFragment.activateSearch("")
@@ -331,7 +292,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 when (deeplink) {
                     is DeeplinkType.AppDetail -> {
-                        val fragment = currentFragment
+                        val fragment = pages.current
                         if (fragment !is AppDetailFragment) {
                             navigateProduct(deeplink.packageName, deeplink.repoAddress)
                         }
@@ -353,7 +314,7 @@ class MainActivity : AppCompatActivity() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     val packageName = intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME)
 
-                    if (packageName != null && currentFragment !is AppDetailFragment) {
+                    if (packageName != null && pages.current !is AppDetailFragment) {
                         navigateProduct(packageName)
                     }
                 }
@@ -362,15 +323,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun navigateToTabsFragment() {
-        if (currentFragment !is TabsFragment) {
-            fragmentStack.clear()
-            replaceFragment(TabsFragment(), true)
+        if (pages.current !is TabsFragment) {
+            pages.backToHome()
+            backHandler()
         }
     }
 
     fun doSearchInTabsFragment(query: String) {
         navigateToTabsFragment()
-        val tabsFragment = currentFragment as TabsFragment
+        val tabsFragment = pages.current as TabsFragment
         tabsFragment.activateSearch(query)
     }
 
