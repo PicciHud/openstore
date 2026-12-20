@@ -82,7 +82,7 @@ Not done in this review:
 
 ## Next step
 
-1. Review of the default repositories (section "Default repositories"): step 1 done (`491822a8`), the address checks of step 2 are next; further removals only after the maintainer approves the list.
+1. Review of the default repositories (section "Default repositories"): checks and removals done (`491822a8`, `d2f8e0e9`); only adding new repositories is left, and it waits for the maintainer's list.
    The other features chosen by the maintainer are in the section "Feature plan".
 2. The device checks still open, listed in "UI polish".
 3. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
@@ -504,7 +504,7 @@ Expected: the new text. An empty section triggers the commit fallback.
 
 ## Default repositories
 
-Requested by the maintainer on 2026-12-17. Step 1 is done on `feature/default-repositories` (`491822a8`, device checks passed); step 2 (address checks) is next. The list was `defaultRepositories` in `model/Repository.kt`: 44 entries, 43 addresses (Cromite was there twice). Now 40 entries, 40 addresses, no duplicates. Only F-Droid and IzzyOnDroid are enabled on a new installation.
+Requested by the maintainer on 2026-12-17. Steps 1-3 are done on `feature/default-repositories` (`491822a8`, `d2f8e0e9`, device checks passed); step 4 waits for the maintainer's list. The list was `defaultRepositories` in `model/Repository.kt`: 44 entries, 43 addresses (Cromite was there twice). Now 34 entries, 34 addresses, no duplicates. Only F-Droid and IzzyOnDroid are enabled on a new installation.
 
 ### Steps
 
@@ -514,20 +514,20 @@ Requested by the maintainer on 2026-12-17. Step 1 is done on `feature/default-re
    - Cromite, both entries: `https://www.cromite.org/fdroid/repo`
 
    The three addresses are now in `addressesToRemove()`, `DB_LEGACY_VERSION` is 7 and `removeRepositories` skips the enabled ones. Device checks passed (maintainer): on upgrade the listed repositories that were not enabled disappear, the enabled ones stay, and a new installation does not list them.
-2. [ ] Check every other address: does it answer, is its index valid and signed with the fingerprint in the code, when was it last updated. List the result for the maintainer. No address has been checked yet.
-3. [ ] Remove those discontinued or not working, after the maintainer approves the list. A single failed request is not enough: repeat it at another time.
+2. [x] Check every other address (done 2026-12-20, read-only, three passes from the assistant's environment): 38 of 40 signatures match the fingerprints in the code. Monerujo and TwinHelix unreachable (connection refused, three attempts); NanoDroid, Netsyms and Total Commander answer only with the old `index.xml` v1 and are years old (last modified 2021, 2023, 2022-2024); Wind Project (timestamp 2025-01) and PeterCxy (2024-10) not updated in about two years. MM20 and Fcitx5 did not resolve in the local DNS but exist and answer 200 with matching signatures. PurpleI2P, MM20 and Fcitx5 have no `index-v2.jar` but a signed `index.jar` with the expected fingerprint. Full results are not tracked in the repo.
+3. [x] Remove those discontinued or not working, after the maintainer approves the list (`d2f8e0e9`): removed Monerujo, NanoDroid, Netsyms, Total Commander, Wind Project and PeterCxy. TwinHelix stays by the maintainer's decision: he knows it works from his phone. Device checks passed (maintainer).
 4. [ ] Add new repositories. The maintainer gives the list; for each, take the address and the fingerprint from the official source of the project.
-5. [ ] Tests first for new installations and for updates, then `CHANGELOG.md` and `docs/CHANGES.md`.
+5. [x] Tests first for new installations and for updates, then `CHANGELOG.md` and `docs/CHANGES.md`, for the removals (`RepositoryCleanupTest`, device checks, docs). It applies again to any addition of step 4.
 
 ### How the code works
 
 - A change to `defaultRepositories` reaches only new installations (`DatabaseHelper.onCreate`).
-- For existing installations, `addressesToRemove()` (now the three removed addresses) and `newRepos()` (still empty) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 7) increases.
+- For existing installations, `addressesToRemove()` (nine addresses now) and `newRepos()` (still empty) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 8) increases.
 - `removeRepositories` marks as deleted only a repository with a listed address that is **not enabled**; an enabled one stays (`491822a8`).
 
 ### Decision (maintainer, 2026-12-17)
 
-- On existing installations, remove a repository only where it is not enabled; an enabled one stays. `removeRepositories` must change for this: it now ignores whether the repository is enabled. Implemented in `491822a8`.
+- On existing installations, remove a repository only where it is not enabled; an enabled one stays. `removeRepositories` must change for this: it now ignores whether the repository is enabled. Implemented in `491822a8` and `d2f8e0e9`.
 
 ## Feature plan
 
