@@ -85,7 +85,6 @@ internal class NewAppsRail(
     private var released = false
 
     init {
-        binding.heading.seeAll.setOnClickListener { seeAll() }
         binding.pages.apply {
             layoutManager = manager
             adapter = columns
@@ -107,7 +106,6 @@ internal class NewAppsRail(
 
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     val progress = endProgress()
-                    binding.heading.seeAll.alpha = 1f - progress
                     if (columns.hasEndPage) {
                         val holder = recyclerView.findViewHolderForAdapterPosition(columns.itemCount - 1) as? Column
                         holder?.top?.binding?.icon?.apply {
@@ -152,7 +150,6 @@ internal class NewAppsRail(
         binding.heading.orderName.setText(
             if (searching) R.string.recently_updated else R.string.new_applications,
         )
-        binding.heading.seeAll.isVisible = visible
         binding.recent.isVisible = !searching
         binding.pages.isVisible = visible
         binding.noNewApps.isVisible = !searching && apps != null && apps.isEmpty()
@@ -180,7 +177,6 @@ internal class NewAppsRail(
             if (paddingEnd != inset) setPaddingRelative(0, 0, inset, 0)
         }
         columns.submitList(pages) {
-            if (!columns.hasEndPage) binding.heading.seeAll.alpha = 1f
             if (pages.isNotEmpty() && !searching) {
                 val target = page.coerceIn(pages.indices)
                 manager.scrollToPositionWithOffset(target, 0)

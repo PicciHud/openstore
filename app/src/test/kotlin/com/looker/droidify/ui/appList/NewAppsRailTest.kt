@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Color
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -11,7 +14,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.looker.droidify.R
 import com.looker.droidify.databinding.ExploreHeaderBinding
 import com.looker.droidify.databinding.NewAppsColumnBinding
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,8 +41,16 @@ class NewAppsRailTest {
         // NewAppsRail normally installs this before the adapter inflates a column.
         header.pages.layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
         val column = NewAppsColumnBinding.inflate(inflater, header.pages, false)
-        assertEquals(context.getString(R.string.see_all), header.heading.seeAll.text)
+        // The full list opens from the arrow at the end of the pages, not from the heading.
+        val labels = texts(header.heading.root)
+        assertTrue(labels.none { it == context.getString(R.string.see_all) })
         assertTrue(column.topTile.root.isFocusable)
         assertTrue(column.bottomTile.root.isFocusable)
+    }
+
+    /** Every text the user can read in a view tree, the heading's label included. */
+    private fun texts(view: View): List<String> = buildList {
+        if (view is TextView && view.text.isNotEmpty()) add(view.text.toString())
+        if (view is ViewGroup) for (index in 0 until view.childCount) addAll(texts(view.getChildAt(index)))
     }
 }

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Header of the Explore and Installed lists (ListHeaderAdapter): the name of the fixed order and,
      in Explore, the filter button. The tab name is the title of the toolbar (TabsFragment).
-     The last 16dp of the list belong to the fast scroller: the button stays outside them. -->
+     The last 16dp of the list belong to the fast scroller: the button stays outside them.
+     There is no "See all" label here: the full list opens from the arrow at the end of the
+     New apps pages (NewAppsRail). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -23,23 +25,6 @@
         android:textAppearance="?textAppearanceTitleLarge"
         tools:ignore="UnusedAttribute"
         tools:text="Recently updated" />
-
-    <TextView
-        android:id="@+id/see_all"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:drawableEnd="@drawable/ic_see_all"
-        android:drawablePadding="6dp"
-        android:background="?attr/selectableItemBackground"
-        android:focusable="true"
-        android:gravity="center"
-        android:text="@string/see_all"
-        android:textAppearance="?attr/textAppearanceLabelLarge"
-        android:textColor="?attr/colorPrimary"
-        android:visibility="gone" />
 
     <!-- Not a MaterialButton, which draws the icon off the center of the circle. -->
     <ImageButton
