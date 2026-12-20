@@ -84,8 +84,7 @@ Not done in this review:
 
 1. Review of the default repositories (section "Default repositories"): checks and removals done (`491822a8`, `d2f8e0e9`); only adding new repositories is left, and it waits for the maintainer's list.
    The other features chosen by the maintainer are in the section "Feature plan".
-2. The device checks still open, listed in "UI polish".
-3. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
+2. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
 
 Screenshots come back when the interface is final.
 
@@ -387,13 +386,13 @@ State on 2026-12-15, checked against `origin`: `custom` was fast-forwarded to `f
 
 ### Checks left
 
-On the device, with the debug build or the release:
+All done by the maintainer on 2026-12-20, on the device:
 
-- Haptic feedback on the search button, the scroll-to-top arrow and Update all. [DA CONFERMARE]
-- An app with several versions (Anemo): choose one, cancel, choose another, cancel, choose the first again; each time the chosen one starts. Rotate and reopen the page: nothing starts by itself. A tap on a signature installs, a long press copies. Update over an older version. [DA CONFERMARE]
-- Shizuku: first request, denied request (a dialog, no download), Shizuku stopped, and the session installer unchanged. [DA CONFERMARE]
-- After the release: the update through Obtainium keeps settings and repositories. [DA CONFERMARE]
-- Opening Settings and Repositories and going back in the release build, to compare with the debug times in Later work. [DA CONFERMARE]
+- Haptic feedback on the search button, the scroll-to-top arrow and Update all: tick present on all three.
+- An app with several versions (Anemo): choose, cancel, choose another, cancel, choose the first again; each time the chosen one starts. Rotation and reopening start nothing by themselves. A tap on a signature installs, a long press copies. Update over an older version works.
+- Shizuku: first request shows the system dialog, grant installs and deny shows the app dialog with no download; Shizuku stopped shows the service dialog; the session installer is unchanged.
+- After the release: the update through Obtainium keeps settings and repositories (already verified with the update from release 26 to 27).
+- Opening Settings and Repositories and going back in the release build: checked on a build APK, no issue reported.
 
 ### Commands
 
