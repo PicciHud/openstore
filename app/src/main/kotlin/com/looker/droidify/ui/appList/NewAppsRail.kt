@@ -27,6 +27,7 @@ import com.looker.droidify.databinding.NewAppsColumnBinding
 import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.isLightTheme
 import com.looker.droidify.utility.common.extension.loadAppIcon
+import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.widget.catalogColor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,10 @@ internal const val RAIL_LIMIT = 10
 
 internal data class RailColumn(val top: NewApp?, val bottom: NewApp?)
 
-/** The last slot opens the full list, including when the last pair is complete. */
+/**
+ * The last slot opens the full list: the column after the last pair, or the slot under a single
+ * app when the count is odd, which onBindViewHolder fills with the arrow.
+ */
 internal fun railColumns(apps: List<NewApp>): List<RailColumn> =
     if (apps.isEmpty()) emptyList() else (0..apps.size step 2).map { index ->
         RailColumn(apps.getOrNull(index), apps.getOrNull(index + 1))
@@ -101,6 +105,8 @@ internal class NewAppsRail(
                     // Return to the last pair on Back. Never navigate on restoration or a data change.
                     manager.scrollToPositionWithOffset(last - 1, 0)
                     selectPage(last - 1)
+                    // One tick for this activation, like the tap on the arrow.
+                    binding.pages.performTickFeedback()
                     seeAll()
                 }
 
@@ -257,7 +263,15 @@ internal class NewAppsRail(
                 shape.cornerRadii = floatArrayOf(a, a, a, a, b, b, b, b)
                 val row = maxOf(78.dp, binding.name.lineHeight + binding.summary.lineHeight + 16.dp)
                 updateLayoutParams { height = if (single) row * 2 + 4.dp else row }
-                setOnClickListener { if (app == null) seeAll() else open(app) }
+                setOnClickListener { tile ->
+                    if (app == null) {
+                        // One tick for this activation; the tiles of the apps give none.
+                        tile.performTickFeedback()
+                        seeAll()
+                    } else {
+                        open(app)
+                    }
+                }
             }
             binding.summary.isVisible = !app?.item?.summary.isNullOrBlank()
             binding.icon.scaleX = 1f

@@ -85,6 +85,8 @@ class NewAppsQueryTest {
             val pages = railColumns(apps.take(size))
             assertEquals(size / 2 + 1, pages.size)
             assertEquals(apps.take(size), pages.flatMap { listOfNotNull(it.top, it.bottom) })
+            // The last slot holds the arrow: its own column when the count is even, the slot
+            // under the single app when it is odd.
             assertNull(pages.last().bottom)
             assertEquals(size % 2 == 0, pages.last().top == null)
         }
