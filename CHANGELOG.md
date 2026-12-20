@@ -4,6 +4,8 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+## v0.7.8-openstore.28
+
 ### New
 
 - Long-press the OpenStore icon to get **Search** and **Updates** shortcuts. Search opens Explore with the search ready to type; Updates opens the Updates tab and checks for new updates.
