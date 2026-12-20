@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The fast scrolling handle. While it is dragged it takes the accent color of the theme
+     (Material You when it is enabled) and grows a little wider; the code sets the state first,
+     so the width of this item is the one drawn in the same frame. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
             <size
-                android:width="8dp"
+                android:width="12dp"
                 android:height="48dp" />
             <solid android:color="?attr/colorPrimary" />
-            <corners android:radius="4dp" />
+            <corners android:radius="6dp" />
         </shape>
     </item>
     <item>

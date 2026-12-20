@@ -9,10 +9,29 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.utility.common.extension.dp
+import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.extension.scrollbarThumb
 import com.looker.droidify.utility.common.extension.scrollbarTrack
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+/**
+ * The fast scrolling starts only on the handle itself. A touch anywhere else on the last strip
+ * of the list, also at the height of a far position, keeps the normal scrolling: the back
+ * gesture starts from the edge, and a tap must not jump the list.
+ */
+internal fun startsOnHandle(
+    x: Float,
+    y: Float,
+    width: Int,
+    trackWidth: Int,
+    thumbHeight: Int,
+    thumbTop: Int,
+    rtl: Boolean,
+): Boolean {
+    val onTrack = if (rtl) x <= trackWidth else x >= width - trackWidth
+    return onTrack && y >= thumbTop && y <= thumbTop + thumbHeight
+}
 
 @SuppressLint("ClickableViewAccessibility")
 class RecyclerFastScroller(
@@ -144,65 +163,76 @@ class RecyclerFastScroller(
 
     private val touchListener = object : RecyclerView.OnItemTouchListener {
         private var disallowIntercept = false
+        private var handledDownTime = -1L
+
+        /** Begins the fast scrolling only when the touch lands on the handle. */
+        private fun startFastScrolling(event: MotionEvent): Boolean {
+            // The same DOWN reaches both onInterceptTouchEvent and onTouchEvent.
+            if (event.downTime == handledDownTime) return false
+            handledDownTime = event.downTime
+            val rtl = recyclerView.layoutDirection == RecyclerView.LAYOUT_DIRECTION_RTL
+            val trackWidth = max(
+                minTrackSize,
+                max(thumbDrawable.intrinsicWidth, trackDrawable.intrinsicWidth)
+            )
+            var started = false
+            withScroll { itemHeight, thumbHeight, range ->
+                val offset = currentOffset(itemHeight, range).coerceIn(0f, 1f)
+                val thumbTop = ((recyclerView.height - thumbHeight) * offset).roundToInt()
+                if (!startsOnHandle(
+                        event.x,
+                        event.y,
+                        recyclerView.width,
+                        trackWidth,
+                        thumbHeight,
+                        thumbTop,
+                        rtl,
+                    )
+                ) {
+                    return@withScroll
+                }
+                (recyclerView.parent as? ViewGroup)?.requestDisallowInterceptTouchEvent(true)
+                // One tick for the press, through the touch feedback setting of the system.
+                recyclerView.performTickFeedback()
+                updateState(scrolling, FastScrolling(offset, event.y, event.y))
+                recyclerView.invalidate()
+                started = true
+            }
+            return started
+        }
+
+        private fun dragFastScrolling(event: MotionEvent, dragging: FastScrolling): Boolean {
+            val success = withScroll { itemHeight, thumbHeight, range ->
+                val fastScrolling = dragging.copy(currentY = event.y)
+                scroll(itemHeight, thumbHeight, range, fastScrolling)
+                if (event.actionMasked == MotionEvent.ACTION_MOVE) {
+                    val previous = calculateOffset(thumbHeight, dragging)
+                    val current = calculateOffset(thumbHeight, fastScrolling)
+                    if (current != previous) onScrollDirection(current > previous)
+                }
+                updateState(scrolling, fastScrolling)
+                recyclerView.invalidate()
+            }
+            val released = event.actionMasked == MotionEvent.ACTION_UP ||
+                event.actionMasked == MotionEvent.ACTION_CANCEL
+            if (!success || released) endFastScrolling()
+            return true
+        }
+
+        /** Puts the handle back to its normal look, also when the gesture is cancelled. */
+        private fun endFastScrolling() {
+            (recyclerView.parent as? ViewGroup)?.requestDisallowInterceptTouchEvent(false)
+            updateState(scrolling, null)
+            recyclerView.invalidate()
+        }
 
         private fun handleTouchEvent(event: MotionEvent, intercept: Boolean): Boolean {
-            val recyclerView = recyclerView
-            val lastFastScrolling = fastScrolling
+            val dragging = fastScrolling
             return when {
-                intercept && disallowIntercept -> {
-                    false
-                }
-                event.action == MotionEvent.ACTION_DOWN -> {
-                    val rtl = recyclerView.layoutDirection == RecyclerView.LAYOUT_DIRECTION_RTL
-                    val trackWidth = max(
-                        minTrackSize,
-                        max(thumbDrawable.intrinsicWidth, trackDrawable.intrinsicWidth)
-                    )
-                    val atThumbVertical =
-                        if (rtl) event.x <= trackWidth else event.x >= recyclerView.width - trackWidth
-                    atThumbVertical && run {
-                        withScroll { itemHeight, thumbHeight, range ->
-                            (recyclerView.parent as? ViewGroup)?.requestDisallowInterceptTouchEvent(
-                                true
-                            )
-                            val offset = currentOffset(itemHeight, range).coerceIn(0f, 1f)
-                            val thumbY = ((recyclerView.height - thumbHeight) * offset).roundToInt()
-                            val atThumb = event.y >= thumbY && event.y <= thumbY + thumbHeight
-                            val fastScrolling =
-                                FastScrolling(if (atThumb) offset else null, event.y, event.y)
-                            scroll(itemHeight, thumbHeight, range, fastScrolling)
-                            if (!atThumb) {
-                                val target = calculateOffset(thumbHeight, fastScrolling)
-                                if (target != offset) onScrollDirection(target > offset)
-                            }
-                            updateState(scrolling, fastScrolling)
-                            recyclerView.invalidate()
-                        }
-                    }
-                }
-                else -> lastFastScrolling != null && run {
-                    val success = withScroll { itemHeight, thumbHeight, range ->
-                        val fastScrolling = lastFastScrolling.copy(currentY = event.y)
-                        scroll(itemHeight, thumbHeight, range, fastScrolling)
-                        if (event.actionMasked == MotionEvent.ACTION_MOVE) {
-                            val previous = calculateOffset(thumbHeight, lastFastScrolling)
-                            val current = calculateOffset(thumbHeight, fastScrolling)
-                            if (current != previous) onScrollDirection(current > previous)
-                        }
-                        updateState(scrolling, fastScrolling)
-                        recyclerView.invalidate()
-                    }
-                    val cancel =
-                        event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL
-                    if (!success || cancel) {
-                        (recyclerView.parent as? ViewGroup)?.requestDisallowInterceptTouchEvent(
-                            false
-                        )
-                        updateState(scrolling, null)
-                        recyclerView.invalidate()
-                    }
-                    true
-                }
+                intercept && disallowIntercept -> false
+                event.actionMasked == MotionEvent.ACTION_DOWN -> startFastScrolling(event)
+                dragging == null -> false
+                else -> dragFastScrolling(event, dragging)
             }
         }
 
@@ -240,9 +270,13 @@ class RecyclerFastScroller(
                 val rtl = recyclerView.layoutDirection == RecyclerView.LAYOUT_DIRECTION_RTL
                 val thumbDrawable = thumbDrawable
                 val trackDrawable = trackDrawable
+                val fastScrolling = fastScrolling
+                // The pressed handle is wider and takes the accent color: set the state first, so
+                // its intrinsic width is the one drawn in the same frame.
+                trackDrawable.state = if (fastScrolling != null) statePressed else stateNormal
+                thumbDrawable.state = if (fastScrolling != null) statePressed else stateNormal
                 val maxWidth = max(thumbDrawable.intrinsicWidth, trackDrawable.intrinsicHeight)
                 val translateX = (maxWidth * (1f - stateValue)).roundToInt()
-                val fastScrolling = fastScrolling
 
                 val scrollValue = (if (fastScrolling != null) {
                     calculateOffset(thumbHeight, fastScrolling)
@@ -251,7 +285,6 @@ class RecyclerFastScroller(
                 }).coerceIn(0f, 1f)
                 val thumbY = ((recyclerView.height - thumbHeight) * scrollValue).roundToInt()
 
-                trackDrawable.state = if (fastScrolling != null) statePressed else stateNormal
                 val trackExtra = (maxWidth - trackDrawable.intrinsicWidth) / 2
                 if (rtl) {
                     trackDrawable.setBounds(
@@ -266,7 +299,6 @@ class RecyclerFastScroller(
                 }
                 trackDrawable.draw(canvas)
                 val thumbExtra = (maxWidth - thumbDrawable.intrinsicWidth) / 2
-                thumbDrawable.state = if (fastScrolling != null) statePressed else stateNormal
                 if (rtl) {
                     thumbDrawable.setBounds(
                         thumbExtra - translateX, thumbY,
