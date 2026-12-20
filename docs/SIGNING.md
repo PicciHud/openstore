@@ -15,11 +15,10 @@ Before publication, CI verifies the signed APK with Android Build Tools and requ
    ```
 
 2. Keep an encrypted backup of the keystore and store its password in a password manager.
-3. Upload the existing keystore as a secret (Linux):
+3. Upload the existing keystore as the secret `KEYSTORE_BASE64` (no GitHub CLI is installed). Print it as one Base64 line, copy it, then paste it into the secret in GitHub:
 
    ```sh
-   base64 -w 0 "/path/to/private-dir/openstore.p12" |
-     gh secret set KEYSTORE_BASE64 --repo PicciHud/openstore
+   base64 -w 0 "/path/to/private-dir/openstore.p12"; echo
    ```
 
-4. In GitHub: Settings → Secrets and variables → Actions, set `KEY_ALIAS` = `openstore`, `KEYSTORE_PASSWORD` = store password, `KEY_PASSWORD` = key password (same as the store password for this PKCS12). Treat the Base64 value as private key material.
+4. In GitHub: Settings → Secrets and variables → Actions → New repository secret, set `KEYSTORE_BASE64` to the copied value, `KEY_ALIAS` = `openstore`, `KEYSTORE_PASSWORD` = store password, `KEY_PASSWORD` = key password (same as the store password for this PKCS12). Treat the Base64 value as private key material and clear the terminal afterwards.

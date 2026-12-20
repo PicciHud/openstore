@@ -94,6 +94,8 @@ Screenshots come back when the interface is final.
 
 Rule: every step that the maintainer runs comes with its complete commands, ready to paste, and the expected output after each block (see AGENTS.md).
 
+No GitHub CLI is installed on the maintainer's machine: releases are started and followed from the Actions page of the repository, a release body is edited from the browser, and a published release is checked with `curl` on the public API (no login needed). Commands in these notes use git, `curl` and the browser only.
+
 Align a local clone with a review bundle (the maintainer runs these; the bundle is delivered next to the project):
 
 First check the bundle and the local state. Continue only if the hash printed by `list-heads` is the one Claude gave and the working tree holds only the bundle:
@@ -246,23 +248,16 @@ Closing (done unless marked): release APK (`assembleRelease`, unsigned, minified
 
 ### Release
 
-Manual run of `.github/workflows/build-release.yml` from `custom`, after the push of `custom`. The build number is the run number; the workflow creates the tag and the release, with notes from the commits since the previous release.
+`.github/workflows/build-release.yml` runs from a pushed `v*` tag or from a manual dispatch, and either way it creates the tag and the release with the notes of the changes since the previous release. A dispatch takes the run number as the build number, so start a new run instead of re-running an old one; the tag is the one named in the workflow output. No GitHub CLI is installed, so a run is started and followed from the repository's Actions page: `Build OpenStore release`, `Run workflow` on `custom`, then the run itself with the jobs `build` and `sign-release`.
+
+The tag route is the one in "Merge and release" above, because the tag fixes the build number. To check the published release without logging in:
 
 ```sh
 cd ~/git/openstore
-gh workflow run build-release.yml --ref custom
-gh run list --workflow build-release.yml --limit 1
+curl -s https://api.github.com/repos/PicciHud/openstore/releases/latest | grep -E '"(tag_name|name|published_at)"'
 ```
 
-Expected: `Created workflow_dispatch event for build-release.yml at custom`, then a run `queued` or `in_progress`.
-
-```sh
-cd ~/git/openstore
-gh run watch
-gh release view --json tagName,assets --jq '.tagName, .assets[].name'
-```
-
-Expected: jobs `build` and `sign-release` completed, then the new tag and `OpenStore-<version>.apk`.
+Expected: the new tag, `OpenStore-<version>.apk` and the publication date.
 
 ## Simplified navigation
 
@@ -593,8 +588,8 @@ Expected: `Fast-forward`, then `BUILD SUCCESSFUL` and `Installed on 1 device`. T
 Outcome (verified against GitHub on 2026-12-20):
 
 - The merge fast-forwarded `custom`; the final build, lint, unit tests and device checks passed on `custom`, and `custom` was pushed.
-- Release [v0.7.8-openstore.28](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.28) is published with `OpenStore-0.7.8-openstore.28.apk`. Its tag points to `69e14482`; `custom` is ahead of it (`03810f89`, the changelog blank-line fix, then `0db3cbb5`, the docs of the release), so the published notes still contain a stray blank line between two Fixed entries.
+- Release [v0.7.8-openstore.28](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.28) is published with `OpenStore-0.7.8-openstore.28.apk`. Its tag points to `69e14482`; `custom` is ahead of it (`03810f89`, the changelog blank-line fix, then `0db3cbb5`, the docs of the release).
 - CHANGELOG.md: `## Unreleased` was renamed to `## v0.7.8-openstore.28` and a new empty one added above it. README.md now documents the launcher shortcuts, the removed ignore-signature option, the reduced default repositories and the Shizuku error behavior.
 - Update on the device from release 27 to 28 through Obtainium succeeded, with settings, repositories and favourites preserved (confirmed by the maintainer, 2026-12-20).
-- Pending, the maintainer's action: the published notes of release 28 still hold a stray blank line between two Fixed entries. Remove it by editing the release body on GitHub, as done for release 26, and do not move the tag. The corrected body is the one the workflow prints from the changelog section `## v0.7.8-openstore.28`, that is, without that blank line.
+- The published notes of release 28 were rewritten from the browser on 2026-12-20, as done for release 26, with the body the workflow prints from the changelog section `## v0.7.8-openstore.28`: the stray blank line between two Fixed entries is gone and the tag was not moved (checked on the public API, a single line break between the two entries).
 - The six merged feature branches were deleted locally and `custom` was pushed, so the checkout holds `custom` only and matches `origin`. On GitHub only `custom` exists, so there was no remote feature branch to delete.
