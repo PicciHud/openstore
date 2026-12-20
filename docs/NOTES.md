@@ -662,3 +662,17 @@ Pitfalls found, worth remembering:
 - A column of a joined table carries no type affinity, and `QueryBuilder` binds every argument as text. `BETWEEN 'a' AND 'b'` on such a column therefore matches nothing, because SQLite sorts every integer before every text: the range needs `CAST(? AS INTEGER)` on both bounds. Reproduced on a plain SQLite database before the fix, and the test `a newly synced repository uses product dates and skips missing old and future dates` now holds it down.
 - A repository writes zero when its index does not date a product. `MIN(added)` over all repositories turned every app into "added in 1970" and emptied the list: the minimum ignores the zeros (`NULLIF(added, 0)`).
 - Material has no `colorPrimary` or `colorOutline` attribute of its own: reading them from `com.google.android.material.R` does not compile. `androidx.appcompat.R.attr.colorPrimary` is the one the app already used.
+
+### Closing
+
+Merged into `custom` with a fast-forward and the branch deleted; `custom` was pushed and now matches `origin/custom`. The tag `v0.7.8-openstore.30` points to `e8fbcce0` (the docs commit of the batch, so it carries all nine commits), with version name `0.7.8-openstore.30` and versionCode `1_000_030`.
+
+The release is published with `OpenStore-0.7.8-openstore.30.apk`. The maintainer confirmed the publication and its notes, and installed the release on the phone through Obtainium, which also proves the asset and the signature of the signed build (maintainer, 2026-12-20). The section of `CHANGELOG.md` is renamed to the published tag, with a new empty `## Unreleased` above it, and this closing is the documentation commit that follows.
+
+Open points, not decided:
+
+- [DA CONFERMARE] Nightly builds still appear in New apps. They are separate packages (`Kvaesitso Nightly`) whose first appearance can be recent, so the criterion is respected; filtering them out by name would be a new decision, and the maintainer does not consider it a problem for now.
+- [DA CONFERMARE] The window is 30 days. Widening it to 60 or 90 is one constant in `Database.ProductAdapter.newApps` if the list looks too short on the device.
+- The expanding dots were dropped. The dots keep the plain look (one accent circle per page, alpha 1 for the page and 0.32 for the others): do not reintroduce the animation without asking.
+
+Next step proposed: the pending items of the feature plan below, in the order the maintainer chooses. The nearest candidates are the two panes on tablets, the accent color for those who do not use Material You, and the state of each repository (last sync and last error) that would help the review of the default repositories.

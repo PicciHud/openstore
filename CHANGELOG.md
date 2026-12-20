@@ -4,6 +4,8 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+## v0.7.8-openstore.30
+
 ### New
 
 - The bottom bar is a little taller; the search button and the scroll-to-top arrow stay fully visible above it.
