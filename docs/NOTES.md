@@ -545,8 +545,8 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 
 ### Look and navigation
 
-- [ ] Launcher shortcuts: long press on the icon for Search and Updates.
-- [ ] Themed icon: the adaptive icon already has a `monochrome` layer. First find out what the maintainer sees on the device, then decide whether there is anything to change. [DA CONFERMARE]
+- [x] Launcher shortcuts (`2c010597`, device checks passed 2026-12-20): long press on the icon for Search and Updates. Dynamic shortcuts (API 25+), because the intent action derives from the applicationId and static XML would break the debug build. Search selects Explore and opens an empty search; Updates closes any open search, selects the Updates tab and starts a manual sync (the updates notification does not sync). Icons rendered to a bitmap on a green circle: the launcher cannot resolve the vectors' theme attributes and the white glyph alone is invisible on light backgrounds.
+- [x] Themed icon (`a8f56817`, device check passed 2026-12-20): the adaptive icon already had a `monochrome` layer; the right antenna was drawn out of place by a relative moveto and is fixed. Geometry verified against the foreground (identical antenna points and bounding box).
 - [ ] Two panes on tablets and foldables: list and app page together.
 - [ ] Accent color to choose, for those who do not use Material You.
 - [ ] Keep the tabs page alive, so that Back does not rebuild it (details in "Later work").

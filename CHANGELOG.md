@@ -4,7 +4,13 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### New
+
+- Long-press the OpenStore icon to get **Search** and **Updates** shortcuts. Search opens Explore with the search ready to type; Updates opens the Updates tab and checks for new updates.
+
 ### Fixed
+
+- The themed app icon (Android 13+) now shows both antennas.
 
 - Updates started from the Updates tab now explain when Shizuku is selected but not running or not permitted, instead of failing without a message. Automatic updates are skipped with a notification in the same case.
 - New installations no longer list Brave Browser Beta, Brave Browser Nightly, Cromite, Monerujo, NanoDroid, Netsyms, Total Commander, Wind Project and PeterCxy's F-Droid among the default repositories. On existing installations they are removed only where you had not enabled them.
