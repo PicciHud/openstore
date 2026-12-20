@@ -84,7 +84,7 @@ Not done in this review:
 
 The steps confirmed on 2026-12-20 are done, merged and released as `v0.7.8-openstore.28` (section "Session 2026-12-20" below). The work confirmed for the same day, in this order, is on `feature/keep-tabs-alive`: rewrite the release 28 notes without the stray blank line, record the confirmed outcome in these notes, add the new default repositories the maintainer lists, then keep the tabs page alive.
 
-1. Add new default repositories: the maintainer gives the list (section "Default repositories", step 4).
+1. Add new default repositories: done on `feature/keep-tabs-alive` with three repositories, switched off (section "Default repositories", step 4).
 2. Keep the tabs page alive under the other pages, so that Back does not rebuild it: done on `feature/keep-tabs-alive` (section "Keep the tabs alive"), verified on the device.
 3. Feature plan items not started: two panes on tablets/foldables, accent color, advanced search filters and local history (phase 8), app page in landscape (phase 9).
 
@@ -500,7 +500,7 @@ Expected: the new text. An empty section triggers the commit fallback.
 
 ## Default repositories
 
-Requested by the maintainer on 2026-12-17. Steps 1-3 are done on `feature/default-repositories` (`491822a8`, `d2f8e0e9`, device checks passed); step 4 waits for the maintainer's list. The list was `defaultRepositories` in `model/Repository.kt`: 44 entries, 43 addresses (Cromite was there twice). Now 34 entries, 34 addresses, no duplicates. Only F-Droid and IzzyOnDroid are enabled on a new installation.
+Requested by the maintainer on 2026-12-17. Steps 1-3 are done on `feature/default-repositories` (`491822a8`, `d2f8e0e9`, device checks passed); step 4 is done on `feature/keep-tabs-alive` with three repositories, on 2026-12-20. The list was `defaultRepositories` in `model/Repository.kt`: 44 entries, 43 addresses (Cromite was there twice). Now 34 entries, 34 addresses, no duplicates, plus three in `newRepos()`; the two lists together repeat no address. Only F-Droid and IzzyOnDroid are enabled on a new installation, and the three added ones stay disabled.
 
 ### Steps
 
@@ -512,13 +512,18 @@ Requested by the maintainer on 2026-12-17. Steps 1-3 are done on `feature/defaul
    The three addresses are now in `addressesToRemove()`, `DB_LEGACY_VERSION` is 7 and `removeRepositories` skips the enabled ones. Device checks passed (maintainer): on upgrade the listed repositories that were not enabled disappear, the enabled ones stay, and a new installation does not list them.
 2. [x] Check every other address (done 2026-12-20, read-only, three passes from the assistant's environment): 38 of 40 signatures match the fingerprints in the code. Monerujo and TwinHelix unreachable (connection refused, three attempts); NanoDroid, Netsyms and Total Commander answer only with the old `index.xml` v1 and are years old (last modified 2021, 2023, 2022-2024); Wind Project (timestamp 2025-01) and PeterCxy (2024-10) not updated in about two years. MM20 and Fcitx5 did not resolve in the local DNS but exist and answer 200 with matching signatures. PurpleI2P, MM20 and Fcitx5 have no `index-v2.jar` but a signed `index.jar` with the expected fingerprint. Full results are not tracked in the repo.
 3. [x] Remove those discontinued or not working, after the maintainer approves the list (`d2f8e0e9`): removed Monerujo, NanoDroid, Netsyms, Total Commander, Wind Project and PeterCxy. TwinHelix stays by the maintainer's decision: he knows it works from his phone. Device checks passed (maintainer).
-4. [ ] Add new repositories. The maintainer gives the list; for each, take the address and the fingerprint from the official source of the project.
+4. [x] Add new repositories, given by the maintainer on 2026-12-20 (`newRepos()`, disabled, tests in `RepositoryAdditionsTest`):
+   - ByArchitect: `https://fdroid.byarchitect.org/fdroid/repo`, fingerprint `50941BDAC56B056A520ABFA3FC7DAAB789DEE5B83B295DA54A1961C7BC8A91C9` (from the repository link the maintainer sent);
+   - Vela Maps: `https://pimpinpumpkin.github.io/Vela/repo`, fingerprint `F374920F2F5F38D7508D0B042125B8EAF23CF0F06FA7490280FB77115BB091DE` (from the project's F-Droid page; the maintainer sent the documentation page, so checking it on the device is worth the trouble);
+   - Restoid: `https://fdroid.hddq.org/repo`, fingerprint `A0B4263C095D99C34423F4171D458930CD4167C154A79D38DFC9F6EC0925A595` (from the repository link the maintainer sent).
+
+   Not added: F-Droid Nightly, dropped by the maintainer. Langis needed no entry: its repository is `https://thecapslock.gitlab.io/fdroid-patched-apps/fdroid/repo`, already a default named "Patched Apps" with the fingerprint the maintainer sent. No repository page could be read from the assistant's environment (network requests blocked), so the names and descriptions come from the links the maintainer sent and two web searches. A wrong fingerprint makes the repository fail with "Certificate fingerprints do not match": nothing is installed from it.
 5. [x] Tests first for new installations and for updates, then `CHANGELOG.md` and `docs/CHANGES.md`, for the removals (`RepositoryCleanupTest`, device checks, docs). It applies again to any addition of step 4.
 
 ### How the code works
 
 - A change to `defaultRepositories` reaches only new installations (`DatabaseHelper.onCreate`).
-- For existing installations, `addressesToRemove()` (nine addresses now) and `newRepos()` (still empty) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 8) increases.
+- For existing installations, `addressesToRemove()` (nine addresses) and `newRepos()` (the three added ones, disabled) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 9) increases. `onCreate` inserts `defaultRepositories + newRepos()`, so an address must be in one of the two lists only: in both, it would be stored twice. `addNewlyAddedRepositories` skips an address the user already has, so a copy he enabled stays as it is.
 - `removeRepositories` marks as deleted only a repository with a listed address that is **not enabled**; an enabled one stays (`491822a8`).
 
 ### Decision (maintainer, 2026-12-17)
@@ -617,3 +622,9 @@ Device checks, one at a time (maintainer, 2026-12-20: all passed). The first run
 8. From the app icon shortcut (Search and Updates) while an app page is open: the tabs come back and the shortcut applies.
 9. Kill the app from the recent apps on an app page, reopen it from its icon: it starts at the tabs.
 10. Landscape with a page open, Back: the same behavior, with the rail in place.
+
+### Closing
+
+Merged into `custom` with a fast-forward. The branch carries, oldest first: the notes of release 28 (`def65c26`), the commands without the GitHub CLI (`77725538`), the kept tabs page and its docs (`2e8a66de`, `a441d49a`), and the three added repositories with theirs. The final check runs on `custom` before the push, as in "Merge and release" above.
+
+The release is `v0.7.8-openstore.29` (highest published 28 plus one), tagged on `custom` and pushed; the tag starts `build-release.yml`, which is followed from the repository's Actions page because no GitHub CLI is installed. After publication: compare the notes with `bash tools/release_notes.sh v0.7.8-openstore.28`, check that the release lists `OpenStore-0.7.8-openstore.29.apk`, then rename `## Unreleased` in CHANGELOG.md to the tag and add an empty one above it.
