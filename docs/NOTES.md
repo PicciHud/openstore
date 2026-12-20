@@ -82,9 +82,11 @@ Not done in this review:
 
 ## Next step
 
-1. Review of the default repositories (section "Default repositories"): checks and removals done (`491822a8`, `d2f8e0e9`); only adding new repositories is left, and it waits for the maintainer's list.
-   The other features chosen by the maintainer are in the section "Feature plan".
+The steps confirmed on 2026-12-20 are done and verified (section "Session 2026-12-20" below); merge into `custom`, push and release are the maintainer's actions.
+
+1. Add new default repositories: waits for the maintainer's list (section "Default repositories", step 4).
 2. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
+3. Feature plan items not started: two panes on tablets/foldables, accent color, advanced search filters and local history (phase 8), app page in landscape (phase 9).
 
 Screenshots come back when the interface is final.
 
@@ -565,3 +567,25 @@ Branch `feature/shizuku-update-error`, created from `custom`. Commit `a8f65642` 
 - Decision (maintainer): dialog before the download on the Updates tab, notification for automatic updates, instead of a message only after a failed install.
 - Verification: `ShizukuStateTest` (5 tests), lint and debug build green; device checks passed (maintainer): single update and Update all show the dialog and download nothing, Shizuku stopped shows the service dialog, Switch to default changes the installer, automatic updates notify and skip, the app page is unchanged, a granted permission updates normally.
 - Still open from "UI polish": revoking the Shizuku permission while the app is open restarts the app.
+
+## Session 2026-12-20
+
+Confirmed steps, each verified with debug build, unit tests, lint and device checks by the maintainer, on stacked feature branches (each created from the previous one):
+
+- `feature/shizuku-update-error`: `a8f65642`, `a19536e6` — Shizuku errors on Updates and automatic updates; working rules recorded in AGENTS.md.
+- `feature/default-repositories`: `491822a8`, `31600d12`, `d2f8e0e9`, `3c5521be`, `a9f70180` — default repository checks and removals; UI polish device checks completed.
+- `feature/remove-ignore-signature`: `013b0e45`, `3fee973a` — the ignore-signature option removed, old backups still import.
+- `feature/unused-resources`: `49e581b5`, `bda08421` — unused resources cleanup; `ic_launcher_round` kept voluntarily.
+- `feature/fdroid-screenshots`: `94c19463`, `afa6fc0c` — pre-redesign F-Droid phone screenshots removed.
+- `feature/launcher-shortcuts`: `2c010597`, `a8f56817`, `ffd2fd67` — Search/Updates launcher shortcuts; themed icon right antenna fixed (geometry verified against the foreground).
+
+Merge into `custom` is a fast-forward to `feature/launcher-shortcuts`, which contains all the others. Merge, push and tag are the maintainer's actions:
+
+```sh
+cd ~/git/openstore
+git switch custom
+git merge --ff-only feature/launcher-shortcuts
+./gradlew testDebugUnitTest lintDebug installDebug
+```
+
+Expected: `Fast-forward`, then `BUILD SUCCESSFUL` and `Installed on 1 device`. Then push `custom`, tag `v0.7.8-openstore.28` (highest published number 27 + 1, versionName base 0.7.8) and push the tag to start the release workflow. Delete the merged feature branches after the release is published. After the release: rename `## Unreleased` in CHANGELOG.md to the published tag and add a new empty one above it.
