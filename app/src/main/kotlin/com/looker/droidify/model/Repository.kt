@@ -248,13 +248,6 @@ data class Repository(
                 fingerprint = "DB0E5297EB65CC22D6BD93C869943BDCFCB6A07DC69A48A0DD8C7BA698EC04E6",
             ),
             defaultRepository(
-                address = "https://www.cromite.org/fdroid/repo",
-                name = "Cromite",
-                description = "The official repository for Cromite. Cromite" +
-                    " is a Chromium with ad blocking and enhanced privacy.",
-                fingerprint = "49F37E74DEE483DCA2B991334FB5A0200787430D0B5F9A783DD5F13695E9517B",
-            ),
-            defaultRepository(
                 address = "https://fdroid.twinhelix.com/fdroid/repo",
                 name = "TwinHelix",
                 description = "TwinHelix F-Droid Repository, used for Signa" +
@@ -375,38 +368,21 @@ data class Repository(
                 fingerprint = "3576596CECDD70488D61CFD90799A49B7FFD26A81A8FEF1BADEC88D069FA72C1",
             ),
             defaultRepository(
-                address = "https://www.cromite.org/fdroid/repo",
-                name = "Cromite",
-                description = "The official repository for Cromite. " +
-                    "Cromite is a Chromium fork based on Bromite with " +
-                    "built-in support for ad blocking and an eye for privacy.",
-                fingerprint = "49F37E74DEE483DCA2B991334FB5A0200787430D0B5F9A783DD5F13695E9517B",
-            ),
-            defaultRepository(
                 address = "https://brave-browser-apk-release.s3.brave.com/fdroid/repo",
                 name = "Brave Browser",
                 description = "The official repository for Brave Stable releases.",
                 fingerprint = "3C60DE135AA19EC949E998469C908F7171885C1E2805F39EB403DDB0F37B4BD2",
-            ),
-            defaultRepository(
-                address = "https://brave-browser-apk-beta.s3.brave.com/fdroid/repo",
-                name = "Brave Browser Beta",
-                description = "The official repository for Brave Beta releases. ",
-                fingerprint = "C4675F87E60D58CECBECD884E43C4A089F2A3FDF58CAF823609B809AC1F90FAE",
-            ),
-            defaultRepository(
-                address = "https://brave-browser-apk-nightly.s3.brave.com/fdroid/repo",
-                name = "Brave Browser Nightly",
-                description = "The official repository for Brave Nightly releases. ",
-                fingerprint = "1735E2323FDE104A74F16D31C062DF75C30E79A706292FABEA1F94E6AF06EE62",
             ),
         )
 
         fun newRepos(): List<Repository> = listOf()
 
         fun addressesToRemove(): List<String> = listOf(
-            // Add repository addresses that should be removed during database upgrades and remove them from the lists above
-            // Example: "https://example.com/fdroid/repo"
+            // Removed from the defaults above: on upgrade only a repository that the user
+            // did not enable is marked as deleted (see DatabaseHelper.removeRepositories).
+            "https://brave-browser-apk-beta.s3.brave.com/fdroid/repo",
+            "https://brave-browser-apk-nightly.s3.brave.com/fdroid/repo",
+            "https://www.cromite.org/fdroid/repo",
         )
     }
 }

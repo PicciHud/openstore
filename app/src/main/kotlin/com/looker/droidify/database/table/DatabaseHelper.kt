@@ -16,7 +16,7 @@ import com.looker.droidify.utility.serialization.repository
 
 private const val DB_LEGACY_NAME = "droidify"
 
-private const val DB_LEGACY_VERSION = 6
+private const val DB_LEGACY_VERSION = 7
 
 class DatabaseHelper(context: Context) :
     SQLiteOpenHelper(context, DB_LEGACY_NAME, null, DB_LEGACY_VERSION) {
@@ -123,31 +123,37 @@ class DatabaseHelper(context: Context) :
         val reposToRemove = Repository.addressesToRemove()
         if (reposToRemove.isEmpty()) return
 
-        // Get all repositories with their IDs and addresses
+        // Get all repositories with their IDs, addresses and enabled state
         val existingRepos = query(
             Schema.Repository.name,
-            columns = arrayOf(Schema.Repository.ROW_ID, Schema.Repository.ROW_DATA),
+            columns = arrayOf(
+                Schema.Repository.ROW_ID,
+                Schema.Repository.ROW_ENABLED,
+                Schema.Repository.ROW_DATA,
+            ),
             selection = null,
             signal = null,
         ).use { cursor ->
             cursor.asSequence().mapNotNull {
                 val idIndex = it.getColumnIndexOrThrow(Schema.Repository.ROW_ID)
+                val enabledIndex = it.getColumnIndexOrThrow(Schema.Repository.ROW_ENABLED)
                 val dataIndex = it.getColumnIndexOrThrow(Schema.Repository.ROW_DATA)
                 val id = it.getLong(idIndex)
+                val enabled = it.getInt(enabledIndex) != 0
                 val data = it.getBlob(dataIndex)
 
                 try {
                     val repo = data.jsonParse { json -> json.repository() }
-                    id to repo.address
+                    id to (repo.address to enabled)
                 } catch (_: Exception) {
                     null
                 }
             }.toMap()
         }
 
-        // Find repositories to remove
-        val reposToRemoveIds = existingRepos.filter { (_, address) ->
-            address in reposToRemove
+        // Find repositories to remove: an enabled one stays, the user chose it
+        val reposToRemoveIds = existingRepos.filter { (_, addressAndEnabled) ->
+            addressAndEnabled.first in reposToRemove && !addressAndEnabled.second
         }.keys
 
         if (reposToRemoveIds.isNotEmpty()) {
