@@ -142,6 +142,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             } else {
                 val header = ListHeaderAdapter(
                     scope = viewLifecycleOwner.lifecycleScope,
+                    lifecycle = viewLifecycleOwner.lifecycle,
                     open = { mainActivity.navigateProduct(it.item.packageName) },
                     seeAll = { (parentFragment as? TabsFragment)?.openNewApps() },
                     orderName = requireContext().sortOrderName(source.order),

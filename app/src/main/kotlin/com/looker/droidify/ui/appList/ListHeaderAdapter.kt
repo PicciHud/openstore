@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.R
 import com.looker.droidify.databinding.ExploreHeaderBinding
@@ -14,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 /** Explore includes the rail above its sort order. Installed only needs the order label. */
 internal class ListHeaderAdapter(
     private val scope: CoroutineScope,
+    private val lifecycle: Lifecycle,
     private val open: (NewApp) -> Unit,
     private val seeAll: () -> Unit,
     private val orderName: String,
@@ -63,7 +65,7 @@ internal class ListHeaderAdapter(
         val inflater = LayoutInflater.from(parent.context)
         val explore = if (onFilterClick != null) ExploreHeaderBinding.inflate(inflater, parent, false) else null
         val binding = explore?.heading ?: ListHeaderBinding.inflate(inflater, parent, false)
-        val rail = explore?.let { NewAppsRail(it, scope, open, seeAll) { index -> page = index } }
+        val rail = explore?.let { NewAppsRail(it, scope, lifecycle, open, seeAll) { index -> page = index } }
         onFilterClick?.let { onClick ->
             binding.filter.isVisible = true
             binding.filter.setOnClickListener {

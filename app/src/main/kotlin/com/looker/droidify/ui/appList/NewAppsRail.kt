@@ -2,6 +2,7 @@ package com.looker.droidify.ui.appList
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.LruCache
@@ -13,6 +14,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -32,11 +35,18 @@ import com.looker.droidify.widget.catalogColor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.google.android.material.R as MaterialR
 
 internal const val RAIL_LIMIT = 10
+
+/** The carousel shows one page at a time and moves on by itself after this pause. */
+internal const val RAIL_INTERVAL = 5_000L
+
+/** How often the timer looks at the page: the countdown restarts while a gesture is running. */
+private const val RAIL_TICK = 250L
 
 internal data class RailColumn(val top: NewApp?, val bottom: NewApp?)
 
@@ -49,9 +59,20 @@ internal fun railColumns(apps: List<NewApp>): List<RailColumn> =
         RailColumn(apps.getOrNull(index), apps.getOrNull(index + 1))
     }
 
+/** The pages that hold apps: the column of the arrow, when it has one, is not one of them. */
+internal fun appPageCount(columns: Int, hasEndPage: Boolean): Int =
+    if (hasEndPage) columns - 1 else columns
+
+/** The page shown after this one: one at a time, and back to the first after the last app. */
+internal fun nextAppPage(page: Int, appPages: Int): Int {
+    if (appPages <= 1) return 0
+    return (page.coerceIn(0, appPages - 1) + 1) % appPages
+}
+
 internal class NewAppsRail(
     private val binding: ExploreHeaderBinding,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
+    private val lifecycle: Lifecycle,
     open: (NewApp) -> Unit,
     seeAll: () -> Unit,
     private val onPage: (Int) -> Unit,
@@ -87,6 +108,8 @@ internal class NewAppsRail(
 
     private var selectedPage = -1
     private var released = false
+    private val onScreen = Rect()
+    private var autoJob: Job? = null
 
     init {
         binding.pages.apply {
@@ -125,6 +148,57 @@ internal class NewAppsRail(
                 }
             })
         }
+        binding.pages.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                startAutoAdvance()
+            }
+
+            override fun onViewDetachedFromWindow(view: View) {
+                // A recycled header stops its timer instead of holding the old view.
+                autoJob?.cancel()
+                autoJob = null
+            }
+        })
+        if (binding.pages.isAttachedToWindow) startAutoAdvance()
+    }
+
+    /**
+     * One page every [RAIL_INTERVAL], and never the arrow: the automatic advance shows the apps
+     * only, so it can neither open the full list nor an app. A drag, a fling or a page that is not
+     * on screen restarts the countdown, which leaves the whole pause to read the page.
+     */
+    private fun startAutoAdvance() {
+        autoJob?.cancel()
+        autoJob = scope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var waited = 0L
+                while (true) {
+                    delay(RAIL_TICK)
+                    if (!canAdvance() || binding.pages.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+                        waited = 0
+                        continue
+                    }
+                    waited += RAIL_TICK
+                    if (waited < RAIL_INTERVAL) continue
+                    waited = 0
+                    val page = selectedPage
+                    val target = nextAppPage(page, appPages())
+                    if (target != page) binding.pages.smoothScrollToPosition(target)
+                }
+            }
+        }
+    }
+
+    private fun appPages(): Int = appPageCount(columns.itemCount, columns.hasEndPage)
+
+    /** The rail advances only while it is on screen and holds at least two pages of apps. */
+    private fun canAdvance(): Boolean = with(binding.pages) {
+        val page = selectedPage
+        // The page of the arrow belongs to the user: the timer waits there instead of moving on.
+        if (appPages() < 2 || page !in 0 until appPages()) return@with false
+        if (!isShown || windowVisibility != View.VISIBLE || height == 0) return@with false
+        // The full list covers the tabs without detaching them, and Explore scrolls the rail away.
+        getLocalVisibleRect(onScreen) && onScreen.height() * 2 >= height
     }
 
     private fun endProgress(): Float {
