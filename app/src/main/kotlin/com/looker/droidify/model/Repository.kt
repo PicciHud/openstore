@@ -337,7 +337,33 @@ data class Repository(
             ),
         )
 
-        fun newRepos(): List<Repository> = listOf()
+        /**
+         * Repositories added after a release: a new installation takes them from
+         * `defaultRepositories + newRepos`, an existing one from the database upgrade. A repository
+         * listed here must not be listed in [defaultRepositories] as well, or a new installation
+         * stores it twice. They stay disabled, so an existing installation only gains a suggestion.
+         */
+        fun newRepos(): List<Repository> = listOf(
+            defaultRepository(
+                address = "https://fdroid.byarchitect.org/fdroid/repo",
+                name = "ByArchitect",
+                description = "The official F-Droid repository of the by-architect projects.",
+                fingerprint = "50941BDAC56B056A520ABFA3FC7DAAB789DEE5B83B295DA54A1961C7BC8A91C9",
+            ),
+            defaultRepository(
+                address = "https://pimpinpumpkin.github.io/Vela/repo",
+                name = "Vela Maps",
+                description = "The F-Droid repository for Vela Maps.",
+                fingerprint = "F374920F2F5F38D7508D0B042125B8EAF23CF0F06FA7490280FB77115BB091DE",
+            ),
+            defaultRepository(
+                address = "https://fdroid.hddq.org/repo",
+                name = "Restoid",
+                description = "Restoid: an encrypted, deduplicated backup of your Android data," +
+                    " powered by restic.",
+                fingerprint = "A0B4263C095D99C34423F4171D458930CD4167C154A79D38DFC9F6EC0925A595",
+            ),
+        )
 
         fun addressesToRemove(): List<String> = listOf(
             // Removed from the defaults above: on upgrade only a repository that the user

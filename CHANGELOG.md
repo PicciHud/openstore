@@ -4,6 +4,10 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### New
+
+- Three more repositories are suggested under **Settings → Repositories**, switched off until you enable them: **ByArchitect**, **Vela Maps** and **Restoid**. They appear on a new installation and after the update.
+
 ### Fixed
 
 - Going back from Settings, Repositories, Favourites or an app page returns to the lists you left: the catalog is no longer built again, so the scroll position, the open tab and your search stay as they were.
