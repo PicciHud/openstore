@@ -112,6 +112,8 @@ class TabsFragment : ScreenFragment() {
 
     private var needSelectUpdates = false
 
+    private var needSelectExplore = false
+
     private var shizukuCheck: Job? = null
 
     private val productFragments: Sequence<AppListFragment>
@@ -388,7 +390,10 @@ class TabsFragment : ScreenFragment() {
             newApps?.setSearchQuery(localQuery)
         }
         search.allowFocus = true
-        if (needSelectUpdates) {
+        if (needSelectExplore) {
+            needSelectExplore = false
+            viewPager?.setCurrentItem(AppListFragment.Source.AVAILABLE.ordinal, false)
+        } else if (needSelectUpdates) {
             closeNewApps()
             needSelectUpdates = false
             selectUpdatesInternal(false)
@@ -451,6 +456,16 @@ class TabsFragment : ScreenFragment() {
     internal fun selectUpdates() {
         closeNewApps()
         selectUpdatesInternal(true)
+    }
+
+    /** Selects the Explore tab: the search shortcut always opens the search there. */
+    internal fun selectExplore() {
+        closeNewApps()
+        if (view != null) {
+            viewPager?.setCurrentItem(AppListFragment.Source.AVAILABLE.ordinal, false)
+        } else {
+            needSelectExplore = true
+        }
     }
 
     internal fun refreshRepositories(): Boolean = mainActivity.manualRefresh.request()
@@ -620,17 +635,26 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
-    fun activateSearch(query: String?) {
-        if (query.isNullOrBlank()) return
+    /** Closes the toolbar search, for when another destination takes over from a shortcut. */
+    internal fun closeSearch() {
+        searchMenuItem?.takeIf { it.isActionViewExpanded }?.collapseActionView()
+    }
 
+    /**
+     * Opens the toolbar search. A blank query opens an empty search, for the launcher shortcut;
+     * a real query also fills it, for the app search deep links.
+     */
+    fun activateSearch(query: String?) {
         if (isResumed) {
             closeNewApps()
             val searchMenuItem = searchMenuItem!!
             searchMenuItem.expandActionView()
 
-            val searchView = searchMenuItem.actionView as FocusSearchView
-            searchView.setQuery(query, true)
-        } else {
+            if (!query.isNullOrBlank()) {
+                val searchView = searchMenuItem.actionView as FocusSearchView
+                searchView.setQuery(query, true)
+            }
+        } else if (query != null) {
             pendingSearchQuery = query
         }
     }

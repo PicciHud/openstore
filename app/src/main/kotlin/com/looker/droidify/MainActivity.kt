@@ -66,6 +66,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val STATE_FRAGMENT_STACK = "fragmentStack"
         const val ACTION_UPDATES = "${BuildConfig.APPLICATION_ID}.intent.action.UPDATES"
+        const val ACTION_SEARCH = "${BuildConfig.APPLICATION_ID}.intent.action.SEARCH"
+        const val EXTRA_CHECK_UPDATES = "check_updates"
         const val ACTION_INSTALL = "${BuildConfig.APPLICATION_ID}.intent.action.INSTALL"
         const val EXTRA_CACHE_FILE_NAME =
             "${BuildConfig.APPLICATION_ID}.intent.extra.CACHE_FILE_NAME"
@@ -274,7 +276,22 @@ class MainActivity : AppCompatActivity() {
             ACTION_UPDATES -> {
                 navigateToTabsFragment()
                 val tabsFragment = currentFragment as TabsFragment
+                tabsFragment.closeSearch()
                 tabsFragment.selectUpdates()
+                // Only the launcher shortcut asks for a fresh check; the updates notification
+                // just opens the list.
+                if (intent?.getBooleanExtra(EXTRA_CHECK_UPDATES, false) == true) {
+                    tabsFragment.refreshRepositories()
+                }
+                backHandler()
+            }
+
+            ACTION_SEARCH -> {
+                navigateToTabsFragment()
+                val tabsFragment = currentFragment as TabsFragment
+                tabsFragment.closeSearch()
+                tabsFragment.selectExplore()
+                tabsFragment.activateSearch("")
                 backHandler()
             }
 

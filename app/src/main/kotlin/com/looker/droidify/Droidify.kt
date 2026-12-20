@@ -33,6 +33,7 @@ import com.looker.droidify.network.Downloader
 import com.looker.droidify.receivers.InstalledAppReceiver
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.utility.common.cache.Cache
+import com.looker.droidify.utility.reportLauncherShortcuts
 import com.looker.droidify.utility.common.extension.getDrawableCompat
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.extension.getInstalledPackagesCompat
@@ -83,6 +84,7 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
         listenApplications()
         checkLanguage()
         updatePreference()
+        reportLauncherShortcuts(this)
         appScope.launch { installer() }
         appScope.launch {
             try {
