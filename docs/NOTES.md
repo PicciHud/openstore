@@ -238,7 +238,7 @@ Closing (done unless marked): release APK (`assembleRelease`, unsigned, minified
 
 - Release: not published yet [DA CONFERMARE].
 - Phase 8 (advanced search filters, local search history) and phase 9 (landscape), postponed to a later cycle.
-- Resources unused already before the redesign (lint `UnusedResources`, for example `ic_gpp_good`, `ic_gpp_bad`, `ic_proxy`, the download statistics strings): a separate cleanup.
+- Resources unused already before the redesign (lint `UnusedResources`): cleaned up in `49e581b5` (see "UI polish").
 - One "Skipped 38 frames" message after the performance fixes, action not identified [DA CONFERMARE].
 - Device checks not yet reported: the release APK installed over the previous release keeps settings, repositories and per-app choices [DA CONFERMARE].
 
@@ -378,7 +378,7 @@ Review of the branch (H): every changed file read again; no unused import, strin
 ### Open items
 
 - Revoking the Shizuku permission while the app is open restarts the app (seen by the maintainer on the device).
-- Older unused resources, not from this branch and not removed: drawables `ic_edit`, `ic_gpp_bad`, `ic_gpp_good`, `ic_proxy`, `ic_sync_disabled`, `ic_sync_type`, `ic_themes`, `ic_time`; strings `action_enable_repo`, `action_sync_repo`, `by_client`, `download_stats_from_izzy`, `rb_info`, `repository_not_found_by_id`, `shizuku_legacy_installer`, `signature_FORMAT`, `total_downloads`; the import `kotlinx.coroutines.cancel` in `Droidify.kt`. Found by a text search: check each before removing it.
+- Older unused resources: removed in `49e581b5` after checking each one against all of main and the tests (8 drawables, 11 strings, the `kotlinx.coroutines.cancel` import in `Droidify.kt`). `mipmap/ic_launcher_round` is unreferenced too but kept voluntarily, to preserve the dedicated round launcher icon (maintainer's decision, 2026-12-20).
 
 ### Release
 
@@ -463,7 +463,7 @@ After it the maintainer deleted the merged branches and `main`, which stood at t
 
 - With the system animations off, a bar with an unknown percentage shows only its empty track: this is how Material draws it.
 - The category names come from the maintainer's device (F-Droid) and from the test data (IzzyOnDroid, whose site could not be reached). A new name works, under Other, until it is added to `CategoryGroup.kt`.
-- Unused resources older than this branch, besides those listed in "UI polish": `mipmap/ic_launcher_round`, strings `monthly` and `repository_not_synced_or_enabled`. Found by a text search: check each before removing it.
+- Unused resources older than this branch: strings `monthly` and `repository_not_synced_or_enabled` removed in `49e581b5`; `mipmap/ic_launcher_round` kept voluntarily (see "UI polish").
 - App details in landscape: little room for the content and large buttons (phase 9 of the redesign).
 
 ## Release notes
@@ -554,7 +554,7 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 ### Security and cleanup
 
 - [x] Remove the option "Ignore signature verification" (`013b0e45`, device checks passed 2026-12-20). Decided (maintainer, 2026-12-17): Android normally refuses an update signed with a different key anyway, so the option is of little use and can confuse. Settings and backups that contain it are still read (the key is ignored, `RemovedSettingsImportTest`), and its strings are gone from all the translations.
-- [ ] Unused resources left from Droid-ify: the lists are in "UI polish" and "Explore filters"; check each one before removing it.
+- [x] Unused resources left from Droid-ify (`49e581b5`, device checks passed 2026-12-20): each one checked before removing it; `ic_launcher_round` kept voluntarily.
 
 ## Shizuku update errors
 
