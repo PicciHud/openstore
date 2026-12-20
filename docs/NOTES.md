@@ -313,7 +313,7 @@ Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; d
 ### Open items
 
 - Merged into `custom`, pushed and released as `v0.7.8-openstore.24` (`23bdc247`, checked against `origin`, 2026-12-15).
-- `metadata/en-US/images/phoneScreenshots/` (F-Droid metadata, submission suspended) holds older screenshots, not checked. [DA CONFERMARE]
+- `metadata/en-US/images/phoneScreenshots/`: the four pre-redesign screenshots were removed in `94c19463` (maintainer's decision, 2026-12-20). New ones go in when the interface is final and the submission resumes.
 - Later work: the tabs page rebuilt on every Back (see Later work).
 
 ### Commands
