@@ -1,6 +1,8 @@
 # Work notes
 
-Release 27 includes the merged work from `feature/new-apps-and-theme`. See [Release 27](#release-27) below for verification and remaining device checks. The previous work covers the filter of Explore, landscape fixes and wavy progress bars, merged into `custom`, described in the section "Explore filters" at the end. Before it, the interface polish, merged into `custom` and tagged `v0.7.8-openstore.25` (section "UI polish"), the simplified navigation and the UI refinements (their own sections), the Material 3 Expressive redesign (section "Expressive redesign") and the 2026 code review (the sections before it). Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`. That report is not tracked because the repository is public and some findings are not yet fixed. Items marked [DA CONFERMARE] are not verified yet.
+State on 2026-12-20: release [`v0.7.8-openstore.29`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.29) is published, `custom` is the only branch, the release source and the default branch, and the checkout matches `origin`. Nothing is in progress. Open work, in the order proposed under "Next step": two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
+
+Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
 ## Done
 
@@ -82,11 +84,14 @@ Not done in this review:
 
 ## Next step
 
-The steps confirmed on 2026-12-20 are done, merged and released as `v0.7.8-openstore.28` (section "Session 2026-12-20" below). The work confirmed for the same day, in this order, is on `feature/keep-tabs-alive`: rewrite the release 28 notes without the stray blank line, record the confirmed outcome in these notes, add the new default repositories the maintainer lists, then keep the tabs page alive.
+Everything confirmed for 2026-12-20 is done and published as `v0.7.8-openstore.29`: the release 28 notes aligned, the commands without the GitHub CLI, the three added repositories, and the kept tabs page. What remains, each with its own branch, tests and device check:
 
-1. Add new default repositories: done on `feature/keep-tabs-alive` with three repositories, switched off (section "Default repositories", step 4).
-2. Keep the tabs page alive under the other pages, so that Back does not rebuild it: done on `feature/keep-tabs-alive` (section "Keep the tabs alive"), verified on the device.
-3. Feature plan items not started: two panes on tablets/foldables, accent color, advanced search filters and local history (phase 8), app page in landscape (phase 9).
+1. Two panes on tablets and foldables: list and app page together.
+2. An accent color to choose, for those who do not use Material You.
+3. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
+4. Phase 9: landscape. The app page has little room and large buttons; Explore's large title and category menu in landscape.
+
+A new default repository follows "Default repositories" below: the entry in `Repository.newRepos()` with the owner's fingerprint, then `DB_LEGACY_VERSION` raised. F-Droid submission stays suspended.
 
 Screenshots come back when the interface is final.
 
