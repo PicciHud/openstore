@@ -52,6 +52,8 @@
     <string name="error_shizuku_not_granted_DESC">The Shizuku/Sui permission hasn\'t been granted</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui not installed</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui isn\'t installed</string>
+    <string name="auto_update_shizuku_blocked">Automatic updates skipped</string>
+    <string name="auto_update_shizuku_blocked_DESC">Shizuku/Sui is selected as the installer, but it is not running or the permission is missing. Open OpenStore to grant the permission or switch the installer.</string>
 
     <string name="import_export">Backup and restore</string>
     <string name="import_settings_title">Import favourites and settings</string>

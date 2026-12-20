@@ -12,11 +12,8 @@ import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.installer.InstallManager
-import com.looker.droidify.installer.installers.isShizukuAlive
-import com.looker.droidify.installer.installers.isShizukuGranted
-import com.looker.droidify.installer.installers.isShizukuInstalled
-import com.looker.droidify.installer.installers.isSuiAvailable
-import com.looker.droidify.installer.installers.requestPermissionListener
+import com.looker.droidify.installer.installers.ShizukuState
+import com.looker.droidify.installer.installers.checkShizuku
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.installer.model.InstallState
 import com.looker.droidify.model.InstalledItem
@@ -75,28 +72,8 @@ class AppDetailViewModel @Inject constructor(
             )
         }.asStateFlow(AppDetailUiState())
 
-    suspend fun shizukuState(context: Context): ShizukuState? {
-        val isSelected = settingsRepository.getInitial().installerType == InstallerType.SHIZUKU
-        if (!isSelected) return null
-        val isAlive = isShizukuAlive()
-        val isSuiAvailable = isSuiAvailable()
-        if (isSuiAvailable) return null
-
-        val isGranted = if (isAlive) {
-            if (isShizukuGranted()) {
-                true
-            } else {
-                requestPermissionListener()
-            }
-        } else {
-            false
-        }
-        return ShizukuState(
-            isNotInstalled = !isShizukuInstalled(context),
-            isNotGranted = !isGranted,
-            isNotAlive = !isAlive,
-        )
-    }
+    suspend fun shizukuState(context: Context): ShizukuState? =
+        checkShizuku(context, settingsRepository.getInitial().installerType)
 
     fun setDefaultInstaller() {
         viewModelScope.launch {
@@ -140,15 +117,6 @@ class AppDetailViewModel @Inject constructor(
         const val ARG_PACKAGE_NAME = "package_name"
         const val ARG_REPO_ADDRESS = "repo_address"
     }
-}
-
-data class ShizukuState(
-    val isNotInstalled: Boolean,
-    val isNotGranted: Boolean,
-    val isNotAlive: Boolean,
-) {
-    val check: Boolean
-        get() = isNotInstalled || isNotAlive || isNotGranted
 }
 
 data class AppDetailUiState(

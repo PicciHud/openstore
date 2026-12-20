@@ -15,6 +15,29 @@ import android.R as AndroidR
 
 private const val MAX_UPDATE_NOTIFICATION = 5
 
+/**
+ * Automatic updates were skipped because Shizuku is the selected installer but it is not running
+ * or the permission is missing. Opening the notification leads to the Updates tab, where a tap on
+ * an update explains the problem and offers to open Shizuku or switch the installer.
+ */
+fun shizukuAutoUpdateBlockedNotification(
+    context: Context,
+) = NotificationCompat
+    .Builder(context, Constants.NOTIFICATION_CHANNEL_UPDATES)
+    .setSmallIcon(AndroidR.drawable.stat_notify_error)
+    .setContentTitle(context.getString(R.string.auto_update_shizuku_blocked))
+    .setContentText(context.getString(R.string.auto_update_shizuku_blocked_DESC))
+    .setAutoCancel(true)
+    .setContentIntent(
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_UPDATES),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        ),
+    )
+    .build()
+
 fun updatesAvailableNotification(
     context: Context,
     productItems: List<ProductItem>,

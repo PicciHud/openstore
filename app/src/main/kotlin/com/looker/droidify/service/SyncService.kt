@@ -22,6 +22,10 @@ import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.index.RepositoryUpdater
 import com.looker.droidify.index.SyncMetrics
+import com.looker.droidify.installer.installers.isShizukuAlive
+import com.looker.droidify.installer.installers.isShizukuGranted
+import com.looker.droidify.installer.installers.isSuiAvailable
+import com.looker.droidify.installer.installers.shizukuBlocksAutoUpdate
 import com.looker.droidify.model.ProductItem
 import com.looker.droidify.model.Repository
 import com.looker.droidify.network.DataSize
@@ -41,6 +45,7 @@ import com.looker.droidify.utility.common.extension.stopForegroundCompat
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.result.Result
 import com.looker.droidify.utility.extension.startUpdate
+import com.looker.droidify.utility.notifications.shizukuAutoUpdateBlockedNotification
 import com.looker.droidify.utility.notifications.updatesAvailableNotification
 import com.looker.droidify.work.DownloadStatsWorker
 import com.looker.droidify.work.RBLogWorker
@@ -651,9 +656,25 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                     ProductPreferences[it.packageName].excludeFromAutoUpdate
                 }
                 if (settings.autoUpdate && automatic.isNotEmpty()) {
-                    autoUpdating = true
-                    autoUpdateStartedFor = automatic.map { it.packageName }
-                    updateAllAppsInternal(automatic)
+                    // Automatic updates cannot ask for the Shizuku permission: skip them and
+                    // explain why, instead of letting every install fail without a message.
+                    val shizukuAlive = isShizukuAlive()
+                    if (shizukuBlocksAutoUpdate(
+                            settings.installerType,
+                            shizukuAlive,
+                            shizukuAlive && isShizukuGranted(),
+                            isSuiAvailable(),
+                        )
+                    ) {
+                        notificationManager?.notify(
+                            Constants.NOTIFICATION_ID_UPDATES,
+                            shizukuAutoUpdateBlockedNotification(this),
+                        )
+                    } else {
+                        autoUpdating = true
+                        autoUpdateStartedFor = automatic.map { it.packageName }
+                        updateAllAppsInternal(automatic)
+                    }
                 }
             }
 

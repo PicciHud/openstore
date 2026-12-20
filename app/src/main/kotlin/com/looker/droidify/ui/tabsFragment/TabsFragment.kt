@@ -34,9 +34,12 @@ import com.looker.droidify.R
 import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.TabsContentBinding
 import com.looker.droidify.databinding.TabsToolbarBinding
+import com.looker.droidify.installer.installers.checkShizuku
+import com.looker.droidify.installer.installers.launchShizuku
 import com.looker.droidify.service.Connection
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.ui.ScreenFragment
+import com.looker.droidify.ui.appDetail.shizukuDialog
 import com.looker.droidify.ui.appList.AppListFragment
 import com.looker.droidify.ui.appList.NewAppsFragment
 import com.looker.droidify.utility.common.Debouncer
@@ -49,6 +52,7 @@ import com.looker.droidify.widget.FocusSearchView
 import com.looker.droidify.widget.addThemeToggle
 import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -107,6 +111,8 @@ class TabsFragment : ScreenFragment() {
     private var navigationHidden = false
 
     private var needSelectUpdates = false
+
+    private var shizukuCheck: Job? = null
 
     private val productFragments: Sequence<AppListFragment>
         get() = if (host == null) {
@@ -450,11 +456,36 @@ class TabsFragment : ScreenFragment() {
     internal fun refreshRepositories(): Boolean = mainActivity.manualRefresh.request()
 
     internal fun updateAll() {
-        lifecycleScope.launch { syncConnection.binder?.updateAllApps() }
+        whenShizukuReady { syncConnection.binder?.updateAllApps() }
     }
 
     internal fun updateApp(packageName: String) {
-        lifecycleScope.launch { syncConnection.binder?.updateApp(packageName) }
+        whenShizukuReady { syncConnection.binder?.updateApp(packageName) }
+    }
+
+    /**
+     * Runs [update] at once, unless Shizuku is the installer: then it asks for a missing
+     * permission first, and explains why nothing is downloaded when Shizuku cannot be used.
+     * Same check as the app page, which runs it before enqueueing the download.
+     */
+    private fun whenShizukuReady(update: suspend () -> Unit) {
+        val context = context ?: return
+        // A new choice replaces one that still waits for the permission.
+        shizukuCheck?.cancel()
+        // The permission request waits for the user: never block the main thread.
+        shizukuCheck = lifecycleScope.launch {
+            val shizukuState = checkShizuku(context, viewModel.installerType())
+            if (shizukuState != null && shizukuState.check) {
+                shizukuDialog(
+                    context = context,
+                    shizukuState = shizukuState,
+                    openShizuku = { launchShizuku(context) },
+                    switchInstaller = { viewModel.setDefaultInstaller() },
+                ).show()
+            } else {
+                update()
+            }
+        }
     }
 
     private fun updateUpdateNotificationBlocker(activeSource: AppListFragment.Source) {

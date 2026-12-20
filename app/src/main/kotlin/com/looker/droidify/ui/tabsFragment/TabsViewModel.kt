@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.get
+import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.extension.asStateFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,5 +35,11 @@ class TabsViewModel @Inject constructor(
 
     fun setTheme(theme: Theme) {
         viewModelScope.launch { settingsRepository.setTheme(theme) }
+    }
+
+    suspend fun installerType(): InstallerType = settingsRepository.getInitial().installerType
+
+    fun setDefaultInstaller() {
+        viewModelScope.launch { settingsRepository.setInstallerType(InstallerType.Default) }
     }
 }

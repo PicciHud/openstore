@@ -2,6 +2,7 @@ package com.looker.droidify.ui.appDetail
 
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.looker.droidify.installer.installers.ShizukuState
 import com.looker.droidify.R.string as stringRes
 
 fun shizukuDialog(
