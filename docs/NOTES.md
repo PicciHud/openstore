@@ -82,7 +82,7 @@ Not done in this review:
 
 ## Next step
 
-1. Review of the default repositories: remove some, add others (section "Default repositories"). Requested by the maintainer, not started.
+1. Review of the default repositories (section "Default repositories"): step 1 done (`491822a8`), the address checks of step 2 are next; further removals only after the maintainer approves the list.
    The other features chosen by the maintainer are in the section "Feature plan".
 2. The device checks still open, listed in "UI polish".
 3. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
@@ -504,14 +504,16 @@ Expected: the new text. An empty section triggers the commit fallback.
 
 ## Default repositories
 
-Requested by the maintainer on 2026-12-17, not started. The list is `defaultRepositories` in `model/Repository.kt`: 44 entries, 43 addresses (Cromite is there twice). Only F-Droid and IzzyOnDroid are enabled on a new installation.
+Requested by the maintainer on 2026-12-17. Step 1 is done on `feature/default-repositories` (`491822a8`, device checks passed); step 2 (address checks) is next. The list was `defaultRepositories` in `model/Repository.kt`: 44 entries, 43 addresses (Cromite was there twice). Now 40 entries, 40 addresses, no duplicates. Only F-Droid and IzzyOnDroid are enabled on a new installation.
 
 ### Steps
 
-1. [ ] Remove from the defaults the repositories named by the maintainer:
+1. [x] Remove from the defaults the repositories named by the maintainer (`491822a8`):
    - Brave Browser Beta: `https://brave-browser-apk-beta.s3.brave.com/fdroid/repo`
    - Brave Browser Nightly: `https://brave-browser-apk-nightly.s3.brave.com/fdroid/repo`
    - Cromite, both entries: `https://www.cromite.org/fdroid/repo`
+
+   The three addresses are now in `addressesToRemove()`, `DB_LEGACY_VERSION` is 7 and `removeRepositories` skips the enabled ones. Device checks passed (maintainer): on upgrade the listed repositories that were not enabled disappear, the enabled ones stay, and a new installation does not list them.
 2. [ ] Check every other address: does it answer, is its index valid and signed with the fingerprint in the code, when was it last updated. List the result for the maintainer. No address has been checked yet.
 3. [ ] Remove those discontinued or not working, after the maintainer approves the list. A single failed request is not enough: repeat it at another time.
 4. [ ] Add new repositories. The maintainer gives the list; for each, take the address and the fingerprint from the official source of the project.
@@ -520,12 +522,12 @@ Requested by the maintainer on 2026-12-17, not started. The list is `defaultRepo
 ### How the code works
 
 - A change to `defaultRepositories` reaches only new installations (`DatabaseHelper.onCreate`).
-- For existing installations, `addressesToRemove()` and `newRepos()` (both empty now) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 6) increases.
-- `removeRepositories` marks as deleted every repository with a listed address, also one that the user enabled or added by hand.
+- For existing installations, `addressesToRemove()` (now the three removed addresses) and `newRepos()` (still empty) are applied in `DatabaseHelper.onUpgrade`, which runs only if `DB_LEGACY_VERSION` (now 7) increases.
+- `removeRepositories` marks as deleted only a repository with a listed address that is **not enabled**; an enabled one stays (`491822a8`).
 
 ### Decision (maintainer, 2026-12-17)
 
-- On existing installations, remove a repository only where it is not enabled; an enabled one stays. `removeRepositories` must change for this: it now ignores whether the repository is enabled.
+- On existing installations, remove a repository only where it is not enabled; an enabled one stays. `removeRepositories` must change for this: it now ignores whether the repository is enabled. Implemented in `491822a8`.
 
 ## Feature plan
 
