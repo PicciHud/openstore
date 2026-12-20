@@ -13,10 +13,15 @@
         android:layout_weight="1"
         android:background="?android:colorBackground" />
 
+    <!-- 4dp above and below the items: Material sizes the bar from its items (80dp with the
+         label, the icon and the active indicator) and the same padding on both sides keeps
+         icons and labels centered. `android:minHeight` would add the space below them only. -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:saveEnabled="false"
         app:labelVisibilityMode="labeled" />
 </LinearLayout>

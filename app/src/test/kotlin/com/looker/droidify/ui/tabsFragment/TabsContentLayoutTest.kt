@@ -11,6 +11,7 @@ import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigationrail.NavigationRailView
 import com.looker.droidify.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -57,6 +58,29 @@ class TabsContentLayoutTest {
         )
 
         assertEquals("measure modes", setOf("EXACTLY"), lists.modes)
+    }
+
+    /**
+     * The same space above and below the items keeps the icons and the labels where Material
+     * puts them: the bar grows by the padding of both sides. The height on screen is checked on
+     * the device, because Material measures the items from their fonts.
+     */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-port")
+    fun `the bottom bar pads its items equally above and below`() {
+        val context = ContextThemeWrapper(
+            ApplicationProvider.getApplicationContext<Context>(),
+            R.style.Theme_Main_Light,
+        )
+        val root = LayoutInflater.from(context).inflate(R.layout.tabs_content, null)
+        val bar = root.findViewById<NavigationBarView>(R.id.bottom_navigation)
+        root.measure(
+            MeasureSpec.makeMeasureSpec(WIDTH, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(HEIGHT, MeasureSpec.EXACTLY),
+        )
+
+        assertTrue("padding above the items", bar.paddingTop > 0)
+        assertEquals("padding above and below", bar.paddingTop, bar.paddingBottom)
     }
 
     private class MeasureRecorder(context: Context) : View(context) {
