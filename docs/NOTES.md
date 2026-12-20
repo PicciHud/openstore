@@ -85,7 +85,7 @@ Not done in this review:
 The steps confirmed on 2026-12-20 are done, merged and released as `v0.7.8-openstore.28` (section "Session 2026-12-20" below). The work confirmed for the same day, in this order, is on `feature/keep-tabs-alive`: rewrite the release 28 notes without the stray blank line, record the confirmed outcome in these notes, add the new default repositories the maintainer lists, then keep the tabs page alive.
 
 1. Add new default repositories: the maintainer gives the list (section "Default repositories", step 4).
-2. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on the same branch, with characterization tests first. Decided (maintainer, 2026-12-20).
+2. Keep the tabs page alive under the other pages, so that Back does not rebuild it: done on `feature/keep-tabs-alive` (section "Keep the tabs alive"), verified on the device.
 3. Feature plan items not started: two panes on tablets/foldables, accent color, advanced search filters and local history (phase 8), app page in landscape (phase 9).
 
 Screenshots come back when the interface is final.
@@ -593,3 +593,27 @@ Outcome (verified against GitHub on 2026-12-20):
 - Update on the device from release 27 to 28 through Obtainium succeeded, with settings, repositories and favourites preserved (confirmed by the maintainer, 2026-12-20).
 - The published notes of release 28 were rewritten from the browser on 2026-12-20, as done for release 26, with the body the workflow prints from the changelog section `## v0.7.8-openstore.28`: the stray blank line between two Fixed entries is gone and the tag was not moved (checked on the public API, a single line break between the two entries).
 - The six merged feature branches were deleted locally and `custom` was pushed, so the checkout holds `custom` only and matches `origin`. On GitHub only `custom` exists, so there was no remote feature branch to delete.
+
+## Keep the tabs alive
+
+Branch `feature/keep-tabs-alive`, created from `custom` (`0db3cbb5`). Decided by the maintainer on 2026-12-20 ("Next step", item 2). It follows the notes of release 28 and comes before the new default repositories.
+
+- What changes: the tabs page is added once and hidden under a page instead of being replaced, so Back returns to the same instance with its tab, scroll position, search and filters. A page over the tabs is still rebuilt from its descriptor, as before, so two pages deep behave as they did.
+- `ui/PageStack.kt` holds the screens, their descriptors and the saved state, replacing the private stack that `MainActivity.kt` kept. `MainActivity.kt` keeps the intent handling, the Back callback and the toolbar arrow, through `pages.canGoBack`. `TabsFragment` turns its own Back callback and the updates notification blocker off while it is hidden (`onHiddenChanged`) and puts both back when the page closes.
+- Tests: `PageStackTest`, eight tests under Robolectric with a plain `FragmentActivity` (no Hilt): the first page hides the tabs, Back returns the same tabs, a page under another one is rebuilt, a shortcut closes every page, at the tabs there is nothing to close, opening a page leaves the tabs unsaved, the descriptors are saved with the activity state, and a restart restores the tabs with the page over them.
+- Pitfall found on the device (2026-12-20): pushing a page saved the state of the tabs with `saveFragmentInstanceState`, which marks their child fragment manager as saved; the gear menu and the filter sheet are shown through that manager, so they threw `Can not perform this action after onSaveInstanceState`. A rebuilt page hid this, because the flag is cleared when the fragment starts or resumes again. The state of the tabs is no longer saved; the test `opening a page does not mark the tabs as saved` holds it down.
+- Checks (maintainer, 2026-12-20): 251 unit tests, `lintDebug` and the debug build green, installed on the phone, and the ten device checks below all passed.
+- To watch on the device: the tabs stay RESUMED while they are covered, so their lists keep listening to the database; and the page may now fade in over an empty surface instead of over the list it covers, because the covered page is no longer drawn.
+
+Device checks, one at a time (maintainer, 2026-12-20: all passed). The first run crashed when the gear opened its sheet; the pitfall above was the cause, and the checks were repeated after the fix.
+
+1. Explore scrolled far down, open an app, press Back: the same position, no reload of the lists.
+2. Explore with a search typed, open an app, Back: the search is still there with its results.
+3. Installed and Updates: the selected tab is the one that comes back.
+4. With a filter active in Explore, open Settings from the gear and press Back: the filter and its colored button are still on, and the gear opens its sheet again and the filter sheet opens (both threw before the 2026-12-20 fix).
+5. With the search open, open an app: Back closes the app page only, it does not close the search; a second Back closes the search.
+6. Updates tab with the tab open, open an app page: the update notification is no longer held back from there (notification arrives or stays), and it is held back again after Back.
+7. Rotate the phone on an app page, then Back: the tabs come back on the same tab with their position.
+8. From the app icon shortcut (Search and Updates) while an app page is open: the tabs come back and the shortcut applies.
+9. Kill the app from the recent apps on an app page, reopen it from its icon: it starts at the tabs.
+10. Landscape with a page open, Back: the same behavior, with the rail in place.
