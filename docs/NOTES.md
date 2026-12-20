@@ -635,3 +635,30 @@ Merged into `custom` with a fast-forward. The branch carries, oldest first: the 
 The release is `v0.7.8-openstore.29` (highest published 28 plus one), tagged on `custom` (`6db6ee87`) and pushed; the tag started `build-release.yml`, followed from the repository's Actions page because no GitHub CLI is installed. It is published (verified on the public API on 2026-12-20, published at 16:20:19Z) with `OpenStore-0.7.8-openstore.29.apk`. The maintainer updated from release 28 to 29 through Obtainium on the device, with settings, repositories and favourites preserved (confirmed 2026-12-20).
 
 The notes the workflow printed came from the tagged `CHANGELOG.md`, which said "under Settings → Repositories" for repositories that open from the gear menu, and "the catalog is no longer built again". Both are fixed in `CHANGELOG.md` after the release, together with the rename of the section to the published tag and a new empty `## Unreleased` above it. The published body keeps the two original phrases: the workflow writes it from the tagged changelog and release bodies are not edited by hand (maintainer, 2026-12-20), so the section of release 29 in the changelog differs from its notes in those two lines.
+
+## Explore rail and navigation (2026-12-20)
+
+Branch `feature/explore-rail-navigation` from `custom`, one functional step per commit. Each step was built, tested and checked on the phone by the maintainer before the next one started, as the working rules require.
+
+| Commit | Step | Checks |
+| --- | --- | --- |
+| `e35cb61f` | The bottom bar keeps 4dp above and below its items | 255 tests, lint, device: icons and labels centered, search button and scroll-to-top arrow above the bar, last row reachable, hide and show unchanged |
+| `9762ed33` | The fast scroller starts only on the handle, with one tick and a wider accent handle while dragged | 259 tests, lint, device: touches on the edge no longer jump, the back gesture works, one tick, the handle returns to normal |
+| `827e4669` | The "See all" label and arrow leave the New apps header | 259 tests, lint, device: title fills the header, filter button in place, dots and carousel unchanged |
+| `8b417c84` | One tick when the arrow opens the full list | 259 tests, lint, device: tap and forward drag give one tick each, a normal scroll opens nothing |
+| `ee7dd49b` | The rail advances one page every 5 seconds | 263 tests, lint, device: five full seconds after a drag, stops off screen and in background, never opens the list or an app |
+| `c69b77b3` | The full list keeps 30 apps | 264 tests, lint, device |
+| `bbbb432e` | The full list keeps 50 apps (maintainer's decision) | 264 tests, lint, device |
+| `d501fffd` | An app is new from its first appearance in any enabled repository | 267 tests, lint, device: known apps disappear, nightly builds stay because they are separate packages |
+
+Decisions taken during the work:
+
+- The limit of the full list is 50, not 30 (maintainer, 2026-12-20). The rail keeps its 10.
+- An app is dated by its first appearance in any enabled repository, not by the repository that offers the highest version, so an app one repository has carried for years does not come back as new when another one adds it.
+- The expanding dots were tried twice and dropped (maintainer, 2026-12-20): the dots keep the plain look, one accent circle per page with alpha 1 for the current page and 0.32 for the others. Leave them as they are.
+
+Pitfalls found, worth remembering:
+
+- A column of a joined table carries no type affinity, and `QueryBuilder` binds every argument as text. `BETWEEN 'a' AND 'b'` on such a column therefore matches nothing, because SQLite sorts every integer before every text: the range needs `CAST(? AS INTEGER)` on both bounds. Reproduced on a plain SQLite database before the fix, and the test `a newly synced repository uses product dates and skips missing old and future dates` now holds it down.
+- A repository writes zero when its index does not date a product. `MIN(added)` over all repositories turned every app into "added in 1970" and emptied the list: the minimum ignores the zeros (`NULLIF(added, 0)`).
+- Material has no `colorPrimary` or `colorOutline` attribute of its own: reading them from `com.google.android.material.R` does not compile. `androidx.appcompat.R.attr.colorPrimary` is the one the app already used.

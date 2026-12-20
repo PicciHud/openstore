@@ -4,6 +4,18 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### New
+
+- The bottom bar is a little taller; the search button and the scroll-to-top arrow stay fully visible above it.
+- **New apps** in Explore moves on by itself: one page every five seconds, and back to the first page after the last one of apps. Touching or dragging the carousel restarts the five seconds, so a page you chose stays as long as you read it. It advances only while the carousel is on screen, and it never opens the full list or an app.
+- The arrow at the end of the carousel opens the full list, now up to **50 apps**, with a light vibration. It is there whatever the number of new apps.
+- An app counts as new only when it first appeared in one of your enabled repositories during the last 30 days. An app that another repository has carried for years is no longer offered as new because a repository added it again.
+
+### Fixed
+
+- Touching the right edge of a list no longer jumps to that position: only the small handle starts the fast scrolling. The handle gives a light vibration when you take it, widens and takes the accent color while you drag, and goes back to normal when you let go; the back gesture from the edge keeps working.
+- The **See all** text next to *New apps* is gone: the full list opens from the arrow at the end of the pages.
+
 ## v0.7.8-openstore.29
 
 ### New
