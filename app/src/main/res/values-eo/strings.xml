@@ -97,7 +97,6 @@
     <string name="prefs_personalization">Personigo</string>
     <string name="has_security_vulnerabilities">Havas konatajn sekurecajn vundeblecojn</string>
     <string name="other">Alia</string>
-    <string name="signature_FORMAT">Subskribo %s</string>
     <string name="link_copied_to_clipboard">Ligilo kopiita</string>
     <string name="processing_FORMAT">Prilaborado de %1$s…</string>
     <string name="shizuku_installer">Instalilo Shizuku/Sui</string>
@@ -222,15 +221,10 @@
     <string name="unspecified">Nespecifa</string>
     <string name="insufficient_storage">Nesufiĉa memorspaco</string>
     <string name="insufficient_storage_DESC">Ne estas sufiĉa konserva memoro por instali ĉi tiun aplikaĵon</string>
-    <string name="shizuku_legacy_installer">Malnova instalilo Shizuku/Sui</string>
     <string name="open_shizuku">Malfermi aplikaĵon Shizuku</string>
     <string name="proxy_restart_required">Restartigo bezonata por efektivigi ŝanĝojn.</string>
     <string name="requires_authentication">Ĉu bezonas aŭtentigon?</string>
     <string name="switch_to_default_installer">Ŝalti la defaŭlton</string>
-    <string name="repository_not_synced_or_enabled">Deponejo nek ŝaltita, nek sinkronigita</string>
-    <string name="action_sync_repo">Sinkronigi</string>
-    <string name="action_enable_repo">Ŝalti</string>
-    <string name="repository_not_found_by_id">Deponejo ne trovita</string>
     <string name="force_sync_repositories">Devige sinkronigi deponejojn</string>
     <string name="copy_error_details">Kopii detalojn de eraro</string>
     <string name="copied_to_clipboard">Kopiita</string>
@@ -246,13 +240,8 @@
     <string name="rb_badge_unknown">Nekonata stato</string>
     <string name="rb_badge_no_data">Neniuj datumoj pri reproduktebleco</string>
     <string name="rb_what_is">Kio estas “reprodukteblaj kunmetaĵoj\"?</string>
-    <string name="rb_info">Se kunmetaĵo estas reproduktebla, ĝi signifas, ke ties APK-dosiero estis kunmetita de la provizita fontkodo</string>
-    <string name="total_downloads">Tuta nombro da elŝutoj</string>
     <string name="download_stats">Statistikaĵoj de elŝutoj</string>
-    <string name="download_stats_from_izzy">Fonto: IzzyOnDroid</string>
     <string name="total">Tutaj</string>
-    <string name="by_client">Po kliento</string>
-    <string name="monthly">Monataj</string>
     <string name="downloading_rb_logs">Elŝutado de protokoloj de reproduktebleco</string>
     <string name="downloading_download_stats">Elŝutado de statistikaĵoj de elŝutoj</string>
     <string name="download_statistics_summary">Elŝuti kaj montri po-monataj nombroj de elŝutoj el IzzyOnDroid. Malŝaltado forigas ekzistantajn statistikaĵojn.</string>

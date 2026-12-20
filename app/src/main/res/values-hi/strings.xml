@@ -129,7 +129,6 @@
     <string name="show_older_versions">पुराने संस्करण दिखाएं</string>
     <string name="repositories">रिपोजिटरीज</string>
     <string name="select_mirror">एक मिरर चुनें</string>
-    <string name="signature_FORMAT">%s हस्ताक्षर</string>
     <string name="signed_using_unsafe_algorithm">असुरक्षित एल्गोरिथम का उपयोग करके हस्ताक्षर किए गए</string>
     <string name="size">आकार</string>
     <string name="socks_proxy">सॉक्स प्रॉक्सी</string>

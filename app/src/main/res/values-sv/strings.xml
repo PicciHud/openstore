@@ -4,7 +4,6 @@
     <string name="requires_FORMAT">Kräver %s</string>
     <string name="save">Spara</string>
     <string name="select_mirror">Välj en mirror</string>
-    <string name="signature_FORMAT">Signatur %s</string>
     <string name="source_code">Källkod</string>
     <string name="syncing">Synkroniseras</string>
     <string name="sync_repositories">Synkronisera arkiv</string>
@@ -220,7 +219,6 @@
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui är inte installerat</string>
     <string name="legacyInstallerComponent">Legacy installationskomponent</string>
     <string name="unspecified">Ospecificerat</string>
-    <string name="shizuku_legacy_installer">Shizuku/Sui legacy installerare</string>
     <string name="open_shizuku">Öppna Shizuku</string>
     <string name="switch_to_default_installer">Byt till standard</string>
     <string name="label_open_video">Video</string>
@@ -231,8 +229,6 @@
     <string name="delete_apk_on_install">Radera APK-filen efter installation</string>
     <string name="delete_apk_on_install_summary">Ta bort APK-filer automatiskt vid lyckade installationer</string>
     <string name="requires_authentication">Krävs autentisering?</string>
-    <string name="action_sync_repo">Synkronisera</string>
-    <string name="action_enable_repo">Aktivera</string>
     <string name="copy_error_details">Kopiera felmeddelandet till urklipp</string>
     <string name="copied_to_clipboard">Kopierad</string>
     <string name="new_applications">Nya applikationer</string>

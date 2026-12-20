@@ -119,7 +119,6 @@
     <string name="share">Paylaş</string>
     <string name="show_more">Daha fazla göster</string>
     <string name="show_older_versions">Eski sürümleri göster</string>
-    <string name="signature_FORMAT">İmza %s</string>
     <string name="signed_using_unsafe_algorithm">Güvenli olmayan bir algoritma ile imzalanmış</string>
     <string name="size">Boyut</string>
     <string name="skip">Atla</string>
@@ -220,7 +219,6 @@
     <string name="unspecified">Belirtilmemiş</string>
     <string name="insufficient_storage">Yetersiz alan</string>
     <string name="insufficient_storage_DESC">Uygulamayı yüklemek için yeterli alan yok</string>
-    <string name="shizuku_legacy_installer">Eski Shizuku/Sui kurucu</string>
     <string name="open_shizuku">Shizuku\'yu aç</string>
     <string name="switch_to_default_installer">Varsayılana geç</string>
     <string name="label_open_video">Video</string>
@@ -228,18 +226,9 @@
     <string name="label_sdk_version">Hedefler: Android %1$s | En az Android %2$s</string>
     <string name="always_choose">Her zaman seç</string>
     <string name="select_installer">Kurucuyu Seç</string>
-    <string name="repository_not_synced_or_enabled">Depo etkinleştirilmedi ve senkronize edilmedi</string>
-    <string name="action_sync_repo">Senkronize Et</string>
-    <string name="action_enable_repo">Etkinleştir</string>
-    <string name="repository_not_found_by_id">Depo bulunamadı</string>
     <string name="rb_badge">Tekrarlanabilir build rozeti</string>
-    <string name="rb_info">Bir build tekrarlanabiliyorsa, bu, verilen apk\'nın sağlanan kaynaktan derlendiği anlamına gelir</string>
-    <string name="total_downloads">Toplam indirme</string>
     <string name="download_stats">İstatistikleri İndir</string>
-    <string name="download_stats_from_izzy">Kaynak: IzzyOnDroid</string>
     <string name="total">Toplam</string>
-    <string name="by_client">İstemciye Göre</string>
-    <string name="monthly">Aylık</string>
     <string name="downloading_rb_logs">Tekrarlanabilirlik günlükleri indiriliyor</string>
     <string name="downloading_download_stats">İndirme istatistikleri indiriliyor</string>
     <string name="requires_authentication">Doğrulama lazımmı?</string>

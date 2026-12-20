@@ -188,7 +188,6 @@
     <string name="sync_repositories_automatically">Sinkron repositori otomatis</string>
     <string name="syncing_FORMAT">Nyingkronkeun %s…</string>
     <string name="search">Téang</string>
-    <string name="signature_FORMAT">Tandatangan %s</string>
     <string name="system">Sistem</string>
     <string name="tap_to_install_DESC">Pencét keur masang</string>
     <string name="tracks_or_reports_your_activity">Lacak atanapi ngalaporkeun kagiatan anjeun</string>
@@ -217,7 +216,6 @@
     <string name="unspecified">Teu tangtu</string>
     <string name="insufficient_storage">Kakurangan ruang</string>
     <string name="insufficient_storage_DESC">Aya kakurangan ruang jang masang ieu apl</string>
-    <string name="shizuku_legacy_installer">Pamasang Shizuku/Sui warisan</string>
     <string name="open_shizuku">Buka Shizuku</string>
     <string name="switch_to_default_installer">Pindah ka bawaan</string>
     <string name="label_open_video">Vidio</string>

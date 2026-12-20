@@ -74,7 +74,6 @@
     <string name="select_mirror">Selecciona un espello</string>
     <string name="share">Compartir</string>
     <string name="show_more">Mostrar máis</string>
-    <string name="signature_FORMAT">Sinatura %s</string>
     <string name="signed_using_unsafe_algorithm">Asinado mediante un algoritmo non seguro</string>
     <string name="size">Tamaño</string>
     <string name="skip">Saltar</string>
@@ -209,7 +208,6 @@
     <string name="label_open_video">Vídeo</string>
     <string name="legacyInstallerComponent">Compoñente instalador herdado</string>
     <string name="unspecified">Sen especificar</string>
-    <string name="shizuku_legacy_installer">Instalador de Shizuku herdado</string>
     <string name="label_unknown_sdk">Descoñecido (%d)</string>
     <string name="always_choose">Elixir sempre</string>
     <string name="select_installer">Seleccionar instalador</string>

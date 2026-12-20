@@ -105,7 +105,6 @@
     <string name="saving_details">Details opslaan…</string>
     <string name="share">Delen</string>
     <string name="show_more">Meer tonen</string>
-    <string name="signature_FORMAT">Handtekening %s</string>
     <string name="signed_using_unsafe_algorithm">Ondertekend met een onveilig algoritme</string>
     <string name="socks_proxy">SOCKS-proxy</string>
     <string name="source_code">Broncode</string>
@@ -222,7 +221,6 @@
     <string name="label_open_video">Video</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui is niet geïnstalleerd</string>
     <string name="label_unknown_sdk">Onbekend (%d)</string>
-    <string name="shizuku_legacy_installer">Verouderde Shizuki/Sui-installatie</string>
     <string name="select_installer">Installatie kiezen</string>
     <string name="legacyInstallerComponent">Verouderd installatiecomponent</string>
     <string name="unspecified">Niet gespecificeerd</string>
@@ -232,8 +230,6 @@
     <string name="delete_apk_on_install_summary">Verwijder APK-bestanden automatische na succesvolle installatie</string>
     <string name="proxy_restart_required">Een herstart is vereist om de wijzigingen door te voeren.</string>
     <string name="requires_authentication">Vereist authenticatie?</string>
-    <string name="action_sync_repo">Synchroniseren</string>
-    <string name="action_enable_repo">Inschakelen</string>
     <string name="force_sync_repositories">Synchronisatie van repositories afdwingen</string>
     <string name="copy_error_details">Kopieer details van fout</string>
     <string name="copied_to_clipboard">Gekopieerd</string>

@@ -181,7 +181,6 @@
     <string name="proxy_port">Porto de proxy</string>
     <string name="socket_error_DESC">Le servitor falleva in fornir un nove pacchetto.</string>
     <string name="io_error_DESC">Non pote realisar certe actiones.</string>
-    <string name="signature_FORMAT">Signatura %s</string>
     <string name="processing_FORMAT">Processante %1$s…</string>
     <string name="cant_edit_sync_DESC">Non pote modificar le repositorio proque es synchronisante ora mesme.</string>
     <string name="proxy_port_error_not_int">Le porto proxy solmente pote esser un numero integre</string>

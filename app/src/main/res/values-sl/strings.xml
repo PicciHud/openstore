@@ -100,7 +100,6 @@
     <string name="source_code">Izvorna koda</string>
     <string name="sync_repositories">Sinhroniziraj skladišča</string>
     <string name="sync_repositories_automatically">Avtomatično sinhroniziraj skladišča</string>
-    <string name="signature_FORMAT">Podpis %s</string>
     <string name="has_non_free_dependencies">Vsebuje neproste odvisnosti</string>
     <string name="incompatible_version">Nezdružljiva različica</string>
     <string name="system">Sistem</string>

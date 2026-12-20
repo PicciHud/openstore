@@ -127,7 +127,6 @@
     <string name="share">ਸ਼ੇਅਰ ਕਰੋ</string>
     <string name="show_more">ਹੋਰ ਦਿਖਾਓ</string>
     <string name="show_older_versions">ਪੁਰਾਣੇ ਸੰਸਕਰਣ ਦਿਖਾਓ</string>
-    <string name="signature_FORMAT">ਹਸਤਾਖ਼ਰ %s</string>
     <string name="signed_using_unsafe_algorithm">ਅਸੁਰੱਖਿਅਤ ਐਲਗੋਰਿਦਮ ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਦਸਤਖਤ ਕੀਤੇ</string>
     <string name="size">ਆਕਾਰ</string>
     <string name="skip">ਛੱਡੋ</string>

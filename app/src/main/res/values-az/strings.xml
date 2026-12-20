@@ -145,7 +145,6 @@
     <string name="share">Paylaşın</string>
     <string name="show_more">Daha çox göstər</string>
     <string name="show_older_versions">Köhnə versiyaları göstərin</string>
-    <string name="signature_FORMAT">İmza %s</string>
     <string name="signed_using_unsafe_algorithm">Təhlükəsiz alqoritmdən istifadə edərək imzalanıb</string>
     <string name="size">Ölçü</string>
     <string name="skip">Keç</string>
@@ -209,7 +208,6 @@
     <string name="unspecified">Qeyri-müəyyən</string>
     <string name="insufficient_storage">Qeyri-kafi yer</string>
     <string name="insufficient_storage_DESC">Applikasiyanı quraşdırmaq üçün kifayət qədər yer yoxdur</string>
-    <string name="shizuku_legacy_installer">köhnə Shizuku quraşdırıcısı</string>
     <string name="shizuku_not_alive">Shizuku çalışmır</string>
     <string name="shizuku_not_installed">Shizuku quraşdırılmayıb</string>
     <string name="installation_failed">Quraşdırılma uğursuz oldu</string>

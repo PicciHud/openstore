@@ -162,7 +162,6 @@
     <string name="show_more">TUnjukkan lagi</string>
     <string name="search">Cari</string>
     <string name="select_mirror">Pilih mirror</string>
-    <string name="signature_FORMAT">Tandatangan %s</string>
     <string name="signed_using_unsafe_algorithm">Ditandatangani menggunakan algoritma yang tidak selamat</string>
     <string name="show_older_versions">Tunjukkan versi lama</string>
     <string name="socks_proxy">Proksi SOCKS</string>

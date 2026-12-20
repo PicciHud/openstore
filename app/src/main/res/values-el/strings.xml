@@ -109,7 +109,6 @@
     <string name="share">Κοινοποίηση</string>
     <string name="show_more">Εμφάνιση περισσοτέρων</string>
     <string name="show_older_versions">Εμφάνιση παλαιοτέρων εκδόσεων</string>
-    <string name="signature_FORMAT">Υπογραφή %s</string>
     <string name="size">Μέγεθος</string>
     <string name="skip">Παράβλεψη</string>
     <string name="source_code">Πηγαίος κώδικας</string>
@@ -224,7 +223,6 @@
     <string name="insufficient_storage_DESC">Δεν υπάρχει αρκετός ελεύθερος χώρος για την εγκατάσταση αυτής της εφαρμογής</string>
     <string name="unspecified">Απροσδιόριστο</string>
     <string name="legacyInstallerComponent">Εξάρτημα απαρχαιωμένου εγκαταστάτη</string>
-    <string name="shizuku_legacy_installer">Απαρχαιωμένος εγκαταστάτης Shizuku/Sui</string>
     <string name="always_choose">Πάντα επιλογή</string>
     <string name="select_installer">Επιλέξτε εγκαταστάτη</string>
     <string name="label_sdk_version">Στοχεύει: Android %1$s | Ελάχιστο: Android %2$s</string>
@@ -232,10 +230,6 @@
     <string name="delete_apk_on_install_summary">Διαγράψτε αυτόματα αρχεία APK μετά από επιτυχή εγκατάσταση</string>
     <string name="proxy_restart_required">Απαιτείται επανεκκίνηση για να τεθούν σε ισχύ οι αλλαγές.</string>
     <string name="requires_authentication">Απαιτείται ταυτοποίηση;</string>
-    <string name="repository_not_synced_or_enabled">Αποθετήριο ούτε είναι ενεργό ούτε συγχρονίζεται</string>
-    <string name="action_sync_repo">Συγχρονισμός</string>
-    <string name="action_enable_repo">Ενεργοποίηση</string>
-    <string name="repository_not_found_by_id">Δεν βρέθηκε αποθετήριο</string>
     <string name="force_sync_repositories">Επιβολή συγχρονισμού αποθετηρίων</string>
     <string name="copy_error_details">Αντιγραφή λεπτομερειών σφάλματος</string>
     <string name="copied_to_clipboard">Αντιγράφηκε</string>
@@ -246,13 +240,8 @@
     <string name="rb_badge_unknown">Άγνωστη κατάσταση</string>
     <string name="rb_badge_no_data">Δεν υπάρχουν δεδομένα αναπαράξιμης δομής</string>
     <string name="rb_what_is">Τι είναι οι αναπαράξιμες δομές;</string>
-    <string name="rb_info">Εάν μια δομή είναι αναπαράξιμη, αυτό σημαίνει ότι το δωσμένο apk είναι φτιαγμένο από την παρεχόμενη πηγή</string>
-    <string name="total_downloads">Συνολικές λήψεις</string>
     <string name="download_stats">Στατιστικά Λήψης</string>
-    <string name="download_stats_from_izzy">Πηγή: IzzyOnDroid</string>
     <string name="total">Σύνολο</string>
-    <string name="by_client">Από Πελάτη</string>
-    <string name="monthly">Μηνιαία</string>
     <string name="downloading_rb_logs">Κατεβάστε τις καταγραφές αναπαράξιμων</string>
     <string name="downloading_download_stats">Λήψη στατιστικών λήψης</string>
     <string name="download_statistics_summary">Ανάκτηση και να εμφάνιση μηνιαίων λήψεων από IzzyOnDroid. Η απενεργοποίηση καθαρίζει τα υπάρχοντα στατιστικά λήψης.</string>

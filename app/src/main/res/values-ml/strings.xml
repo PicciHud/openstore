@@ -132,7 +132,6 @@
     <string name="saving_details">വിശദാംശങ്ങൾ സംരക്ഷിക്കുന്നു…</string>
     <string name="search">തിരയുക</string>
     <string name="settings">ക്രമീകരണങ്ങൾ</string>
-    <string name="signature_FORMAT">ഒപ്പ് %s</string>
     <string name="signed_using_unsafe_algorithm">സുരക്ഷിതമല്ലാത്ത അൽഗോരിതം ഉപയോഗിച്ചാണ് ഒപ്പിട്ടത്</string>
     <string name="select_mirror">ഒരു കണ്ണാടി തിരഞ്ഞെടുക്കുക</string>
     <string name="show_older_versions">പഴയ പതിപ്പുകൾ കാണിക്കുക</string>

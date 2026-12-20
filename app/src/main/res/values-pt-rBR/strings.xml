@@ -120,7 +120,6 @@
     <string name="share">Compartilhar</string>
     <string name="show_more">Mostrar mais</string>
     <string name="show_older_versions">Mostrar versões antigas</string>
-    <string name="signature_FORMAT">Assinatura %s</string>
     <string name="signed_using_unsafe_algorithm">Assinado usando um algoritmo inseguro</string>
     <string name="size">Tamanho</string>
     <string name="skip">Pular</string>
@@ -225,7 +224,6 @@
     <string name="switch_to_default_installer">Alternar para Padrão</string>
     <string name="legacyInstallerComponent">Componente de instalador antigo</string>
     <string name="unspecified">Não especificado</string>
-    <string name="shizuku_legacy_installer">Instalador antigo do Shizuku/Sui</string>
     <string name="label_open_video">Vídeo</string>
     <string name="label_unknown_sdk">Desconhecido (%d)</string>
     <string name="always_choose">Escolher sempre</string>

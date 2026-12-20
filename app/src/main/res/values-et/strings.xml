@@ -134,7 +134,6 @@
     <string name="settings">Seaded</string>
     <string name="share">Jaga</string>
     <string name="show_more">Näita rohkem</string>
-    <string name="signature_FORMAT">Allkiri %s</string>
     <string name="signed_using_unsafe_algorithm">Allkirjastatud kasutades ebaturvalist algoritmi</string>
     <string name="skip">Jäta vahele</string>
     <string name="special_credits">Eriline tänu</string>
@@ -226,26 +225,16 @@
     <string name="always_choose">Vali alati</string>
     <string name="select_installer">Vali paigaldaja</string>
     <string name="legacyInstallerComponent">Pärand paigaldajakomponent</string>
-    <string name="shizuku_legacy_installer">Shizuku/Sui pärandpaigaldaja</string>
     <string name="label_sdk_version">Mõeldud: Android %1$s | Miinimum: Android %2$s</string>
     <string name="delete_apk_on_install">Kustuta APK installimisel</string>
     <string name="delete_apk_on_install_summary">Kustuta APK failid pärast edukat paigaldamist</string>
     <string name="requires_authentication">Nõuab autentimist?</string>
-    <string name="repository_not_synced_or_enabled">Hoidla pole lubatud või sünkitud</string>
-    <string name="action_sync_repo">Sünkrooni</string>
-    <string name="action_enable_repo">Luba</string>
-    <string name="repository_not_found_by_id">Hoidlat ei leitud</string>
     <string name="force_sync_repositories">Sunni hoidlate sünkroonimine</string>
     <string name="copy_error_details">Kopeeri vea üksikasjad</string>
     <string name="copied_to_clipboard">Kopeeritud</string>
     <string name="rb_badge">Tarkvara taasloodavuse märk</string>
-    <string name="rb_info">Kui kooste on taasloodatav, tähendab see, et pakutav apk on koostatud esitatud lähtekoodist</string>
-    <string name="total_downloads">Allalaadimisi kokku</string>
     <string name="download_stats">Allalaadimiste statistika</string>
-    <string name="download_stats_from_izzy">Allikas: IzzyOnDroid</string>
     <string name="downloading_download_stats">Allalaadimise statistika allalaadimine</string>
     <string name="total">Kokku</string>
-    <string name="by_client">Kliendi järgi</string>
-    <string name="monthly">Kuupõhine</string>
     <string name="downloading_rb_logs">Taasloodavuse logide allalaadimine</string>
 </resources>

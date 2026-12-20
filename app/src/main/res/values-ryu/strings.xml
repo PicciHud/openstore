@@ -122,7 +122,6 @@
     <string name="show_more">さらにひょうじ</string>
     <string name="repository_unsigned_DESC">みさみちやいびーん。アプリぬリストきんしょうなやびらんたん。しょめいさりてぃうぅらんリポジトリからアプリダウンロードしーんさいんかえーちゅういしみそーれー</string>
     <string name="show_older_versions">ふるさるバージョンひょうじ</string>
-    <string name="signature_FORMAT">しょめい %s</string>
     <string name="signed_using_unsafe_algorithm">あんさんやあらんアルゴリズムやしめいさりとーいびーん</string>
     <string name="size">サイズ</string>
     <string name="skip">スキップ</string>

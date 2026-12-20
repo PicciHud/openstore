@@ -143,7 +143,6 @@
     <string name="tap_to_install_DESC">Trykk for å installere.</string>
     <string name="theme">Drakt</string>
     <string name="uninstall">Avinstaller</string>
-    <string name="signature_FORMAT">%s-signatur</string>
     <string name="unstable_updates">Ustabile oppgraderinger</string>
     <string name="incompatible_signature_DESC">Denne versjonen er signert med et annet sertifikat enn det som er installert på enheten din. Avinstaller det først.</string>
     <string name="ok">OK</string>

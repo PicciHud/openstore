@@ -111,7 +111,6 @@
     <string name="session_installer">Session installer</string>
     <string name="root_installer">Root installer</string>
     <string name="shizuku_installer">Shizuku/Sui installer</string>
-    <string name="shizuku_legacy_installer">Shizuku/Sui legacy installer</string>
     <string name="shizuku_not_alive">Shizuku/Sui isn\'t running</string>
     <string name="shizuku_not_installed">Shizuku/Sui isn\'t installed</string>
     <string name="installed">Installed</string>
@@ -196,7 +195,6 @@
     <string name="share">Share</string>
     <string name="show_more">Show more</string>
     <string name="show_older_versions">Show older versions</string>
-    <string name="signature_FORMAT">Signature %s</string>
     <string name="signed_using_unsafe_algorithm">Signed using an unsafe algorithm</string>
     <string name="size">Size</string>
     <string name="skip">Skip</string>
@@ -209,10 +207,6 @@
     <string name="suggested">Suggested</string>
     <string name="switch_to_default_installer">Switch to default</string>
 
-    <string name="repository_not_synced_or_enabled">Repository neither enabled nor synced</string>
-    <string name="action_sync_repo">Sync</string>
-    <string name="action_enable_repo">Enable</string>
-    <string name="repository_not_found_by_id">Repository not found</string>
 
     <string name="sync_repositories">Sync repositories</string>
     <string name="force_sync_repositories">Force sync repositories</string>
@@ -263,13 +257,8 @@
     <string name="rb_badge_unknown">Unknown state</string>
     <string name="rb_badge_no_data">No reproducible build data</string>
     <string name="rb_what_is">What is reproducible builds?</string>
-    <string name="rb_info">If a build is reproducible, it means the given apk is build from the provided source</string>
-    <string name="total_downloads">Total downloads</string>
     <string name="download_stats">Download Statistics</string>
-    <string name="download_stats_from_izzy">Source: IzzyOnDroid</string>
     <string name="total">Total</string>
-    <string name="by_client">By Client</string>
-    <string name="monthly">Monthly</string>
     <string name="downloading_rb_logs">Downloading reproducibility logs</string>
     <string name="downloading_download_stats">Downloading download stats</string>
     <string name="download_statistics_summary">Fetch and display monthly download counts from IzzyOnDroid. Disabling clears existing download stats.</string>

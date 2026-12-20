@@ -125,7 +125,6 @@
     <string name="waiting_to_start_download">Odotetaan latauksen aloittamista…</string>
     <string name="username_missing">Käyttäjätunnus puuttuu</string>
     <string name="username">Käyttäjänimi</string>
-    <string name="signature_FORMAT">Allekirjoitus %s</string>
     <string name="signed_using_unsafe_algorithm">Allekirjoitettu turvattomalla algoritmilla</string>
     <string name="size">Koko</string>
     <string name="skip">Ohita</string>
@@ -228,22 +227,13 @@
     <string name="select_installer">Valitse asentaja</string>
     <string name="legacyInstallerComponent">Legacy-asennuskomponentti</string>
     <string name="delete_apk_on_install">Poista APK asennuksessa</string>
-    <string name="total_downloads">Latauksia yhteensä</string>
     <string name="download_stats">Lataustilastot</string>
-    <string name="download_stats_from_izzy">Lähde: IzzyOnDroid</string>
     <string name="total">Yhteensä</string>
-    <string name="monthly">Kuukausittain</string>
     <string name="downloading_download_stats">Ladataan lataustilastoja</string>
     <string name="delete_apk_on_install_summary">Poista automaattisesti APK-tiedostot onnistuneen asennuksen jälkeen</string>
-    <string name="shizuku_legacy_installer">Shizuku/Sui legacy-asennusohjelma</string>
     <string name="requires_authentication">Vaatiiko tunnistautumista?</string>
-    <string name="repository_not_synced_or_enabled">Ohjelmavarasto ei ole käytössä tai synkronoitu</string>
-    <string name="action_sync_repo">Synkronointi</string>
-    <string name="action_enable_repo">Salli</string>
-    <string name="repository_not_found_by_id">Ohjelmavarastoa ei löytynyt</string>
     <string name="force_sync_repositories">Pakota ohjelmavarastojen synkronointi</string>
     <string name="copy_error_details">Kopioi virheen tiedot</string>
     <string name="copied_to_clipboard">Kopioitu</string>
-    <string name="rb_info">Jos build on uudelleenluotava, se tarkoittaa, että kyseisen apk:n build on kyseisestä lähteestä</string>
     <string name="new_applications">Uudet sovellukset</string>
 </resources>

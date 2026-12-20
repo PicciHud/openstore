@@ -168,7 +168,6 @@
     <string name="parsing_index_error_DESC">Kunne ikkje granske indeksfila.</string>
     <string name="requires_FORMAT">Krev %s</string>
     <string name="password">Passord</string>
-    <string name="signature_FORMAT">%s-opphavsstadfesting</string>
     <string name="proxy">Mellomtenar</string>
     <string name="signed_using_unsafe_algorithm">Opphav stadfesta ved bruk av ein utrygg algoritme</string>
     <string name="validation_index_error_DESC">Kunne ikkje stadfeste indeksen.</string>

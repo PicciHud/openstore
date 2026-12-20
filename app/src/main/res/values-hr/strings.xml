@@ -33,7 +33,6 @@
     <string name="tracks_or_reports_your_activity">Prati i prijavljuje Vašu aktivnost</string>
     <string name="unknown_FORMAT">Nepoznato: %s</string>
     <string name="show_more">Prikaži više</string>
-    <string name="signature_FORMAT">Potpis %s</string>
     <string name="signed_using_unsafe_algorithm">Potpisano nesigurnosnim algoritmom</string>
     <string name="size">Veličina</string>
     <string name="skip">Preskoči</string>
@@ -222,7 +221,6 @@
     <string name="unspecified">Neodređeno</string>
     <string name="insufficient_storage">Nedovoljno memorije</string>
     <string name="insufficient_storage_DESC">Nema dovoljno slobodne memorije za instaliranje ove aplikacije</string>
-    <string name="shizuku_legacy_installer">Zastarjeli instalacijski program za Shizuku/Sui</string>
     <string name="installation_failed_DESC">%s nije uspješno instaliran</string>
     <string name="open_shizuku">Otvori Shizuku</string>
     <string name="switch_to_default_installer">Promijeni na zadano</string>
@@ -231,20 +229,11 @@
     <string name="label_sdk_version">Ciljana inačica: Android %1$s | Minimum: Android %2$s</string>
     <string name="always_choose">Uvijek odaberi</string>
     <string name="select_installer">Odaberi program za instalaciju</string>
-    <string name="repository_not_synced_or_enabled">Repozitorij nije aktiviran niti sinkroniziran</string>
-    <string name="action_sync_repo">Sinkroniziraj</string>
-    <string name="action_enable_repo">Aktiviraj</string>
-    <string name="repository_not_found_by_id">Repozitorij nije pronađen</string>
-    <string name="total_downloads">Ukupna preuzimanja</string>
     <string name="download_stats">Statistika preuzimanja</string>
-    <string name="download_stats_from_izzy">Izvor: IzzyOnDroid</string>
     <string name="total">Ukupno</string>
-    <string name="by_client">Po klijentu</string>
-    <string name="monthly">Mjesečno</string>
     <string name="downloading_rb_logs">Zapisi o reproducibilnosti preuzimanja</string>
     <string name="downloading_download_stats">Preuzimanje statistike preuzimanja</string>
     <string name="rb_badge">Značka za reproducibilnu izgradnju</string>
-    <string name="rb_info">Ako je izgradnja reproducibilna, to znači da je zadani apk izgrađen iz navedenog izvora</string>
     <string name="delete_apk_on_install">Izbriši APK nakon instaliranja</string>
     <string name="delete_apk_on_install_summary">Automatski izbriši APK datoteke nakon uspješnog instaliranja</string>
     <string name="requires_authentication">Zahtijeva autentifikaciju?</string>
