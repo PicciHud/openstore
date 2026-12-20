@@ -553,7 +553,7 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 
 ### Security and cleanup
 
-- [ ] Remove the option "Ignore signature verification". Decided (maintainer, 2026-12-17): Android normally refuses an update signed with a different key anyway, so the option is of little use and can confuse. Settings and backups that contain it must still be read, and its strings go from all the translations.
+- [x] Remove the option "Ignore signature verification" (`013b0e45`, device checks passed 2026-12-20). Decided (maintainer, 2026-12-17): Android normally refuses an update signed with a different key anyway, so the option is of little use and can confuse. Settings and backups that contain it are still read (the key is ignored, `RemovedSettingsImportTest`), and its strings are gone from all the translations.
 - [ ] Unused resources left from Droid-ify: the lists are in "UI polish" and "Explore filters"; check each one before removing it.
 
 ## Shizuku update errors
