@@ -144,13 +144,6 @@ data class Repository(
                 fingerprint = "9BD06727E62796C0130EB6DAB39B73157451582CBD138E86C468ACC395D14165",
             ),
             defaultRepository(
-                address = "https://repo.netsyms.com/fdroid/repo",
-                name = "Netsyms Technologies",
-                description = "Official collection of open-source apps created" +
-                    " by Netsyms Technologies.",
-                fingerprint = "2581BA7B32D3AB443180C4087CAB6A7E8FB258D3A6E98870ECB3C675E4D64489",
-            ),
-            defaultRepository(
                 address = "https://molly.im/fdroid/foss/fdroid/repo",
                 name = "Molly",
                 description = "The official repository for Molly. " +
@@ -221,18 +214,6 @@ data class Repository(
                 fingerprint = "1FB874BEE7276D28ECB2C9B06E8A122EC4BCB4008161436CE474C257CBF49BD6",
             ),
             defaultRepository(
-                address = "https://guardianproject-wind.s3.amazonaws.com/fdroid/repo",
-                name = "Wind Project",
-                description = "A collection of interesting offline/serverless apps.",
-                fingerprint = "182CF464D219D340DA443C62155198E399FEC1BC4379309B775DD9FC97ED97E1",
-            ),
-            defaultRepository(
-                address = "https://nanolx.org/fdroid/repo",
-                name = "NanoDroid",
-                description = "A companion repository to microG's installer.",
-                fingerprint = "862ED9F13A3981432BF86FE93D14596B381D75BE83A1D616E2D44A12654AD015",
-            ),
-            defaultRepository(
                 address = "https://releases.threema.ch/fdroid/repo",
                 name = "Threema Libre",
                 description = "The official repository for Threema Libre. R" +
@@ -253,13 +234,6 @@ data class Repository(
                 description = "TwinHelix F-Droid Repository, used for Signa" +
                     "l-FOSS, an open-source fork of Signal Private Messenger.",
                 fingerprint = "7b03b0232209b21b10a30a63897d3c6bca4f58fe29bc3477e8e3d8cf8e304028",
-            ),
-            defaultRepository(
-                address = "https://fdroid.typeblog.net",
-                name = "PeterCxy's F-Droid",
-                description = "You have landed on PeterCxy's F-Droid repo. T" +
-                    "o use this repository, please add the page's URL to your F-Droid client.",
-                fingerprint = "1a7e446c491c80bc2f83844a26387887990f97f2f379ae7b109679feae3dbc8c",
             ),
             defaultRepository(
                 address = "https://s2.spiritcroc.de/fdroid/repo",
@@ -305,12 +279,6 @@ data class Repository(
                 name = "SimpleX Chat",
                 description = "SimpleX Chat official F-Droid repository.",
                 fingerprint = "9F358FF284D1F71656A2BFAF0E005DEAE6AA14143720E089F11FF2DDCFEB01BA",
-            ),
-            defaultRepository(
-                address = "https://f-droid.monerujo.io/fdroid/repo",
-                name = "Monerujo Wallet",
-                description = "Monerujo Monero Wallet official F-Droid repository.",
-                fingerprint = "A82C68E14AF0AA6A2EC20E6B272EFF25E5A038F3F65884316E0F5E0D91E7B713",
             ),
             defaultRepository(
                 address = "https://fdroid.cakelabs.com/fdroid/repo",
@@ -362,12 +330,6 @@ data class Repository(
                 fingerprint = "C5E291B5A571F9C8CD9A9799C2C94E02EC9703948893F2CA756D67B94204F904",
             ),
             defaultRepository(
-                address = "https://raw.githubusercontent.com/chrisgch/tca/master/fdroid/repo",
-                name = "Total Commander",
-                description = "The official repository for Total Commander",
-                fingerprint = "3576596CECDD70488D61CFD90799A49B7FFD26A81A8FEF1BADEC88D069FA72C1",
-            ),
-            defaultRepository(
                 address = "https://brave-browser-apk-release.s3.brave.com/fdroid/repo",
                 name = "Brave Browser",
                 description = "The official repository for Brave Stable releases.",
@@ -383,6 +345,13 @@ data class Repository(
             "https://brave-browser-apk-beta.s3.brave.com/fdroid/repo",
             "https://brave-browser-apk-nightly.s3.brave.com/fdroid/repo",
             "https://www.cromite.org/fdroid/repo",
+            // Checked on 2026-12-20: unreachable or not updated for years.
+            "https://f-droid.monerujo.io/fdroid/repo",
+            "https://nanolx.org/fdroid/repo",
+            "https://repo.netsyms.com/fdroid/repo",
+            "https://raw.githubusercontent.com/chrisgch/tca/master/fdroid/repo",
+            "https://guardianproject-wind.s3.amazonaws.com/fdroid/repo",
+            "https://fdroid.typeblog.net",
         )
     }
 }

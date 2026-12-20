@@ -71,11 +71,12 @@ class RepositoryCleanupTest {
     @Test
     fun `new installations do not include the removed repositories`() {
         val addresses = Repository.defaultRepositories.map { it.address }
-        assertFalse("https://brave-browser-apk-beta.s3.brave.com/fdroid/repo" in addresses)
-        assertFalse("https://brave-browser-apk-nightly.s3.brave.com/fdroid/repo" in addresses)
-        assertFalse("https://www.cromite.org/fdroid/repo" in addresses)
-        // Brave Stable stays
+        for (removed in Repository.addressesToRemove()) {
+            assertFalse("$removed must not be a default anymore", removed in addresses)
+        }
+        // Brave Stable and TwinHelix stay
         assertTrue("https://brave-browser-apk-release.s3.brave.com/fdroid/repo" in addresses)
+        assertTrue("https://fdroid.twinhelix.com/fdroid/repo" in addresses)
     }
 
     @Test
@@ -85,6 +86,12 @@ class RepositoryCleanupTest {
                 "https://brave-browser-apk-beta.s3.brave.com/fdroid/repo",
                 "https://brave-browser-apk-nightly.s3.brave.com/fdroid/repo",
                 "https://www.cromite.org/fdroid/repo",
+                "https://f-droid.monerujo.io/fdroid/repo",
+                "https://nanolx.org/fdroid/repo",
+                "https://repo.netsyms.com/fdroid/repo",
+                "https://raw.githubusercontent.com/chrisgch/tca/master/fdroid/repo",
+                "https://guardianproject-wind.s3.amazonaws.com/fdroid/repo",
+                "https://fdroid.typeblog.net",
             ),
             Repository.addressesToRemove().toSet(),
         )
