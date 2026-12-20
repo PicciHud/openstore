@@ -82,10 +82,10 @@ Not done in this review:
 
 ## Next step
 
-The steps confirmed on 2026-12-20 are done, merged and released as `v0.7.8-openstore.28` (section "Session 2026-12-20" below).
+The steps confirmed on 2026-12-20 are done, merged and released as `v0.7.8-openstore.28` (section "Session 2026-12-20" below). The work confirmed for the same day, in this order, is on `feature/keep-tabs-alive`: rewrite the release 28 notes without the stray blank line, record the confirmed outcome in these notes, add the new default repositories the maintainer lists, then keep the tabs page alive.
 
-1. Add new default repositories: waits for the maintainer's list (section "Default repositories", step 4).
-2. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on a new branch, with characterization tests first. Proposed, not started: it waits for the maintainer's decision.
+1. Add new default repositories: the maintainer gives the list (section "Default repositories", step 4).
+2. Keep the tabs page alive under the other pages, so that Back does not rebuild it (see Later work), on the same branch, with characterization tests first. Decided (maintainer, 2026-12-20).
 3. Feature plan items not started: two panes on tablets/foldables, accent color, advanced search filters and local history (phase 8), app page in landscape (phase 9).
 
 Screenshots come back when the interface is final.
@@ -593,17 +593,8 @@ Expected: `Fast-forward`, then `BUILD SUCCESSFUL` and `Installed on 1 device`. T
 Outcome (verified against GitHub on 2026-12-20):
 
 - The merge fast-forwarded `custom`; the final build, lint, unit tests and device checks passed on `custom`, and `custom` was pushed.
-- Release [v0.7.8-openstore.28](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.28) is published with `OpenStore-0.7.8-openstore.28.apk`. Its tag points to `69e14482`; `custom` is one commit ahead (`03810f89`, the changelog blank-line fix), so the published notes still contain a stray blank line between two Fixed entries.
+- Release [v0.7.8-openstore.28](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.28) is published with `OpenStore-0.7.8-openstore.28.apk`. Its tag points to `69e14482`; `custom` is ahead of it (`03810f89`, the changelog blank-line fix, then `0db3cbb5`, the docs of the release), so the published notes still contain a stray blank line between two Fixed entries.
 - CHANGELOG.md: `## Unreleased` was renamed to `## v0.7.8-openstore.28` and a new empty one added above it. README.md now documents the launcher shortcuts, the removed ignore-signature option, the reduced default repositories and the Shizuku error behavior.
-- [DA CONFERMARE] Update on the device from release 27 to 28 through Obtainium, with settings, repositories and favourites preserved.
-- [DA CONFERMARE] Align the published release 28 notes with the changelog (remove the stray blank line) by editing the release body on GitHub, as done for release 26. Do not move the tag.
-- The six merged feature branches still exist locally; on GitHub only `custom` exists, so there is no remote feature branch to delete.
-
-```sh
-cd ~/git/openstore
-git switch custom
-git branch -d feature/shizuku-update-error feature/default-repositories feature/remove-ignore-signature feature/unused-resources feature/fdroid-screenshots feature/launcher-shortcuts
-git push origin custom
-```
-
-Expected: `Deleted branch <name> (was <hash>)` for each of the six, then the docs commit pushed to `custom`.
+- Update on the device from release 27 to 28 through Obtainium succeeded, with settings, repositories and favourites preserved (confirmed by the maintainer, 2026-12-20).
+- Pending, the maintainer's action: the published notes of release 28 still hold a stray blank line between two Fixed entries. Remove it by editing the release body on GitHub, as done for release 26, and do not move the tag. The corrected body is the one the workflow prints from the changelog section `## v0.7.8-openstore.28`, that is, without that blank line.
+- The six merged feature branches were deleted locally and `custom` was pushed, so the checkout holds `custom` only and matches `origin`. On GitHub only `custom` exists, so there was no remote feature branch to delete.
