@@ -67,11 +67,11 @@ class NewAppsQueryTest {
 
     @Test
     fun `the limit of the full list keeps the newest apps by date`() {
-        // Forty apps inside the thirty days: the newest thirty survive, still newest first. They
+        // Sixty apps inside the thirty days: the newest fifty survive, still newest first. They
         // are half a day apart so that the order has no ties before the limit is applied.
-        val dates = (0 until 40).map { now - it * (day / 2) }
+        val dates = (0 until 60).map { now - it * (day / 2) }
         store(repo, dates)
-        assertEquals(40, query().size)
+        assertEquals(60, query().size)
         val kept = query(limit = NEW_APPS_LIMIT)
         assertEquals(NEW_APPS_LIMIT, kept.size)
         assertEquals(dates.take(NEW_APPS_LIMIT), kept.map { it.second })

@@ -24,9 +24,9 @@ import kotlinx.coroutines.launch
 
 /**
  * The full list keeps the newest apps of the last thirty days. The query drops the duplicates,
- * orders the rows and only then applies the limit, so the first thirty are the ones kept.
+ * orders the rows and only then applies the limit, so the first fifty are the ones kept.
  */
-internal const val NEW_APPS_LIMIT = 30
+internal const val NEW_APPS_LIMIT = 50
 
 /** A separate screen in the home content area. Explore keeps its pager and scroll position. */
 @AndroidEntryPoint
