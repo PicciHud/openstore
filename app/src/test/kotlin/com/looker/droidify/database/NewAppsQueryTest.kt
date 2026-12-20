@@ -55,6 +55,34 @@ class NewAppsQueryTest {
     }
 
     @Test
+    fun `a missing date in one repository does not hide an app dated elsewhere`() {
+        val other = putTestRepository("https://example.org/other/repo")
+        // The same package: no date in the first repository, added today in the second.
+        store(repo, listOf(0L))
+        store(other, listOf(now))
+        assertEquals(listOf(now), query().map { it.second })
+    }
+
+    @Test
+    fun `an app without any date stays out instead of falling back`() {
+        val other = putTestRepository("https://example.org/other/repo")
+        store(repo, listOf(0L))
+        store(other, listOf(0L))
+        assertTrue(query().isEmpty())
+    }
+
+    @Test
+    fun `an app that was already in another repository is not new`() {
+        val other = putTestRepository("https://example.org/other/repo")
+        // The same package: years in the first repository, added again yesterday in the second.
+        // Only the first appearance counts, also with the filter set on the second repository.
+        store(repo, listOf(now - 400 * day))
+        store(other, listOf(now - day))
+        assertTrue(query().isEmpty())
+        assertTrue(query(ProductFilter(repositoryId = other.id)).isEmpty())
+    }
+
+    @Test
     fun `filters and deduplication precede the limit`() {
         store(repo, (0..12).map { now - it * day })
         val other = putTestRepository("https://example.org/other/repo")

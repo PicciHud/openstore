@@ -496,7 +496,13 @@ object Database {
 
     object ProductAdapter {
 
-        /** The index dates products separately from releases. Missing dates are zero. */
+        /**
+         * The apps whose first appearance, in any enabled repository, falls in the last thirty
+         * days, newest first. The date comes from the index of the repository (`added`, read by
+         * `IndexV1Parser`), never from a release: an update alone never makes an app new here. A
+         * repository without a date writes zero and is ignored; an app that no enabled repository
+         * dates, or that only has future dates, stays out.
+         */
         fun newApps(
             filter: ProductFilter,
             skipSignatureCheck: Boolean,
@@ -689,7 +695,7 @@ object Database {
         COALESCE(installed.${Schema.Installed.ROW_VERSION_CODE}, 0xffffffff) AND $signatureMatches)
         AS ${Schema.Synthetic.ROW_CAN_UPDATE}, product.${Schema.Product.ROW_COMPATIBLE},
         product.${Schema.Product.ROW_DATA_ITEM},"""
-            if (addedRange != null) builder += "product.${Schema.Product.ROW_ADDED},"
+            if (addedRange != null) builder += "first_appearance.first_added AS ${Schema.Product.ROW_ADDED},"
             // The Updates list shows the new version, its size and its changes from the full
             // product. Only that list reads it, so other lists do not load the larger column.
             if (updates) builder += "product.${Schema.Product.ROW_DATA},"
@@ -754,11 +760,33 @@ object Database {
           ON product.${Schema.Product.ROW_PACKAGE_NAME} = category.${Schema.Product.ROW_PACKAGE_NAME}"""
             }
 
+            if (addedRange != null) {
+                // New apps asks when an app first appeared in any enabled repository: the same app
+                // can be old in one repository and just added in another, and only the first date
+                // counts. A repository that does not date a product writes zero, and those rows are
+                // ignored: one missing date must not hide an app that another repository dates. An
+                // app that no enabled repository dates stays out, with no fallback.
+                // A joined table keeps this query with its single aggregate below, which is what
+                // makes the other columns come from the row with the highest version.
+                builder += """JOIN (SELECT first_product.${Schema.Product.ROW_PACKAGE_NAME} AS package_name,
+          MIN(NULLIF(first_product.${Schema.Product.ROW_ADDED}, 0)) AS first_added
+          FROM ${Schema.Product.name} AS first_product
+          JOIN ${Schema.Repository.name} AS first_repository
+          ON first_product.${Schema.Product.ROW_REPOSITORY_ID} = first_repository.${Schema.Repository.ROW_ID}
+          WHERE first_repository.${Schema.Repository.ROW_ENABLED} != 0 AND
+          first_repository.${Schema.Repository.ROW_DELETED} == 0
+          GROUP BY first_product.${Schema.Product.ROW_PACKAGE_NAME}) AS first_appearance
+          ON first_appearance.package_name = product.${Schema.Product.ROW_PACKAGE_NAME}"""
+            }
+
             builder += """WHERE repository.${Schema.Repository.ROW_ENABLED} != 0 AND
         repository.${Schema.Repository.ROW_DELETED} == 0"""
 
             if (addedRange != null) {
-                builder += "AND product.${Schema.Product.ROW_ADDED} BETWEEN ? AND ?"
+                // The date of a joined table has no type affinity, and QueryBuilder binds every
+                // argument as text: without the cast an integer never falls between two strings,
+                // because SQLite sorts every integer before every text.
+                builder += "AND first_appearance.first_added BETWEEN CAST(? AS INTEGER) AND CAST(? AS INTEGER)"
                 builder %= addedRange.first.toString()
                 builder %= addedRange.last.toString()
             }
@@ -805,7 +833,7 @@ object Database {
             }
 
             if (addedRange != null) {
-                builder += "product.${Schema.Product.ROW_ADDED} DESC, product.${Schema.Product.ROW_PACKAGE_NAME}"
+                builder += "first_appearance.first_added DESC, product.${Schema.Product.ROW_PACKAGE_NAME}"
             } else {
                 if (order == SortOrder.UPDATED) {
                     builder += "product.${Schema.Product.ROW_UPDATED} DESC,"
