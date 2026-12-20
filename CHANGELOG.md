@@ -11,7 +11,6 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 ### Fixed
 
 - The themed app icon (Android 13+) now shows both antennas.
-
 - Updates started from the Updates tab now explain when Shizuku is selected but not running or not permitted, instead of failing without a message. Automatic updates are skipped with a notification in the same case.
 - New installations no longer list Brave Browser Beta, Brave Browser Nightly, Cromite, Monerujo, NanoDroid, Netsyms, Total Commander, Wind Project and PeterCxy's F-Droid among the default repositories. On existing installations they are removed only where you had not enabled them.
 - The "Ignore signature verification" option has been removed from Settings: Android already refuses updates signed with a different key. Old backups that contain the option still import correctly.
