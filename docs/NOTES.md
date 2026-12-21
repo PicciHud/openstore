@@ -867,11 +867,12 @@ Pre-merge check:
 cd ~/git/openstore
 git fetch origin
 git status --short
-git rev-list --left-right --count origin/custom...custom
+git rev-list --left-right --count origin/custom...HEAD
+git rev-parse custom origin/custom
 git log --oneline origin/custom..feature/animation-polish
 ```
 
-Expected: empty status, zero behind and only the animation branch commits ahead. If `custom` moved or the status is not clean, stop and report the output.
+Expected: empty status, zero behind and only the animation branch commits ahead; the two `rev-parse` lines are identical. If `custom` moved or the status is not clean, stop and report the output.
 
 Merge and push, only after the expected pre-merge output:
 
