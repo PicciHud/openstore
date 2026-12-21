@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. `custom` is the release source and the default branch and matched `origin/custom` when this branch was created; the current work is on `feature/notes-and-repository-state`, first to correct these notes and then to add the state of each repository. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. `custom` is the release source and the default branch and matched `origin/custom` when this branch was created; `feature/notes-and-repository-state` contains the notes correction and the verified repository sync state implementation (`050b91df`, `a3dd5d9b`, `5789f396`), with merge into `custom` still pending the maintainer's final merge and release actions. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -84,13 +84,12 @@ Not done in this review:
 
 ## Next step
 
-Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. On 2026-12-21 the maintainer chose the repository state as the next functional step, after this notes correction. The work queue, each item with its own tests and device check, is:
+Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. The repository sync state is implemented and verified on `feature/notes-and-repository-state` (`050b91df`, `a3dd5d9b`, `5789f396`), but is not merged or published yet. The next action is the maintainer's final check, fast-forward merge into `custom`, push and release; push and tag remain the maintainer's actions. After that, the work queue, each item with its own tests and device check, is:
 
-1. State of each repository: last sync and last error, to recognize discontinued repositories.
-2. Two panes on tablets and foldables: list and app page together.
-3. An accent color to choose, for those who do not use Material You.
-4. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
-5. Phase 9: landscape. The app page has little room and large buttons; Explore's large title and category menu in landscape.
+1. Two panes on tablets and foldables: list and app page together.
+2. An accent color to choose, for those who do not use Material You.
+3. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
+4. Phase 9: landscape. The app page has little room and large buttons; Explore's large title and category menu in landscape.
 
 A new default repository follows "Default repositories" below: the entry in `Repository.newRepos()` with the owner's fingerprint, then `DB_LEGACY_VERSION` raised. F-Droid submission stays suspended.
 
@@ -549,7 +548,7 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Checked items a
 
 ### Repositories
 
-- [ ] State of each repository: last sync and last error, to recognize the discontinued ones. `Repository` stores the dates (`updated`, `timestamp`) but no error. Helps the review of the default repositories.
+- [ ] State of each repository: last sync and last error, to recognize the discontinued ones. Implemented and verified on `feature/notes-and-repository-state` (`050b91df`, `a3dd5d9b`, `5789f396`); merge into `custom` is pending, so the item stays unchecked until merged. The state is in `lastSync` and `lastError`; `updated` and `timestamp` retain their index meanings. See "Repository sync state" below.
 
 ### Look and navigation
 
@@ -676,4 +675,45 @@ Open points, not decided:
 - [DA CONFERMARE] The window is 30 days. Widening it to 60 or 90 is one constant in `Database.ProductAdapter.newApps` if the list looks too short on the device.
 - The expanding dots were dropped. The dots keep the plain look (one accent circle per page, alpha 1 for the page and 0.32 for the others): do not reintroduce the animation without asking.
 
-Next step proposed: the pending items of the feature plan below, in the order the maintainer chooses. The nearest candidates are the two panes on tablets, the accent color for those who do not use Material You, and the state of each repository (last sync and last error) that would help the review of the default repositories.
+Next step proposed on 2026-12-20: the pending items of the feature plan below, in the order the maintainer chooses. The nearest candidates were the two panes on tablets, the accent color for those who do not use Material You, and the state of each repository (last sync and last error). The repository state item was chosen and implemented on 2026-12-21; see "Repository sync state" below.
+
+## Repository sync state (2026-12-21)
+
+Branch `feature/notes-and-repository-state`, created from `custom` (`1d0ae353`). The same branch first corrected these notes (`7c657813`). The implementation is complete and verified; merge into `custom` is still pending.
+
+### Decisions (maintainer, 2026-12-21)
+
+- Show the last sync **attempt**, not only the last successful index change, together with the last error. The first chosen UI was the repository details page.
+- After seeing that page, the maintainer requested a status badge in the repository list too, under the address. Text and border surround the badge itself, not the whole row: green for a successful attempt, red for an error and gray for never synced.
+- A successful retry must clear the previous error. A repository that has never been attempted stays gray even if an imported error string is present.
+
+### Implementation
+
+- `050b91df` adds `lastSync` and `lastError` at the end of `Repository`, with defaults, and serializes them in the existing repository JSON. Older data reads zero and an empty string; no `DB_LEGACY_VERSION` bump is needed. Repository backups use the same serializer.
+- `a3dd5d9b` reports every completed attempt through `index/RepositorySyncState.kt`. For an enabled, non-deleted repository, success (a changed index or HTTP 304) clears the error and an error stores a readable message; cancellation writes nothing. `Database.RepositoryAdapter.recordSyncResult` reads and updates the latest row in a transaction, so newer index metadata is not overwritten. A repository disabled or deleted during the attempt is left unchanged.
+- `5789f396` adds Last sync and Last error to `ui/repository/RepositoryFragment.kt` and the list badge to `ui/repository/RepositoriesAdapter.kt`. `ui/repository/RepositoryStateFormatter.kt` keeps the existing Recently updated format and its Unknown empty label; Last sync uses Never and Last error uses None.
+- `colorSyncSuccess` is a dedicated theme attribute with Light and Dark colors, independent of the dynamic accent. It is defined in `app/src/main/res/values/attrs.xml`, `styles.xml` and the Light/Night base themes; Dynamic Light and Dark inherit it. The list text and MaterialCardView stroke use the same status color.
+
+### Verification
+
+| Commit | Report checks (assistant) | Device checks (maintainer) |
+| --- | --- | --- |
+| `050b91df` | 269 tests, 0 failures; lint 0 errors; debug APK built | Repositories opened and sync still worked |
+| `a3dd5d9b` | 275 tests, 0 failures; lint 0 errors; debug APK built | Successful refresh and offline failure passed |
+| `5789f396` | 282 tests, 0 failures; lint 0 errors; debug APK built | All UI checks below passed |
+
+Final report details for `5789f396`: `RepositoryStateFormatterTest` has 5 passing tests and `RepositorySyncColorTest` has 2; the whole run has 282 tests with no failures or errors. Lint reports 0 errors, 87 existing warnings and 1 hint. An earlier APK-only refresh was not accepted as final verification: the maintainer reran `./gradlew testDebugUnitTest lintDebug installDebug` after the latest files, with `BUILD SUCCESSFUL` and installation on one device.
+
+Device checks reported by the maintainer:
+
+- Last sync is visible in the repository details; a successful retry shows a recent attempt and Last error = None.
+- The list badge is green and clearly visible in both Light and Dark themes.
+- Offline, the failed repository shows Last error with red text and border, without a crash and with existing data preserved.
+- After a successful retry, the badge returns to green and the details page shows Last error = None.
+- ByArchitect and Vela Maps show Never synced with gray text and border.
+- Row taps still open the details. Portrait/landscape rotation, system insets, the last row and floating buttons, the Back gesture and the largest system font size all passed without overlap.
+
+### Open points
+
+- [DA CONFERMARE] Repository backup export/import with the new fields has serializer round-trip and old-JSON unit coverage, but no device backup/restore check. Existing repositories keep their current `lastSync` and `lastError` on import; a newly imported repository can carry the values present in the file.
+- New labels are in the default English resources, with the usual fallback for untranslated locales.
