@@ -22,6 +22,8 @@ fun Repository.serialize(generator: JsonGenerator) {
     generator.writeNumberField("updated", updated)
     generator.writeNumberField("timestamp", timestamp)
     generator.writeStringField("authentication", authentication)
+    generator.writeNumberField("lastSync", lastSync)
+    generator.writeStringField("lastError", lastError)
 }
 
 fun JsonParser.repository(): Repository {
@@ -38,6 +40,8 @@ fun JsonParser.repository(): Repository {
     var updated = 0L
     var timestamp = 0L
     var authentication = ""
+    var lastSync = 0L
+    var lastError = ""
     forEachKey {
         when {
             it.string("id") -> id = valueAsLong
@@ -53,11 +57,13 @@ fun JsonParser.repository(): Repository {
             it.number("updated") -> updated = valueAsLong
             it.number("timestamp") -> timestamp = valueAsLong
             it.string("authentication") -> authentication = valueAsString
+            it.number("lastSync") -> lastSync = valueAsLong
+            it.string("lastError") -> lastError = valueAsString
             else -> skipChildren()
         }
     }
     return Repository(
         id, address, mirrors, name, description, version, enabled, fingerprint,
-        lastModified, entityTag, updated, timestamp, authentication,
+        lastModified, entityTag, updated, timestamp, authentication, lastSync, lastError,
     )
 }

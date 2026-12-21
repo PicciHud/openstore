@@ -16,6 +16,8 @@ data class Repository(
     val updated: Long,
     val timestamp: Long,
     val authentication: String,
+    val lastSync: Long = 0L,
+    val lastError: String = "",
 ) {
 
     fun edit(address: String, fingerprint: String, authentication: String): Repository {
