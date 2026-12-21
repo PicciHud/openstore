@@ -94,7 +94,7 @@ Commits `feat: rename the app to Openstore` and `feat: rebrand the fork as OpenS
 
 ## Release checks
 
-The release workflow builds the dispatch commit or the pushed tag's commit on `custom`. After a release, check the changes in its notes (from `CHANGELOG.md`) and verify that updates through Obtainium and Tern retain settings. For submission status, see the [F-Droid record](FDROID.md).
+The release workflow builds the dispatch commit or the pushed tag's commit on `custom`. After a release, check the changes in its notes (from `CHANGELOG.md`) and verify that updates through Obtainium and Tern retain settings. For `v0.7.8-openstore.31`, the maintainer reported a successful build and Obtainium installation on 2026-12-21. [DA CONFERMARE] Direct API verification of the workflow conclusion, published notes and APK asset, and preservation of settings/repositories/favourites, is still open; see `docs/NOTES.md`. For submission status, see the [F-Droid record](FDROID.md).
 
 ## Review closed on 2026-12-08
 

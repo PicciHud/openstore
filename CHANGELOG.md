@@ -4,6 +4,8 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+## v0.7.8-openstore.31
+
 ### New
 
 - **New apps** page dots now expand into a pill and follow the carousel continuously. Automatic page turns are slower and softer, and returning from the last page to the first uses a gentle fade instead of rewinding through the pages.

@@ -8,6 +8,7 @@ The catalog icon in `metadata/en-US/images/icon.png` uses the OpenStore launcher
 
 ## Verified release and updates
 
+- For `v0.7.8-openstore.31` (commit `b52eac21`), the maintainer reported a successful build and update installation through Obtainium on 2026-12-21. [DA CONFERMARE] The F-Droid recipe has not been rerun for this release; submission remains suspended.
 - The recipe builds `v0.7.8-openstore.2` from commit `70d968ec6d0097838946afe61297412d44087b1e`. In a test starting with metadata for release `.1`, `fdroid checkupdates --auto` detected the published `.2` tag and generated the correct build entry. For a tag ending in `-openstore.N`, the recipe sets the version code to `1000000 + N` and derives the Gradle property `openstoreBuildNumber` from that code.
 - The recipe removes three index JAR fixtures under `app/src/androidTest/assets` during scanning. Its postbuild step uses `reproducible-apk-tools@v0.3.0` to align the unsigned APK before F-Droid copies the GitHub release signature. Once published by F-Droid, the verified APK can update an installation obtained through Obtainium, and vice versa, subject to Android version-code rules.
 - Local verification used the F-Droid build container with fdroidserver 2.4.6 and the official Gradle 9.8.1 distribution checksum added to its wrapper. `fdroid build --verbose com.dado.openstore:1000002` matched the GitHub binary and confirmed the allowed signing certificate. The reproduced signed APK had SHA-256 `3250ff9965314c11515e65d30cbced137950533656fffa4f5defbcf21945e125`.

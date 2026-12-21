@@ -123,6 +123,7 @@ Kotlin paths below are relative to `app/src/main/kotlin/com/looker/droidify/`. T
 - Immediately before publishing, check all published OpenStore release numbers. Fail a stale retry before creating a release or modifying a draft if a higher number is already public.
 - Release notes name the Droid-ify release the fork started from, then give the Unreleased section of `CHANGELOG.md` and a link to all the commits. `tools/release_notes.sh <previous tag>` prints that part, also locally. Without new text it falls back to the `feat`, `fix` and `perf` commits.
 - `CHANGELOG.md` is for users: under `## Unreleased`, with the headings `### New` and `### Fixed`, write in plain English only what changes in the app compared with the last release. Leave out docs, refactors and fixes of features not yet released. After confirming that the release is public, compare its notes with the preview and check the APK asset. Rename the section to the published tag and add a new empty `## Unreleased` above it. The workflow never edits the changelog. A release body is written by the workflow from the tagged changelog and is not edited by hand, so wording corrected afterwards applies from the next release; no GitHub CLI is installed, so releases are started, followed and checked from the browser (`curl` on the public API).
+- After publication, record the workflow conclusion, public API asset/notes check and the maintainer's Obtainium/Tern result in `docs/NOTES.md`; a pushed tag alone is not verification. Mark every unperformed check `[DA CONFERMARE]`.
 
 ## Signing (rules)
 

@@ -54,6 +54,7 @@ The full list, with the affected files, is in [Changes from Droid-ify](docs/CHAN
 <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FPicciHud%2Fopenstore"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="50" alt="Add OpenStore to Obtainium"></a>
 <a href="https://tern.munzzyy.dev/add/#url=https://github.com/PicciHud/openstore"><img src="https://tern.munzzyy.dev/badge.png" height="50" alt="Add OpenStore to Tern"></a>
 
+- **Current release:** [OpenStore 0.7.8-openstore.31](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.31).
 - **GitHub Releases:** download `OpenStore-<version>.apk` from the [latest release](https://github.com/PicciHud/openstore/releases/latest) and install it.
 - **Obtainium:** tap the Obtainium badge on your Android device, or paste `https://github.com/PicciHud/openstore` into Obtainium's **Add App** screen. Tern works the same way with its badge.
 
