@@ -50,18 +50,18 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Hidden as invisible, not gone: the list can show it during a layout pass (a restored
-         position), when a gone view would get no size and stay out of sight. -->
+    <!-- Both controls keep their size while hidden. The arrow starts in the search button's slot;
+         ListFabController moves it with translationY when both are visible. Anchoring it to a
+         search button that becomes gone would instead move it in a layout pass during scrolling. -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/scroll_to_top"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_margin="16dp"
+        android:alpha="0"
         android:contentDescription="@string/scroll_to_top"
         android:visibility="invisible"
         app:srcCompat="@drawable/arrow_up"
-        app:layout_constraintBottom_toTopOf="@id/search_fab"
-        app:layout_constraintEnd_toEndOf="@id/search_fab"
-        app:layout_goneMarginBottom="16dp"
-        app:layout_goneMarginEnd="16dp" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

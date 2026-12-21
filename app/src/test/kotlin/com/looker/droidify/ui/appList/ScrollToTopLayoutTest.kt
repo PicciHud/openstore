@@ -16,13 +16,13 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * After a rotation the list restores its position, and shows the scroll-to-top arrow, during a
- * layout pass. Android can drop a layout request made then, so the arrow must not need one.
+ * layout pass. Android can drop a layout request made then, so neither button may need one.
  */
 @RunWith(RobolectricTestRunner::class)
 class ScrollToTopLayoutTest {
 
     @Test
-    fun `the hidden arrow has its place already and needs no layout to appear`() {
+    fun `hidden controls keep the same slot and need no layout to change visibility`() {
         val context = ContextThemeWrapper(
             ApplicationProvider.getApplicationContext<Context>(),
             R.style.Theme_Main_Light,
@@ -34,12 +34,18 @@ class ScrollToTopLayoutTest {
         )
         root.layout(0, 0, WIDTH, HEIGHT)
 
+        val search = root.findViewById<View>(R.id.search_fab)
         val arrow = root.findViewById<View>(R.id.scroll_to_top)
         assertEquals("hidden at first", View.INVISIBLE, arrow.visibility)
-        assertTrue("has a size while hidden", arrow.width > 0 && arrow.height > 0)
+        assertTrue("arrow has a size while hidden", arrow.width > 0 && arrow.height > 0)
+        assertEquals("same bottom slot", search.bottom, arrow.bottom)
+        assertEquals("same end slot", search.right, arrow.right)
 
         arrow.visibility = View.VISIBLE
-        assertFalse("needs a layout to appear", arrow.isLayoutRequested)
+        search.visibility = View.INVISIBLE
+        assertFalse("arrow needs no layout to appear", arrow.isLayoutRequested)
+        assertFalse("search needs no layout to disappear", search.isLayoutRequested)
+        assertTrue("search keeps its size while hidden", search.width > 0 && search.height > 0)
     }
 
     private companion object {

@@ -1,8 +1,5 @@
 package com.looker.droidify.ui.appList
 
-import androidx.core.view.isInvisible
-import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.utility.common.extension.dp
@@ -17,39 +14,48 @@ internal fun RecyclerViewWithFabBinding.bindListControls(
     onSearch: () -> Unit,
     onScroll: (scrollingDown: Boolean, atTop: Boolean) -> Unit,
     hasApps: () -> Boolean,
-) {
+): ListFabController {
     recyclerView.systemBarsPadding()
+    if (enabled) {
+        with(searchFab) { systemBarsMargin(16.dp) }
+        with(scrollToTop) { systemBarsMargin(16.dp) }
+    }
+    val controls = ListFabController(
+        root = root,
+        recyclerView = recyclerView,
+        searchFab = searchFab,
+        scrollToTop = scrollToTop,
+        enabled = enabled,
+        hasApps = hasApps,
+        onScroll = onScroll,
+        initiallyAtTop = !recyclerView.canScrollVertically(-1),
+    )
     recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
             val atTop = !recyclerView.canScrollVertically(-1)
-            scrollToTop.isInvisible = !enabled || atTop
-            if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
-                onScroll(dy > 0, atTop)
+            controls.batch {
+                controls.setAtTop(atTop)
+                if (atTop || (dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE)) {
+                    onScroll(dy > 0, atTop)
+                }
             }
         }
     })
     RecyclerFastScroller(
         recyclerView = recyclerView,
-        onScrollDirection = { onScroll(it, false) },
+        onScrollDirection = { direction ->
+            controls.batch { onScroll(direction, false) }
+        },
         hasApps = hasApps,
     )
-    searchFab.isVisible = enabled
-    if (!enabled) return
+    if (!enabled) return controls
     scrollToTop.setOnClickListener {
         it.performTickFeedback()
-        recyclerView.stopScroll()
-        (recyclerView.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(0, 0)
-        onScroll(false, true)
+        controls.scrollListToTop()
     }
-    with(searchFab) {
-        setOnClickListener {
-            it.performTickFeedback()
-            onSearch()
-        }
-        systemBarsMargin(16.dp)
+    searchFab.setOnClickListener {
+        it.performTickFeedback()
+        onSearch()
     }
-}
-
-internal fun RecyclerViewWithFabBinding.setSearchFabVisible(visible: Boolean) {
-    if (visible) searchFab.show() else searchFab.hide()
+    return controls
 }

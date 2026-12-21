@@ -142,7 +142,11 @@ class TabsFragment : ScreenFragment() {
                 object : SearchView.OnQueryTextListener {
                     override fun onQueryTextSubmit(query: String?): Boolean {
                         clearFocus()
-                        if (isResumed) searchDebouncer.now { setSearchQuery(query) }
+                        if (isResumed) searchDebouncer.now {
+                            setSearchQuery(query)
+                            // Only an explicit submit jumps: typing keeps the reader's position.
+                            scrollActiveListToTop()
+                        }
                         return true
                     }
 
@@ -533,8 +537,8 @@ class TabsFragment : ScreenFragment() {
     }
 
     private fun setNavigationHidden(hidden: Boolean) {
-        // The rail never hides: it takes no height from the list.
-        val bar = navigation?.takeIf { it !is NavigationRailView } ?: return
+        // The rail never hides, but the FABs follow the same scroll state in both orientations.
+        val bar = navigation ?: return
         if (hidden == navigationHidden || bar.height == 0) return
         // A list jump (scroll to top, a new filter) reports its position during the layout pass.
         // The bar is laid out later in the same pass, which would drop its new margin and leave it
@@ -546,6 +550,7 @@ class TabsFragment : ScreenFragment() {
         navigationHidden = hidden
         productFragments.forEach { it.setSearchFabVisible(!hidden) }
         newApps?.setSearchFabVisible(!hidden)
+        if (bar is NavigationRailView) return
 
         // Slide with translationY, which redraws without a layout pass per frame (R-43). The
         // list gets the bar's space once the bar is out, and gives it back before it slides in.
@@ -679,6 +684,16 @@ class TabsFragment : ScreenFragment() {
         } else if (query != null) {
             pendingSearchQuery = query
         }
+    }
+
+    private fun scrollActiveListToTop() {
+        val screen = newApps
+        if (screen != null) {
+            screen.scrollToTop()
+            return
+        }
+        val currentItem = viewPager?.currentItem ?: return
+        productFragments.firstOrNull { it.source.ordinal == currentItem }?.scrollToTop()
     }
 
     private fun setSearchQuery(query: String?) {

@@ -91,6 +91,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     private var _binding: RecyclerViewWithFabBinding? = null
     private val binding get() = _binding!!
+    private var listControls: ListFabController? = null
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var appListAdapter: AppListAdapter
@@ -161,7 +162,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 ConcatAdapter(config, header, appListAdapter)
             }
         }
-        binding.bindListControls(
+        listControls = binding.bindListControls(
             enabled = hasScrollToTop,
             onSearch = { (parentFragment as? TabsFragment)?.openSearch() },
             onScroll = ::updateNavigation,
@@ -290,6 +291,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        listControls?.close()
+        listControls = null
         if (source == Source.UPDATES) {
             progressJob?.cancel()
             progressJob = null
@@ -335,6 +338,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         if (!appListAdapter.hasApps) {
             updateNavigation(scrollingDown = false, atTop = true)
         }
+        listControls?.refresh()
     }
 
     private fun updateNavigation(scrollingDown: Boolean, atTop: Boolean) {
@@ -422,7 +426,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     internal fun setSearchFabVisible(visible: Boolean) {
         if (source == Source.UPDATES) return
-        _binding?.setSearchFabVisible(visible)
+        listControls?.setSearchVisible(visible)
+    }
+
+    internal fun scrollToTop() {
+        listControls?.scrollListToTop()
     }
 
     fun setSearchQuery(newSearchQuery: String) {

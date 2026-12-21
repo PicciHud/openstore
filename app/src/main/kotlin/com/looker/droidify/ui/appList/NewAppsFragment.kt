@@ -36,6 +36,7 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
     private val oldestFirst = MutableStateFlow(false)
     private val search = MutableStateFlow("")
     private var binding: RecyclerViewWithFabBinding? = null
+    private var listControls: ListFabController? = null
 
     internal fun setSearchQuery(query: String) {
         search.value = query
@@ -69,7 +70,7 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
             adapter = rows
             itemAnimator = null
         }
-        controls.bindListControls(
+        listControls = controls.bindListControls(
             enabled = true,
             onSearch = tabs::openSearch,
             onScroll = { down, top ->
@@ -93,6 +94,7 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
                             manager.scrollToPositionWithOffset(0, 0)
                             tabs.setNewAppsNavigationHidden(false)
                         }
+                        listControls?.refresh()
                     }
                 }
             }
@@ -100,10 +102,16 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
     }
 
     internal fun setSearchFabVisible(visible: Boolean) {
-        binding?.setSearchFabVisible(visible)
+        listControls?.setSearchVisible(visible)
+    }
+
+    internal fun scrollToTop() {
+        listControls?.scrollListToTop()
     }
 
     override fun onDestroyView() {
+        listControls?.close()
+        listControls = null
         binding = null
         super.onDestroyView()
     }
