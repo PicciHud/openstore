@@ -69,9 +69,14 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
             adapter = rows
             itemAnimator = null
         }
-        controls.bindListControls(true, tabs::openSearch) { down, top ->
-            tabs.setNewAppsNavigationHidden(hidesNavigation(down, top, rows.hasApps))
-        }
+        controls.bindListControls(
+            enabled = true,
+            onSearch = tabs::openSearch,
+            onScroll = { down, top ->
+                tabs.setNewAppsNavigationHidden(hidesNavigation(down, top, rows.hasApps))
+            },
+            hasApps = { rows.hasApps },
+        )
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 val apps = viewModel.newApps(filters.filter, NEW_APPS_LIMIT, search)

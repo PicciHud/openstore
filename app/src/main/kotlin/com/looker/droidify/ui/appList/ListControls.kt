@@ -16,6 +16,7 @@ internal fun RecyclerViewWithFabBinding.bindListControls(
     enabled: Boolean,
     onSearch: () -> Unit,
     onScroll: (scrollingDown: Boolean, atTop: Boolean) -> Unit,
+    hasApps: () -> Boolean,
 ) {
     recyclerView.systemBarsPadding()
     recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -27,7 +28,11 @@ internal fun RecyclerViewWithFabBinding.bindListControls(
             }
         }
     })
-    RecyclerFastScroller(recyclerView) { onScroll(it, false) }
+    RecyclerFastScroller(
+        recyclerView = recyclerView,
+        onScrollDirection = { onScroll(it, false) },
+        hasApps = hasApps,
+    )
     searchFab.isVisible = enabled
     if (!enabled) return
     scrollToTop.setOnClickListener {

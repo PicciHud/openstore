@@ -165,6 +165,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             enabled = hasScrollToTop,
             onSearch = { (parentFragment as? TabsFragment)?.openSearch() },
             onScroll = ::updateNavigation,
+            hasApps = { appListAdapter.hasApps },
         )
         with(binding.updateAll) {
             if (source.updateAll) {

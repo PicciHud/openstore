@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The fast scrolling handle. While it is dragged it takes the accent color of the theme
-     (Material You when it is enabled) and grows a little wider; the code sets the state first,
-     so the width of this item is the one drawn in the same frame. -->
+<!-- The fast scrolling handle. RecyclerFastScroller keeps independent normal and pressed
+     instances: the pressed shape stays fixed during the drag, and on release the code
+     interpolates the bounds and crossfades the two states instead of switching them per frame. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
