@@ -1,5 +1,8 @@
 package com.looker.droidify.ui.appList
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
@@ -9,6 +12,7 @@ import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
@@ -18,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -32,6 +37,8 @@ import com.looker.droidify.utility.common.extension.isLightTheme
 import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.widget.catalogColor
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,6 +51,12 @@ internal const val RAIL_LIMIT = 10
 
 /** The carousel shows one page at a time and moves on by itself after this pause. */
 internal const val RAIL_INTERVAL = 5_000L
+
+/** Duration of one automatic page turn; manual dragging and flinging keep their own timing. */
+internal const val RAIL_AUTO_PAGE_MS = 900
+
+/** Fade out and back in when the automatic cycle returns from the last page to the first. */
+internal const val RAIL_RESET_MS = 500L
 
 /** How often the timer looks at the page: the countdown restarts while a gesture is running. */
 private const val RAIL_TICK = 250L
@@ -67,6 +80,30 @@ internal fun appPageCount(columns: Int, hasEndPage: Boolean): Int =
 internal fun nextAppPage(page: Int, appPages: Int): Int {
     if (appPages <= 1) return 0
     return (page.coerceIn(0, appPages - 1) + 1) % appPages
+}
+
+/** Only the cycle wrap uses a reset; normal automatic turns animate forward. */
+internal fun isRailCycleReset(page: Int, target: Int): Boolean = target < page
+
+/** Continuous adapter position, independent of which of the two nearest pages the snap helper picks. */
+internal fun railScrollPosition(
+    page: Int,
+    startDistance: Int,
+    stride: Int,
+    rtl: Boolean,
+    pageCount: Int,
+): Float {
+    if (pageCount <= 0) return 0f
+    if (stride <= 0) return page.coerceIn(0, pageCount - 1).toFloat()
+    val direction = if (rtl) 1f else -1f
+    return (page + direction * startDistance.toFloat() / stride)
+        .coerceIn(0f, (pageCount - 1).toFloat())
+}
+
+/** Automatic turns slow down over longer distances instead of jumping through several pages. */
+internal fun railAutoScrollDuration(distance: Int, stride: Int): Int {
+    if (distance <= 0 || stride <= 0) return 0
+    return (distance.toFloat() * RAIL_AUTO_PAGE_MS / stride).roundToInt().coerceAtLeast(1)
 }
 
 internal class NewAppsRail(
@@ -110,6 +147,7 @@ internal class NewAppsRail(
     private var released = false
     private val onScreen = Rect()
     private var autoJob: Job? = null
+    private var resetAnimator: ValueAnimator? = null
 
     init {
         binding.pages.apply {
@@ -117,7 +155,10 @@ internal class NewAppsRail(
             adapter = columns
             itemAnimator = null
             snap.attachToRecyclerView(this)
-            onDragEnd = { released = it && columns.hasEndPage }
+            onDragEnd = {
+                cancelFadeReset()
+                released = it && columns.hasEndPage
+            }
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                     if (newState != RecyclerView.SCROLL_STATE_IDLE || !released) return
@@ -126,8 +167,7 @@ internal class NewAppsRail(
                     val last = columns.itemCount - 1
                     if (!columns.hasEndPage || endProgress() < 0.99f) return
                     // Return to the last pair on Back. Never navigate on restoration or a data change.
-                    manager.scrollToPositionWithOffset(last - 1, 0)
-                    selectPage(last - 1)
+                    showPage(last - 1)
                     // One tick for this activation, like the tap on the arrow.
                     binding.pages.performTickFeedback()
                     seeAll()
@@ -144,7 +184,10 @@ internal class NewAppsRail(
                     }
                     val view = snap.findSnapView(manager) ?: return
                     val page = manager.getPosition(view)
-                    if (page >= 0) selectPage(page)
+                    if (page >= 0) {
+                        updateDots(view, page)
+                        selectPage(page)
+                    }
                 }
             })
         }
@@ -157,6 +200,7 @@ internal class NewAppsRail(
                 // A recycled header stops its timer instead of holding the old view.
                 autoJob?.cancel()
                 autoJob = null
+                cancelFadeReset()
             }
         })
         if (binding.pages.isAttachedToWindow) startAutoAdvance()
@@ -165,7 +209,8 @@ internal class NewAppsRail(
     /**
      * One page every [RAIL_INTERVAL], and never the arrow: the automatic advance shows the apps
      * only, so it can neither open the full list nor an app. A drag, a fling or a page that is not
-     * on screen restarts the countdown, which leaves the whole pause to read the page.
+     * on screen restarts the countdown, which leaves the whole pause to read the page. The wrap to
+     * the first page fades through the reset instead of rewinding through every page.
      */
     private fun startAutoAdvance() {
         autoJob?.cancel()
@@ -174,7 +219,9 @@ internal class NewAppsRail(
                 var waited = 0L
                 while (true) {
                     delay(RAIL_TICK)
-                    if (!canAdvance() || binding.pages.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+                    if (resetAnimator != null || !canAdvance() ||
+                        binding.pages.scrollState != RecyclerView.SCROLL_STATE_IDLE
+                    ) {
                         waited = 0
                         continue
                     }
@@ -183,10 +230,84 @@ internal class NewAppsRail(
                     waited = 0
                     val page = selectedPage
                     val target = nextAppPage(page, appPages())
-                    if (target != page) binding.pages.smoothScrollToPosition(target)
+                    if (target != page) {
+                        // The cycle reset returns to the first page without rewinding through all the others.
+                        if (isRailCycleReset(page, target)) {
+                            fadeResetToPage(target)
+                        } else {
+                            smoothScrollToPage(target)
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /** A single automatic turn with a soft start and end, aligned by the same snap helper. */
+    private fun smoothScrollToPage(target: Int) {
+        val stride = pageStride()
+        if (stride <= 0) return
+        val scroller = object : LinearSmoothScroller(binding.pages.context) {
+            private val interpolator = AccelerateDecelerateInterpolator()
+
+            override fun calculateTimeForScrolling(dx: Int): Int =
+                railAutoScrollDuration(abs(dx), stride)
+
+            override fun calculateTimeForDeceleration(dx: Int): Int =
+                railAutoScrollDuration(abs(dx), stride)
+
+            override fun onTargetFound(
+                targetView: View,
+                state: RecyclerView.State,
+                action: RecyclerView.SmoothScroller.Action,
+            ) {
+                val distances = snap.calculateDistanceToFinalSnap(manager, targetView)
+                val distance = maxOf(abs(distances[0]), abs(distances[1]))
+                val duration = calculateTimeForDeceleration(distance)
+                if (duration > 0) {
+                    action.update(distances[0], distances[1], duration, interpolator)
+                }
+            }
+        }
+        scroller.targetPosition = target
+        manager.startSmoothScroll(scroller)
+    }
+
+    /** Fades through the cycle reset, so the first page appears without a rewind or a hard cut. */
+    private fun fadeResetToPage(target: Int) {
+        cancelFadeReset()
+        val animator = ValueAnimator.ofFloat(1f, 0f, 1f)
+        resetAnimator = animator
+        animator.duration = RAIL_RESET_MS
+        animator.interpolator = AccelerateDecelerateInterpolator()
+        var pageRestored = false
+        animator.addUpdateListener { animation ->
+            if (!pageRestored && animation.animatedFraction >= 0.5f) {
+                pageRestored = true
+                showPage(target)
+            }
+            val alpha = animation.animatedValue as Float
+            binding.pages.alpha = alpha
+            binding.dots.alpha = alpha
+        }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (resetAnimator !== animation) return
+                resetAnimator = null
+                binding.pages.alpha = 1f
+                binding.dots.alpha = 1f
+            }
+        })
+        animator.start()
+    }
+
+    /** A gesture or a recycled header cancels the reset and leaves no delayed action behind. */
+    private fun cancelFadeReset() {
+        val animator = resetAnimator ?: return
+        resetAnimator = null
+        animator.cancel()
+        binding.pages.alpha = 1f
+        binding.dots.alpha = 1f
     }
 
     private fun appPages(): Int = appPageCount(columns.itemCount, columns.hasEndPage)
@@ -201,12 +322,33 @@ internal class NewAppsRail(
         getLocalVisibleRect(onScreen) && onScreen.height() * 2 >= height
     }
 
+    private fun pageStride(): Int = binding.pages.width - binding.pages.paddingEnd
+
+    private fun updateDots(view: View, page: Int) {
+        binding.dots.setScrollPosition(
+            railScrollPosition(
+                page,
+                startDistance(view),
+                pageStride(),
+                binding.pages.layoutDirection == View.LAYOUT_DIRECTION_RTL,
+                columns.itemCount,
+            ),
+        )
+    }
+
+    /** Restores an exact page after a data change, before leaving the arrow, or during a fade reset. */
+    private fun showPage(page: Int) {
+        manager.scrollToPositionWithOffset(page, 0)
+        binding.dots.setScrollPosition(page.toFloat())
+        selectPage(page)
+    }
+
     private fun endProgress(): Float {
         if (!columns.hasEndPage) return 0f
         val end = manager.findViewByPosition(columns.itemCount - 1) ?: return 0f
-        val stride = binding.pages.width - binding.pages.paddingEnd
+        val stride = pageStride()
         if (stride <= 0) return 0f
-        return (1f - kotlin.math.abs(startDistance(end)).toFloat() / stride).coerceIn(0f, 1f)
+        return (1f - abs(startDistance(end)).toFloat() / stride).coerceIn(0f, 1f)
     }
 
     private fun selectPage(page: Int) {
@@ -215,14 +357,12 @@ internal class NewAppsRail(
         onPage(page)
         ViewCompat.setStateDescription(
             binding.pages,
-            binding.root.context.getString(R.string.new_apps_page, page + 1, binding.dots.childCount),
+            binding.root.context.getString(R.string.new_apps_page, page + 1, binding.dots.pageCount),
         )
-        with(binding.dots) {
-            for (i in 0 until childCount) getChildAt(i).alpha = if (i == page) 1f else 0.32f
-        }
     }
 
     fun bind(apps: List<NewApp>?, filtered: Boolean, searching: Boolean, page: Int) {
+        cancelFadeReset()
         // A refresh or a filter change can move the end page underneath a settling swipe.
         released = false
         val pages = railColumns(apps.orEmpty())
@@ -234,23 +374,10 @@ internal class NewAppsRail(
         binding.pages.isVisible = visible
         binding.noNewApps.isVisible = !searching && apps != null && apps.isEmpty()
         binding.noNewApps.setText(if (filtered) R.string.no_new_apps_filtered else R.string.no_new_apps)
-        with(binding.dots) {
-            isVisible = visible && pages.size > 1
-            if (childCount != pages.size) {
-                selectedPage = -1
-                removeAllViews()
-                repeat(pages.size) {
-                    val dot = View(context)
-                    dot.background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(MaterialColors.getColor(dot, androidx.appcompat.R.attr.colorPrimary))
-                    }
-                    addView(dot, android.widget.LinearLayout.LayoutParams(6.dp, 6.dp).apply {
-                        marginStart = 3.dp
-                        marginEnd = 3.dp
-                    })
-                }
-            }
+        binding.dots.isVisible = visible && pages.size > 1
+        if (binding.dots.pageCount != pages.size) {
+            selectedPage = -1
+            binding.dots.setPageCount(pages.size)
         }
         with(binding.pages) {
             val inset = if (pages.size > 1) 78.dp else 0
@@ -259,8 +386,7 @@ internal class NewAppsRail(
         columns.submitList(pages) {
             if (pages.isNotEmpty() && !searching) {
                 val target = page.coerceIn(pages.indices)
-                manager.scrollToPositionWithOffset(target, 0)
-                selectPage(target)
+                showPage(target)
             }
         }
     }
