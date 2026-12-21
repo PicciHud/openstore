@@ -2,7 +2,6 @@ package com.looker.droidify.ui.repository
 
 import android.os.Bundle
 import android.text.SpannableStringBuilder
-import android.text.format.DateUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.TypefaceSpan
 import android.view.LayoutInflater
@@ -25,7 +24,6 @@ import com.looker.droidify.utility.extension.mainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.util.Date
 import java.util.Locale
 import com.google.android.material.R as MaterialR
 import com.looker.droidify.R.string as stringRes
@@ -95,21 +93,24 @@ class RepositoryFragment() : ScreenFragment() {
                 repoDescription.text.text = repository.description.replace('\n', ' ').trim()
 
                 recentlyUpdated.title.setText(stringRes.recently_updated)
-                recentlyUpdated.text.text = run {
-                    val lastUpdated = repository.updated
-                    if (lastUpdated > 0L) {
-                        val date = Date(repository.updated)
-                        val format =
-                            if (DateUtils.isToday(date.time)) {
-                                DateUtils.FORMAT_SHOW_TIME
-                            } else {
-                                DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE
-                            }
-                        DateUtils.formatDateTime(requireContext(), date.time, format)
-                    } else {
-                        getString(stringRes.unknown)
-                    }
-                }
+                recentlyUpdated.text.text = RepositoryStateFormatter.formatTimestamp(
+                    requireContext(),
+                    repository.updated,
+                    getString(stringRes.unknown),
+                )
+
+                lastSync.title.setText(stringRes.last_sync)
+                lastSync.text.text = RepositoryStateFormatter.formatTimestamp(
+                    requireContext(),
+                    repository.lastSync,
+                    getString(stringRes.never),
+                )
+
+                lastError.title.setText(stringRes.last_error)
+                lastError.text.text = RepositoryStateFormatter.formatError(
+                    requireContext(),
+                    repository.lastError,
+                )
 
                 numberOfApps.title.setText(stringRes.number_of_applications)
                 numberOfApps.text.text = appCount.toString()

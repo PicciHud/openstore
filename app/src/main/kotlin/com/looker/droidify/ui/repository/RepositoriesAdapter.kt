@@ -1,15 +1,20 @@
 package com.looker.droidify.ui.repository
 
+import android.content.Context
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.looker.droidify.R
 import com.looker.droidify.database.Database
 import com.looker.droidify.databinding.RepositoryItemBinding
 import com.looker.droidify.model.Repository
+import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.common.extension.loadRepositoryIcon
 import com.looker.droidify.widget.CursorRecyclerAdapter
 import com.looker.droidify.widget.Segment
 import com.looker.droidify.widget.applySegment
+import com.google.android.material.R as MaterialR
 
 class RepositoriesAdapter(
     private val navigate: (Repository) -> Unit,
@@ -23,6 +28,8 @@ class RepositoriesAdapter(
         val repoName = itemView.repositoryName
         val repoAddress = itemView.repositoryAddress
         val repoState = itemView.repositoryState
+        val repoSyncStatus = itemView.repositorySyncStatus
+        val repoSyncText = itemView.repositorySyncText
     }
 
     override val viewTypeClass: Class<ViewType>
@@ -68,6 +75,14 @@ class RepositoriesAdapter(
         holder.itemView.applySegment(Segment.of(position, itemCount))
         holder.repoName.text = repository.name
         holder.repoAddress.text = displayAddress(repository.address)
+        val status = RepositoryStateFormatter.status(repository)
+        val statusColor = syncColor(holder.itemView.context, status)
+        holder.repoSyncText.text = RepositoryStateFormatter.formatListStatus(
+            holder.itemView.context,
+            repository,
+        )
+        holder.repoSyncText.setTextColor(statusColor)
+        holder.repoSyncStatus.setStrokeColor(ColorStateList.valueOf(statusColor))
         holder.repoState.isChecked = repository.enabled
         holder.repoState.contentDescription = repository.name
 
@@ -75,6 +90,16 @@ class RepositoriesAdapter(
     }
 
     companion object {
+        internal fun syncColor(context: Context, status: RepositorySyncStatus): Int =
+            when (status) {
+                RepositorySyncStatus.NEVER ->
+                    context.getColorFromAttr(MaterialR.attr.colorOnSurfaceVariant).defaultColor
+                RepositorySyncStatus.SUCCESS ->
+                    context.getColorFromAttr(R.attr.colorSyncSuccess).defaultColor
+                RepositorySyncStatus.ERROR ->
+                    context.getColorFromAttr(R.attr.colorError).defaultColor
+            }
+
         /** The repository address without its scheme, as shown under the name. */
         internal fun displayAddress(address: String): String =
             address.removePrefix("https://").removePrefix("http://").trimEnd('/')

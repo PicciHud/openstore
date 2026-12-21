@@ -46,6 +46,33 @@
             android:textAppearance="?textAppearanceBodyMedium"
             android:textColor="?colorOnSurfaceVariant"
             tools:text="apt.izzysoft.de/fdroid/repo" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/repository_sync_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/shape_margin_small"
+            android:clickable="false"
+            android:focusable="false"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="@dimen/shape_medium_corner"
+            app:cardElevation="0dp"
+            app:contentPadding="0dp"
+            app:strokeColor="?colorOnSurfaceVariant"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:id="@+id/repository_sync_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:paddingHorizontal="@dimen/shape_margin_medium"
+                android:paddingVertical="@dimen/shape_margin_small"
+                android:textAppearance="?textAppearanceLabelMedium"
+                android:textColor="?colorOnSurfaceVariant"
+                tools:text="Last sync: 12:30" />
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
     <com.google.android.material.materialswitch.MaterialSwitch

@@ -94,4 +94,8 @@
     <color name="md_theme_d_surfaceContainer">#1D211B</color>
     <color name="md_theme_d_surfaceContainerHigh">#272B25</color>
     <color name="md_theme_d_surfaceContainerHighest">#32362F</color>
+
+    <!-- Semantic sync status colors, independent of the dynamic accent. -->
+    <color name="repository_sync_success_light">#416835</color>
+    <color name="repository_sync_success_dark">#A6D394</color>
 </resources>

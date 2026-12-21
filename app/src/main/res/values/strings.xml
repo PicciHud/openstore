@@ -127,6 +127,10 @@
     <string name="invalid_signature_error_DESC">Invalid signature</string>
     <string name="invalid_username_format">Invalid username format</string>
     <string name="io_error_DESC">Unable to perform certain actions</string>
+    <string name="last_error">Last error</string>
+    <string name="last_error_FORMAT">Last error: %1$s</string>
+    <string name="last_sync">Last sync</string>
+    <string name="last_sync_FORMAT">Last sync: %1$s</string>
     <string name="launch">Launch</string>
     <string name="license">License</string>
     <string name="license_FORMAT">%s license</string>
@@ -139,6 +143,7 @@
     <string name="name">Name</string>
     <string name="network_error_DESC">Network error</string>
     <string name="never">Never</string>
+    <string name="never_synced">Never synced</string>
     <string name="new_updates_available">New updates available</string>
     <plurals name="new_updates_DESC_FORMAT">
         <item quantity="one">%d app has available updates</item>
@@ -147,6 +152,7 @@
     <string name="no_applications_available">No available apps</string>
     <string name="no_applications_installed">No installed apps</string>
     <string name="no_description_available_DESC">No description available</string>
+    <string name="no_error">None</string>
     <string name="no_matching_applications_found">No results</string>
     <string name="no_proxy">No proxy</string>
     <string name="no_updates_available">No updates available</string>

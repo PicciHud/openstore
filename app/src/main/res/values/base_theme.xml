@@ -7,5 +7,6 @@
     </style>
     <style name="MainTheme" parent="Base.MainTheme.Light">
         <item name="colorError">@color/md_theme_l_error</item>
+        <item name="colorSyncSuccess">@color/repository_sync_success_light</item>
     </style>
 </resources>

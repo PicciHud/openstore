@@ -34,6 +34,14 @@
         layout="@layout/title_text_item" />
 
     <include
+        android:id="@+id/last_sync"
+        layout="@layout/title_text_item" />
+
+    <include
+        android:id="@+id/last_error"
+        layout="@layout/title_text_item" />
+
+    <include
         android:id="@+id/number_of_apps"
         layout="@layout/title_text_item" />
 

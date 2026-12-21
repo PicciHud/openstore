@@ -17,6 +17,7 @@
         <item name="colorTertiaryContainer">@color/md_theme_l_tertiaryContainer</item>
         <item name="colorOnTertiaryContainer">@color/md_theme_l_onTertiaryContainer</item>
         <item name="colorError">@color/md_theme_l_error</item>
+        <item name="colorSyncSuccess">@color/repository_sync_success_light</item>
         <item name="colorOnError">@color/md_theme_l_onError</item>
         <item name="colorErrorContainer">@color/md_theme_l_errorContainer</item>
         <item name="colorOnErrorContainer">@color/md_theme_l_onErrorContainer</item>
@@ -81,6 +82,7 @@
         <item name="colorTertiaryContainer">@color/md_theme_d_tertiaryContainer</item>
         <item name="colorOnTertiaryContainer">@color/md_theme_d_onTertiaryContainer</item>
         <item name="colorError">@color/md_theme_d_error</item>
+        <item name="colorSyncSuccess">@color/repository_sync_success_dark</item>
         <item name="colorOnError">@color/md_theme_d_onError</item>
         <item name="colorErrorContainer">@color/md_theme_d_errorContainer</item>
         <item name="colorOnErrorContainer">@color/md_theme_d_onErrorContainer</item>
