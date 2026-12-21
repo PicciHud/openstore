@@ -327,6 +327,27 @@ object Database {
             return if (newId != repository.id) repository.copy(id = newId) else repository
         }
 
+        /** Records a completed sync without replacing newer repository metadata. */
+        internal fun recordSyncResult(id: Long, lastSync: Long, lastError: String?): Boolean {
+            val recorded = db.transaction {
+                val current = get(id)
+                if (current == null || !current.enabled) {
+                    false
+                } else {
+                    putWithoutNotification(
+                        current.copy(lastSync = lastSync, lastError = lastError.orEmpty()),
+                        true,
+                        db,
+                    )
+                    true
+                }
+            }
+            if (recorded) {
+                notifyChanged(Subject.Repositories, Subject.Repository(id))
+            }
+            return recorded
+        }
+
         fun clearIndexValidators() {
             db.transaction {
                 getAll().forEach { repository ->

@@ -100,22 +100,34 @@ object RepositoryUpdater {
         val metrics = SyncMetrics(repository.id)
         var outcome = "cancelled"
         try {
-            return update(
-                context = context,
-                repository = repository,
-                unstable = unstable,
-                indexTypes = listOf(IndexType.INDEX_V1),
-                callback = callback,
-                metrics = metrics,
-            ).also { result ->
-                outcome = when (result) {
-                    is Result.Success -> if (result.data) "updated" else "unchanged"
-                    is Result.Error -> "error:${result.exception?.javaClass?.simpleName}"
-                }
+            val result = try {
+                update(
+                    context = context,
+                    repository = repository,
+                    unstable = unstable,
+                    indexTypes = listOf(IndexType.INDEX_V1),
+                    callback = callback,
+                    metrics = metrics,
+                )
+            } catch (e: Exception) {
+                outcome = "exception:${e.javaClass.simpleName}"
+                RepositorySyncState.recordException(
+                    repository.id,
+                    e,
+                    System.currentTimeMillis(),
+                )
+                throw e
             }
-        } catch (e: Exception) {
-            outcome = "exception:${e.javaClass.simpleName}"
-            throw e
+            outcome = when (result) {
+                is Result.Success -> if (result.data) "updated" else "unchanged"
+                is Result.Error -> "error:${result.exception?.javaClass?.simpleName}"
+            }
+            RepositorySyncState.recordResult(
+                repository.id,
+                result,
+                System.currentTimeMillis(),
+            )
+            return result
         } finally {
             metrics.log(outcome)
         }
