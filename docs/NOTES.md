@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. Repository sync state and its documentation are on `origin/custom` through `68a38412`; post-merge build, 282 tests, lint and device checks passed, and the maintainer verified repository backup export/import on device. Current work is on `feature/animation-polish`: the New apps carousel step is committed at `1368cb3d` and verified on device, with the fast-scroller and shared FAB animation steps next. No merge, push, tag or release has been made for this branch, and the release date stays deferred by the maintainer. F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. Repository sync state and its documentation are on `origin/custom` through `68a38412`; post-merge build, 282 tests, lint and device checks passed, and the maintainer verified repository backup export/import on device. Current work is on `feature/animation-polish`: the New apps carousel step (`1368cb3d`) and the fast-scroller step (`f78c13b9`) are committed and verified on device, with the shared FAB animation step next. No merge, push, tag or release has been made for this branch, and the release date stays deferred by the maintainer. F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -84,9 +84,9 @@ Not done in this review:
 
 ## Next step
 
-Releases through `v0.7.8-openstore.30` are published. Repository sync state and the documentation closeout are on `custom` and were pushed through `68a38412`; backup export/import also passed on device. The current branch is `feature/animation-polish`, with the New apps carousel functional step committed at `1368cb3d`. The release date is [DA CONFERMARE], because the maintainer deferred it. The immediate work queue, each item with its own tests and device check and waiting for the maintainer's `avanti`, is:
+Releases through `v0.7.8-openstore.30` are published. Repository sync state and the documentation closeout are on `custom` and were pushed through `68a38412`; backup export/import also passed on device. The current branch is `feature/animation-polish`, with the carousel (`1368cb3d`) and fast-scroller (`f78c13b9`) functional steps committed. The release date is [DA CONFERMARE], because the maintainer deferred it. The immediate work queue, each item with its own tests and device check and waiting for the maintainer's `avanti`, is:
 
-1. Stabilize the fast-scroller handle in the full New apps list, on the same animation branch.
+1. [x] Stabilize the fast-scroller handle in the full New apps list and the other app lists (`f78c13b9`).
 2. Make the shared search and scroll-to-top FAB transitions fluid in every list, on the same animation branch.
 3. Two panes on tablets and foldables: list and app page together.
 4. An accent color to choose, for those who do not use Material You.
@@ -805,4 +805,26 @@ Branch `feature/animation-polish`, created from `custom` at `68a38412`. The func
 
 ### Next step
 
-After the maintainer's `avanti`, stabilize the fast-scroller handle in the full New apps list on this branch, with its own build and device checks. Then make the shared search and scroll-to-top FAB transitions fluid in every list. Merge only after every step is verified and only on explicit instruction.
+The fast-scroller step is committed at `f78c13b9`; see "Fast scroller stabilization" below. After the maintainer's `avanti`, make the shared search and scroll-to-top FAB transitions fluid in every list. Merge only after every step is verified and only on explicit instruction.
+
+## Fast scroller stabilization (2026-12-21)
+
+Branch `feature/animation-polish`. The functional step is `f78c13b9` (`fix(widget): stabilize fast scroller across lists`); no merge, push, tag or release has been made.
+
+### Causes and implementation
+
+- The previous code recomputed a uniform `itemHeight` from the first child on every move and draw. Date headers and multiline rows changed the range, thumb height and offset together, producing a feedback loop with size and position jumps. The pressed selector also switched its intrinsic width immediately, and the release had no gradual return.
+- A pixel-delta `scrollBy` approach was discarded after the maintainer reported an Explore ANR. The log showed input dispatching timeouts and high main-thread CPU use, so the final implementation uses direct adapter scrolling instead of long pixel-scroll layout chains.
+- Final geometry is item-based and frozen for each visible session. The current offset uses the first visible position plus its in-row fraction; a drag maps the handle fraction to an adapter position and a small in-row offset through `LinearLayoutManager.scrollToPositionWithOffset`. Headers and rows of different heights no longer drive a uniform-height calculation.
+- The pressed handle stays fixed at 12dp with the accent color during the drag. Release or cancel uses one 150 ms animator to interpolate the width and crossfade two independent, mutated drawable instances back to 8dp and the outline color.
+- `ui/appList/ListControls.kt` supplies `hasApps` from `AppListFragment` and `NewAppsFragment`. The handle is drawn only when apps overflow the viewport, even by one row; empty and short lists clear stale geometry and hide it immediately. `FastScrollerGeometryTest` adds six tests for geometry, overflow, item mapping and width interpolation.
+
+### Verification
+
+- The maintainer ran `./gradlew testDebugUnitTest lintDebug installDebug` on the final code. The assistant read the reports without rerunning them: 294 tests, 0 failures and 0 errors; lint 0 errors, 87 existing warnings and 1 hint. The debug APK and reports are newer than the application sources.
+- Device checks reported by the maintainer: Explore dragging without freeze, ANR or crash; rapid direction changes in Explore; Explore pull-to-refresh after a fast scroll; stable New apps dragging and gradual release; Installed dragging and release; Updates with an empty list showing no handle.
+- [DA CONFERMARE] Updates with rows and fast-scroller behavior during rotation were not tested: Updates was empty and rotation was not separately reported for this step.
+
+### Next step
+
+After the maintainer's `avanti`, make the shared search and scroll-to-top FAB transitions fluid in every list, with their own build and device checks. Merge only after every step is verified and only on explicit instruction.

@@ -10,6 +10,11 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 - The **Repositories** list shows a sync-status badge under each address: green after a successful sync, red after an error, and gray when the repository has never been synced.
 - The repository details page shows **Last sync**, with the date of the latest attempt, and **Last error**, with **None** when there is no error.
 
+### Fixed
+
+- The fast-scrolling handle keeps a stable size while dragging, follows lists with headers and rows of different heights, and eases back to normal on release.
+- Fast scrolling in Explore no longer freezes, and the handle is hidden when a list is empty or all its apps fit on the screen.
+
 ## v0.7.8-openstore.30
 
 ### New
