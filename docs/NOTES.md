@@ -801,7 +801,7 @@ Branch `feature/animation-polish`, created from `custom` at `68a38412`. The func
 
 - The maintainer ran `./gradlew testDebugUnitTest lintDebug installDebug` after the final fade change and reported the result as perfect. The assistant read the resulting reports, without rerunning them: 288 tests, 0 failures and 0 errors; lint 0 errors, 87 existing warnings and 1 hint. The debug APK and test reports are newer than the application sources.
 - Device checks reported by the maintainer: manual dot transitions perfect; 900 ms automatic forward turns perfect; wrap direction correct; final 500 ms fade perfect, including rotation.
-- [DA CONFERMARE] A touch interrupting the 500 ms fade and an explicit light/dark check were not separately reported.
+- The maintainer subsequently confirmed both a touch interrupting the 500 ms fade and the explicit light/dark check (2026-12-21).
 
 ### Next step
 
