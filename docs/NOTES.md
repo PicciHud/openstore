@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. Repository sync state and its documentation are on `origin/custom` through `68a38412`; post-merge build, 282 tests, lint and device checks passed, and the maintainer verified repository backup export/import on device. Current work is on `feature/animation-polish`: the New apps carousel step (`1368cb3d`) and the fast-scroller step (`f78c13b9`) are committed and verified on device, with the shared FAB animation step next. No merge, push, tag or release has been made for this branch, and the release date stays deferred by the maintainer. F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. Repository sync state and its documentation are on `origin/custom` through `68a38412`; post-merge build, 282 tests, lint and device checks passed, and the maintainer verified repository backup export/import on device. Current work is on `feature/animation-polish`: the carousel (`1368cb3d`), fast-scroller (`f78c13b9`) and shared list-controls (`bd707c1f`) functional steps are committed and verified on device. The maintainer has requested merge, push and release after the documentation closeout; no merge, push, tag or release has been made for this branch yet. F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -84,10 +84,10 @@ Not done in this review:
 
 ## Next step
 
-Releases through `v0.7.8-openstore.30` are published. Repository sync state and the documentation closeout are on `custom` and were pushed through `68a38412`; backup export/import also passed on device. The current branch is `feature/animation-polish`, with the carousel (`1368cb3d`) and fast-scroller (`f78c13b9`) functional steps committed. The release date is [DA CONFERMARE], because the maintainer deferred it. The immediate work queue, each item with its own tests and device check and waiting for the maintainer's `avanti`, is:
+Releases through `v0.7.8-openstore.30` are published. Repository sync state and the documentation closeout are on `custom` and were pushed through `68a38412`; backup export/import also passed on device. The current branch is `feature/animation-polish`, with the carousel (`1368cb3d`), fast-scroller (`f78c13b9`) and shared list-controls (`bd707c1f`) functional steps committed. The maintainer has requested merge, push and release after this documentation closeout. The remaining feature queue, each item with its own tests and device check and waiting for the maintainer's `avanti`, is:
 
 1. [x] Stabilize the fast-scroller handle in the full New apps list and the other app lists (`f78c13b9`).
-2. Make the shared search and scroll-to-top FAB transitions fluid in every list, on the same animation branch.
+2. [x] Make the shared search and scroll-to-top FAB transitions fluid in every list, on the same animation branch (`bd707c1f`).
 3. Two panes on tablets and foldables: list and app page together.
 4. An accent color to choose, for those who do not use Material You.
 5. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
@@ -805,7 +805,7 @@ Branch `feature/animation-polish`, created from `custom` at `68a38412`. The func
 
 ### Next step
 
-The fast-scroller step is committed at `f78c13b9`; see "Fast scroller stabilization" below. After the maintainer's `avanti`, make the shared search and scroll-to-top FAB transitions fluid in every list. Merge only after every step is verified and only on explicit instruction.
+The fast-scroller step was followed by the shared FAB step, recorded in "Shared FAB transitions and search submit" below.
 
 ## Fast scroller stabilization (2026-12-21)
 
@@ -827,4 +827,60 @@ Branch `feature/animation-polish`. The functional step is `f78c13b9` (`fix(widge
 
 ### Next step
 
-After the maintainer's `avanti`, make the shared search and scroll-to-top FAB transitions fluid in every list, with their own build and device checks. Merge only after every step is verified and only on explicit instruction.
+The shared FAB step is committed at `bd707c1f`; see the next section for implementation, verification and merge commands.
+
+## Shared FAB transitions and search submit (2026-12-21)
+
+Branch `feature/animation-polish`. The functional step is `bd707c1f` (`fix(ui): smooth shared list controls`), committed after the successful debug build and the device checks below. The maintainer has explicitly requested merge, push and release after the documentation closeout.
+
+### Causes and implementation
+
+- The search FAB used Material `show()`/`hide()` and became `GONE`; the arrow was constrained to it, so ConstraintLayout moved the arrow during scrolling. The arrow visibility was also written from `onScrolled`, and the bottom bar changed the container height at the ends of its own animation.
+- `ListFabController` now owns the shared state and one cancellable `ValueAnimator` per FAB. It animates only alpha, scale and `translationY`, starts only for a changed per-view target, reverses from the current values and coalesces the callbacks of each scroll event. Hidden FABs stay `INVISIBLE`; the arrow has the search slot as its base and moves above it only when both are visible. Container-bottom deltas are compensated graphically.
+- `recycler_view_with_fab.xml` gives both FABs the same bottom/end constraints and margins. `ListFabStateTest` covers top, down, up, disabled and empty states plus the arrow resting position; `ScrollToTopLayoutTest` covers equal slots, retained sizes and visibility changes without layout requests.
+- `TabsFragment.setNavigationHidden` updates the FABs before returning for a `NavigationRailView`: the landscape rail stays fixed, while the FAB behavior matches portrait. Explicit search submit (Enter or the keyboard action) calls the same `scrollListToTop()` as the arrow on the active list; ordinary typing keeps its position.
+
+### Verification
+
+- Final reports read by the assistant, without rerunning Gradle: **300 tests, 0 failures and 0 errors**; lint **0 errors**, 87 existing warnings and 1 hint. The debug APK and reports are newer than the application sources.
+- Device checks reported by the maintainer: Explore down/up transitions, rapid direction changes, arrow tap and rotation; Installed transitions; full New apps transitions and search submit; landscape behavior after the rail fix; Explore and New apps search submit returning to the first row; typing without submit preserving position; Updates with no updates deferred by the maintainer.
+- [DA CONFERMARE] Updates with rows, Update all and fast-scroller behavior during rotation were not tested in this step because the maintainer had no updates and explicitly postponed that check. No light/dark FAB-specific check was reported; the earlier carousel light/dark check is not counted as FAB verification.
+
+### Next step
+
+Close this documentation on the same branch, then run the final build and merge/push blocks. The release tag is expected to be `v0.7.8-openstore.31`, but it must be computed again after checking every published release number immediately before tagging.
+
+Final verification, after the documentation commit:
+
+```sh
+cd ~/git/openstore
+git branch --show-current
+git status --short
+./gradlew testDebugUnitTest lintDebug installDebug
+```
+
+Expected: `feature/animation-polish`, empty status (excluded files do not appear), `BUILD SUCCESSFUL` and installation on one device.
+
+Pre-merge check:
+
+```sh
+cd ~/git/openstore
+git fetch origin
+git status --short
+git rev-list --left-right --count origin/custom...custom
+git log --oneline origin/custom..feature/animation-polish
+```
+
+Expected: empty status, zero behind and only the animation branch commits ahead. If `custom` moved or the status is not clean, stop and report the output.
+
+Merge and push, only after the expected pre-merge output:
+
+```sh
+cd ~/git/openstore
+git switch custom
+git merge --ff-only origin/custom
+git merge --ff-only feature/animation-polish
+git push origin custom
+```
+
+Expected: fast-forward merges and `<old>..<new>  custom -> custom`. Do not force push. The tag/release block follows only after the merged `custom` and the public release numbers have been checked.

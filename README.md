@@ -16,10 +16,10 @@ OpenStore uses the application ID `com.dado.openstore`, so it installs alongside
 ## Differences from Droid-ify
 
 - **Bottom navigation:** Explore, Installed and Updates are in a bottom bar. The gear at the top right opens a menu from the bottom with Favourites, Repositories and Settings, and Back returns to the list you left, with its scroll position, tab and search.
-- **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again. The bar stays in place when a list is empty.
+- **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again. In landscape the side rail stays fixed, while the search button follows the same scroll behavior. The bar stays in place when a list is empty. FAB transitions use smooth fading, scaling and movement.
 - **Search button:** a floating button opens search in Explore, Installed and New apps. Updates keeps the **Update all** button instead.
 - **Launcher shortcuts:** a long press on the app icon offers **Search** (opens Explore with the search ready) and **Updates** (opens the Updates tab and checks for new updates), on Android 7.1 and later.
-- **Scroll to top:** in Explore, Installed and New apps, an up arrow returns to the first row.
+- **Scroll to top:** in Explore, Installed and New apps, an up arrow returns to the first row. Pressing Enter or the keyboard search action also returns the active list to its first result; typing alone keeps the current position.
 - **Fast scrolling:** a small handle on the edge of a list scrolls it quickly. Only a drag that starts on the handle does it, so a touch on the edge of a row does not jump to a far position and the back gesture from the edge keeps working. The handle gives a light vibration, widens and takes the accent color while you drag it, keeps a stable size even with headers and rows of different heights, and eases back to normal on release. It appears only when the apps overflow the screen and stays hidden in empty lists.
 - **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
 - **Fuzzy search:** from three characters, search ignores case, accents and punctuation ("fdroid" finds F-Droid) and still finds an app with a typo ("signak" finds Signal). Results appear a moment after you stop typing.

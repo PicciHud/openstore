@@ -14,6 +14,8 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 - The fast-scrolling handle keeps a stable size while dragging, follows lists with headers and rows of different heights, and eases back to normal on release.
 - Fast scrolling in Explore no longer freezes, and the handle is hidden when a list is empty or all its apps fit on the screen.
+- Search and scroll-to-top FAB transitions are now fluid in Explore, Installed and New apps, in portrait and landscape; the landscape rail stays fixed.
+- Pressing Enter or the keyboard search action returns the active list to its first result; typing alone keeps the current position.
 
 ## v0.7.8-openstore.30
 
