@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. The repository sync state implementation and its earlier documentation were pushed to `origin/custom` at `df67fab3`; at this closeout local `custom` matched `origin/custom`. Post-merge build, 282 tests, lint and device smoke checks passed, and the maintainer verified repository backup export/import on device. No tag or release has been created; the release is deferred by the maintainer. The new documentation-only closeout is on `feature/documentation-closeout` and has not been pushed. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. Repository sync state and its documentation are on `origin/custom` through `68a38412`; post-merge build, 282 tests, lint and device checks passed, and the maintainer verified repository backup export/import on device. Current work is on `feature/animation-polish`: the New apps carousel step is committed at `1368cb3d` and verified on device, with the fast-scroller and shared FAB animation steps next. No merge, push, tag or release has been made for this branch, and the release date stays deferred by the maintainer. F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -84,12 +84,14 @@ Not done in this review:
 
 ## Next step
 
-Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. Repository sync state was merged and pushed at `df67fab3` and passed the post-merge verification; backup export/import also passed on device. The immediate next step is the documentation-only closeout on `feature/documentation-closeout`: review, fast-forward merge into `custom` and push with the commands in "Documentation closeout" below. The release date is [DA CONFERMARE], because the maintainer deferred it. After the documentation push and a later explicit release instruction, the work queue, each item with its own tests and device check, is:
+Releases through `v0.7.8-openstore.30` are published. Repository sync state and the documentation closeout are on `custom` and were pushed through `68a38412`; backup export/import also passed on device. The current branch is `feature/animation-polish`, with the New apps carousel functional step committed at `1368cb3d`. The release date is [DA CONFERMARE], because the maintainer deferred it. The immediate work queue, each item with its own tests and device check and waiting for the maintainer's `avanti`, is:
 
-1. Two panes on tablets and foldables: list and app page together.
-2. An accent color to choose, for those who do not use Material You.
-3. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
-4. Phase 9: landscape. The app page has little room and large buttons; Explore's large title and category menu in landscape.
+1. Stabilize the fast-scroller handle in the full New apps list, on the same animation branch.
+2. Make the shared search and scroll-to-top FAB transitions fluid in every list, on the same animation branch.
+3. Two panes on tablets and foldables: list and app page together.
+4. An accent color to choose, for those who do not use Material You.
+5. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
+6. Phase 9: landscape. The app page has little room and large buttons; Explore's large title and category menu in landscape.
 
 A new default repository follows "Default repositories" below: the entry in `Repository.newRepos()` with the owner's fingerprint, then `DB_LEGACY_VERSION` raised. F-Droid submission stays suspended.
 
@@ -655,7 +657,7 @@ Decisions taken during the work:
 
 - The limit of the full list is 50, not 30 (maintainer, 2026-12-20). The rail keeps its 10.
 - An app is dated by its first appearance in any enabled repository, not by the repository that offers the highest version, so an app one repository has carried for years does not come back as new when another one adds it.
-- The expanding dots were tried twice and dropped (maintainer, 2026-12-20): the dots keep the plain look, one accent circle per page with alpha 1 for the current page and 0.32 for the others. Leave them as they are.
+- The expanding dots were tried twice and dropped (maintainer, 2026-12-20): the dots kept the plain look, one accent circle per page with alpha 1 for the current page and 0.32 for the others. This decision was superseded by `1368cb3d` on 2026-12-21, when the maintainer explicitly requested the expanding indicator.
 
 Pitfalls found, worth remembering:
 
@@ -673,7 +675,6 @@ Open points, not decided:
 
 - [DA CONFERMARE] Nightly builds still appear in New apps. They are separate packages (`Kvaesitso Nightly`) whose first appearance can be recent, so the criterion is respected; filtering them out by name would be a new decision, and the maintainer does not consider it a problem for now.
 - [DA CONFERMARE] The window is 30 days. Widening it to 60 or 90 is one constant in `Database.ProductAdapter.newApps` if the list looks too short on the device.
-- The expanding dots were dropped. The dots keep the plain look (one accent circle per page, alpha 1 for the page and 0.32 for the others): do not reintroduce the animation without asking.
 
 Next step proposed on 2026-12-20: the pending items of the feature plan below, in the order the maintainer chooses. The nearest candidates were the two panes on tablets, the accent color for those who do not use Material You, and the state of each repository (last sync and last error). The repository state item was chosen and implemented on 2026-12-21; see "Repository sync state" below.
 
@@ -783,3 +784,25 @@ git push origin custom
 ```
 
 Expected: `Fast-forward`, then `<old>..<new>  custom -> custom`. If the merge or push fails, stop and report the output; do not force push. No Gradle build is needed for these documentation-only edits because the application code was already verified at `df67fab3`.
+
+## New apps carousel animations (2026-12-21)
+
+Branch `feature/animation-polish`, created from `custom` at `68a38412`. The functional step is `1368cb3d` (`feat(explore): smooth New apps carousel transitions`); no merge, push, tag or release has been made.
+
+### Implementation
+
+- `ui/appList/ExpandingDotsIndicator.kt` draws the page dots on canvas. The active page is an 18dp pill and the others are 6dp circles with alpha 0.32. Its measured width reserves the expanded pill, so following the scroll invalidates the drawing without requesting layout.
+- `ui/appList/NewAppsRail.kt` converts the snap view and its start distance into a continuous LTR/RTL page position. The outgoing and incoming dots share the expansion during manual drags and automatic turns.
+- Automatic forward turns use a dedicated `LinearSmoothScroller`: 900 ms per page, proportional to distance, with `AccelerateDecelerateInterpolator` and the same final snap distances as `PagerSnapHelper`. Manual drag and fling timing is unchanged.
+- The wrap from the last app page to the first does not rewind through the intermediate pages. A 500 ms `ValueAnimator` fades the rail and dots from 1 to 0 to 1 and restores the first page at the midpoint. A touch, a data bind or detaching the header cancels the animator and restores full opacity; the automatic countdown waits for the fade to finish.
+- `explore_header.xml` hosts the custom indicator. `NewAppsPagesTest` covers continuous positions, automatic duration and wrap selection; `ExpandingDotsIndicatorTest` covers expansion weights and layout/width stability.
+
+### Verification
+
+- The maintainer ran `./gradlew testDebugUnitTest lintDebug installDebug` after the final fade change and reported the result as perfect. The assistant read the resulting reports, without rerunning them: 288 tests, 0 failures and 0 errors; lint 0 errors, 87 existing warnings and 1 hint. The debug APK and test reports are newer than the application sources.
+- Device checks reported by the maintainer: manual dot transitions perfect; 900 ms automatic forward turns perfect; wrap direction correct; final 500 ms fade perfect, including rotation.
+- [DA CONFERMARE] A touch interrupting the 500 ms fade and an explicit light/dark check were not separately reported.
+
+### Next step
+
+After the maintainer's `avanti`, stabilize the fast-scroller handle in the full New apps list on this branch, with its own build and device checks. Then make the shared search and scroll-to-top FAB transitions fluid in every list. Merge only after every step is verified and only on explicit instruction.

@@ -6,6 +6,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ### New
 
+- **New apps** page dots now expand into a pill and follow the carousel continuously. Automatic page turns are slower and softer, and returning from the last page to the first uses a gentle fade instead of rewinding through the pages.
 - The **Repositories** list shows a sync-status badge under each address: green after a successful sync, red after an error, and gray when the repository has never been synced.
 - The repository details page shows **Last sync**, with the date of the latest attempt, and **Last error**, with **None** when there is no error.
 
