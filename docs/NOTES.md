@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-20: release [`v0.7.8-openstore.29`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.29) is published, `custom` is the only branch, the release source and the default branch, and the checkout matches `origin`. Nothing is in progress. Open work, in the order proposed under "Next step": two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. `custom` is the release source and the default branch and matched `origin/custom` when this branch was created; the current work is on `feature/notes-and-repository-state`, first to correct these notes and then to add the state of each repository. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -59,7 +59,7 @@ Not part of this review. Each item needs its own characterization tests and devi
 - Replace the deprecated `Shizuku.newProcess` in `installer/installers/shizuku/ShizukuInstaller.kt` with a Shizuku UserService. The warning is suppressed there until then.
 - A Gradle plugin uses the deprecated `Configuration.setVisible`. Which plugin is not verified. [DA CONFERMARE]
 - Memory and network measurements for M-0 (optional).
-- Back from a page opened over the tabs (app details, Settings, Repositories, Favourites) rebuilds the tabs page from scratch: `MainActivity.kt` keeps its own page stack and replaces the fragment, so the lists, chips and toolbar are created again on every return. Keeping the tabs page alive (for example with the FragmentManager back stack) would make the return faster. Needs its own characterization tests for list position, search state and deep links. Noted by the maintainer, 2026-12-14, and again on 2026-12-15. Log of a debug build on the device (2026-12-15, one run, system animations at half duration): from the tap in the gear menu to the end of the transition, Settings about 0.67 s the first time and 0.31 s the second, Repositories about 0.22 s; every return creates the tabs page and its lists again. Not measured in a release build. Points to handle: the Back callback of the tabs page must be off while it is hidden, its toolbar must not get the Back arrow when the activity is recreated, the update notification blocker must be released, and deep links, rotation and process death must restore the same page.
+- **Resolved** in `2e8a66de`, released in `v0.7.8-openstore.29`: Back returns to the kept tabs page, with its tab, scroll position, search and filters; see "Keep the tabs alive" for the implementation, tests and device checks. The original report (2026-12-14/15) measured about 0.67 s for the first opening of Settings and 0.31 s for the second, and 0.22 s for Repositories, in a debug build; every return recreated the tabs page and its lists. The resolution also handles the Back callback, toolbar arrow, update-notification blocker, deep links, rotation and process death.
 - Other findings stay in the private report until they are fixed, because the repository is public.
 
 Not tested: device-to-device transfer of S3, because the phone has no device-to-device test transport. [DA CONFERMARE]
@@ -84,12 +84,13 @@ Not done in this review:
 
 ## Next step
 
-Everything confirmed for 2026-12-20 is done and published as `v0.7.8-openstore.29`: the release 28 notes aligned, the commands without the GitHub CLI, the three added repositories, and the kept tabs page. What remains, each with its own branch, tests and device check:
+Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. On 2026-12-21 the maintainer chose the repository state as the next functional step, after this notes correction. The work queue, each item with its own tests and device check, is:
 
-1. Two panes on tablets and foldables: list and app page together.
-2. An accent color to choose, for those who do not use Material You.
-3. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
-4. Phase 9: landscape. The app page has little room and large buttons; Explore's large title and category menu in landscape.
+1. State of each repository: last sync and last error, to recognize discontinued repositories.
+2. Two panes on tablets and foldables: list and app page together.
+3. An accent color to choose, for those who do not use Material You.
+4. Phase 8: advanced search filters (license, repository, anti-features, minimum Android, size) with a database migration, and a local search history in DataStore with a clear button.
+5. Phase 9: landscape. The app page has little room and large buttons; Explore's large title and category menu in landscape.
 
 A new default repository follows "Default repositories" below: the entry in `Repository.newRepos()` with the owner's fingerprint, then `DB_LEGACY_VERSION` raised. F-Droid submission stays suspended.
 
@@ -316,7 +317,7 @@ Verification (maintainer, 2026-12-14): unit tests, lint and debug build green; d
 
 - Merged into `custom`, pushed and released as `v0.7.8-openstore.24` (`23bdc247`, checked against `origin`, 2026-12-15).
 - `metadata/en-US/images/phoneScreenshots/`: the four pre-redesign screenshots were removed in `94c19463` (maintainer's decision, 2026-12-20). New ones go in when the interface is final and the submission resumes.
-- Later work: the tabs page rebuilt on every Back (see Later work).
+- Resolved later: the tabs page is kept alive (`2e8a66de`, released in `v0.7.8-openstore.29`; see "Keep the tabs alive").
 
 ### Commands
 
@@ -537,11 +538,11 @@ Requested by the maintainer on 2026-12-17. Steps 1-3 are done on `feature/defaul
 
 ## Feature plan
 
-Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is started and the order is not decided. They add to the steps already in these notes (Shizuku error message, default repositories, landscape app page). Each item needs its own branch or commit, tests and device check.
+Chosen by the maintainer on 2026-12-17 from a list of proposals. Checked items are merged; the maintainer chooses the order of the remaining items. They complement the work recorded above. Each item needs its own branch or commit, tests and device check.
 
 ### Explore and app page
 
-- [ ] "New apps" section in Explore, separate from the apps that were only updated. The database already has the date an app was added (`ROW_ADDED`).
+- [x] "New apps" section in Explore, separate from the apps that were only updated (`73227b52`, `b473cb5d`, released in `v0.7.8-openstore.27`; the rail and full list were refined through `v0.7.8-openstore.30`). The database already has the date an app was added (`ROW_ADDED`).
 - [ ] Other apps by the same author, on the app page. The author is only inside the serialized product (`Product.author`), not in a column: find a fast way to query it.
 - [ ] Similar apps at the bottom of the app page. Decided (maintainer, 2026-12-17): computed on the device from shared categories and words, without sending data to anyone.
 - [ ] Faster search in the descriptions with a dedicated index (the FTS index of "Later work"): needs a database migration and its tests.
@@ -556,7 +557,7 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 - [x] Themed icon (`a8f56817`, device check passed 2026-12-20): the adaptive icon already had a `monochrome` layer; the right antenna was drawn out of place by a relative moveto and is fixed. Geometry verified against the foreground (identical antenna points and bounding box).
 - [ ] Two panes on tablets and foldables: list and app page together.
 - [ ] Accent color to choose, for those who do not use Material You.
-- [ ] Keep the tabs page alive, so that Back does not rebuild it (details in "Later work").
+- [x] Keep the tabs page alive, so that Back does not rebuild it (`2e8a66de`, released in `v0.7.8-openstore.29`; details in "Keep the tabs alive").
 
 ### Security and cleanup
 
@@ -565,7 +566,7 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Nothing is star
 
 ## Shizuku update errors
 
-Branch `feature/shizuku-update-error`, created from `custom`. Commit `a8f65642` (code), then a docs commit. Merge into `custom` pending: at the end of the work session, after every confirmed step is verified.
+Branch `feature/shizuku-update-error`, created from `custom`. Commits `a8f65642` (code) and `a19536e6` (docs), merged into `custom` and released in `v0.7.8-openstore.28`; see "Session 2026-12-20" below.
 
 - Done: an update started from the Updates tab (single or Update all) runs the same Shizuku check as the app page before downloading. The check moved from `AppDetailViewModel` to `checkShizuku` in `installer/installers/ShizukuState.kt`, shared with `TabsFragment.whenShizukuReady`; the dialog is the existing `ui/appDetail/ShizukuErrorDialog.kt` (Open Shizuku, Switch to default, Cancel). The app page behavior is unchanged.
 - Done: automatic updates in `SyncService.handleUpdates` are skipped with the notification `shizukuAutoUpdateBlockedNotification` (opens the Updates tab) when `shizukuBlocksAutoUpdate` holds: Shizuku selected, not running or not granted, no Sui. No interactive permission request in background. New strings `auto_update_shizuku_blocked` and `auto_update_shizuku_blocked_DESC`, default language only.
