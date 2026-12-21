@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. `custom` is the release source and the default branch. Repository sync state was merged into `custom` at `82f3133f` after the maintainer's request and passed the post-merge build, tests, lint and device smoke check. At this closeout no push, tag, release or branch deletion had been performed. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. The repository sync state implementation and its earlier documentation were pushed to `origin/custom` at `df67fab3`; at this closeout local `custom` matched `origin/custom`. Post-merge build, 282 tests, lint and device smoke checks passed, and the maintainer verified repository backup export/import on device. No tag or release has been created; the release is deferred by the maintainer. The new documentation-only closeout is on `feature/documentation-closeout` and has not been pushed. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -84,7 +84,7 @@ Not done in this review:
 
 ## Next step
 
-Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. Repository sync state was merged into `custom` at `82f3133f` and passed the post-merge verification: 282 tests, lint 0 errors, installation and a device smoke check. This closeout was prepared as a documentation-only commit on the feature branch for a fast-forward merge. At the time of this note, push and release had not been performed and remain the maintainer's actions. After publication, the work queue, each item with its own tests and device check, is:
+Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. Repository sync state was merged and pushed at `df67fab3` and passed the post-merge verification; backup export/import also passed on device. The immediate next step is the documentation-only closeout on `feature/documentation-closeout`: review, fast-forward merge into `custom` and push with the commands in "Documentation closeout" below. The release date is [DA CONFERMARE], because the maintainer deferred it. After the documentation push and a later explicit release instruction, the work queue, each item with its own tests and device check, is:
 
 1. Two panes on tablets and foldables: list and app page together.
 2. An accent color to choose, for those who do not use Material You.
@@ -693,6 +693,7 @@ Branch `feature/notes-and-repository-state`, created from `custom` (`1d0ae353`).
 - `a3dd5d9b` reports every completed attempt through `index/RepositorySyncState.kt`. For an enabled, non-deleted repository, success (a changed index or HTTP 304) clears the error and an error stores a readable message; cancellation writes nothing. `Database.RepositoryAdapter.recordSyncResult` reads and updates the latest row in a transaction, so newer index metadata is not overwritten. A repository disabled or deleted during the attempt is left unchanged.
 - `5789f396` adds Last sync and Last error to `ui/repository/RepositoryFragment.kt` and the list badge to `ui/repository/RepositoriesAdapter.kt`. `ui/repository/RepositoryStateFormatter.kt` keeps the existing Recently updated format and its Unknown empty label; Last sync uses Never and Last error uses None.
 - `colorSyncSuccess` is a dedicated theme attribute with Light and Dark colors, independent of the dynamic accent. It is defined in `app/src/main/res/values/attrs.xml`, `styles.xml` and the Light/Night base themes; Dynamic Light and Dark inherit it. The list text and MaterialCardView stroke use the same status color.
+- New labels are in the default English resources, with the usual fallback for untranslated locales.
 
 ### Verification
 
@@ -720,7 +721,65 @@ Device checks reported by the maintainer:
 - The post-merge device smoke check reported by the maintainer passed: the chosen repository details showed Last sync and Last error, a successful pull-to-refresh completed, the list badge was green with the updated attempt, and Last error was None.
 - This closeout is a documentation-only commit on the feature branch for a fast-forward merge; no commit is made directly on `custom`.
 
+### Push and backup verification
+
+- On the maintainer's instruction, `custom` was pushed from `1d0ae353` to `df67fab3`; local `custom`, `origin/custom` and the remote ref were verified at the same commit. No tag or release was created, and the release was explicitly deferred.
+- The maintainer reported that repository backup export/import works on device (2026-12-21). This closes the previous backup verification open point; serializer round-trip and old-JSON unit coverage also pass.
+
 ### Open points
 
-- [DA CONFERMARE] Repository backup export/import with the new fields has serializer round-trip and old-JSON unit coverage, but no device backup/restore check. Existing repositories keep their current `lastSync` and `lastError` on import; a newly imported repository can carry the values present in the file.
-- New labels are in the default English resources, with the usual fallback for untranslated locales.
+- [DA CONFERMARE] Release date: deferred by the maintainer; no date has been chosen.
+- The order of future feature-plan items remains a maintainer decision. The existing New apps nightly-build and 30-day-window questions above remain [DA CONFERMARE].
+
+## Documentation closeout (2026-12-21)
+
+### Done
+
+- Repository sync state, its UI, tests and earlier documentation were merged and pushed at `df67fab3`; local `custom` matched `origin/custom` at this closeout.
+- Post-merge build and installation, 282 unit tests, lint with 0 errors and the device smoke checks passed.
+- The maintainer verified repository backup export/import on device, closing the previous backup open point.
+- This branch updates `README.md`, `AGENTS.md`, `docs/CHANGES.md` and this file only; no application code or other files are changed.
+
+### Missing
+
+- At this closeout, the documentation branch still needs a fast-forward merge into `custom` and a push. It has not been pushed.
+- No tag or release has been created; the release is deferred by the maintainer.
+- Future feature-plan items, final screenshots and the suspended F-Droid submission remain open as described above.
+- [DA CONFERMARE] After a future release is published, the maintainer still needs to check the device update through Obtainium or Tern, including preserved settings, repositories and favourites.
+
+### Open decisions
+
+- [DA CONFERMARE] Release date and whether any further changes should be included before it.
+- [DA CONFERMARE] Order of the future feature-plan items. Existing New apps nightly-build and 30-day-window questions also remain open above.
+
+### Next step
+
+1. Review the documentation-only diff and run the verification block below. Continue only if its output matches the expected result.
+2. Run the merge/push block. It updates `custom` only; it creates no tag and starts no release.
+3. Delete `feature/documentation-closeout` only after the merge and a separate explicit confirmation.
+4. Handle the release later, only on a new explicit maintainer instruction and following AGENTS.md.
+
+### Commands
+
+Verification block:
+
+```sh
+cd ~/git/openstore
+git fetch origin
+git status --short
+git rev-list --left-right --count origin/custom...custom
+git log --oneline origin/custom..feature/documentation-closeout
+```
+
+Expected: empty status, `0` behind and `0` ahead for `origin/custom...custom`, and only the documentation commit in the log. If the status is not clean or the counts are not `0` and `0`, stop and report the output.
+
+Merge/push block, only after the expected verification output:
+
+```sh
+cd ~/git/openstore
+git switch custom
+git merge --ff-only feature/documentation-closeout
+git push origin custom
+```
+
+Expected: `Fast-forward`, then `<old>..<new>  custom -> custom`. If the merge or push fails, stop and report the output; do not force push. No Gradle build is needed for these documentation-only edits because the application code was already verified at `df67fab3`.
