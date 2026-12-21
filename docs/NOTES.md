@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. `custom` is the release source and the default branch and matched `origin/custom` when this branch was created; `feature/notes-and-repository-state` contains the notes correction and the verified repository sync state implementation (`050b91df`, `a3dd5d9b`, `5789f396`), with merge into `custom` still pending the maintainer's final merge and release actions. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-21: release [`v0.7.8-openstore.30`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.30) is published. `custom` is the release source and the default branch. Repository sync state was merged into `custom` at `82f3133f` after the maintainer's request and passed the post-merge build, tests, lint and device smoke check. At this closeout no push, tag, release or branch deletion had been performed. Later open work: two panes on tablets and foldables, accent color, advanced search filters with a local history (phase 8), and the app page in landscape (phase 9). F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -84,7 +84,7 @@ Not done in this review:
 
 ## Next step
 
-Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. The repository sync state is implemented and verified on `feature/notes-and-repository-state` (`050b91df`, `a3dd5d9b`, `5789f396`), but is not merged or published yet. The next action is the maintainer's final check, fast-forward merge into `custom`, push and release; push and tag remain the maintainer's actions. After that, the work queue, each item with its own tests and device check, is:
+Releases through `v0.7.8-openstore.30` are published. The kept tabs page, the three added repositories, and the Explore rail/navigation batch are on `custom`. Repository sync state was merged into `custom` at `82f3133f` and passed the post-merge verification: 282 tests, lint 0 errors, installation and a device smoke check. This closeout was prepared as a documentation-only commit on the feature branch for a fast-forward merge. At the time of this note, push and release had not been performed and remain the maintainer's actions. After publication, the work queue, each item with its own tests and device check, is:
 
 1. Two panes on tablets and foldables: list and app page together.
 2. An accent color to choose, for those who do not use Material You.
@@ -548,7 +548,7 @@ Chosen by the maintainer on 2026-12-17 from a list of proposals. Checked items a
 
 ### Repositories
 
-- [ ] State of each repository: last sync and last error, to recognize the discontinued ones. Implemented and verified on `feature/notes-and-repository-state` (`050b91df`, `a3dd5d9b`, `5789f396`); merge into `custom` is pending, so the item stays unchecked until merged. The state is in `lastSync` and `lastError`; `updated` and `timestamp` retain their index meanings. See "Repository sync state" below.
+- [x] State of each repository: last sync and last error, to recognize the discontinued ones. Implemented in `050b91df`, `a3dd5d9b` and `5789f396`, then merged into `custom` at `82f3133f` after device verification. The state is in `lastSync` and `lastError`; `updated` and `timestamp` retain their index meanings. See "Repository sync state" below.
 
 ### Look and navigation
 
@@ -679,7 +679,7 @@ Next step proposed on 2026-12-20: the pending items of the feature plan below, i
 
 ## Repository sync state (2026-12-21)
 
-Branch `feature/notes-and-repository-state`, created from `custom` (`1d0ae353`). The same branch first corrected these notes (`7c657813`). The implementation is complete and verified; merge into `custom` is still pending.
+Branch `feature/notes-and-repository-state`, created from `custom` (`1d0ae353`). The same branch first corrected these notes (`7c657813`). The implementation was merged into `custom` at `82f3133f`; this closeout records that merge and the post-merge checks. No push, tag, release or branch deletion was performed as part of the merge.
 
 ### Decisions (maintainer, 2026-12-21)
 
@@ -712,6 +712,13 @@ Device checks reported by the maintainer:
 - After a successful retry, the badge returns to green and the details page shows Last error = None.
 - ByArchitect and Vela Maps show Never synced with gray text and border.
 - Row taps still open the details. Portrait/landscape rotation, system insets, the last row and floating buttons, the Back gesture and the largest system font size all passed without overlap.
+
+### Merge and final check
+
+- Before the merge, the assistant verified a clean tree, `custom = origin/custom = 1d0ae353`, five commits ahead and no commits behind, with fast-forward checks passing for both local and remote `custom`. The maintainer requested the merge; `custom` fast-forwarded to `82f3133f`, without a merge commit, push, tag or branch deletion.
+- After the merge, the maintainer ran `git branch --show-current`, `git status --short` and `./gradlew testDebugUnitTest lintDebug installDebug`. Results: `custom`, empty status, `BUILD SUCCESSFUL` and installation on one device. Report checks by the assistant: 282 tests with no failures or errors, and lint with 0 errors, 87 existing warnings and 1 hint.
+- The post-merge device smoke check reported by the maintainer passed: the chosen repository details showed Last sync and Last error, a successful pull-to-refresh completed, the list badge was green with the updated attempt, and Last error was None.
+- This closeout is a documentation-only commit on the feature branch for a fast-forward merge; no commit is made directly on `custom`.
 
 ### Open points
 
