@@ -244,6 +244,51 @@ class PageStackTest {
         assertFalse(restored.canGoBack)
     }
 
+    @Test
+    fun `a back-gesture preview reveals the tabs and a cancel hides them again`() {
+        val pages = stack()
+        pages.startHome()
+        flush()
+        val home = requireNotNull(pages.home)
+        pages.push(PageStackTestPage())
+        flush()
+        assertTrue(home.isHidden)
+
+        pages.revealHomeForPreview()
+        flush()
+
+        assertFalse(home.isHidden)
+        assertTrue(home.isAdded)
+        assertTrue(pages.page is PageStackTestPage)
+        assertTrue(pages.canGoBack)
+
+        pages.concealHomeAfterCancelledPreview()
+        flush()
+
+        assertTrue(home.isHidden)
+        assertTrue(pages.page is PageStackTestPage)
+        assertTrue(pages.canGoBack)
+    }
+
+    @Test
+    fun `a back-gesture preview does not reveal the tabs under two pages`() {
+        val pages = stack()
+        pages.startHome()
+        flush()
+        val home = requireNotNull(pages.home)
+        pages.push(PageStackTestPage())
+        flush()
+        pages.push(PageStackTestPage())
+        flush()
+        assertTrue(home.isHidden)
+
+        pages.revealHomeForPreview()
+        flush()
+
+        assertTrue(home.isHidden)
+        assertTrue(pages.canGoBack)
+    }
+
     private fun stack(host: FragmentActivity = activity): PageStack = PageStack(
         activity = host,
         containerId = R.id.main_content,

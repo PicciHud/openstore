@@ -326,7 +326,7 @@ class TabsFragment : ScreenFragment() {
 
         // The filter can be active already: it outlives this view.
         onBackPressedCallback = object : OnBackPressedCallback(
-            enabled = !isHidden && backAction != BackAction.None,
+            enabled = !isHidden && !mainActivity.hasPageOnTop && backAction != BackAction.None,
         ) {
             override fun handleOnBackPressed() {
                 performOnBackPressed()
@@ -619,11 +619,15 @@ class TabsFragment : ScreenFragment() {
     }
 
     /**
-     * Back belongs to this page only while it is visible: the page opened over the tabs handles it
-     * itself, and must not fall through to closing a search or a filter it cannot show.
+     * Back belongs to this page only while it is visible and no page is on top: the page
+     * opened over the tabs handles it itself, and a back-gesture preview can reveal the tabs
+     * while that page is still there. [MainActivity.refreshTabsBackCallback] calls this again
+     * when the pages change, because a preview can leave the tabs visible: closing the last
+     * page then causes no hidden change.
      */
-    private fun refreshBackCallback() {
-        onBackPressedCallback?.isEnabled = !isHidden && backAction != BackAction.None
+    internal fun refreshBackCallback() {
+        onBackPressedCallback?.isEnabled =
+            !isHidden && !mainActivity.hasPageOnTop && backAction != BackAction.None
     }
 
     /**

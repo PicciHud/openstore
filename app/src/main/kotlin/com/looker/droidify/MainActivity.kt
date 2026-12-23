@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.BackEventCompat
 import androidx.activity.viewModels
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,6 +29,7 @@ import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.service.ManualRefreshViewModel
+import com.looker.droidify.ui.PagePopGesture
 import com.looker.droidify.ui.PageStack
 import com.looker.droidify.ui.appDetail.AppDetailFragment
 import com.looker.droidify.ui.favourites.FavouritesFragment
@@ -82,6 +84,17 @@ class MainActivity : AppCompatActivity() {
         private set
 
     private var onBackPressedCallback: OnBackPressedCallback? = null
+
+    /** Whether a page covers the tabs: Back then belongs to the page, not to the tabs. */
+    internal val hasPageOnTop: Boolean get() = pages.canGoBack
+
+    /** Follows a predictive back gesture with the view of the page being closed. */
+    private val pagePopGesture by lazy {
+        PagePopGesture(
+            pageView = { pages.page?.view },
+            close = { popFragment() },
+        )
+    }
 
     /** The tabs and the pages over them; the tabs are kept, not rebuilt on the way back. */
     private val pages by lazy {
@@ -192,9 +205,25 @@ class MainActivity : AppCompatActivity() {
     private fun backHandler() {
         if (onBackPressedCallback == null) {
             onBackPressedCallback = object : OnBackPressedCallback(enabled = false) {
+                override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                    // The gesture starts first: stopping an earlier animation settles it, and
+                    // that can conceal the preview of a cancelled gesture before this one.
+                    pagePopGesture.start(backEvent.touchX)
+                    pages.revealHomeForPreview()
+                }
+
+                override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                    pagePopGesture.progressed(backEvent.progress)
+                }
+
                 override fun handleOnBackPressed() {
                     hideKeyboard()
-                    popFragment()
+                    pagePopGesture.commit()
+                }
+
+                override fun handleOnBackCancelled() {
+                    // The tabs stay visible while the page springs back, and hide afterwards.
+                    pagePopGesture.cancelled { pages.concealHomeAfterCancelledPreview() }
                 }
             }
             onBackPressedDispatcher.addCallback(
@@ -203,6 +232,15 @@ class MainActivity : AppCompatActivity() {
             )
         }
         onBackPressedCallback?.isEnabled = pages.canGoBack
+        refreshTabsBackCallback()
+    }
+
+    /**
+     * The tabs re-evaluate their Back actions whenever the pages change: a back-gesture
+     * preview can leave them visible, so closing the last page causes no hidden change.
+     */
+    private fun refreshTabsBackCallback() {
+        (pages.home as? TabsFragment)?.refreshBackCallback()
     }
 
     private fun pushFragment(fragment: Fragment) {

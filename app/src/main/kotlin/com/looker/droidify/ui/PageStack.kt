@@ -5,6 +5,7 @@ import android.os.Parcelable
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
 import com.looker.droidify.utility.getParcelableArrayListCompat
 import kotlinx.parcelize.Parcelize
 
@@ -134,6 +135,27 @@ internal class PageStack(
             val home = home
             if (home != null) show(home) else add(containerId, createHome(), HOME_TAG)
         }
+    }
+
+    /**
+     * Reveals the tabs under the page on top, for the preview of a back gesture: the tabs are
+     * shown without closing anything. Deeper stacks rebuild the page underneath only at the
+     * close, so there is nothing to reveal over one page.
+     */
+    fun revealHomeForPreview() {
+        if (records.size != 1) return
+        fragmentManager.executePendingTransactions()
+        val home = home ?: return
+        if (!home.isHidden) return
+        fragmentManager.commitNow { show(home) }
+    }
+
+    /** Hides the tabs again after a cancelled back-gesture preview. */
+    fun concealHomeAfterCancelledPreview() {
+        fragmentManager.executePendingTransactions()
+        val home = home ?: return
+        if (home.isHidden) return
+        fragmentManager.commitNow { hide(home) }
     }
 
     private fun newInstanceOf(record: Record): Fragment {
