@@ -92,6 +92,39 @@ class CatalogIconTest {
     }
 
     @Test
+    fun `the representative color is the chromatic content, not the neutral bulk`() {
+        val input = createBitmap(100, 100).apply { eraseColor(Color.rgb(90, 90, 90)) }
+        Canvas(input).drawCircle(50f, 50f, 30f, Paint().apply { color = Color.rgb(67, 160, 71) })
+
+        val color = input.representativeColor(null)
+
+        assertTrue(Color.green(color) > Color.red(color))
+        assertTrue(Color.green(color) > Color.blue(color))
+    }
+
+    @Test
+    fun `a tiny chromatic detail keeps the plain dominant color`() {
+        val input = createBitmap(100, 100).apply { eraseColor(Color.rgb(90, 90, 90)) }
+        Canvas(input).drawPoint(50f, 50f, Paint().apply { color = Color.rgb(67, 160, 71) })
+
+        assertEquals(Color.rgb(90, 90, 90), input.representativeColor(null))
+    }
+
+    @Test
+    fun `a tiny colored detail does not tint a charcoal tile`() = runTest {
+        val input = createBitmap(100, 100)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(20, 19, 26) }
+        with(Canvas(input)) {
+            drawRoundRect(10f, 10f, 90f, 90f, 10f, 10f, paint)
+            drawPoint(50f, 50f, Paint().apply { color = Color.rgb(135, 49, 233) })
+        }
+
+        val background = frame(input).getPixel(0, 0)
+
+        assertTrue(abs(Color.red(background) - Color.blue(background)) < 30)
+    }
+
+    @Test
     fun `solid squares fill the view without a second bitmap`() = runTest {
         val bitmap = createBitmap(48, 48).apply { eraseColor(Color.RED) }
         assertSame(bitmap, frame(bitmap))

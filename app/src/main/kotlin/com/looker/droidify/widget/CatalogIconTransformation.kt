@@ -20,13 +20,14 @@ import kotlin.math.abs
  * same colors whatever size the view requested: the list, the detail and the rail agree.
  */
 internal object CatalogIconTransformation : Transformation() {
-    override val cacheKey = "openstore.catalogIcon.v3"
+    override val cacheKey = "openstore.catalogIcon.v4"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val matte = input.neutralCorners()
         if (matte == null && input.width == input.height && !input.hasAlpha()) return input
 
-        val dominant = input.colorProbe().dominantColor(matte)
+        val probe = input.colorProbe()
+        val dominant = probe.dominantColor(matte)
         val artwork = inspectIcon(input, matte, dominant)
         val solidSquare = artwork.bounds.width() == artwork.bounds.height() &&
             artwork.opaquePixels == artwork.bounds.width() * artwork.bounds.height()
@@ -42,7 +43,7 @@ internal object CatalogIconTransformation : Transformation() {
         val side = size.width.pxOrElse { maxOf(input.width, input.height) }
         val output = createBitmap(side, side)
         val canvas = Canvas(output)
-        val background = edgeColor ?: iconBackground(artwork.dominantColor)
+        val background = edgeColor ?: iconBackground(probe.representativeColor(matte))
         // Include padding on the shorter axis in the edge pass for non-square artwork.
         canvas.drawColor(if (extend && matte != null) matte else background)
 
@@ -61,42 +62,12 @@ internal object CatalogIconTransformation : Transformation() {
     }
 }
 
-/** Group gradients by hue so a flat charcoal or white backdrop cannot drown out the logo. */
-internal fun Bitmap.catalogColor(): Int {
-    val weights = IntArray(24)
-    val reds = IntArray(weights.size)
-    val greens = IntArray(weights.size)
-    val blues = IntArray(weights.size)
-    val hsv = FloatArray(3)
-    val row = IntArray(width)
-    var visible = 0
-    var best = 0
-    for (y in 0 until height step maxOf(1, height / 32)) {
-        getPixels(row, 0, width, 0, y, width, 1)
-        for (x in row.indices step maxOf(1, width / 32)) {
-            val pixel = row[x]
-            if (Color.alpha(pixel) < 128) continue
-            visible++
-            Color.colorToHSV(pixel, hsv)
-            // Saturation times value is chroma. Ignore dark shadows and faint tinted margins.
-            val chroma = (hsv[1] * hsv[2] * 255).toInt()
-            if (chroma < 40) continue
-            val bin = ((hsv[0] + 7.5f) / 15f).toInt() % weights.size
-            weights[bin] += chroma
-            reds[bin] += Color.red(pixel) * chroma
-            greens[bin] += Color.green(pixel) * chroma
-            blues[bin] += Color.blue(pixel) * chroma
-            if (weights[bin] > weights[best]) best = bin
-        }
-    }
-    // A tiny colored detail on otherwise monochrome artwork should not tint the whole tile.
-    val weight = weights[best]
-    if (weight <= visible * 4) {
-        val probe = colorProbe()
-        return probe.dominantColor(probe.neutralCorners())
-    }
-    return Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight)
-}
+/**
+ * The color a catalog tile is known by, for the New apps placeholder tones: the chromatic
+ * content of the artwork wins over a flat backdrop. The tile is already at one fixed size,
+ * so it is analyzed as it is, without the probe.
+ */
+internal fun Bitmap.catalogColor(): Int = representativeColor(neutralCorners())
 
 private class IconArtwork(
     val bounds: Rect,
@@ -171,9 +142,10 @@ private fun Bitmap.colorProbe(): Bitmap = when {
 }
 
 /**
- * The most common color of the probe, alpha-weighted, without the matte: the color of the
- * tile background behind a transparent glyph. Three bits per channel group similar shades,
- * and the winner is its weighted average, which survives a resample almost unchanged.
+ * The most common color of the probe, alpha-weighted, without the matte: the reference for
+ * the field behind a symbol, and the fallback when no color stands out. Three bits per
+ * channel group similar shades, and the winner is its weighted average, which survives a
+ * resample almost unchanged.
  */
 private fun Bitmap.dominantColor(matte: Int?): Int {
     val weights = IntArray(512)
@@ -197,6 +169,44 @@ private fun Bitmap.dominantColor(matte: Int?): Int {
     }
     val weight = weights[best]
     if (weight == 0) return matte ?: Color.BLACK
+    return Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight)
+}
+
+/**
+ * The color the icon is known by: the chromatic content wins over a flat backdrop, so a
+ * colored logo is not drowned out by a white, black or gray artwork background. Bins of
+ * 15 degrees group a gradient by hue; a color that covers too little of the icon is a
+ * detail, and the plain dominant color is used instead. The transformation measures this
+ * on the canonical probe, so its result never depends on the requested size.
+ */
+internal fun Bitmap.representativeColor(matte: Int?): Int {
+    val weights = IntArray(24)
+    val reds = IntArray(weights.size)
+    val greens = IntArray(weights.size)
+    val blues = IntArray(weights.size)
+    val hsv = FloatArray(3)
+    var visible = 0
+    var best = 0
+    val pixels = IntArray(width * height)
+    getPixels(pixels, 0, width, 0, 0, width, height)
+    for (pixel in pixels) {
+        if (Color.alpha(pixel) < 128) continue
+        if (matte != null && pixel.distanceTo(matte) <= 20) continue
+        visible++
+        Color.colorToHSV(pixel, hsv)
+        // Saturation times value is chroma. Ignore dark shadows and faint tinted margins.
+        val chroma = (hsv[1] * hsv[2] * 255).toInt()
+        if (chroma < 40) continue
+        val bin = ((hsv[0] + 7.5f) / 15f).toInt() % weights.size
+        weights[bin] += chroma
+        reds[bin] += Color.red(pixel) * chroma
+        greens[bin] += Color.green(pixel) * chroma
+        blues[bin] += Color.blue(pixel) * chroma
+        if (weights[bin] > weights[best]) best = bin
+    }
+    // A tiny colored detail on otherwise monochrome artwork should not tint the whole tile.
+    val weight = weights[best]
+    if (weight <= visible * 4) return dominantColor(matte)
     return Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight)
 }
 
