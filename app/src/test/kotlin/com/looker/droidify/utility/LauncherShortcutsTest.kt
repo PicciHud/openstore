@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,6 +92,13 @@ class LauncherShortcutsTest {
         .setShortLabel("Other")
         .setIntent(Intent("com.looker.droidify.utility.FOREIGN"))
         .build()
+
+    @Test
+    fun `shortcut icons are resources, not drawn bitmaps`() {
+        desiredConfigs(context).forEach { config ->
+            assertEquals(Icon.TYPE_RESOURCE, config.buildIcon(context).type)
+        }
+    }
 
     @Test
     fun `the published shortcuts read back as the current configuration`() {

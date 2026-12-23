@@ -4,16 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import com.looker.droidify.BuildConfig
 import com.looker.droidify.MainActivity
 import com.looker.droidify.R
@@ -37,7 +31,7 @@ fun reportLauncherShortcuts(context: Context) {
  * Identifies the published icon generation: bump it whenever the shortcut artwork changes, so
  * the mismatch republishes the shortcuts exactly once.
  */
-internal const val ICON_MARKER = "openstore.icon.v1"
+internal const val ICON_MARKER = "openstore.icon.v4"
 
 private const val ICON_MARKER_PREFIX = "openstore.icon."
 private const val ID_SEARCH = "search"
@@ -157,42 +151,22 @@ private fun ShortcutConfig.toShortcutInfo(context: Context): ShortcutInfo {
         .setShortLabel(shortLabel)
         .setLongLabel(longLabel)
         .setCategories(setOf(requireNotNull(iconMarker)))
-        .setIcon(shortcutIcon(context, iconRes()))
+        .setIcon(buildIcon(context))
         .setIntent(intent)
         .build()
 }
 
-private fun ShortcutConfig.iconRes(): Int = when (id) {
-    ID_SEARCH -> R.drawable.ic_search
-    ID_UPDATES -> R.drawable.ic_new_releases
-    else -> throw IllegalArgumentException("Unknown shortcut id: $id")
-}
-
 /**
- * Shortcut icons are rendered to a bitmap here: the launcher loads them in its own context,
- * where the theme attributes of these vector drawables (android:tint="?attr/...") do not
- * resolve. The white glyph would also be invisible on a light launcher background, so it is
- * drawn on a filled circle in the green of the launcher artwork, visible on light and dark.
+ * The icon the launcher shows: a vector resource with explicit colors (ic_shortcut_*), never
+ * a drawn bitmap. The launcher resolves it in its own process, where app theme attributes do
+ * not resolve, so no bitmap is drawn and no icon leaves the APK.
  */
 @RequiresApi(Build.VERSION_CODES.N_MR1)
-private fun shortcutIcon(context: Context, drawableRes: Int): Icon {
-    val size = (48 * context.resources.displayMetrics.density).toInt()
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    Canvas(bitmap).run {
-        drawCircle(
-            size / 2f,
-            size / 2f,
-            size / 2f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SHORTCUT_ICON_BACKGROUND },
-        )
-        val drawable = requireNotNull(ContextCompat.getDrawable(context, drawableRes)).mutate()
-        DrawableCompat.setTint(drawable, Color.WHITE)
-        val inset = (size * 0.2f).toInt()
-        drawable.setBounds(inset, inset, size - inset, size - inset)
-        drawable.draw(this)
-    }
-    return Icon.createWithBitmap(bitmap)
-}
+internal fun ShortcutConfig.buildIcon(context: Context): Icon =
+    Icon.createWithResource(context, iconRes())
 
-/** The green of the launcher foreground artwork. */
-private const val SHORTCUT_ICON_BACKGROUND = 0xFF53C48E.toInt()
+private fun ShortcutConfig.iconRes(): Int = when (id) {
+    ID_SEARCH -> R.drawable.ic_shortcut_search
+    ID_UPDATES -> R.drawable.ic_shortcut_updates
+    else -> throw IllegalArgumentException("Unknown shortcut id: $id")
+}
