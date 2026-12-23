@@ -84,7 +84,9 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
         listenApplications()
         checkLanguage()
         updatePreference()
-        reportLauncherShortcuts(this)
+        // Shortcut publication does bitmap and Binder work: off the main thread, once per
+        // process, and it skips the write when the live shortcuts are already current.
+        appScope.launch { reportLauncherShortcuts(this@Droidify) }
         appScope.launch { installer() }
         appScope.launch {
             try {
