@@ -1,6 +1,6 @@
 # Work notes
 
-State on 2026-12-21: the annotated tag [`v0.7.8-openstore.31`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.31) is pushed and points to `b52eac21` on `custom`; local and remote `custom` were verified at that commit. The maintainer reports a successful build and update installation through Obtainium. [DA CONFERMARE] Direct API verification of the workflow conclusion, published notes and APK asset is still open. The animation branch is merged; `feature/animation-polish` still exists pending explicit deletion confirmation. This documentation-only closeout is committed on `custom` and is not pushed. F-Droid submission is suspended ([record](FDROID.md)).
+State on 2026-12-23: the annotated tag [`v0.7.8-openstore.31`](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.31) is pushed and points to `b52eac21` on `custom`. The release is public, not a draft, with the asset `OpenStore-0.7.8-openstore.31.apk` (verified on the public API by the assistant, 2026-12-23). Local and remote `custom` are at `fdd20e11`, the release 31 documentation closeout, pushed. The maintainer reports a successful build and update installation through Obtainium. [DA CONFERMARE] The workflow run conclusion and the full comparison of the published notes with the changelog preview are still open, plus the device checks listed in the closeout below. `feature/animation-polish` is deleted, locally and remotely; `feature/documentation-closeout` still exists, already merged and pending explicit deletion confirmation. This verification update is recorded on `feature/release31-verification` and is not merged yet. F-Droid submission is suspended ([record](FDROID.md)).
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
@@ -84,7 +84,7 @@ Not done in this review:
 
 ## Next step
 
-The `v0.7.8-openstore.31` tag is pushed from `custom` at `b52eac21`, and the maintainer reports a successful build and Obtainium installation. The carousel (`1368cb3d`), fast-scroller (`f78c13b9`) and shared list-controls (`bd707c1f`) steps are merged and verified on device. [DA CONFERMARE] Direct API verification of the workflow, published notes and APK asset, plus the device checks listed in the closeout below, remains open. The remaining feature queue, each item with its own tests and device check and waiting for the maintainer's `avanti`, is:
+The `v0.7.8-openstore.31` tag is pushed from `custom` at `b52eac21`, and the maintainer reports a successful build and Obtainium installation. The carousel (`1368cb3d`), fast-scroller (`f78c13b9`) and shared list-controls (`bd707c1f`) steps are merged and verified on device. The release is verified public with its APK asset (public API, 2026-12-23); [DA CONFERMARE] the workflow run conclusion, the full notes-versus-preview comparison and the device checks listed in the closeout below remain open. The remaining feature queue, each item with its own tests and device check and waiting for the maintainer's `avanti`, is:
 
 1. [x] Stabilize the fast-scroller handle in the full New apps list and the other app lists (`f78c13b9`).
 2. [x] Make the shared search and scroll-to-top FAB transitions fluid in every list, on the same animation branch (`bd707c1f`).
@@ -897,16 +897,16 @@ Expected: fast-forward merges and `<old>..<new>  custom -> custom`. Do not force
 
 ### Open points and decisions
 
-- [DA CONFERMARE] Direct API verification of the workflow conclusion, the published release body against the preview, and the asset `OpenStore-0.7.8-openstore.31.apk` is still open. A pushed tag and an Obtainium installation do not replace those checks.
+- Partially closed (assistant, public API, 2026-12-23): the release is published, not a draft, with the asset `OpenStore-0.7.8-openstore.31.apk` (5,994,396 bytes), and its body opens with the fork intro and the heading `## Changes since v0.7.8-openstore.30`. [DA CONFERMARE] The workflow run conclusion and the full comparison of the body with the changelog preview remain open: the maintainer runs the verification block below, because the network filter of the assistant's environment blocked the actions API. A pushed tag and an Obtainium installation do not replace those checks.
 - [DA CONFERMARE] Preservation of settings, repositories and favourites after the Obtainium update was not separately reported.
 - [DA CONFERMARE] Updates with rows, Update all and fast-scroller behavior during rotation remain untested because there were no updates. No FAB-specific light/dark check was reported.
-- `feature/animation-polish` still exists: deletion needs a separate explicit confirmation. F-Droid submission stays suspended. No application code is changed by this closeout.
+- `feature/animation-polish` is deleted, locally and remotely (verified 2026-12-23). `feature/documentation-closeout` still exists locally at `68a38412`, an ancestor of `custom`: already merged, deletable with an explicit confirmation. F-Droid submission stays suspended. No application code is changed by this closeout.
 
 ### Next step and commands
 
-1. Push the documentation commit, then verify the public workflow and release with the blocks below.
+1. The documentation commit is pushed: local and remote `custom` are at `fdd20e11` (verified 2026-12-23). Verify the public workflow and release with the block below.
 2. On the device, check Updates with rows when available, Update all, fast scrolling during rotation, FABs in both light and dark themes, and preservation of settings/repositories/favourites after the Obtainium update.
-3. Only after those results and a separate confirmation, delete `feature/animation-polish`. The next feature remains the maintainer's choice from the queue above.
+3. `feature/animation-polish` is already deleted. With a separate explicit confirmation, also delete the leftover `feature/documentation-closeout`. The next feature remains the maintainer's choice from the queue above.
 
 Documentation push:
 
@@ -940,3 +940,75 @@ for asset in release.get("assets", []):
 ```
 
 Expected: the tag run is `completed` with `conclusion=success` and SHA `b52eac21…`; the release is not a draft, its body contains the `.31` changelog entries, and the APK asset is `OpenStore-0.7.8-openstore.31.apk`. Any mismatch stays `[DA CONFERMARE]` and must be reported before another release attempt.
+
+## Release 31 verification (2026-12-23)
+
+Branch `feature/release31-verification`, created from `custom` (`fdd20e11`). Documentation only: this section records what the assistant verified after the maintainer pushed the release 31 closeout. No application code changes, so no Gradle build is needed.
+
+### Verified by the assistant (2026-12-23)
+
+- Public API: the release of the tag `v0.7.8-openstore.31` is published, not a draft, target `custom`, with the asset `OpenStore-0.7.8-openstore.31.apk` (5,994,396 bytes). Its body opens with the fork intro ("Hard fork of Droid-ify **0.7.8** plus development commits up to `1e1550ba`") and the heading `## Changes since v0.7.8-openstore.30`.
+- Repository: local `custom` and `origin/custom` are both at `fdd20e11`, with a clean working tree; the only remote branch is `custom`. `feature/animation-polish` is deleted, locally and remotely. `feature/documentation-closeout` still exists locally at `68a38412`, an ancestor of `custom`: already merged, deletable.
+
+### Still open
+
+- [DA CONFERMARE] The workflow run conclusion for the tag and the full comparison of the published body with the changelog preview: the network filter of the assistant's environment blocked the actions API, so the maintainer runs the verification block below.
+- [DA CONFERMARE] Device checks: Updates with rows, Update all, fast scrolling during rotation, FABs in both light and dark themes, and preservation of settings, repositories and favourites after the Obtainium update.
+- The deletion of `feature/documentation-closeout` and, after the merge, of `feature/release31-verification` waits for a separate explicit confirmation.
+
+### Commands (maintainer)
+
+Verify the public workflow and release (no login needed):
+
+```sh
+cd ~/git/openstore
+curl -fsSL 'https://api.github.com/repos/PicciHud/openstore/actions/runs?per_page=10' | python3 -c '
+import json, sys
+for run in json.load(sys.stdin).get("workflow_runs", []):
+    print(run.get("id"), run.get("name"), run.get("status"), run.get("conclusion"), run.get("head_sha"), run.get("html_url"))
+'
+curl -fsSL 'https://api.github.com/repos/PicciHud/openstore/releases/tags/v0.7.8-openstore.31' | python3 -c '
+import json, sys
+release = json.load(sys.stdin)
+print("tag", release.get("tag_name"), "draft", release.get("draft"), "target", release.get("target_commitish"))
+print("body:\n" + (release.get("body") or ""))
+for asset in release.get("assets", []):
+    print("asset", asset.get("name"), asset.get("size"), asset.get("digest"), asset.get("browser_download_url"))
+'
+```
+
+Expected: the tag run is `completed` with `conclusion=success` and SHA `b52eac21…`; the release is not a draft, its body contains the `.31` changelog entries, and the APK asset is `OpenStore-0.7.8-openstore.31.apk`. Report the output so it can be recorded here; any mismatch stays `[DA CONFERMARE]` and must be reported before another release attempt.
+
+Pre-merge check of this documentation branch:
+
+```sh
+cd ~/git/openstore
+git fetch origin
+git status --short
+git rev-list --left-right --count origin/custom...custom
+git log --oneline origin/custom..feature/release31-verification
+```
+
+Expected: empty status, `0	0`, and only the documentation commit in the log. If the status is not clean or the counts are not `0` and `0`, stop and report the output.
+
+Merge and push, only after the expected pre-merge output:
+
+```sh
+cd ~/git/openstore
+git switch custom
+git merge --ff-only feature/release31-verification
+git push origin custom
+```
+
+Expected: `Fast-forward`, then `<old>..<new>  custom -> custom`. Do not force push. The push of `custom` starts no workflow.
+
+Branch cleanup, only after a separate explicit confirmation (`-d` deletes only branches already merged into `custom`):
+
+```sh
+cd ~/git/openstore
+git branch --list
+git branch -d feature/documentation-closeout feature/release31-verification
+git branch --list
+```
+
+Expected: the first list shows `custom`, `feature/documentation-closeout` and `feature/release31-verification`; then two `Deleted branch …` lines; the second list shows `custom` only.
