@@ -12,6 +12,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
 import coil3.size.Size
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import com.google.android.material.imageview.ShapeableImageView
 import com.looker.droidify.R
 import kotlinx.coroutines.test.runTest
@@ -22,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @RunWith(RobolectricTestRunner::class)
@@ -38,6 +41,55 @@ class CatalogIconTest {
     }
 
     private suspend fun frame(input: Bitmap) = CatalogIconTransformation.transform(input, Size(100, 100))
+
+    private suspend fun frame(input: Bitmap, side: Int) =
+        CatalogIconTransformation.transform(input, Size(side, side))
+
+    /** A rounded icon over transparency with a gradient: the background fill is visible. */
+    private fun gradientRoundedIcon(): Bitmap {
+        val size = 200
+        val input = createBitmap(size, size)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f,
+                0f,
+                size.toFloat(),
+                size.toFloat(),
+                Color.RED,
+                Color.BLUE,
+                Shader.TileMode.CLAMP,
+            )
+        }
+        Canvas(input).drawRoundRect(20f, 20f, 180f, 180f, 24f, 24f, paint)
+        return input
+    }
+
+    @Test
+    fun `one icon paints the same background at every requested size`() = runTest {
+        val source = gradientRoundedIcon()
+
+        val listTile = frame(source, 56)
+        val detailTile = frame(source, 72)
+
+        assertEquals(listTile.getPixel(0, 0), detailTile.getPixel(0, 0))
+    }
+
+    @Test
+    fun `icons decoded at the list and the detail size agree on the background`() = runTest {
+        val source = gradientRoundedIcon()
+        val listDecode = Bitmap.createScaledBitmap(source, 56, 56, true)
+        val detailDecode = Bitmap.createScaledBitmap(source, 72, 72, true)
+
+        val listBackground = frame(listDecode, 56).getPixel(0, 0)
+        val detailBackground = frame(detailDecode, 72).getPixel(0, 0)
+
+        val distance = maxOf(
+            abs(Color.red(listBackground) - Color.red(detailBackground)),
+            abs(Color.green(listBackground) - Color.green(detailBackground)),
+            abs(Color.blue(listBackground) - Color.blue(detailBackground)),
+        )
+        assertTrue("background distance $distance", distance <= 12)
+    }
 
     @Test
     fun `solid squares fill the view without a second bitmap`() = runTest {

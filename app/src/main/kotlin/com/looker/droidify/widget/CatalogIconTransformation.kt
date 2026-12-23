@@ -16,15 +16,18 @@ import kotlin.math.abs
 /**
  * Coil runs this on a worker and caches the result at the requested size. The view clips
  * the corners so the same shape applies to downloaded icons and the themed fallback.
+ * Every color is measured on a canonical copy of the source, so the same icon produces the
+ * same colors whatever size the view requested: the list, the detail and the rail agree.
  */
 internal object CatalogIconTransformation : Transformation() {
-    override val cacheKey = "openstore.catalogIcon.v2"
+    override val cacheKey = "openstore.catalogIcon.v3"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val matte = input.neutralCorners()
         if (matte == null && input.width == input.height && !input.hasAlpha()) return input
 
-        val artwork = inspectIcon(input, matte)
+        val dominant = input.colorProbe().dominantColor(matte)
+        val artwork = inspectIcon(input, matte, dominant)
         val solidSquare = artwork.bounds.width() == artwork.bounds.height() &&
             artwork.opaquePixels == artwork.bounds.width() * artwork.bounds.height()
         val edgeColor = if (solidSquare && matte == null) null else input.edgeColor(artwork, matte)
@@ -88,7 +91,10 @@ internal fun Bitmap.catalogColor(): Int {
     }
     // A tiny colored detail on otherwise monochrome artwork should not tint the whole tile.
     val weight = weights[best]
-    if (weight <= visible * 4) return inspectIcon(this, neutralCorners()).dominantColor
+    if (weight <= visible * 4) {
+        val probe = colorProbe()
+        return probe.dominantColor(probe.neutralCorners())
+    }
     return Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight)
 }
 
@@ -123,8 +129,8 @@ private fun Bitmap.neutralCorners(): Int? {
     }
 }
 
-/** Find visible bounds and the dominant color together, ignoring transparent padding. */
-private fun inspectIcon(bitmap: Bitmap, matte: Int?): IconArtwork {
+/** Find the visible bounds of the artwork, ignoring transparent padding. */
+private fun inspectIcon(bitmap: Bitmap, matte: Int?, dominantColor: Int): IconArtwork {
     val width = bitmap.width
     val height = bitmap.height
     // Read a few rows at a time to avoid a second full-size pixel array on every cache miss.
@@ -133,10 +139,6 @@ private fun inspectIcon(bitmap: Bitmap, matte: Int?): IconArtwork {
     val bounds = Rect()
     val solidBounds = Rect()
     var opaque = 0
-    // Three bits per channel group similar shades. Weight by alpha to discount soft shadows.
-    val weights = IntArray(512)
-    var bestWeight = 0
-    var dominant = matte ?: Color.BLACK
     for (y in 0 until height) {
         val offset = (y % rows) * width
         if (offset == 0) {
@@ -148,21 +150,54 @@ private fun inspectIcon(bitmap: Bitmap, matte: Int?): IconArtwork {
             if (alpha == 0) continue
             bounds.union(x, y, x + 1, y + 1)
             if (alpha == 255) opaque++
+            // The matte is not artwork: it is not the solid background either.
             if (matte != null && pixel.distanceTo(matte) <= 20) continue
             // Exclude soft shadows when measuring an existing background.
             if (alpha >= 224) solidBounds.union(x, y, x + 1, y + 1)
-            val bucket = (Color.red(pixel) shr 5) * 64 +
-                (Color.green(pixel) shr 5) * 8 + (Color.blue(pixel) shr 5)
-            weights[bucket] += alpha
-            if (weights[bucket] > bestWeight) {
-                bestWeight = weights[bucket]
-                dominant = pixel or Color.BLACK
-            }
         }
     }
     // Coil handles an empty image like a decode failure, including the usual icon retry.
     require(!bounds.isEmpty) { "Empty icon" }
-    return IconArtwork(bounds, solidBounds, opaque, dominant)
+    return IconArtwork(bounds, solidBounds, opaque, dominantColor)
+}
+
+/** One canonical size for color analysis: the size the view requested never changes a color. */
+private const val PROBE_SIDE = 128
+
+/** The source at [PROBE_SIDE]: every color decision runs on this, never on the requested size. */
+private fun Bitmap.colorProbe(): Bitmap = when {
+    width == PROBE_SIDE && height == PROBE_SIDE -> this
+    else -> Bitmap.createScaledBitmap(this, PROBE_SIDE, PROBE_SIDE, true)
+}
+
+/**
+ * The most common color of the probe, alpha-weighted, without the matte: the color of the
+ * tile background behind a transparent glyph. Three bits per channel group similar shades,
+ * and the winner is its weighted average, which survives a resample almost unchanged.
+ */
+private fun Bitmap.dominantColor(matte: Int?): Int {
+    val weights = IntArray(512)
+    val reds = IntArray(weights.size)
+    val greens = IntArray(weights.size)
+    val blues = IntArray(weights.size)
+    var best = 0
+    val pixels = IntArray(width * height)
+    getPixels(pixels, 0, width, 0, 0, width, height)
+    for (pixel in pixels) {
+        val alpha = Color.alpha(pixel)
+        if (alpha == 0) continue
+        if (matte != null && pixel.distanceTo(matte) <= 20) continue
+        val bucket = (Color.red(pixel) shr 5) * 64 +
+            (Color.green(pixel) shr 5) * 8 + (Color.blue(pixel) shr 5)
+        weights[bucket] += alpha
+        reds[bucket] += Color.red(pixel) * alpha
+        greens[bucket] += Color.green(pixel) * alpha
+        blues[bucket] += Color.blue(pixel) * alpha
+        if (weights[bucket] > weights[best]) best = bucket
+    }
+    val weight = weights[best]
+    if (weight == 0) return matte ?: Color.BLACK
+    return Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight)
 }
 
 /**
