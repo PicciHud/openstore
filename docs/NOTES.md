@@ -1117,3 +1117,12 @@ curl -s https://api.github.com/repos/PicciHud/openstore/releases/latest | grep -
 ```
 
 Expected: the new tag, `OpenStore-0.7.8-openstore.32.apk` and the publication date. Only after the release is public, rename `## Unreleased` in `CHANGELOG.md` to the published tag and add a new empty `## Unreleased` above it, in a documentation commit on `custom` after the maintainer's approval of the flow.
+
+### Release 32 outcome (2026-12-23)
+
+- The maintainer pushed `custom` (verified by the assistant: `origin/custom` and `custom` at `0632111b`, 0 commits apart) and the annotated tag `v0.7.8-openstore.32`, which started the release workflow on GitHub.
+- The maintainer reports a successful build and a successful update installation through Obtainium. An Obtainium installation proves the published APK asset and its signature; it is a maintainer device result, not a direct check by the assistant.
+- [DA CONFERMARE] Direct public-API verification of the workflow conclusion and of the release body against the changelog preview: the network filter of the assistant's environment blocked the API this time. The maintainer can run the `curl` block above (expected: the new tag, `OpenStore-0.7.8-openstore.32.apk`, the publication date) and report the output.
+- [DA CONFERMARE] The sheet dismiss with the back gesture was never named separately in the device reports.
+- This closeout renames `## Unreleased` in `CHANGELOG.md` to the published tag and adds a new empty `## Unreleased` above it; it changes documentation only.
+- Still pending: the deletion of `feature/back-shortcuts-icons` (already merged into `custom`), which needs the maintainer's separate explicit confirmation, and the queue of the remaining feature-plan items, in the order the maintainer chooses.

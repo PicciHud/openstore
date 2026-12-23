@@ -4,6 +4,8 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+## v0.7.8-openstore.32
+
 ### New
 
 - **Predictive back:** on Android 13 and later, the page you are closing follows your finger, revealing the list underneath, and springs back when you cancel the gesture. The toolbar arrow and button navigation work as before.
