@@ -1050,9 +1050,14 @@ Branch `feature/back-shortcuts-icons`, created from `custom` (`8b42039c`). One f
 - The sheet dismiss with the back gesture was part of the device checks; the maintainer reported everything fine but did not name the sheets separately. [DA CONFERMARE]
 - No release for this work yet: the tag and the release checks follow the maintainer's instruction.
 
-### Merge and verification
+### Status and next step
 
-The functional steps are committed on the branch. After the documentation commit, with the maintainer's confirmation:
+Done: the five functional steps and their documentation (`85d43e4e`..`f2cc1a2d` on `feature/back-shortcuts-icons`), each one verified with `./gradlew testDebugUnitTest lintDebug installDebug` (the assistant read the reports: 319 tests, 0 failures; lint 0 errors) and with device checks by the maintainer before its commit. The maintainer then fast-forwarded `custom` to the branch, verified by the assistant: the branch is an ancestor of `custom`, which is 7 commits ahead of `origin/custom` and 0 behind. The closeout documentation was committed on `custom` (`33d51b2d`), as the release 31 closeout was. Not done: the push, the deletion of `feature/back-shortcuts-icons`, and a release. Open: the sheet check below and, only if a release is published, the update check through Obtainium. Next step: the maintainer pushes `custom` and decides whether to tag the release with the blocks below.
+
+### Merge, push and release
+
+The pre-merge check and the fast-forward merge below were run by the maintainer on 2026-12-23; the blocks stay as the record of the procedure. The push and the release follow.
+Pre-merge check:
 
 ```sh
 cd ~/git/openstore
@@ -1062,7 +1067,9 @@ git rev-list --left-right --count origin/custom...custom
 git log --oneline origin/custom..feature/back-shortcuts-icons
 ```
 
-Expected: empty status, `0	0`, and the six commits of the branch (five functional and this documentation). Then:
+Expected: empty status, `0	0`, and the seven commits of the branch (five functional and two documentation). If anything differs, stop and report the output.
+
+Merge and final check:
 
 ```sh
 cd ~/git/openstore
@@ -1071,4 +1078,42 @@ git merge --ff-only feature/back-shortcuts-icons
 ./gradlew testDebugUnitTest lintDebug installDebug
 ```
 
-Expected: `Fast-forward`, then `BUILD SUCCESSFUL` and `Installed on 1 device`. The push, the tag and the release follow only on a separate explicit instruction, as usual.
+Expected: `Fast-forward`, then `BUILD SUCCESSFUL` and `Installed on 1 device`. The documentation reaches the public repository through this push of `custom`; there is no separate push of the feature branch.
+
+Push of `custom` (starts no workflow: `build-release.yml` runs only on a `v*` tag or a manual dispatch):
+
+```sh
+cd ~/git/openstore
+git push origin custom
+```
+
+Expected: `<old>..<new>  custom -> custom`.
+
+Tag for the release (highest published number 31 plus one), which starts `build-release.yml` on GitHub:
+
+```sh
+cd ~/git/openstore
+BASE=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([0-9.]+)"[[:space:]]*$/\1/p' app/build.gradle.kts)
+LAST=$(git tag --list 'v*-openstore.*' | sed -nE 's/^v[0-9.]+-openstore\.([0-9]+)$/\1/p' | sort -n | tail -1)
+TAG="v$BASE-openstore.$((LAST + 1))"
+echo "$TAG"
+```
+
+Expected: `v0.7.8-openstore.32`. Run this block in the same terminal as the next one, which uses `TAG`:
+
+```sh
+cd ~/git/openstore
+git tag "$TAG" custom
+git push origin "$TAG"
+```
+
+Expected: `* [new tag]  v0.7.8-openstore.32 -> v0.7.8-openstore.32`. The tag push starts the workflow **Build OpenStore release** under the repository's Actions page (no GitHub CLI is installed): follow the run there, with its `build` and `sign-release` jobs. When it ends, the release page lists `OpenStore-0.7.8-openstore.32.apk` with notes taken from the `## Unreleased` section committed above.
+
+Public check after the run, then the update on the device through Obtainium or Tern:
+
+```sh
+cd ~/git/openstore
+curl -s https://api.github.com/repos/PicciHud/openstore/releases/latest | grep -E '"(tag_name|name|published_at)"'
+```
+
+Expected: the new tag, `OpenStore-0.7.8-openstore.32.apk` and the publication date. Only after the release is public, rename `## Unreleased` in `CHANGELOG.md` to the published tag and add a new empty `## Unreleased` above it, in a documentation commit on `custom` after the maintainer's approval of the flow.
