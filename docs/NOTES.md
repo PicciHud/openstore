@@ -1125,4 +1125,5 @@ Expected: the new tag, `OpenStore-0.7.8-openstore.32.apk` and the publication da
 - [DA CONFERMARE] Direct public-API verification of the workflow conclusion and of the release body against the changelog preview: the network filter of the assistant's environment blocked the API this time. The maintainer can run the `curl` block above (expected: the new tag, `OpenStore-0.7.8-openstore.32.apk`, the publication date) and report the output.
 - [DA CONFERMARE] The sheet dismiss with the back gesture was never named separately in the device reports.
 - This closeout renames `## Unreleased` in `CHANGELOG.md` to the published tag and adds a new empty `## Unreleased` above it; it changes documentation only.
-- Still pending: the deletion of `feature/back-shortcuts-icons` (already merged into `custom`), which needs the maintainer's separate explicit confirmation, and the queue of the remaining feature-plan items, in the order the maintainer chooses.
+- The merged branch `feature/back-shortcuts-icons` (last commit `f2cc1a2d`) was deleted by the maintainer with his explicit confirmation and verified by the assistant: the checkout and the remote hold `custom` only, at the same commit, with the release 32 documentation pushed.
+- Remaining: the queue of the feature-plan items, in the order the maintainer chooses.
