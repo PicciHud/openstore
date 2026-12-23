@@ -4,6 +4,16 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### New
+
+- **Predictive back:** on Android 13 and later, the page you are closing follows your finger, revealing the list underneath, and springs back when you cancel the gesture. The toolbar arrow and button navigation work as before.
+- The **launcher shortcuts** have new vector icons: a black magnifier for Search and a black update arrow for Updates, on a white circle.
+- The color OpenStore paints behind an app icon is now the **same in every screen** (list, app details and New apps) and better matches the icon's main color.
+
+### Fixed
+
+- Launcher shortcuts are written **only when they change** instead of on every app start, which also keeps the debug build from removing LeakCanary's shortcut.
+
 ## v0.7.8-openstore.31
 
 ### New

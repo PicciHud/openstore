@@ -1017,3 +1017,58 @@ Expected: the first list shows `custom`, `feature/documentation-closeout` and `f
 - The documentation branch was fast-forwarded into `custom` and pushed; the assistant verified local and remote `custom` at `7ab4e1eb`, with a clean working tree.
 - With the maintainer's explicit confirmation, `feature/documentation-closeout` and `feature/release31-verification` were deleted; the assistant verified that the checkout and the remote hold `custom` only.
 - This result section is documentation only, committed on `feature/release31-result` from `custom` (`7ab4e1eb`) and not merged yet.
+
+## Launcher, icons and predictive back (2026-12-23)
+
+Branch `feature/back-shortcuts-icons`, created from `custom` (`8b42039c`). One functional commit per step, each verified with `./gradlew testDebugUnitTest lintDebug installDebug` (the assistant read the reports: 319 tests, 0 failures, 0 errors; lint 0 errors) and with device checks by the maintainer, before its commit.
+
+| Commit | Step | Device checks (maintainer) |
+| --- | --- | --- |
+| `85d43e4e` | Launcher shortcuts published only when they change: skip by ids, labels, intents and an icon marker in the categories, off the main thread, replacing only the app's own ids; `LauncherShortcutsTest` (9 tests) | Shortcuts present at first start and after restarts; logcat tag `LauncherShortcuts` prints `published` once and `unchanged` later; LeakCanary's `Leaks` shortcut survives |
+| `5b45cb74` | Vector shortcut icons: `ic_shortcut_search`/`ic_shortcut_updates`, black glyph on a white circle, no border, `Icon.createWithResource` | Icons legible on light and dark launchers; both shortcuts work; marker bumped through `v2`-`v4` after the maintainer asked for white background, no border, a new `ic_update` glyph and larger glyphs (80% of the circle) |
+| `d1ed9e74` | Size-independent catalog icon colors: analysis on a canonical 128px probe; the same icon now paints the same background in list, detail and rail | Immich shows the same color in every screen |
+| `76173287` | Representative icon color: chroma-weighted hue bins for the fill behind a logo, with the tiny-detail guard; `catalogColor` shares the mapping | Somn, Photo Light Meter and CamsDanXi show the icon's characteristic color; catalog scroll without regressions |
+| `19727f02` | Predictive back for the page close: the page slides two fifths of its width and shrinks, the tabs are revealed under one page, commit continues the motion, cancel springs back; `PagePopMotionTest` (3) and two `PageStackTest` preview tests | Preview and cancel, full close, toolbar arrow, two pages, sheets, double back, rotation |
+
+### Decisions (maintainer, 2026-12-23)
+
+- Version marker in the shortcut categories (no extra stored state); publication also in a background coroutine.
+- Shortcut look: black glyphs on a white circle without border, vector, with the same search magnifier and the existing `ic_update` glyph, enlarged after the first device check.
+- Icon colors: canonical 64px analysis was planned, the implementation measures a 128px probe; the maintainer accepted that some tiles change color.
+- Predictive back confirmed, superseding the drop of 2026-12-14; larger movement and pre-show of the underlying content requested after the first device round.
+
+### Pitfalls found, worth remembering
+
+- `ShortcutInfo` does not expose `getIcon()` publicly: the shortcut test asserts the icon through `buildIcon`, not through the published info.
+- `ShortcutManager.setDynamicShortcuts` replaces the whole list, which removed LeakCanary's debug shortcut at every start; the skip check must also ignore foreign ids (LeakCanary republishes its own).
+- `setDynamicShortcuts` publishes even when nothing changes, but `getDynamicShortcuts` returns everything the package published, so the comparison must be scoped to the app's own ids.
+- The pre-show of the tabs during a back gesture makes the tabs visible while a page is still on top: without a rule, the tabs would claim Back mid-gesture and the system would cancel it. The tabs now take Back only while no page is on top, and `MainActivity` makes them re-evaluate after every page change, because closing a pre-shown page causes no hidden change — that missing refresh made Back close the app instead of the search (fixed and device-verified).
+- Resampling an icon blends its edges, so a color measured on the upscaled probe is no longer exactly the source color: the rail reads the rendered tile, which is at one fixed size, and exact expectations stay exact.
+
+### Open items
+
+- The sheet dismiss with the back gesture was part of the device checks; the maintainer reported everything fine but did not name the sheets separately. [DA CONFERMARE]
+- No release for this work yet: the tag and the release checks follow the maintainer's instruction.
+
+### Merge and verification
+
+The functional steps are committed on the branch. After the documentation commit, with the maintainer's confirmation:
+
+```sh
+cd ~/git/openstore
+git fetch origin
+git status --short
+git rev-list --left-right --count origin/custom...custom
+git log --oneline origin/custom..feature/back-shortcuts-icons
+```
+
+Expected: empty status, `0	0`, and the six commits of the branch (five functional and this documentation). Then:
+
+```sh
+cd ~/git/openstore
+git switch custom
+git merge --ff-only feature/back-shortcuts-icons
+./gradlew testDebugUnitTest lintDebug installDebug
+```
+
+Expected: `Fast-forward`, then `BUILD SUCCESSFUL` and `Installed on 1 device`. The push, the tag and the release follow only on a separate explicit instruction, as usual.
