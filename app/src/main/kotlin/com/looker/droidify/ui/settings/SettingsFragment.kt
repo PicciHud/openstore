@@ -16,6 +16,7 @@ import com.looker.droidify.compose.settings.SettingsViewModel
 import com.looker.droidify.compose.theme.DroidifyTheme
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.isIgnoreBatteryEnabled
+import com.looker.droidify.utility.extension.mainActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -50,6 +51,7 @@ class SettingsFragment : Fragment() {
                     SettingsScreen(
                         viewModel = viewModel,
                         onBackClick = { activity?.onBackPressedDispatcher?.onBackPressed() },
+                        onSelfUpdateClick = { mainActivity.navigateSelfUpdate() },
                     )
                 }
             }

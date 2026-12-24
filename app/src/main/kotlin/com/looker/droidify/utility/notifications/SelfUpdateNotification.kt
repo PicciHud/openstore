@@ -11,8 +11,8 @@ import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.utility.common.Constants
 
 /**
- * A new OpenStore version was found on GitHub. Opening the notification leads to the app;
- * the self-update page it should open is added with the download step.
+ * A new OpenStore version was found on GitHub. Opening the notification leads to the self-update
+ * page with the versions and the release notes.
  */
 fun selfUpdateAvailableNotification(
     context: Context,
@@ -32,7 +32,7 @@ fun selfUpdateAvailableNotification(
         PendingIntent.getActivity(
             context,
             0,
-            Intent(context, MainActivity::class.java),
+            Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_SELF_UPDATE),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         ),
     )

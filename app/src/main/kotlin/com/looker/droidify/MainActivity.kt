@@ -36,6 +36,7 @@ import com.looker.droidify.ui.favourites.FavouritesFragment
 import com.looker.droidify.ui.repository.EditRepositoryFragment
 import com.looker.droidify.ui.repository.RepositoriesFragment
 import com.looker.droidify.ui.repository.RepositoryFragment
+import com.looker.droidify.ui.selfUpdate.SelfUpdateFragment
 import com.looker.droidify.ui.settings.SettingsFragment
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.DeeplinkType
@@ -66,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val ACTION_UPDATES = "${BuildConfig.APPLICATION_ID}.intent.action.UPDATES"
         const val ACTION_SEARCH = "${BuildConfig.APPLICATION_ID}.intent.action.SEARCH"
+        const val ACTION_SELF_UPDATE = "${BuildConfig.APPLICATION_ID}.intent.action.SELF_UPDATE"
         const val EXTRA_CHECK_UPDATES = "check_updates"
         const val ACTION_INSTALL = "${BuildConfig.APPLICATION_ID}.intent.action.INSTALL"
         const val EXTRA_CACHE_FILE_NAME =
@@ -294,6 +296,10 @@ class MainActivity : AppCompatActivity() {
                 backHandler()
             }
 
+            ACTION_SELF_UPDATE -> {
+                navigateSelfUpdate()
+            }
+
             ACTION_INSTALL -> {
                 val packageName = intent.getInstallPackageName
                 if (!packageName.isNullOrEmpty()) {
@@ -379,6 +385,7 @@ class MainActivity : AppCompatActivity() {
 
     fun navigateRepositories() = pushFragment(RepositoriesFragment())
     fun navigatePreferences() = pushFragment(SettingsFragment.newInstance())
+    fun navigateSelfUpdate() = pushFragment(SelfUpdateFragment.newInstance())
     fun navigateAddRepository(repoAddress: String? = null) =
         pushFragment(EditRepositoryFragment(null, repoAddress))
 

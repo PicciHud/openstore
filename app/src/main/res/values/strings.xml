@@ -219,6 +219,12 @@
     <string name="self_update_channel">OpenStore updates</string>
     <string name="self_update_notification_title">OpenStore update available</string>
     <string name="self_update_notification_text">Version %1$s is available</string>
+    <string name="self_update_page_title">OpenStore update</string>
+    <string name="self_update_installed_version">Installed version</string>
+    <string name="self_update_available_version">Available version</string>
+    <string name="self_update_release_notes">Release notes</string>
+    <string name="self_update_no_pending">No update available</string>
+    <string name="self_update_view_details">View release notes</string>
     <string name="settings">Settings</string>
     <string name="share">Share</string>
     <string name="show_more">Show more</string>

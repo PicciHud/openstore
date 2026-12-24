@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingBottom="20dp">
+
+    <include
+        android:id="@+id/installed_version"
+        layout="@layout/title_text_item" />
+
+    <include
+        android:id="@+id/available_version"
+        layout="@layout/title_text_item" />
+
+    <include
+        android:id="@+id/release_notes"
+        layout="@layout/title_text_item" />
+</LinearLayout>

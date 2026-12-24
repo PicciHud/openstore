@@ -98,13 +98,18 @@ class SelfUpdateWorker @AssistedInject constructor(
     }
 
     private fun showNotification(outcome: SelfUpdateManager.Outcome.UpdateAvailable) {
-        applicationContext.createNotificationChannel(
-            id = Constants.NOTIFICATION_CHANNEL_SELF_UPDATE,
-            name = applicationContext.getString(R.string.self_update_channel),
-        )
-        applicationContext.notificationManager?.notify(
-            Constants.NOTIFICATION_ID_SELF_UPDATE,
-            selfUpdateAvailableNotification(applicationContext, outcome.release),
-        )
+        // A notification failure must never fail the check itself: catch and log instead.
+        try {
+            applicationContext.createNotificationChannel(
+                id = Constants.NOTIFICATION_CHANNEL_SELF_UPDATE,
+                name = applicationContext.getString(R.string.self_update_channel),
+            )
+            applicationContext.notificationManager?.notify(
+                Constants.NOTIFICATION_ID_SELF_UPDATE,
+                selfUpdateAvailableNotification(applicationContext, outcome.release),
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to post the self-update notification", e)
+        }
     }
 }

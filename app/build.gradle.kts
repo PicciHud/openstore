@@ -110,6 +110,7 @@ dependencies {
 
     implementation(libs.image.viewer)
     implementation(libs.bundles.coil)
+    implementation(libs.markwon.core)
     implementation(libs.quickie.foss)
     // Required for QuickieFOSS
     coreLibraryDesugaring(libs.desugar.jdk.libs)

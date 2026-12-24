@@ -74,6 +74,7 @@ private const val DROID_IFY_URL = "https://github.com/Droid-ify/client"
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBackClick: () -> Unit,
+    onSelfUpdateClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -358,6 +359,20 @@ fun SettingsScreen(
                     }
                 }
 
+                val pending = settings.selfUpdatePendingRelease
+                if (pending != null) {
+                    setting(R.string.self_update_available) {
+                        ActionSettingItem(
+                            title = stringResource(
+                                R.string.self_update_available,
+                                pending.tagName.removePrefix("v"),
+                            ),
+                            description = stringResource(R.string.self_update_view_details),
+                            onClick = onSelfUpdateClick,
+                        )
+                    }
+                }
+
                 setting(R.string.self_update_check_now) {
                     ActionSettingItem(
                         title = stringResource(R.string.self_update_check_now),
@@ -586,7 +601,8 @@ private fun SelfUpdateIntervalSetting(
     )
 }
 
-/** The status line under "Check now": progress, pending update, or the last check time. */
+/** The status line under "Check now": progress or the last check time. A pending update has
+ * its own row above. */
 @Composable
 private fun selfUpdateStatusDescription(
     context: Context,
@@ -594,13 +610,6 @@ private fun selfUpdateStatusDescription(
     checking: Boolean,
 ): String {
     if (checking) return stringResource(R.string.self_update_checking)
-    val pending = settings.selfUpdatePendingRelease
-    if (pending != null) {
-        return stringResource(
-            R.string.self_update_available,
-            pending.tagName.removePrefix("v"),
-        )
-    }
     val lastCheck = settings.lastSelfUpdateCheck
         ?: return stringResource(R.string.self_update_never_checked)
     return stringResource(

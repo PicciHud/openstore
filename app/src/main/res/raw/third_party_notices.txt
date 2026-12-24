@@ -14,6 +14,7 @@ Apache License 2.0
 - Dagger and Hilt - The Dagger Authors
 - OkHttp and Okio - Square, Inc.
 - Coil - Coil Contributors
+- Markwon - Dimitry Ivanov
 - Jackson Core - FasterXML (see its notice below)
 - Apache FreeMarker - The Apache Software Foundation (see its notice below)
 - ZXing - ZXing authors
