@@ -1,10 +1,14 @@
 package com.looker.droidify.ui.selfUpdate
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -13,31 +17,42 @@ import com.looker.droidify.databinding.SelfUpdatePageBinding
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.ui.ScreenFragment
+import com.looker.droidify.ui.selfUpdate.SelfUpdateViewModel.State
+import com.looker.droidify.utility.common.extension.contentUri
 import com.looker.droidify.utility.common.extension.systemBarsPadding
 import com.looker.droidify.utility.extension.mainActivity
+import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 import io.noties.markwon.Markwon
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 import com.looker.droidify.R.string as stringRes
 
-/** The page of a pending OpenStore update: versions and release notes, read from the stored
- * settings, so opening it never touches the network. */
+/** The page of a pending OpenStore update: versions, release notes and the download-verify-
+ * install flow. Everything is read from the stored settings, so opening it never touches the
+ * network; only the download button does. */
 @AndroidEntryPoint
 class SelfUpdateFragment : ScreenFragment() {
 
     companion object {
         fun newInstance() = SelfUpdateFragment()
+        private const val TAG = "SelfUpdateFragment"
+        private const val APK_MIME = "application/vnd.android.package-archive"
     }
 
     @Inject
     lateinit var settingsRepository: SettingsRepository
 
+    private val viewModel: SelfUpdateViewModel by viewModels()
+
     private var _binding: SelfUpdatePageBinding? = null
     private val binding get() = _binding!!
 
     private var markwon: Markwon? = null
+
+    private var pendingRelease: SelfUpdateRelease? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -54,11 +69,30 @@ class SelfUpdateFragment : ScreenFragment() {
         scroll.addView(binding.root)
         scroll.systemBarsPadding()
         fragmentBinding.fragmentContent.addView(scroll)
+        binding.downloadButton.setOnClickListener { onDownloadClick() }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 settingsRepository.data.collectLatest { settings ->
-                    setupView(settings.selfUpdatePendingRelease)
+                    val pending = settings.selfUpdatePendingRelease
+                    pendingRelease = pending
+                    setupView(pending)
+                    binding.downloadButton.isVisible = pending != null
+                    if (pending == null) {
+                        binding.downloadStatus.isVisible = false
+                        binding.downloadProgress.isVisible = false
+                        viewModel.reset()
+                    }
                 }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collectLatest { renderState(it) }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.installEvents.collect { launchInstaller(it) }
             }
         }
         return fragmentBinding.root
@@ -68,6 +102,7 @@ class SelfUpdateFragment : ScreenFragment() {
         super.onDestroyView()
         _binding = null
         markwon = null
+        pendingRelease = null
     }
 
     private fun setupView(pending: SelfUpdateRelease?) {
@@ -85,6 +120,70 @@ class SelfUpdateFragment : ScreenFragment() {
                 // (CorePlugin sets a LinkMovementMethod when none is present).
                 markwon?.setMarkdown(releaseNotes.text, pending.body.orEmpty())
             }
+        }
+    }
+
+    private fun renderState(state: State) {
+        with(binding) {
+            when (state) {
+                State.Idle -> {
+                    downloadStatus.isVisible = false
+                    downloadProgress.isVisible = false
+                    downloadButton.isEnabled = true
+                    downloadButton.setText(stringRes.self_update_download_install)
+                }
+
+                is State.Downloading -> {
+                    downloadStatus.isVisible = true
+                    downloadStatus.text = getString(stringRes.self_update_downloading)
+                    downloadProgress.showProgress(state.percent)
+                    downloadButton.isEnabled = false
+                }
+
+                State.Verifying -> {
+                    downloadStatus.isVisible = true
+                    downloadStatus.text = getString(stringRes.self_update_verifying)
+                    downloadProgress.showProgress(null)
+                    downloadButton.isEnabled = false
+                }
+
+                is State.Ready -> {
+                    downloadStatus.isVisible = false
+                    downloadProgress.isVisible = false
+                    downloadButton.isEnabled = true
+                    downloadButton.setText(stringRes.self_update_install)
+                }
+
+                is State.Error -> {
+                    downloadStatus.isVisible = true
+                    downloadStatus.text = getString(state.messageRes)
+                    downloadProgress.isVisible = false
+                    downloadButton.isEnabled = true
+                    downloadButton.setText(stringRes.self_update_retry)
+                }
+            }
+        }
+    }
+
+    private fun onDownloadClick() {
+        when (val state = viewModel.state.value) {
+            is State.Ready -> launchInstaller(state.file)
+            else -> pendingRelease?.let { viewModel.download(it) }
+        }
+    }
+
+    /** Hands the verified APK to the system installer: the normal confirmation flow, never a
+     * silent install. */
+    private fun launchInstaller(file: File) {
+        val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+            setDataAndType(file.contentUri(requireContext()), APK_MIME)
+            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+        }
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to launch the system installer", e)
+            viewModel.installerFailed()
         }
     }
 }
