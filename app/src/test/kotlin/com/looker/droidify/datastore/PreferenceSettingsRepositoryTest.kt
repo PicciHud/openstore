@@ -3,6 +3,7 @@ package com.looker.droidify.datastore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.cash.turbine.test
 import com.looker.droidify.datastore.model.AutoSync
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.Exporter
 import io.mockk.mockk
@@ -117,5 +118,41 @@ class PreferenceSettingsRepositoryTest {
         repository.setDeleteApkOnInstall(true)
         val settings = repository.getInitial()
         assertTrue(settings.deleteApkOnInstall)
+    }
+
+    @Test
+    fun `self update settings default to enabled daily`() = runTest {
+        val settings = repository.getInitial()
+        assertTrue(settings.selfUpdateEnabled)
+        assertEquals(SelfUpdateInterval.DAILY, settings.selfUpdateInterval)
+        assertEquals(null, settings.lastSelfUpdateCheck)
+    }
+
+    @Test
+    fun `setSelfUpdateEnabled updates setting`() = runTest {
+        repository.setSelfUpdateEnabled(false)
+        val settings = repository.getInitial()
+        assertFalse(settings.selfUpdateEnabled)
+    }
+
+    @Test
+    fun `setSelfUpdateInterval updates setting`() = runTest {
+        repository.setSelfUpdateInterval(SelfUpdateInterval.WEEKLY)
+        val settings = repository.getInitial()
+        assertEquals(SelfUpdateInterval.WEEKLY, settings.selfUpdateInterval)
+    }
+
+    @Test
+    fun `setLastSelfUpdateCheck updates timestamp`() = runTest {
+        repository.setLastSelfUpdateCheck()
+        val settings = repository.getInitial()
+        assertTrue(settings.lastSelfUpdateCheck != null)
+    }
+
+    @Test
+    fun `setSelfUpdateEtag updates etag`() = runTest {
+        repository.setSelfUpdateEtag("etag-1")
+        val settings = repository.getInitial()
+        assertEquals("etag-1", settings.selfUpdateEtag)
     }
 }

@@ -207,6 +207,9 @@ class PreferenceSettingsRepository(
     override suspend fun setLastSelfUpdateCheck() =
         LAST_SELF_UPDATE_CHECK.update(Clock.System.now().toEpochMilliseconds())
 
+    override suspend fun setSelfUpdateEtag(etag: String) =
+        SELF_UPDATE_ETAG.update(etag)
+
     private fun mapSettings(preferences: Preferences): Settings {
         val installerType =
             InstallerType.valueOf(preferences[INSTALLER_TYPE] ?: InstallerType.Default.name)
@@ -254,6 +257,7 @@ class PreferenceSettingsRepository(
         val lastSelfUpdateCheck = preferences[LAST_SELF_UPDATE_CHECK]?.let {
             Instant.fromEpochMilliseconds(it)
         }
+        val selfUpdateEtag = preferences[SELF_UPDATE_ETAG] ?: ""
 
         return Settings(
             language = language,
@@ -280,6 +284,7 @@ class PreferenceSettingsRepository(
             selfUpdateEnabled = selfUpdateEnabled,
             selfUpdateInterval = selfUpdateInterval,
             lastSelfUpdateCheck = lastSelfUpdateCheck,
+            selfUpdateEtag = selfUpdateEtag,
         )
     }
 
@@ -317,6 +322,7 @@ class PreferenceSettingsRepository(
         val SELF_UPDATE_ENABLED = booleanPreferencesKey("key_self_update_enabled")
         val SELF_UPDATE_INTERVAL = stringPreferencesKey("key_self_update_interval")
         val LAST_SELF_UPDATE_CHECK = longPreferencesKey("key_last_self_update_check")
+        val SELF_UPDATE_ETAG = stringPreferencesKey("key_self_update_etag")
 
         // Enums
         val THEME = stringPreferencesKey("key_theme")
@@ -376,6 +382,7 @@ class PreferenceSettingsRepository(
             settings.lastSelfUpdateCheck?.toEpochMilliseconds()?.let {
                 set(LAST_SELF_UPDATE_CHECK, it)
             }
+            set(SELF_UPDATE_ETAG, settings.selfUpdateEtag)
             return this.toPreferences()
         }
     }

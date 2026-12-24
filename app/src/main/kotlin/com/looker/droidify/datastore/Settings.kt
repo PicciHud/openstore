@@ -51,6 +51,7 @@ data class Settings(
     val selfUpdateInterval: SelfUpdateInterval = SelfUpdateInterval.DAILY,
     @Contextual
     val lastSelfUpdateCheck: Instant? = null,
+    val selfUpdateEtag: String = "",
 )
 
 @OptIn(ExperimentalSerializationApi::class)

@@ -82,6 +82,8 @@ interface SettingsRepository {
     suspend fun setSelfUpdateInterval(interval: SelfUpdateInterval)
 
     suspend fun setLastSelfUpdateCheck()
+
+    suspend fun setSelfUpdateEtag(etag: String)
 }
 
 inline fun <T> SettingsRepository.get(crossinline block: suspend Settings.() -> T): Flow<T> {
