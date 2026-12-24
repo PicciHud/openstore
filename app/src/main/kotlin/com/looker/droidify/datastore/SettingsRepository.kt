@@ -5,6 +5,7 @@ import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -75,6 +76,12 @@ interface SettingsRepository {
     suspend fun setRBLogsEnabled(enabled: Boolean)
 
     suspend fun clearRbLogLastModified()
+
+    suspend fun setSelfUpdateEnabled(enabled: Boolean)
+
+    suspend fun setSelfUpdateInterval(interval: SelfUpdateInterval)
+
+    suspend fun setLastSelfUpdateCheck()
 }
 
 inline fun <T> SettingsRepository.get(crossinline block: suspend Settings.() -> T): Flow<T> {

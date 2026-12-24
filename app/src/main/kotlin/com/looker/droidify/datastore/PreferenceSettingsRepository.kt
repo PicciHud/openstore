@@ -17,6 +17,7 @@ import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyPreference
 import com.looker.droidify.datastore.model.ProxyType
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.utility.common.Exporter
 import com.looker.droidify.utility.common.extension.updateAsMutable
@@ -197,6 +198,15 @@ class PreferenceSettingsRepository(
         }
     }
 
+    override suspend fun setSelfUpdateEnabled(enabled: Boolean) =
+        SELF_UPDATE_ENABLED.update(enabled)
+
+    override suspend fun setSelfUpdateInterval(interval: SelfUpdateInterval) =
+        SELF_UPDATE_INTERVAL.update(interval.name)
+
+    override suspend fun setLastSelfUpdateCheck() =
+        LAST_SELF_UPDATE_CHECK.update(Clock.System.now().toEpochMilliseconds())
+
     private fun mapSettings(preferences: Preferences): Settings {
         val installerType =
             InstallerType.valueOf(preferences[INSTALLER_TYPE] ?: InstallerType.Default.name)
@@ -239,6 +249,11 @@ class PreferenceSettingsRepository(
         val deleteApkOnInstall = preferences[DELETE_APK_ON_INSTALL] ?: false
         val downloadStatisticsEnabled = preferences[DOWNLOAD_STATISTICS_ENABLED] ?: true
         val reproducibilityLogsEnabled = preferences[REPRODUCIBILITY_LOGS_ENABLED] ?: true
+        val selfUpdateEnabled = preferences[SELF_UPDATE_ENABLED] ?: true
+        val selfUpdateInterval = SelfUpdateInterval.fromStoredName(preferences[SELF_UPDATE_INTERVAL])
+        val lastSelfUpdateCheck = preferences[LAST_SELF_UPDATE_CHECK]?.let {
+            Instant.fromEpochMilliseconds(it)
+        }
 
         return Settings(
             language = language,
@@ -262,6 +277,9 @@ class PreferenceSettingsRepository(
             deleteApkOnInstall = deleteApkOnInstall,
             dlStatsEnabled = downloadStatisticsEnabled,
             rbLogsEnabled = reproducibilityLogsEnabled,
+            selfUpdateEnabled = selfUpdateEnabled,
+            selfUpdateInterval = selfUpdateInterval,
+            lastSelfUpdateCheck = lastSelfUpdateCheck,
         )
     }
 
@@ -296,6 +314,9 @@ class PreferenceSettingsRepository(
         val LEGACY_INSTALLER_COMPONENT_TYPE =
             stringPreferencesKey("key_legacy_installer_component_type")
         val ENABLED_REPO_IDS = stringSetPreferencesKey("key_enabled_repo_ids")
+        val SELF_UPDATE_ENABLED = booleanPreferencesKey("key_self_update_enabled")
+        val SELF_UPDATE_INTERVAL = stringPreferencesKey("key_self_update_interval")
+        val LAST_SELF_UPDATE_CHECK = longPreferencesKey("key_last_self_update_check")
 
         // Enums
         val THEME = stringPreferencesKey("key_theme")
@@ -350,6 +371,11 @@ class PreferenceSettingsRepository(
             set(DELETE_APK_ON_INSTALL, settings.deleteApkOnInstall)
             set(DOWNLOAD_STATISTICS_ENABLED, settings.dlStatsEnabled)
             set(REPRODUCIBILITY_LOGS_ENABLED, settings.rbLogsEnabled)
+            set(SELF_UPDATE_ENABLED, settings.selfUpdateEnabled)
+            set(SELF_UPDATE_INTERVAL, settings.selfUpdateInterval.name)
+            settings.lastSelfUpdateCheck?.toEpochMilliseconds()?.let {
+                set(LAST_SELF_UPDATE_CHECK, it)
+            }
             return this.toPreferences()
         }
     }

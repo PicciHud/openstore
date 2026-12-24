@@ -5,6 +5,7 @@ import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyPreference
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -46,6 +47,10 @@ data class Settings(
     val deleteApkOnInstall: Boolean = false,
     val dlStatsEnabled: Boolean = true,
     val rbLogsEnabled: Boolean = true,
+    val selfUpdateEnabled: Boolean = true,
+    val selfUpdateInterval: SelfUpdateInterval = SelfUpdateInterval.DAILY,
+    @Contextual
+    val lastSelfUpdateCheck: Instant? = null,
 )
 
 @OptIn(ExperimentalSerializationApi::class)
