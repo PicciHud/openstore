@@ -7,6 +7,7 @@ import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
+import com.looker.droidify.model.SelfUpdateRelease
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -84,6 +85,8 @@ interface SettingsRepository {
     suspend fun setLastSelfUpdateCheck()
 
     suspend fun setSelfUpdateEtag(etag: String)
+
+    suspend fun setSelfUpdatePendingRelease(release: SelfUpdateRelease?)
 }
 
 inline fun <T> SettingsRepository.get(crossinline block: suspend Settings.() -> T): Flow<T> {

@@ -7,6 +7,7 @@ import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyPreference
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
+import com.looker.droidify.model.SelfUpdateRelease
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -52,6 +53,8 @@ data class Settings(
     @Contextual
     val lastSelfUpdateCheck: Instant? = null,
     val selfUpdateEtag: String = "",
+    /** The latest release found newer than the installed app, null when there is none. */
+    val selfUpdatePendingRelease: SelfUpdateRelease? = null,
 )
 
 @OptIn(ExperimentalSerializationApi::class)

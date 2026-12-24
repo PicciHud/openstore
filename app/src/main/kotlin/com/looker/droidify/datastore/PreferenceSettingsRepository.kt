@@ -19,6 +19,7 @@ import com.looker.droidify.datastore.model.ProxyPreference
 import com.looker.droidify.datastore.model.ProxyType
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
+import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.utility.common.Exporter
 import com.looker.droidify.utility.common.extension.updateAsMutable
 import kotlinx.coroutines.flow.Flow
@@ -210,6 +211,16 @@ class PreferenceSettingsRepository(
     override suspend fun setSelfUpdateEtag(etag: String) =
         SELF_UPDATE_ETAG.update(etag)
 
+    override suspend fun setSelfUpdatePendingRelease(release: SelfUpdateRelease?) {
+        dataStore.edit { pref ->
+            if (release == null) {
+                pref.remove(SELF_UPDATE_PENDING_RELEASE)
+            } else {
+                pref[SELF_UPDATE_PENDING_RELEASE] = SelfUpdateRelease.encode(release)
+            }
+        }
+    }
+
     private fun mapSettings(preferences: Preferences): Settings {
         val installerType =
             InstallerType.valueOf(preferences[INSTALLER_TYPE] ?: InstallerType.Default.name)
@@ -258,6 +269,8 @@ class PreferenceSettingsRepository(
             Instant.fromEpochMilliseconds(it)
         }
         val selfUpdateEtag = preferences[SELF_UPDATE_ETAG] ?: ""
+        val selfUpdatePendingRelease = preferences[SELF_UPDATE_PENDING_RELEASE]
+            ?.let { SelfUpdateRelease.parse(it) }
 
         return Settings(
             language = language,
@@ -285,6 +298,7 @@ class PreferenceSettingsRepository(
             selfUpdateInterval = selfUpdateInterval,
             lastSelfUpdateCheck = lastSelfUpdateCheck,
             selfUpdateEtag = selfUpdateEtag,
+            selfUpdatePendingRelease = selfUpdatePendingRelease,
         )
     }
 
@@ -323,6 +337,7 @@ class PreferenceSettingsRepository(
         val SELF_UPDATE_INTERVAL = stringPreferencesKey("key_self_update_interval")
         val LAST_SELF_UPDATE_CHECK = longPreferencesKey("key_last_self_update_check")
         val SELF_UPDATE_ETAG = stringPreferencesKey("key_self_update_etag")
+        val SELF_UPDATE_PENDING_RELEASE = stringPreferencesKey("key_self_update_pending_release")
 
         // Enums
         val THEME = stringPreferencesKey("key_theme")
@@ -383,6 +398,14 @@ class PreferenceSettingsRepository(
                 set(LAST_SELF_UPDATE_CHECK, it)
             }
             set(SELF_UPDATE_ETAG, settings.selfUpdateEtag)
+            if (settings.selfUpdatePendingRelease == null) {
+                remove(SELF_UPDATE_PENDING_RELEASE)
+            } else {
+                set(
+                    SELF_UPDATE_PENDING_RELEASE,
+                    SelfUpdateRelease.encode(settings.selfUpdatePendingRelease),
+                )
+            }
             return this.toPreferences()
         }
     }

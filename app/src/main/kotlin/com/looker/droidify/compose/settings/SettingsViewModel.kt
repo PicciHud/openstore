@@ -21,6 +21,7 @@ import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.di.isValidProxyPort
 import com.looker.droidify.installer.installers.initSui
@@ -29,6 +30,7 @@ import com.looker.droidify.installer.installers.isShizukuAlive
 import com.looker.droidify.installer.installers.isShizukuGranted
 import com.looker.droidify.installer.installers.isShizukuInstalled
 import com.looker.droidify.installer.installers.requestPermissionListener
+import com.looker.droidify.service.SelfUpdateManager
 import com.looker.droidify.utility.common.extension.asStateFlow
 import com.looker.droidify.utility.common.extension.updateAsMutable
 import com.looker.droidify.work.CleanUpWorker
@@ -51,6 +53,7 @@ class SettingsViewModel @Inject constructor(
     private val privacyRepository: PrivacyRepository,
     private val repositoryExporter: RepositoryExporter,
     private val handler: StringHandler,
+    private val selfUpdateManager: SelfUpdateManager,
 ) : ViewModel() {
 
     val snackbarHostState = SnackbarHostState()
@@ -63,6 +66,9 @@ class SettingsViewModel @Inject constructor(
 
     private val _isBackgroundAllowed = MutableStateFlow(true)
     val isBackgroundAllowed = _isBackgroundAllowed.asStateFlow()
+
+    private val _selfUpdateChecking = MutableStateFlow(false)
+    val selfUpdateChecking = _selfUpdateChecking.asStateFlow()
 
     fun updateBackgroundAccessState(allowed: Boolean) {
         _isBackgroundAllowed.value = allowed
@@ -133,6 +139,50 @@ class SettingsViewModel @Inject constructor(
     fun forceCleanup(context: Context) {
         viewModelScope.launch {
             CleanUpWorker.force(context)
+        }
+    }
+
+    fun setSelfUpdateEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setSelfUpdateEnabled(enabled)
+        }
+    }
+
+    fun setSelfUpdateInterval(interval: SelfUpdateInterval) {
+        viewModelScope.launch {
+            settingsRepository.setSelfUpdateInterval(interval)
+        }
+    }
+
+    /** Manual check: runs even when the automatic checks are disabled. */
+    fun checkSelfUpdate() {
+        if (_selfUpdateChecking.value) return
+        viewModelScope.launch {
+            _selfUpdateChecking.value = true
+            val message = when (val outcome = selfUpdateManager.run()) {
+                is SelfUpdateManager.Outcome.UpdateAvailable ->
+                    handler.getString(
+                        R.string.self_update_available,
+                        outcome.release.tagName.removePrefix("v"),
+                    )
+
+                SelfUpdateManager.Outcome.UpToDate ->
+                    handler.getString(R.string.self_update_up_to_date)
+
+                SelfUpdateManager.Outcome.Error.NoConnection ->
+                    handler.getString(R.string.self_update_error_connection)
+
+                SelfUpdateManager.Outcome.Error.Timeout ->
+                    handler.getString(R.string.self_update_error_timeout)
+
+                is SelfUpdateManager.Outcome.Error.Http ->
+                    handler.getString(R.string.self_update_error_http, outcome.code)
+
+                SelfUpdateManager.Outcome.Error.InvalidResponse ->
+                    handler.getString(R.string.self_update_error_invalid)
+            }
+            snackbarHostState.showSnackbar(message)
+            _selfUpdateChecking.value = false
         }
     }
 

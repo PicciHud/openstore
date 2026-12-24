@@ -69,5 +69,9 @@ data class SelfUpdateRelease(
         } catch (e: Exception) {
             null
         }
+
+        /** Encodes the release as JSON for persistence. */
+        fun encode(release: SelfUpdateRelease): String =
+            json.encodeToString(serializer(), release)
     }
 }

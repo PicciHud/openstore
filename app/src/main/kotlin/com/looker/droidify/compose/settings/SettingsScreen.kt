@@ -44,11 +44,14 @@ import com.looker.droidify.compose.settings.components.SwitchSettingItem
 import com.looker.droidify.compose.settings.components.TextInputSettingItem
 import com.looker.droidify.compose.settings.components.WarningBanner
 import com.looker.droidify.compose.settings.components.settingsGroup
+import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
+import com.looker.droidify.ui.repository.RepositoryStateFormatter
 import com.looker.droidify.utility.common.SdkCheck
 import com.looker.droidify.utility.common.extension.getPackageInfoCompat
 import com.looker.droidify.utility.common.extension.openLink
@@ -75,6 +78,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val isBackgroundAllowed by viewModel.isBackgroundAllowed.collectAsStateWithLifecycle()
+    val selfUpdateChecking by viewModel.selfUpdateChecking.collectAsStateWithLifecycle()
 
     // Check again on every resume: the answer arrives after the system dialog closes (R-48).
     LifecycleResumeEffect(Unit) {
@@ -335,6 +339,39 @@ fun SettingsScreen(
                 }
             }
 
+            settingsGroup(R.string.self_update_group) {
+                setting(R.string.self_update_auto) {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.self_update_auto),
+                        description = stringResource(R.string.self_update_auto_DESC),
+                        checked = settings.selfUpdateEnabled,
+                        onCheckedChange = viewModel::setSelfUpdateEnabled,
+                    )
+                }
+
+                if (settings.selfUpdateEnabled) {
+                    setting(R.string.self_update_frequency) {
+                        SelfUpdateIntervalSetting(
+                            selectedInterval = settings.selfUpdateInterval,
+                            onIntervalSelected = viewModel::setSelfUpdateInterval,
+                        )
+                    }
+                }
+
+                setting(R.string.self_update_check_now) {
+                    ActionSettingItem(
+                        title = stringResource(R.string.self_update_check_now),
+                        description = selfUpdateStatusDescription(
+                            context = context,
+                            settings = settings,
+                            checking = selfUpdateChecking,
+                        ),
+                        onClick = viewModel::checkSelfUpdate,
+                        enabled = !selfUpdateChecking,
+                    )
+                }
+            }
+
             settingsGroup(R.string.credits) {
                 setting(R.string.special_credits) {
                     ActionSettingItem(
@@ -522,6 +559,57 @@ private fun ProxyTypeSetting(
                 ProxyType.SOCKS -> stringResource(R.string.socks_proxy)
             }
         },
+    )
+}
+
+@Composable
+private fun SelfUpdateIntervalSetting(
+    selectedInterval: SelfUpdateInterval,
+    onIntervalSelected: (SelfUpdateInterval) -> Unit,
+) {
+    SelectionSettingItem(
+        title = stringResource(R.string.self_update_frequency),
+        selectedValue = selectedInterval,
+        values = SelfUpdateInterval.entries,
+        onValueSelected = onIntervalSelected,
+        valueToString = { interval ->
+            when (interval) {
+                SelfUpdateInterval.HOURLY -> stringResource(R.string.self_update_interval_hourly)
+                SelfUpdateInterval.EVERY_6_HOURS ->
+                    stringResource(R.string.self_update_interval_6_hours)
+                SelfUpdateInterval.EVERY_12_HOURS ->
+                    stringResource(R.string.self_update_interval_12_hours)
+                SelfUpdateInterval.DAILY -> stringResource(R.string.self_update_interval_daily)
+                SelfUpdateInterval.WEEKLY -> stringResource(R.string.self_update_interval_weekly)
+            }
+        },
+    )
+}
+
+/** The status line under "Check now": progress, pending update, or the last check time. */
+@Composable
+private fun selfUpdateStatusDescription(
+    context: Context,
+    settings: Settings,
+    checking: Boolean,
+): String {
+    if (checking) return stringResource(R.string.self_update_checking)
+    val pending = settings.selfUpdatePendingRelease
+    if (pending != null) {
+        return stringResource(
+            R.string.self_update_available,
+            pending.tagName.removePrefix("v"),
+        )
+    }
+    val lastCheck = settings.lastSelfUpdateCheck
+        ?: return stringResource(R.string.self_update_never_checked)
+    return stringResource(
+        R.string.self_update_last_check,
+        RepositoryStateFormatter.formatTimestamp(
+            context,
+            lastCheck.toEpochMilliseconds(),
+            stringResource(R.string.never),
+        ),
     )
 }
 

@@ -11,4 +11,8 @@ class StringHandler(context: Context) {
         resources.configuration
         return resources.getString(id)
     }
+
+    fun getString(id: Int, vararg formatArgs: Any): String {
+        return resources.getString(id, *formatArgs)
+    }
 }

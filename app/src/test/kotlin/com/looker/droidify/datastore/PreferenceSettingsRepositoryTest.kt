@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
+import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.utility.common.Exporter
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -154,5 +155,25 @@ class PreferenceSettingsRepositoryTest {
         repository.setSelfUpdateEtag("etag-1")
         val settings = repository.getInitial()
         assertEquals("etag-1", settings.selfUpdateEtag)
+    }
+
+    @Test
+    fun `setSelfUpdatePendingRelease persists and clears the release`() = runTest {
+        val release = SelfUpdateRelease(
+            tagName = "v0.7.8-openstore.33",
+            assets = listOf(
+                SelfUpdateRelease.Asset(
+                    name = "OpenStore-0.7.8-openstore.33.apk",
+                    downloadUrl = "https://example.com/app.apk",
+                ),
+            ),
+        )
+        repository.setSelfUpdatePendingRelease(release)
+        val stored = repository.getInitial().selfUpdatePendingRelease
+        assertEquals("v0.7.8-openstore.33", stored?.tagName)
+        assertEquals("OpenStore-0.7.8-openstore.33.apk", stored?.apkAsset?.name)
+
+        repository.setSelfUpdatePendingRelease(null)
+        assertEquals(null, repository.getInitial().selfUpdatePendingRelease)
     }
 }
