@@ -1127,3 +1127,35 @@ Expected: the new tag, `OpenStore-0.7.8-openstore.32.apk` and the publication da
 - This closeout renames `## Unreleased` in `CHANGELOG.md` to the published tag and adds a new empty `## Unreleased` above it; it changes documentation only.
 - The merged branch `feature/back-shortcuts-icons` (last commit `f2cc1a2d`) was deleted by the maintainer with his explicit confirmation and verified by the assistant: the checkout and the remote hold `custom` only, at the same commit, with the release 32 documentation pushed.
 - Remaining: the queue of the feature-plan items, in the order the maintainer chooses.
+
+## Self-update (2026-12-24)
+
+Branch `feature/self-update`, created from `custom` (`1607f0cb`). OpenStore checks its own updates on GitHub Releases, separate from the F-Droid repository apps. Six functional commits, each verified with `./gradlew testDebugUnitTest lintDebug installDebug` (maintainer) and device checks before the next one started:
+
+| Commit | Step | Verification |
+| --- | --- | --- |
+| `7bc6f37c` | Settings persistence: `SelfUpdateInterval` enum, `selfUpdateEnabled`, `selfUpdateInterval`, `lastSelfUpdateCheck` | Build, 4 new tests |
+| `7dfda07f` | `SelfUpdateRelease` model + `SelfUpdateChecker` (conditional ETag request, typed errors) + `selfUpdateEtag` | Build, 22 new tests (MockWebServer) |
+| `142f5dea` | `SelfUpdateManager` (one check end to end, persists ETag/last check/pending release) + Settings section with switch, frequency and Check now | Build, 9 new tests; device: section, switch, frequency dialog, manual check snackbar "Update available: 0.7.8-openstore.32" (debug versionCode 780 compares older than every release, on purpose for testing), persistence after restart, rotation |
+| `27229e4e` | `SelfUpdateWorker` (periodic, network constraint, enabled re-check, retry only on connection/timeout) + `self_update` notification channel, posted only for versions not already known + scheduling observer in `Droidify.kt` | Build, 7 new tests; device: logcat shows cancel on switch off, immediate first run after scheduling, `new: true` on fresh state |
+| `22446313` | `SelfUpdateFragment` detail page (versions + markdown release notes via Markwon, Apache-2.0, maintainer approved) + `ACTION_SELF_UPDATE` + tappable Settings row | Build (debug and release), 0 new tests; device: row, page, formatted notes with clickable link, Markwon in third-party licenses, rotation and themes |
+| `b06ad309` | Download-verify-install flow: `SelfUpdateViewModel` + `SelfUpdateApkVerifier` (SHA-256 vs GitHub asset digest, package name, version code, signature vs the release certificate pinned from SIGNING.md) + `ACTION_INSTALL_PACKAGE` with FileProvider URI | Build, 9 new tests; device: button, progress, system install dialog, cancel and retry path |
+
+The branch adds 51 unit tests in total, all passing in the maintainer's builds.
+
+### Decisions (maintainer, 2026-12-24)
+
+- Version comparison uses the version code (`1_000_000 + N` parsed from the tag), not the version name; debug builds (versionCode 780) therefore always see a release as newer, which is used to test the flow.
+- The notification is posted only when the found release was not already known (`isNew`), so the same version is never re-notified at every periodic run.
+- Release notes render as markdown with Markwon (`io.noties.markwon:core`, Apache-2.0, Maven Central, no JitPack), approved by the maintainer; the third-party notices list gained the entry.
+- The README "Current release" line was removed at the maintainer's request: it went stale at every release.
+- Installation always goes through the system confirmation (`ACTION_INSTALL_PACKAGE`); the verified APK is handed over immediately after verification (atomic flow). On debug builds the release APK installs as a separate app (different package name), on release builds it is a true update.
+
+### Open points
+
+- [DA CONFERMARE] The self-update notification was never seen on the maintainer's device: the worker runs, finds the update (`new: true`) and calls `notify()` without errors (instrumented logging proved the call completes), but the system registers no notification record (id 8) and the shade shows nothing. The app side is verified correct (unit test posts and records the notification under Robolectric; the `self_update` channel exists on the device with importance LOW, not blocked; POST_NOTIFICATIONS granted; app importance DEFAULT; appops allow). Other notifications from the same debug app (channel `updates`, posted by SyncService) do appear. Left aside at the maintainer's request to move on; re-verify on a release build (without LeakCanary) and, if it still does not show, capture `NotificationService:V` logs during a fresh posting.
+- [DA CONFERMARE] F-Droid submission stays suspended; whether a self-update mechanism conflicts with a future F-Droid submission is an open question for the maintainer (F-Droid policy on self-updating apps), not decided here.
+
+### Next step
+
+Merge `feature/self-update` into `custom` (fast-forward), push and delete the branch, all maintainer actions with the usual verification blocks. The release that carries this feature gets its tag from the highest published number plus one, as always.

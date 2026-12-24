@@ -4,6 +4,10 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### New
+
+- **OpenStore updates itself:** **Settings** has a new OpenStore section that checks GitHub for new OpenStore versions, automatically in the background (every hour to every week, your choice) and on demand with **Check now**, which works even when the automatic checks are off. When a new version is found, a details page shows the release notes; from there the APK downloads, is verified against the release signing certificate, and installs through the usual system confirmation.
+
 ## v0.7.8-openstore.32
 
 ### New

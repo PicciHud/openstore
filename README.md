@@ -33,6 +33,7 @@ OpenStore uses the application ID `com.dado.openstore`, so it installs alongside
 - **Repository sync state:** the list shows a badge under each address: green after a successful attempt, red after an error and gray when never synced. The repository page shows **Last sync** and **Last error** (**None** when there is no error). Repository backups use the same format for this state.
 - **Download notification:** on Android 16 and later the download can appear as a Live Update, with the percentage in the status bar and on the lock screen. Earlier versions keep the usual progress bar.
 - **Automatic updates:** single apps can be kept out of them (switch on the app page, list in **Settings**). With automatic updates on, Updates marks the apps that Android will ask to confirm.
+- **OpenStore updates itself:** **Settings** has an OpenStore section that checks GitHub for new OpenStore versions, in the background (every hour to every week, your choice) and on demand with **Check now**, which works even when the automatic checks are off. A found update opens a page with the release notes; from there the APK downloads, is verified against the release signing certificate, and installs through the usual system confirmation.
 - **Fewer settings:** the sort order, the page swiping switch, the custom buttons, the black themes and the ignore signature verification option are gone. Backups that contain them can still be imported.
 - **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the libraries in the app and their licenses.
 - **Identity:** OpenStore name, launcher icon, Android TV banner, application ID and release signing key.
@@ -54,7 +55,6 @@ The full list, with the affected files, is in [Changes from Droid-ify](docs/CHAN
 <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FPicciHud%2Fopenstore"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="50" alt="Add OpenStore to Obtainium"></a>
 <a href="https://tern.munzzyy.dev/add/#url=https://github.com/PicciHud/openstore"><img src="https://tern.munzzyy.dev/badge.png" height="50" alt="Add OpenStore to Tern"></a>
 
-- **Current release:** [OpenStore 0.7.8-openstore.31](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.31).
 - **GitHub Releases:** download `OpenStore-<version>.apk` from the [latest release](https://github.com/PicciHud/openstore/releases/latest) and install it.
 - **Obtainium:** tap the Obtainium badge on your Android device, or paste `https://github.com/PicciHud/openstore` into Obtainium's **Add App** screen. Tern works the same way with its badge.
 
