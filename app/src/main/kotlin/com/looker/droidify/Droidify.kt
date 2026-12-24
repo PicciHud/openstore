@@ -167,9 +167,15 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
             }
             launch {
                 settingsRepository.get { selfUpdateEnabled to selfUpdateInterval }
-                    .collect { (enabled, interval) ->
+                    .collectIndexed { index, (enabled, interval) ->
                         if (enabled) {
-                            SelfUpdateWorker.schedule(applicationContext, interval)
+                            // The initial emission happens at every process start: keep an
+                            // existing schedule instead of resetting it and running immediately.
+                            SelfUpdateWorker.schedule(
+                                applicationContext,
+                                interval,
+                                initial = index == 0,
+                            )
                         } else {
                             SelfUpdateWorker.removeSchedule(applicationContext)
                         }

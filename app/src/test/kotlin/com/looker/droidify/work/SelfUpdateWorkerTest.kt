@@ -3,17 +3,25 @@ package com.looker.droidify.work
 import android.app.Notification
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ListenableWorker
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.service.SelfUpdateManager
 import com.looker.droidify.utility.common.extension.notificationManager
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,6 +45,11 @@ class SelfUpdateWorkerTest {
         // Robolectric resets the application between tests, so the notification shade starts
         // empty for each test.
         worker = SelfUpdateWorker(context, params, settingsRepository, manager)
+    }
+
+    @After
+    fun tearDown() {
+        unmockkStatic(WorkManager::class)
     }
 
     private fun release(tag: String): SelfUpdateRelease = SelfUpdateRelease(
@@ -134,5 +147,39 @@ class SelfUpdateWorkerTest {
         val result = worker.doWork()
 
         assertEquals(ListenableWorker.Result.success(), result)
+    }
+
+    @Test
+    fun `initial scheduling keeps an existing periodic work`() {
+        val workManager = mockk<WorkManager>(relaxed = true)
+        mockkStatic(WorkManager::class)
+        every { WorkManager.getInstance(context) } returns workManager
+
+        SelfUpdateWorker.schedule(context, SelfUpdateInterval.DAILY, initial = true)
+
+        verify {
+            workManager.enqueueUniquePeriodicWork(
+                "SelfUpdateWorker",
+                ExistingPeriodicWorkPolicy.KEEP,
+                any(),
+            )
+        }
+    }
+
+    @Test
+    fun `a preference change updates the existing periodic work`() {
+        val workManager = mockk<WorkManager>(relaxed = true)
+        mockkStatic(WorkManager::class)
+        every { WorkManager.getInstance(context) } returns workManager
+
+        SelfUpdateWorker.schedule(context, SelfUpdateInterval.DAILY, initial = false)
+
+        verify {
+            workManager.enqueueUniquePeriodicWork(
+                "SelfUpdateWorker",
+                ExistingPeriodicWorkPolicy.UPDATE,
+                any(),
+            )
+        }
     }
 }

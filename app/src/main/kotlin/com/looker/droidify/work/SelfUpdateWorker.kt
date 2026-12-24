@@ -38,8 +38,17 @@ class SelfUpdateWorker @AssistedInject constructor(
     companion object {
         private const val TAG = "SelfUpdateWorker"
 
-        fun schedule(context: Context, interval: SelfUpdateInterval) {
+        fun schedule(
+            context: Context,
+            interval: SelfUpdateInterval,
+            initial: Boolean = false,
+        ) {
             val workManager = WorkManager.getInstance(context)
+            val policy = if (initial) {
+                ExistingPeriodicWorkPolicy.KEEP
+            } else {
+                ExistingPeriodicWorkPolicy.UPDATE
+            }
             val request = PeriodicWorkRequestBuilder<SelfUpdateWorker>(
                 interval.duration.toJavaDuration(),
             )
@@ -51,10 +60,13 @@ class SelfUpdateWorker @AssistedInject constructor(
                 .build()
             workManager.enqueueUniquePeriodicWork(
                 TAG,
-                ExistingPeriodicWorkPolicy.UPDATE,
+                policy,
                 request,
             )
-            Log.i(TAG, "Periodic work enqueued with interval: ${interval.duration}")
+            Log.i(
+                TAG,
+                "Periodic work enqueued with interval: ${interval.duration}, policy: $policy",
+            )
         }
 
         fun removeSchedule(context: Context) {
