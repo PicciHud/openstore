@@ -17,8 +17,8 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -49,7 +49,7 @@ class SelfUpdateWorkerTest {
 
     @After
     fun tearDown() {
-        unmockkStatic(WorkManager::class)
+        unmockkObject(WorkManager.Companion)
     }
 
     private fun release(tag: String): SelfUpdateRelease = SelfUpdateRelease(
@@ -152,8 +152,8 @@ class SelfUpdateWorkerTest {
     @Test
     fun `initial scheduling keeps an existing periodic work`() {
         val workManager = mockk<WorkManager>(relaxed = true)
-        mockkStatic(WorkManager::class)
-        every { WorkManager.getInstance(context) } returns workManager
+        mockkObject(WorkManager.Companion)
+        every { WorkManager.Companion.getInstance(context) } returns workManager
 
         SelfUpdateWorker.schedule(context, SelfUpdateInterval.DAILY, initial = true)
 
@@ -169,8 +169,8 @@ class SelfUpdateWorkerTest {
     @Test
     fun `a preference change updates the existing periodic work`() {
         val workManager = mockk<WorkManager>(relaxed = true)
-        mockkStatic(WorkManager::class)
-        every { WorkManager.getInstance(context) } returns workManager
+        mockkObject(WorkManager.Companion)
+        every { WorkManager.Companion.getInstance(context) } returns workManager
 
         SelfUpdateWorker.schedule(context, SelfUpdateInterval.DAILY, initial = false)
 
