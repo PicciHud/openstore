@@ -39,6 +39,7 @@ import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.extension.getInstalledPackagesCompat
 import com.looker.droidify.utility.extension.toInstalledItem
 import com.looker.droidify.work.CleanUpWorker
+import com.looker.droidify.work.SelfUpdateWorker
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
 import kotlinx.coroutines.CancellationException
@@ -163,6 +164,16 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
                         CleanUpWorker.scheduleCleanup(applicationContext, it)
                     }
                 }
+            }
+            launch {
+                settingsRepository.get { selfUpdateEnabled to selfUpdateInterval }
+                    .collect { (enabled, interval) ->
+                        if (enabled) {
+                            SelfUpdateWorker.schedule(applicationContext, interval)
+                        } else {
+                            SelfUpdateWorker.removeSchedule(applicationContext)
+                        }
+                    }
             }
         }
     }

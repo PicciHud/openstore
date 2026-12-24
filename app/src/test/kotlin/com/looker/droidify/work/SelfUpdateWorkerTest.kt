@@ -1,0 +1,138 @@
+package com.looker.droidify.work
+
+import android.app.Notification
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.ListenableWorker
+import androidx.work.WorkerParameters
+import com.looker.droidify.datastore.Settings
+import com.looker.droidify.datastore.SettingsRepository
+import com.looker.droidify.model.SelfUpdateRelease
+import com.looker.droidify.service.SelfUpdateManager
+import com.looker.droidify.utility.common.extension.notificationManager
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+class SelfUpdateWorkerTest {
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val settingsRepository = mockk<SettingsRepository>()
+    private val manager = mockk<SelfUpdateManager>()
+    private val params = mockk<WorkerParameters>(relaxed = true)
+
+    private lateinit var worker: SelfUpdateWorker
+
+    @Before
+    fun setup() {
+        // Robolectric resets the application between tests, so the notification shade starts
+        // empty for each test.
+        worker = SelfUpdateWorker(context, params, settingsRepository, manager)
+    }
+
+    private fun release(tag: String): SelfUpdateRelease = SelfUpdateRelease(
+        tagName = tag,
+        assets = listOf(
+            SelfUpdateRelease.Asset(
+                name = "OpenStore-${tag.removePrefix("v")}.apk",
+                downloadUrl = "https://example.com/app.apk",
+            ),
+        ),
+    )
+
+    private fun enabled(enabled: Boolean) {
+        coEvery { settingsRepository.getInitial() } returns Settings(selfUpdateEnabled = enabled)
+    }
+
+    private fun notifications(): List<Notification> =
+        shadowOf(context.notificationManager!!).allNotifications
+
+    @Test
+    fun `disabled automatic checks skip the check`() = runTest {
+        enabled(false)
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        coVerify(exactly = 0) { manager.run(any()) }
+        assertTrue(notifications().isEmpty())
+    }
+
+    @Test
+    fun `a new update posts a notification`() = runTest {
+        enabled(true)
+        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.UpdateAvailable(
+            release("v0.7.8-openstore.33"),
+            isNew = true,
+        )
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertEquals(1, notifications().size)
+    }
+
+    @Test
+    fun `an already known update does not notify again`() = runTest {
+        enabled(true)
+        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.UpdateAvailable(
+            release("v0.7.8-openstore.33"),
+            isNew = false,
+        )
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertTrue(notifications().isEmpty())
+    }
+
+    @Test
+    fun `up to date posts nothing`() = runTest {
+        enabled(true)
+        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.UpToDate
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertTrue(notifications().isEmpty())
+    }
+
+    @Test
+    fun `a connection error retries`() = runTest {
+        enabled(true)
+        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.Error.NoConnection
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.retry(), result)
+    }
+
+    @Test
+    fun `a timeout retries`() = runTest {
+        enabled(true)
+        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.Error.Timeout
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.retry(), result)
+    }
+
+    @Test
+    fun `an http error does not retry`() = runTest {
+        enabled(true)
+        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.Error.Http(403)
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+    }
+}

@@ -5,6 +5,7 @@ object Constants {
     const val NOTIFICATION_CHANNEL_UPDATES = "updates"
     const val NOTIFICATION_CHANNEL_DOWNLOADING = "downloading"
     const val NOTIFICATION_CHANNEL_INSTALL = "install"
+    const val NOTIFICATION_CHANNEL_SELF_UPDATE = "self_update"
 
     const val NOTIFICATION_ID_SYNCING = 1
     const val NOTIFICATION_ID_UPDATES = 2
@@ -15,6 +16,7 @@ object Constants {
     const val NOTIFICATION_ID_RB_DOWNLOAD = 5
     const val NOTIFICATION_ID_STATS_DOWNLOAD = 6
     const val NOTIFICATION_ID_INDEX_DOWNLOAD = 7
+    const val NOTIFICATION_ID_SELF_UPDATE = 8
 
     const val JOB_ID_SYNC = 1
 }
