@@ -99,7 +99,6 @@
     <string name="incompatible_with_FORMAT">Hindi tugma sa %s</string>
     <string name="installer">installer</string>
     <string name="installing">Pag-install</string>
-    <string name="legacy_installer">Legacy na Installer</string>
     <string name="shizuku_installer">Shizuku Installer</string>
     <string name="light">Liwanag</string>
     <string name="network_error_DESC">Error sa network</string>

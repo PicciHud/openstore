@@ -157,7 +157,6 @@
     <string name="author_website">Web autora</string>
     <string name="compiled_for_debugging">Zkompilováno pro ladění</string>
     <string name="installer">Instalátor</string>
-    <string name="legacy_installer">Původní instalátor</string>
     <string name="session_installer">Relační instalátor</string>
     <string name="root_installer">Root instalátor</string>
     <string name="shizuku_installer">Instalátor Shizuku/Sui</string>
@@ -227,9 +226,6 @@
     <string name="error_shizuku_not_installed">Shizuku/Sui není nainstalováno</string>
     <string name="label_open_video">Video</string>
     <string name="open_shizuku">Otevřít Shizuku</string>
-    <string name="always_choose">Vždy se zeptat</string>
-    <string name="select_installer">Vyberte instalátor</string>
-    <string name="legacyInstallerComponent">Komponenta starého instalátoru</string>
     <string name="label_sdk_version">Cíl: Android %1$s | Minimum: Android %2$s</string>
     <string name="unspecified">Nespecifikováno</string>
     <string name="rb_badge">Odznak reprodukovatelného sestavení</string>

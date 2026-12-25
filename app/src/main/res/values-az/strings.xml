@@ -114,7 +114,6 @@
     <string name="incompatible_api_max_DESC_FORMAT">Maksimum API versiyası %d-dır</string>
     <string name="incompatible_platforms_DESC_FORMAT">Sizin %1$s cihazınız dəstəklənməməkdədir. Dəstəklənən cihazlar: %2$s.</string>
     <string name="install">Quraşdır</string>
-    <string name="legacy_installer">Köhnə Quraşdırıcı</string>
     <string name="root_installer">Root Quraşdırıcısı</string>
     <string name="invalid_fingerprint_format">Uyğunsuz barmaq izi forması</string>
     <string name="new_updates_available">Applikasiyanın yeni versiyaları var</string>
@@ -183,7 +182,6 @@
     <string name="upstream_source_code_is_not_free">Yuxarı mənbə kodu azad deyil</string>
     <string name="validation_index_error_DESC">İndeksi doğrulamaq mümkün olmadı</string>
     <string name="tap_to_install_DESC">Quraşdırmaq üçün toxunun.</string>
-    <string name="select_installer">Quraşdırıcı seçin</string>
     <string name="cannot_open_link">Link açıla bilmir</string>
     <string name="error_shizuku_service_unavailable">Shizuku/Sui servisi aktiv deyil</string>
     <string name="error_shizuku_not_running_DESC">Shizuku/Sui servisi işləmir</string>
@@ -204,7 +202,6 @@
     <string name="has_tethered_network">Şəbəkə xidmətinin müəyyən nümunəsindən asılıdır</string>
     <string name="socket_error_DESC">Server yeni paket təmin edə bilmədi</string>
     <string name="connection_error_DESC">Serverə qoşula bilmədi</string>
-    <string name="legacyInstallerComponent">Köhnə quraşdırıcı komponenti</string>
     <string name="unspecified">Qeyri-müəyyən</string>
     <string name="insufficient_storage">Qeyri-kafi yer</string>
     <string name="insufficient_storage_DESC">Applikasiyanı quraşdırmaq üçün kifayət qədər yer yoxdur</string>
@@ -225,6 +222,5 @@
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Naməlum (%d)</string>
     <string name="label_sdk_version">Hədəf: Android %1$s | Minimum: Android %2$s</string>
-    <string name="always_choose">Həmişə seç</string>
     <string name="new_applications">Yeni tətbiqlər</string>
 </resources>

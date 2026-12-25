@@ -158,7 +158,6 @@
     <string name="show_less">Afficher moins</string>
     <string name="update_all">Tout mettre à jour</string>
     <string name="session_installer">Installateur de session</string>
-    <string name="legacy_installer">Installateur hérité</string>
     <string name="installer">Installateur</string>
     <string name="root_installer">Installateur racine</string>
     <string name="shizuku_installer">Installateur Shizuku/Sui</string>
@@ -224,10 +223,7 @@
     <string name="label_open_video">Vidéo</string>
     <string name="label_unknown_sdk">Inconnu (%d)</string>
     <string name="switch_to_default_installer">Rétablir par défaut</string>
-    <string name="legacyInstallerComponent">Composant d\'installation hérité</string>
     <string name="unspecified">Non spécifié</string>
-    <string name="always_choose">Toujours choisir</string>
-    <string name="select_installer">Choisir l\'installeur</string>
     <string name="label_sdk_version">Cible : Android %1$s | Minimum : Android %2$s</string>
     <string name="rb_badge">Badge de build reproductible</string>
     <string name="download_stats">Statistiques de téléchargements</string>

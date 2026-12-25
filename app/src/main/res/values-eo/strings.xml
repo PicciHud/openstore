@@ -139,7 +139,6 @@
     <string name="syncing">Sinkronigado</string>
     <string name="prefs_language_title">Lingvo</string>
     <string name="install_types">Instalado</string>
-    <string name="legacy_installer">Malnova-funkcia instalilo</string>
     <string name="search">Serĉi</string>
     <string name="unknown_error_DESC">Nekonata eraro</string>
     <string name="themes">Haŭtoj</string>
@@ -215,7 +214,6 @@
     <string name="error_shizuku_not_granted_DESC">La permeso de Shizuku/Sui ne estis donita</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui ne instalita</string>
     <string name="error_shizuku_not_installed_DESC">La aplikaĵo Shizuku/Sui ne estas instalita</string>
-    <string name="legacyInstallerComponent">Malnova komponanto por instalado</string>
     <string name="delete_apk_on_install">Forigi dosieron APK post instalado</string>
     <string name="delete_apk_on_install_summary">Aŭtomate forigi dosierojn APK post sukcesa instalado</string>
     <string name="unspecified">Nespecifa</string>
@@ -232,8 +230,6 @@
     <string name="label_open_video">Videaĵo</string>
     <string name="label_unknown_sdk">Nekonata (%d)</string>
     <string name="label_sdk_version">Celita versio: Android %1$s | Minimuma: Android %2$s</string>
-    <string name="always_choose">Ĉiam elekti</string>
-    <string name="select_installer">Elekti instalilon</string>
     <string name="rb_badge">Etikedo de reproduktebla kunmetaĵo</string>
     <string name="rb_badge_verified">Konfirmita reproduktebla kunmetaĵo</string>
     <string name="rb_badge_non_reproducible">Nereproduktebla kunmetaĵo</string>

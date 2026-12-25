@@ -123,7 +123,6 @@
     <string name="confirmation">Konfirmasi</string>
     <string name="could_not_validate_FORMAT">Tidak bisa memvalidasi %s</string>
     <string name="downloading">Mengunduh</string>
-    <string name="legacy_installer">Pemasang legacy</string>
     <string name="downloading_FORMAT">Mengunduh %s…</string>
     <string name="fingerprint">Sidik jari</string>
     <string name="edit_repository">Sunting</string>
@@ -218,11 +217,8 @@
     <string name="error_shizuku_not_installed">Shizuku/Sui tidak terpasang</string>
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Tidak diketahui (%d)</string>
-    <string name="legacyInstallerComponent">Komponen pemasang legacy</string>
     <string name="unspecified">Tidak tertentu</string>
     <string name="label_sdk_version">Target: Android %1$s | Minimum: Android %2$s</string>
-    <string name="always_choose">Selalu pilih</string>
-    <string name="select_installer">Pilih pemasang</string>
     <string name="rb_badge">Lencana build yang dapat direproduksi</string>
     <string name="download_stats">Statistik Unduhan</string>
     <string name="total">Total</string>

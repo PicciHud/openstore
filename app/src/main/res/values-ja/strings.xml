@@ -160,7 +160,6 @@
     <string name="incompatible_features_DESC">不足している機能</string>
     <string name="cant_edit_sync_DESC">同期中はリポジトリを編集できません</string>
     <string name="credits">クレジット</string>
-    <string name="legacy_installer">レガシーインストーラー</string>
     <string name="session_installer">セッションインストーラー</string>
     <string name="root_installer">Rootインストーラー</string>
     <string name="shizuku_installer">Shizuku/Suiインストーラー</string>
@@ -212,7 +211,6 @@
     <string name="error_shizuku_not_granted_DESC">Shizuku/Sui の権限が許可されていません</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui がインストールされていません</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui がインストールされていません</string>
-    <string name="legacyInstallerComponent">レガシーインストーラーコンポーネント</string>
     <string name="delete_apk_on_install">インストール後にAPKを削除</string>
     <string name="delete_apk_on_install_summary">インストール成功後にAPKファイルを自動削除</string>
     <string name="unspecified">未指定</string>
@@ -229,8 +227,6 @@
     <string name="label_open_video">動画</string>
     <string name="label_unknown_sdk">不明（%d）</string>
     <string name="label_sdk_version">対象: Android %1$s | 最小: Android %2$s</string>
-    <string name="always_choose">常に選択</string>
-    <string name="select_installer">インストーラーを選択</string>
     <string name="rb_badge">再現可能なビルドのバッジ</string>
     <string name="rb_badge_verified">再現可能なビルドとして検証済み</string>
     <string name="rb_badge_non_reproducible">再現不可能なビルド</string>

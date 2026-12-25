@@ -101,7 +101,6 @@
     <string name="promotes_non_free_software">Рэкламуе несвабоднае дадаткі</string>
     <string name="launch">Запусціць</string>
     <string name="install_types">Устаноўка</string>
-    <string name="legacy_installer">Састарэлы ўстаноўшчык</string>
     <plurals name="new_updates_DESC_FORMAT">
         <item quantity="one">%d праграма мае новую версію</item>
         <item quantity="few">%d праграмы маюць новую версію</item>
@@ -226,11 +225,8 @@
     <string name="open_shizuku">Адкрыць Shizuku</string>
     <string name="switch_to_default_installer">Пераключыцца на стандартны</string>
     <string name="label_open_video">Відэа</string>
-    <string name="legacyInstallerComponent">Састарэлы кампанент усталёўшчыка</string>
     <string name="unspecified">Невызначана</string>
     <string name="label_sdk_version">Накіравана: Android %1$s | Мінімальны: Android %2$s</string>
-    <string name="always_choose">Заўсёды выбіраць</string>
-    <string name="select_installer">Выбраць усталёўшчык</string>
     <string name="label_unknown_sdk">Невядомая (%d)</string>
     <string name="delete_apk_on_install">Выдаляць APK пасля ўсталявання</string>
     <string name="delete_apk_on_install_summary">Аўтаматычна выдаляць APK-файлы пасля паспяховага ўсталявання</string>

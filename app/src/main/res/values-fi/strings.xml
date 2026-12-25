@@ -157,7 +157,6 @@
     <string name="show_less">Näytä vähemmän</string>
     <string name="update_all">Päivitä kaikki</string>
     <string name="installer">Asentaja</string>
-    <string name="legacy_installer">Vanha asentaja</string>
     <string name="session_installer">Sessioasentaja</string>
     <string name="root_installer">Root-asentaja</string>
     <string name="shizuku_installer">Shizuku-asentaja</string>
@@ -223,9 +222,6 @@
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Tuntematon (%d)</string>
     <string name="label_sdk_version">Kohteet: Android %1$s | Vähintään: Android %2$s</string>
-    <string name="always_choose">Valitse aina</string>
-    <string name="select_installer">Valitse asentaja</string>
-    <string name="legacyInstallerComponent">Legacy-asennuskomponentti</string>
     <string name="delete_apk_on_install">Poista APK asennuksessa</string>
     <string name="download_stats">Lataustilastot</string>
     <string name="total">Yhteensä</string>

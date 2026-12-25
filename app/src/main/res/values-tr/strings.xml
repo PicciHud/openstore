@@ -157,7 +157,6 @@
     <string name="show_less">Daha az göster</string>
     <string name="update_all">Tümünü güncelle</string>
     <string name="installer">Kurucu</string>
-    <string name="legacy_installer">Eski kurucu</string>
     <string name="session_installer">Oturum kurucusu</string>
     <string name="root_installer">Root kurucusu</string>
     <string name="shizuku_installer">Shizuku/Sui kurucusu</string>
@@ -215,7 +214,6 @@
     <string name="error_shizuku_not_granted_DESC">Shizuku/Sui izni verilmedi</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui yüklü değil</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui yüklü değil</string>
-    <string name="legacyInstallerComponent">Legacy yükleyici bileşeni</string>
     <string name="unspecified">Belirtilmemiş</string>
     <string name="insufficient_storage">Yetersiz alan</string>
     <string name="insufficient_storage_DESC">Uygulamayı yüklemek için yeterli alan yok</string>
@@ -224,8 +222,6 @@
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Bilinmeyen (%d)</string>
     <string name="label_sdk_version">Hedefler: Android %1$s | En az Android %2$s</string>
-    <string name="always_choose">Her zaman seç</string>
-    <string name="select_installer">Kurucuyu Seç</string>
     <string name="rb_badge">Tekrarlanabilir build rozeti</string>
     <string name="download_stats">İstatistikleri İndir</string>
     <string name="total">Toplam</string>

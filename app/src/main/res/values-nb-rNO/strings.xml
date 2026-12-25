@@ -165,7 +165,6 @@
         <item quantity="other">%d Timer</item>
     </plurals>
     <string name="installer">Installasjonsprogram</string>
-    <string name="legacy_installer">Gammeldags</string>
     <string name="session_installer">Økt</string>
     <string name="root_installer">Rot-tilgang</string>
     <string name="shizuku_installer">Shizuku</string>

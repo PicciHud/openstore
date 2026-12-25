@@ -65,7 +65,6 @@
     <string name="install">ثبِّت</string>
     <string name="install_types">التثبيت</string>
     <string name="installer">المثبِّت</string>
-    <string name="legacy_installer">المثبِّت القديم</string>
     <string name="session_installer">مثبِّت الجلسة</string>
     <string name="root_installer">مثبِّت الجذر</string>
     <string name="shizuku_installer">مثبِّت شيزوكو</string>
@@ -234,9 +233,6 @@
     <string name="error_shizuku_service_unavailable">خدمة Shizuku/Sui لا تعمل</string>
     <string name="switch_to_default_installer">بدّل إلى الافتراضي</string>
     <string name="unspecified">غير مُحدَّد</string>
-    <string name="legacyInstallerComponent">مكوّن المثبت القديم</string>
-    <string name="always_choose">اختر دائمًا</string>
-    <string name="select_installer">حدِّد المثبت</string>
     <string name="label_sdk_version">يستهدف: أندرويد %1$s | الحد الأدنى: أندرويد %2$s</string>
     <string name="rb_badge">شارة البناء المضمون تطابقه</string>
     <string name="download_stats">إحصائيات التنزيل</string>

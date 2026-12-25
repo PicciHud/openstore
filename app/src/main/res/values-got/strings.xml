@@ -23,7 +23,6 @@
     <string name="update_all">𐌰𐌻𐌻 𐌰𐍆𐍄𐍂𐌰𐌰𐌽𐌰𐌽𐌹𐌿𐌾𐌰𐌽</string>
     <string name="label_open_video">𐌵𐌹𐍅𐌰𐍆𐍂𐌹𐍃𐌰𐌷𐍄𐍃</string>
     <string name="label_unknown_sdk">𐌿𐌽𐌺𐌿𐌽𐌸 (%d)</string>
-    <string name="always_choose">𐍃𐌹𐌽𐍄𐌴𐌹𐌽𐍉 𐍅𐌰𐌻𐌾𐌰𐌽</string>
     <string name="unknown">𐌿𐌽𐌺𐌿𐌽𐌸</string>
     <string name="unknown_error_DESC">𐌰𐌹𐍂𐌶𐌴𐌹 𐌿𐌽𐌺𐌿𐌽𐌸𐌰</string>
     <string name="unknown_FORMAT">𐌿𐌽𐌺𐌿𐌽𐌸: %s</string>
@@ -95,7 +94,6 @@
     <string name="upstream_source_code_is_not_free">𐌿𐍆𐌰𐍂𐍃𐍄𐍂𐌰𐌿𐌼𐌹𐍃 𐌱𐍂𐌿𐌽𐌽𐌹𐌽𐍃 𐌺𐍉𐌳𐌿𐍃 𐍆𐍂𐌴𐌹𐍃 𐌽𐌹𐍃𐍄</string>
     <string name="prefs_personalization">𐍀𐌰𐌹𐍂𐍃𐍉𐌽𐌰𐌻𐌹𐍃𐌰𐍄𐍃𐌾𐍉</string>
     <string name="label_sdk_version">𐌼𐌿𐌽𐌳𐍂𐌴𐌹𐌽𐍃: 𐌰𐌽𐌳𐍂𐌰𐌿𐌳 %1$s | 𐌼𐌹𐌽𐌽𐌹𐍃𐍄: 𐌰𐌽𐌳𐍂𐌰𐌿𐌳 %2$s</string>
-    <string name="select_installer">𐌲𐌰𐍃𐌿𐌻𐌾𐌰𐌽 𐍅𐌰𐌻𐌾𐌰𐌽</string>
     <string name="action_failed">𐍄𐌰𐌿𐌹 𐌽𐌹 𐍅𐌰𐍂𐌸</string>
     <string name="author_website">𐌽𐌰𐍄𐌾𐌰𐍃𐍄𐌰𐌸𐍃 𐌱𐍉𐌺𐌰𐍂𐌴𐌹𐍃</string>
     <string name="available">𐍆𐌹𐌽𐌸𐌰𐌽</string>

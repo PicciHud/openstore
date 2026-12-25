@@ -158,7 +158,6 @@
     <string name="waiting_to_start_download">Завантаження в черзі…</string>
     <string name="show_less">Показати менше</string>
     <string name="update_all">Оновити все</string>
-    <string name="legacy_installer">Застарілий інсталятор</string>
     <string name="installer">Інсталятор</string>
     <string name="root_installer">Root інсталятор</string>
     <string name="shizuku_installer">Shizuku/Sui інсталятор</string>
@@ -227,9 +226,6 @@
     <string name="switch_to_default_installer">Перейти до стандартного режиму</string>
     <string name="label_unknown_sdk">Невідомий (%d)</string>
     <string name="label_open_video">Відео</string>
-    <string name="always_choose">Завжди вибирайте</string>
-    <string name="select_installer">Виберіть інсталятора</string>
-    <string name="legacyInstallerComponent">Компонент застарілого інсталятора</string>
     <string name="unspecified">Невизначено</string>
     <string name="label_sdk_version">Цілі: Android %1$s | Мінімум: Android %2$s</string>
     <string name="rb_badge">Значок відтворюваної збірки</string>

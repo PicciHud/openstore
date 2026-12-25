@@ -88,7 +88,6 @@
     <string name="incompatible_with_FORMAT">%s உடன் பொருந்தாது</string>
     <string name="install">நிறுவவும்</string>
     <string name="installer">நிறுவி</string>
-    <string name="legacy_installer">மரபு நிறுவி</string>
     <string name="session_installer">அமர்வு நிறுவி</string>
     <string name="root_installer">ரூட் நிறுவி</string>
     <string name="shizuku_installer">சிசுகு உறுப்பினர்கள் கோ</string>

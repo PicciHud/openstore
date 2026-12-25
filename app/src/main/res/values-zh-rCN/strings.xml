@@ -156,7 +156,6 @@
     <string name="show_less">收起</string>
     <string name="update_all">全部更新</string>
     <string name="installer">安装器</string>
-    <string name="legacy_installer">传统安装器</string>
     <string name="session_installer">会话安装器</string>
     <string name="root_installer">Root 安装器</string>
     <string name="shizuku_installer">Shizuku/Sui 安装器</string>
@@ -218,9 +217,6 @@
     <string name="label_unknown_sdk">未知 (%d)</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui 未安装</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui 未安装</string>
-    <string name="always_choose">始终询问</string>
-    <string name="select_installer">选择安装程序</string>
-    <string name="legacyInstallerComponent">传统安装组件</string>
     <string name="unspecified">未指定</string>
     <string name="label_sdk_version">目标：Android %1$s | 最低：Android %2$s</string>
     <string name="rb_badge">可复现构建徽章</string>

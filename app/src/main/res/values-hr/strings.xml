@@ -3,7 +3,6 @@
     <string name="incompatible_older_DESC">Ova inačica je starija od one instalirane na Vašem uređaju</string>
     <string name="incompatible_versions">Inačice nisu kompatibilne</string>
     <string name="incompatible_versions_summary">Prikaži inačice aplikacije koje nisu kompatibilne s uređajem</string>
-    <string name="legacy_installer">Zastario instalacijski program</string>
     <string name="session_installer">Instalacijski program sesije</string>
     <string name="root_installer">Instalacijski program u Root načinu</string>
     <string name="shizuku_installer">Instalacijski program Shizuku/Sui</string>
@@ -217,7 +216,6 @@
     <string name="error_shizuku_not_granted_DESC">Dozvola za Shizuku/Sui nije odobrena</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui nije instalirano</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui nije instalirano</string>
-    <string name="legacyInstallerComponent">Komponenta zastarjelog instalacijskog programa</string>
     <string name="unspecified">Neodređeno</string>
     <string name="insufficient_storage">Nedovoljno memorije</string>
     <string name="insufficient_storage_DESC">Nema dovoljno slobodne memorije za instaliranje ove aplikacije</string>
@@ -227,8 +225,6 @@
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Nepoznato (%d)</string>
     <string name="label_sdk_version">Ciljana inačica: Android %1$s | Minimum: Android %2$s</string>
-    <string name="always_choose">Uvijek odaberi</string>
-    <string name="select_installer">Odaberi program za instalaciju</string>
     <string name="download_stats">Statistika preuzimanja</string>
     <string name="total">Ukupno</string>
     <string name="downloading_rb_logs">Zapisi o reproducibilnosti preuzimanja</string>

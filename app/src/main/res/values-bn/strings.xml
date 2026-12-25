@@ -68,7 +68,6 @@
     <string name="invalid_fingerprint_format">অবৈধ আঙ্গুলের ছাপ বিন্যাস</string>
     <string name="link_copied_to_clipboard">ক্লিপবোর্ডে লিঙ্ক কপি করা হয়েছে</string>
     <string name="links">লিঙ্ক</string>
-    <string name="legacy_installer">লিগ্যাসি ইনস্টলার</string>
     <string name="invalid_permissions_error_DESC">অবৈধ অনুমতি.</string>
     <string name="material_you_desc">আপনার রঙ থিম উপাদান ব্যবহার করুন</string>
     <string name="root_installer">রুট ইনস্টলার</string>

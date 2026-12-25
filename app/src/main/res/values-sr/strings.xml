@@ -141,7 +141,6 @@
     <string name="syncing">Синхронизација</string>
     <string name="prefs_language_title">Језик</string>
     <string name="install_types">Инсталација</string>
-    <string name="legacy_installer">Програм за инсталацију „Застарело“</string>
     <string name="search">Претрага</string>
     <string name="unknown_error_DESC">Непозната грешка</string>
     <string name="themes">Теме</string>
@@ -224,10 +223,7 @@
     <string name="open_shizuku">Отвори Shizuku</string>
     <string name="error_shizuku_not_granted">Недостаје дозвола за Shizuku</string>
     <string name="switch_to_default_installer">Промени на подразумевани</string>
-    <string name="legacyInstallerComponent">Компонента застарелог програма за инсталацију</string>
     <string name="unspecified">Неодређено</string>
-    <string name="always_choose">Увек изабери</string>
-    <string name="select_installer">Избор програма за инсталацију</string>
     <string name="label_sdk_version">Циља: Android %1$s | Минимум: Android %2$s</string>
     <string name="new_applications">Нове апликације</string>
 </resources>

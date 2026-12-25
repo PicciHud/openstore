@@ -80,7 +80,6 @@
     <string name="incompatible_features_DESC">ନଥିବା ବୈଶିଷ୍ଟ୍ୟଗୁଡିକ।</string>
     <string name="incompatible_platforms_DESC_FORMAT">ତୁମର %1$s ପ୍ଲାଟଫର୍ମ ସମର୍ଥିତ ନୁହେଁ । ସମର୍ଥିତ ପ୍ଲାଟଫର୍ମ ଗୁଡିକ:%2$s।</string>
     <string name="incompatible_signature_DESC">ଏହି ସଂସ୍କରଣରେ ଆପଣଙ୍କ ଡିଭାଇସରେ ସଂସ୍ଥାପିତ ହୋଇଥିବା ତୁଳନାରେ ଏକ ଭିନ୍ନ ସାର୍ଟିଫିକେଟ୍ ସହିତ ସାଇନ୍ ହୋଇଛି । ପ୍ରଥମେ ଏହାକୁ ଅନ୍-ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।</string>
-    <string name="legacy_installer">ପୁରୁଣା ସଂସ୍ଥାପକ</string>
     <string name="link_copied_to_clipboard">ସଂଯୋଗ ନକଲ ହୋଇଯାଇଛି</string>
     <string name="recently_updated">ନିକଟରେ ଅଦ୍ୟତିତ</string>
     <string name="incompatible_version">ଅସଙ୍ଗତ ସଂସ୍କରଣ</string>

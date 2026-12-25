@@ -155,7 +155,6 @@
     <string name="prefs_personalization">Εξατομίκευση</string>
     <string name="prefs_language_title">Γλώσσα</string>
     <string name="installer">Πρόγραμμα Εγκατάστασης</string>
-    <string name="legacy_installer">Παλιό πρόγραμμα εγκατάστασης</string>
     <string name="session_installer">Πρόγραμα εκατάστασης συνεδρίας</string>
     <string name="root_installer">Πρόγραμμα εγκατάστασης root</string>
     <string name="shizuku_installer">Πρόγραμμα Εγκατάστασης Shizuku/Sui</string>
@@ -222,9 +221,6 @@
     <string name="error_shizuku_not_granted">Λείπει η άδεια Shizuku/Sui</string>
     <string name="insufficient_storage_DESC">Δεν υπάρχει αρκετός ελεύθερος χώρος για την εγκατάσταση αυτής της εφαρμογής</string>
     <string name="unspecified">Απροσδιόριστο</string>
-    <string name="legacyInstallerComponent">Εξάρτημα απαρχαιωμένου εγκαταστάτη</string>
-    <string name="always_choose">Πάντα επιλογή</string>
-    <string name="select_installer">Επιλέξτε εγκαταστάτη</string>
     <string name="label_sdk_version">Στοχεύει: Android %1$s | Ελάχιστο: Android %2$s</string>
     <string name="delete_apk_on_install">Διαγραφή APK μετά την εγκατάσταση</string>
     <string name="delete_apk_on_install_summary">Διαγράψτε αυτόματα αρχεία APK μετά από επιτυχή εγκατάσταση</string>

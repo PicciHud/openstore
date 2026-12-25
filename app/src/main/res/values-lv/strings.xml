@@ -71,7 +71,6 @@
     <string name="incompatible_with_FORMAT">Nesaderīgs ar %s</string>
     <string name="install">Uzstādīt</string>
     <string name="installer">Izmantot</string>
-    <string name="legacy_installer">Novecojušo uzstādīšanas metodi</string>
     <string name="session_installer">Sesijas uzstādīšanu</string>
     <string name="root_installer">Ar root piekļuves tiesībām uzstādīšanu</string>
     <string name="shizuku_installer">Shizuku/Sui uzstādīšanu</string>
@@ -225,10 +224,7 @@
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Nezināms (%d)</string>
     <string name="unspecified">Nenorādīts</string>
-    <string name="always_choose">Vienmēr jautāt atlasīt</string>
-    <string name="select_installer">Atlasīt uzstādītāju</string>
     <string name="label_sdk_version">Mērķa SDK versija: Android %1$s | Minimālā SDK versija: Android %2$s</string>
-    <string name="legacyInstallerComponent">Novecojušais uzstādītāja komponents</string>
     <string name="delete_apk_on_install">Dzēst APK pēc uzstādīšanas</string>
     <string name="delete_apk_on_install_summary">Automātiski dzēš APK datnes pēc veiksmīgas uzstādīšanas</string>
     <string name="force_sync_repositories">Piespiest sinhronizēt repozitorijus</string>

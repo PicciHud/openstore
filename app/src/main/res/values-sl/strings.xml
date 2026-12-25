@@ -174,7 +174,6 @@
     <string name="installer">Namestitveni program</string>
     <string name="cleanup_title">Interval čiščenja APK datotek</string>
     <string name="root_installer">Korenski namestitveni program</string>
-    <string name="legacy_installer">Stari namestitveni program</string>
     <string name="session_installer">Sejni namestitveni program</string>
     <string name="shizuku_installer">Shizuku namestitveni program</string>
     <string name="io_error_DESC">Določenih dejanj ni mogoče izvesti.</string>

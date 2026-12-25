@@ -163,7 +163,6 @@
     <string name="incompatible_features_DESC">ちぬーはんたくちくそーいびーん。</string>
     <string name="cant_edit_sync_DESC">ちゃーきちゅうなぬでぃリポジトリへんしゅうなやびらん。</string>
     <string name="credits">クレジット</string>
-    <string name="legacy_installer">レガシーインストーラー</string>
     <string name="session_installer">セッションインストーラー</string>
     <string name="root_installer">Rootインストーラー</string>
     <string name="shizuku_installer">Shizukuインストーラー</string>

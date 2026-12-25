@@ -146,7 +146,6 @@
     <string name="root_installer">Instalador root</string>
     <string name="shizuku_installer">Instalador de Shizuku</string>
     <string name="incompatible_signature_DESC">Esta versión está asinada cun certificado diferente ao instalado no teu dispositivo. Desinstala iso primeiro.</string>
-    <string name="legacy_installer">Instalador herdado</string>
     <string name="integrity_check_error_DESC">Non se puido comprobar a integridade.</string>
     <string name="invalid_address">Enderezo inválido</string>
     <string name="invalid_permissions_error_DESC">Permisos inválidos.</string>
@@ -206,11 +205,8 @@
     <string name="require_background_access_DESC">O acceso en segundo plano é requirido para executar correctamente sincronización en segundo plano</string>
     <string name="switch_to_default_installer">Cambiar a predeterminado</string>
     <string name="label_open_video">Vídeo</string>
-    <string name="legacyInstallerComponent">Compoñente instalador herdado</string>
     <string name="unspecified">Sen especificar</string>
     <string name="label_unknown_sdk">Descoñecido (%d)</string>
-    <string name="always_choose">Elixir sempre</string>
-    <string name="select_installer">Seleccionar instalador</string>
     <string name="has_tethered_network">Vinculado a un determinado servizo de rede</string>
     <string name="export_repos_DESC">Exportar todos os repositorios a un ficheiro</string>
     <string name="insufficient_storage">Espazo insuficiente</string>

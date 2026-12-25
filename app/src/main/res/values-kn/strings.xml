@@ -50,7 +50,6 @@
     <string name="incompatible_versions_summary">ಸಾಧನದೊಂದಿಗೆ ಹೊಂದಿಕೆಯಾಗದ ಅಪ್ಲಿಕೇಶನ್ ಆವೃತ್ತಿಗಳನ್ನು ತೋರಿಸಿ</string>
     <string name="incompatible_with_FORMAT">%s ಗೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ</string>
     <string name="installer">ಅನುಸ್ಥಾಪಕ</string>
-    <string name="legacy_installer">ಲೆಗಸಿ ಸ್ಥಾಪಕ</string>
     <string name="session_installer">ಸೆಷನ್ ಸ್ಥಾಪಕ</string>
     <string name="root_installer">ರೂಟ್ ಸ್ಥಾಪಕ</string>
     <string name="installed">ಸ್ಥಾಪಿಸಲಾಗಿದೆ</string>

@@ -159,7 +159,6 @@
     <string name="shizuku_installer">Shizuku/Sui-installatie</string>
     <string name="root_installer">Root-installatie</string>
     <string name="installer">Installatieprogramma</string>
-    <string name="legacy_installer">Verouderde installatie</string>
     <string name="session_installer">Sessie-installatie</string>
     <string name="cleanup_title">APK-opschoningsinterval</string>
     <plurals name="hours">
@@ -221,10 +220,7 @@
     <string name="label_open_video">Video</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui is niet geïnstalleerd</string>
     <string name="label_unknown_sdk">Onbekend (%d)</string>
-    <string name="select_installer">Installatie kiezen</string>
-    <string name="legacyInstallerComponent">Verouderd installatiecomponent</string>
     <string name="unspecified">Niet gespecificeerd</string>
-    <string name="always_choose">Altijd kiezen</string>
     <string name="label_sdk_version">Doel: Android %1$s | Minimaal: Android %2$s</string>
     <string name="delete_apk_on_install">Verwijder APK na installatie</string>
     <string name="delete_apk_on_install_summary">Verwijder APK-bestanden automatische na succesvolle installatie</string>

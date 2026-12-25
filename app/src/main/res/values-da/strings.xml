@@ -201,7 +201,6 @@
     <string name="update">Opdatering</string>
     <string name="require_background_access_DESC">Deaktivering af batterioptimering er nødvendig for, at baggrundssynkroniseringen kan køre korrekt</string>
     <string name="require_background_access">Deaktiver batterioptimering</string>
-    <string name="legacy_installer">Ældre installatør</string>
     <string name="session_installer">Sessionsinstallatør</string>
     <string name="special_credits">Særlige krediteringer</string>
     <string name="contains_nsfw">Indeholder potentielt stødende indhold (NSFW)</string>
@@ -221,8 +220,6 @@
     <string name="switch_to_default_installer">Skift til standard</string>
     <string name="label_open_video">Video</string>
     <string name="error_shizuku_service_unavailable">Shizuku-/Sui-tjeneste kører ikke</string>
-    <string name="always_choose">Vælg altid</string>
-    <string name="select_installer">Vælg installationsprogram</string>
     <string name="unspecified">Uspecificeret</string>
     <string name="label_sdk_version">Mål: Android %1$s | Minimum: Android %2$s</string>
     <string name="new_applications">Nye applikationer</string>

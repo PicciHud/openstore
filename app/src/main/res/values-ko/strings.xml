@@ -6,7 +6,6 @@
     <string name="incompatible_version">호환되지 않는 버전</string>
     <string name="incompatible_versions">호환되지 않는 버전</string>
     <string name="install_types">설치 유형</string>
-    <string name="legacy_installer">레거시 설치 관리자</string>
     <string name="integrity_check_error_DESC">무결성을 확인하지 못했습니다.</string>
     <string name="favourites">즐겨찾기</string>
     <string name="io_error_DESC">특정 작업을 수행할 수 없습니다.</string>

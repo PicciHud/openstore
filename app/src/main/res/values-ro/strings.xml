@@ -88,7 +88,6 @@
     <string name="install">Instalează</string>
     <string name="install_types">Instalare</string>
     <string name="installer">Instalator</string>
-    <string name="legacy_installer">Instalator legacy</string>
     <string name="root_installer">Instalator prin root</string>
     <string name="shizuku_installer">Instalator Shizuku/Sui</string>
     <string name="installed">Instalat</string>
@@ -215,7 +214,6 @@
     <string name="contains_nsfw">Conține conținut nepotrivit pentru muncă (NSFW)</string>
     <string name="label_open_video">Video</string>
     <string name="unspecified">Nespecificat</string>
-    <string name="always_choose">Alege mereu</string>
     <string name="label_unknown_sdk">Necunoscut (%d)</string>
     <string name="label_sdk_version">Țintește: Android %1$s | Minim: Android %2$s</string>
     <string name="uninstalled_application_DESC">%s a fost dezinstalat</string>
@@ -227,8 +225,6 @@
     <string name="socket_error_DESC">Serverul nu a reușit să furnizeze pachet nou</string>
     <string name="error_shizuku_service_unavailable">Serviciul Shizuku/Sui nu rulează</string>
     <string name="error_shizuku_not_granted">Nicio permisiune Shizuku/Sui acordată</string>
-    <string name="legacyInstallerComponent">Componenta de instalare legacy</string>
-    <string name="select_installer">Alege instalatorul</string>
     <string name="rb_badge">Insignă build reproductibil</string>
     <string name="download_stats">Statistici pentru descărcări</string>
     <string name="total">Total</string>

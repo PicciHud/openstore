@@ -36,7 +36,6 @@
     <string name="installer">Innleggingsvis</string>
     <string name="invalid_address">Urett adresse</string>
     <string name="invalid_fingerprint_format">Urett fingermerkeformat</string>
-    <string name="legacy_installer">Gamaldags</string>
     <string name="session_installer">Økt</string>
     <string name="root_installer">Rot</string>
     <string name="shizuku_installer">Shizuku</string>

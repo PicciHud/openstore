@@ -163,7 +163,6 @@
         <item quantity="other">%d Giờ</item>
     </plurals>
     <string name="installer">Trình cài đặt</string>
-    <string name="legacy_installer">Trình cài đặt cũ</string>
     <string name="session_installer">Trình cài đặt phiên</string>
     <string name="root_installer">Trình cài đặt Root</string>
     <string name="io_error_DESC">Không thể thực hiện một số hành động nhất định</string>
@@ -217,11 +216,8 @@
     <string name="open_shizuku">Mở Shizuku</string>
     <string name="switch_to_default_installer">Chuyển sang mặc định</string>
     <string name="label_unknown_sdk">Không rõ (%d)</string>
-    <string name="legacyInstallerComponent">Trình cài đặt component cũ</string>
     <string name="unspecified">Không chỉ định</string>
     <string name="label_open_video">Video</string>
     <string name="label_sdk_version">Mục tiêu: Android %1$s | Tối thiểu: Android %2$s</string>
-    <string name="always_choose">Luôn chọn</string>
-    <string name="select_installer">Chọn trình cài đặt</string>
     <string name="new_applications">Ứng dụng mới</string>
 </resources>

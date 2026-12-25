@@ -157,7 +157,6 @@
     <string name="prefs_language_title">Език</string>
     <string name="prefs_personalization">Персонализация</string>
     <string name="installer">Инсталатор</string>
-    <string name="legacy_installer">Наследен инсталатор</string>
     <string name="session_installer">Session инсталатор</string>
     <string name="root_installer">Root инсталатор</string>
     <string name="shizuku_installer">Shizuku/Sui инсталатор</string>
@@ -221,10 +220,7 @@
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui не е инсталирана</string>
     <string name="error_shizuku_service_unavailable">Shizuku/Sui услугата не работи</string>
     <string name="label_unknown_sdk">Неизвестен (%d)</string>
-    <string name="legacyInstallerComponent">Компонент на наследен инсталатор</string>
     <string name="unspecified">Неопределен</string>
-    <string name="always_choose">Винаги избирай</string>
-    <string name="select_installer">Изберете инсталатор</string>
     <string name="label_sdk_version">Цели: Android %1$s | Минимум: Android %2$s</string>
     <string name="rb_badge">Значка за възпроизводима компилация</string>
     <string name="download_stats">Статистика за изтегляне</string>

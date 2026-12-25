@@ -157,7 +157,6 @@
     <string name="unstable_updates">Atualizações instáveis</string>
     <string name="unstable_updates_summary">Sugerir instalação de versões instáveis</string>
     <string name="update_all">Atualizar tudo</string>
-    <string name="legacy_installer">Instalador antigo</string>
     <string name="installer">Instalador</string>
     <string name="root_installer">Instalador root</string>
     <string name="shizuku_installer">Instalador Shizuku/Sui</string>
@@ -222,11 +221,8 @@
     <string name="label_open_video">Vídeo</string>
     <string name="label_unknown_sdk">Desconhecido (%d)</string>
     <string name="error_shizuku_not_granted_DESC">A permissão do serviço Shizuku/Sui não foi concedida</string>
-    <string name="legacyInstallerComponent">Componente de instalador antigo</string>
     <string name="unspecified">Não especificado</string>
     <string name="label_sdk_version">Alvos: Android %1$s | Mínimo: Android %2$s</string>
-    <string name="always_choose">Escolher sempre</string>
-    <string name="select_installer">Selecionar instalador</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui não instalado</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui não está instalado</string>
     <string name="rb_badge">Insígnia de compilação reproduzível</string>

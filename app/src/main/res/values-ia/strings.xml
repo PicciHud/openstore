@@ -189,7 +189,6 @@
     <string name="contains_non_free_media">Contine medias non libere</string>
     <string name="force_clean_up_DESC">Nettar files redundante</string>
     <string name="promotes_non_free_software">Promove le software non libere</string>
-    <string name="legacy_installer">Installator ancian</string>
     <string name="search">Cercar</string>
     <string name="could_not_validate_FORMAT">Non poteva validar %s</string>
     <string name="no_matching_applications_found">Non poteva trovar tal applicationes</string>

@@ -73,7 +73,6 @@
     <string name="prefs_language_title">भाषा</string>
     <string name="show_less">कम दिखाएं</string>
     <string name="installer">इंस्टालर</string>
-    <string name="legacy_installer">लीगेसी इंस्टालर</string>
     <string name="session_installer">सत्र इंस्टॉलर</string>
     <string name="root_installer">रूट इंस्टालर</string>
     <string name="shizuku_installer">शिज़ुकु इंस्टालर</string>

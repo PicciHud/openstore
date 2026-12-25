@@ -96,7 +96,6 @@
     <string name="update_all">به‌روزرسانی همه</string>
     <string name="root_installer">نصاب روت</string>
     <string name="installer">نصاب</string>
-    <string name="legacy_installer">نصاب قدیمی</string>
     <string name="session_installer">نصاب نشست</string>
     <string name="shizuku_installer">نصاب شیزوکو یا Sui</string>
     <string name="installed">نصب‌شده</string>
@@ -221,10 +220,7 @@
     <string name="switch_to_default_installer">جابه‌جایی به عادی</string>
     <string name="label_open_video">ویدیو</string>
     <string name="label_unknown_sdk">ناشناخته (%d)</string>
-    <string name="legacyInstallerComponent">نصب‌کننده قدیمی</string>
     <string name="unspecified">نامشخص</string>
     <string name="label_sdk_version">هدف: اندروید %1$s | حداقل: اندروید %2$s</string>
-    <string name="always_choose">همیشه بپرس</string>
-    <string name="select_installer">انتخاب نصاب</string>
     <string name="new_applications">کاره‌های جدید</string>
 </resources>

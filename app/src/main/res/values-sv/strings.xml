@@ -162,7 +162,6 @@
     <string name="incompatible_versions_summary">Visa programversioner som är inkompatibla med enheten</string>
     <string name="incompatible_with_FORMAT">Inkompatibel med %s</string>
     <string name="install">Installera</string>
-    <string name="legacy_installer">Legacy installationsprogram</string>
     <string name="incompatible_older_DESC">Den här versionen är äldre än den som är installerad på din enhet</string>
     <string name="session_installer">Session installerare</string>
     <string name="shizuku_installer">Shizuku/Sui installerare</string>
@@ -217,15 +216,12 @@
     <string name="error_shizuku_not_granted_DESC">Inga behörigheter för Shizuku/Sui har tillåtits</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui är inte installerat</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui är inte installerat</string>
-    <string name="legacyInstallerComponent">Legacy installationskomponent</string>
     <string name="unspecified">Ospecificerat</string>
     <string name="open_shizuku">Öppna Shizuku</string>
     <string name="switch_to_default_installer">Byt till standard</string>
     <string name="label_open_video">Video</string>
     <string name="label_unknown_sdk">Okänt (%d)</string>
     <string name="label_sdk_version">Mål: Android %1$s | Minimum: Android %2$s</string>
-    <string name="always_choose">Välj alltid</string>
-    <string name="select_installer">Välj installerare</string>
     <string name="delete_apk_on_install">Radera APK-filen efter installation</string>
     <string name="delete_apk_on_install_summary">Ta bort APK-filer automatiskt vid lyckade installationer</string>
     <string name="requires_authentication">Krävs autentisering?</string>

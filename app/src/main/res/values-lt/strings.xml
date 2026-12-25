@@ -163,7 +163,6 @@
     <string name="installed">Įdiegta</string>
     <string name="incompatible_versions_summary">Rodyti su įrenginiu nesuderinamas programėlės versijas</string>
     <string name="incompatible_with_FORMAT">Nesuderinama su %s</string>
-    <string name="legacy_installer">Senoji diegimo programa</string>
     <string name="link_copied_to_clipboard">Nuoroda nukopijuota</string>
     <string name="no_proxy">Nėra įgaliotojo serverio</string>
     <string name="only_on_wifi_with_charging">Tik naudojant Wi-Fi ir prijungus krauti</string>
