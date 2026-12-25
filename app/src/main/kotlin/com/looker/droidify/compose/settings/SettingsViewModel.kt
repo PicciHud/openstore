@@ -19,7 +19,6 @@ import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
-import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
@@ -200,10 +199,6 @@ class SettingsViewModel @Inject constructor(
             when (installerType) {
                 InstallerType.SHIZUKU -> handleShizukuInstaller(context, installerType)
                 InstallerType.ROOT -> handleRootInstaller(installerType)
-                InstallerType.LEGACY -> {
-                    settingsRepository.setDeleteApkOnInstall(false)
-                    settingsRepository.setInstallerType(installerType)
-                }
                 else -> settingsRepository.setInstallerType(installerType)
             }
         }
@@ -228,12 +223,6 @@ class SettingsViewModel @Inject constructor(
     private suspend fun handleRootInstaller(installerType: InstallerType) {
         if (isMagiskGranted()) {
             settingsRepository.setInstallerType(installerType)
-        }
-    }
-
-    fun setLegacyInstallerComponent(component: LegacyInstallerComponent?) {
-        viewModelScope.launch {
-            settingsRepository.setLegacyInstallerComponent(component)
         }
     }
 

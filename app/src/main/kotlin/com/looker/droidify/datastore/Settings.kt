@@ -3,7 +3,6 @@ package com.looker.droidify.datastore
 import androidx.datastore.core.Serializer
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
-import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyPreference
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
@@ -33,7 +32,6 @@ data class Settings(
     val theme: Theme = Theme.SYSTEM,
     val dynamicTheme: Boolean = false,
     val installerType: InstallerType = InstallerType.Default,
-    val legacyInstallerComponent: LegacyInstallerComponent? = null,
     val autoUpdate: Boolean = false,
     val autoSync: AutoSync = AutoSync.WIFI_ONLY,
     val proxy: ProxyPreference = ProxyPreference(),
@@ -63,7 +61,7 @@ data class Settings(
 object SettingsSerializer : Serializer<Settings> {
 
     // Files written by older versions may hold settings that were removed since (sortOrder,
-    // homeScreenSwiping, ignoreSignature).
+    // homeScreenSwiping, ignoreSignature, legacyInstallerComponent).
     private val json = Json {
         encodeDefaults = true
         ignoreUnknownKeys = true

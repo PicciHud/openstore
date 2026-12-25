@@ -8,7 +8,6 @@ import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.installer.installers.Installer
-import com.looker.droidify.installer.installers.LegacyInstaller
 import com.looker.droidify.installer.installers.root.RootInstaller
 import com.looker.droidify.installer.installers.session.SessionInstaller
 import com.looker.droidify.installer.installers.shizuku.ShizukuInstaller
@@ -110,11 +109,9 @@ class InstallManager(
                         )
                         InstallState.Failed
                     }
-                    if (result == InstallState.Installed && installer !is LegacyInstaller) {
-                        if (settings.deleteApkOnInstall) {
-                            val apkFile = Cache.getReleaseFile(context, item.installFileName)
-                            apkFile.delete()
-                        }
+                    if (result == InstallState.Installed && settings.deleteApkOnInstall) {
+                        val apkFile = Cache.getReleaseFile(context, item.installFileName)
+                        apkFile.delete()
                     }
                     if (result == InstallState.Installed && SyncService.autoUpdating) {
                         val updates = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
@@ -159,7 +156,6 @@ class InstallManager(
 
     private fun currentInstaller(settings: Settings): Installer =
         when (settings.installerType) {
-            InstallerType.LEGACY -> LegacyInstaller(context, settings.legacyInstallerComponent)
             InstallerType.SESSION -> SessionInstaller(context)
             InstallerType.SHIZUKU -> ShizukuInstaller(context)
             InstallerType.ROOT -> RootInstaller(context)

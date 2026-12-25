@@ -110,14 +110,19 @@ class InstallerTypeSettingsCompatTest {
     }
 
     @Test
-    fun `legacy installer is not written again after migration`() {
-        val json = Json { encodeDefaults = true }
-        val text = json.encodeToString(
+    fun `legacy installer fields are not written again after migration`() {
+        val json = Json {
+            encodeDefaults = true
+            ignoreUnknownKeys = true
+        }
+        val settings = json.decodeFromString(
             Settings.serializer(),
-            Settings(installerType = InstallerType.LEGACY),
+            """{"installerType":"LEGACY","legacyInstallerComponent":{"type":"old"}}""",
         )
+        val text = json.encodeToString(Settings.serializer(), settings)
 
         assertTrue(text, text.contains("\"installerType\":\"SESSION\""))
         assertFalse(text, text.contains("\"installerType\":\"LEGACY\""))
+        assertFalse(text, text.contains("legacyInstallerComponent"))
     }
 }

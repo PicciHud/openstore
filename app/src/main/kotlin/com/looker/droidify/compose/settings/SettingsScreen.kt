@@ -1,8 +1,6 @@
 package com.looker.droidify.compose.settings
 
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.looker.droidify.R
@@ -47,7 +44,6 @@ import com.looker.droidify.compose.settings.components.settingsGroup
 import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.model.AutoSync
 import com.looker.droidify.datastore.model.InstallerType
-import com.looker.droidify.datastore.model.LegacyInstallerComponent
 import com.looker.droidify.datastore.model.ProxyType
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
@@ -266,24 +262,13 @@ fun SettingsScreen(
                     )
                 }
 
-                if (settings.installerType == InstallerType.LEGACY) {
-                    setting(R.string.legacyInstallerComponent) {
-                        LegacyInstallerComponentSetting(
-                            selectedComponent = settings.legacyInstallerComponent,
-                            onComponentSelected = viewModel::setLegacyInstallerComponent,
-                        )
-                    }
-                }
-
-                if (settings.installerType != InstallerType.LEGACY) {
-                    setting(R.string.delete_apk_on_install) {
-                        SwitchSettingItem(
-                            title = stringResource(R.string.delete_apk_on_install),
-                            description = stringResource(R.string.delete_apk_on_install_summary),
-                            checked = settings.deleteApkOnInstall,
-                            onCheckedChange = viewModel::setDeleteApkOnInstall,
-                        )
-                    }
+                setting(R.string.delete_apk_on_install) {
+                    SwitchSettingItem(
+                        title = stringResource(R.string.delete_apk_on_install),
+                        description = stringResource(R.string.delete_apk_on_install_summary),
+                        checked = settings.deleteApkOnInstall,
+                        onCheckedChange = viewModel::setDeleteApkOnInstall,
+                    )
                 }
             }
 
@@ -525,44 +510,13 @@ private fun InstallerTypeSetting(
     SelectionSettingItem(
         title = stringResource(R.string.installer),
         selectedValue = selectedInstaller,
-        values = InstallerType.entries.filter { it != InstallerType.LEGACY },
+        values = InstallerType.entries,
         onValueSelected = onInstallerSelected,
         valueToString = { installer ->
             when (installer) {
-                InstallerType.LEGACY -> stringResource(R.string.legacy_installer)
                 InstallerType.SESSION -> stringResource(R.string.session_installer)
                 InstallerType.SHIZUKU -> stringResource(R.string.shizuku_installer)
                 InstallerType.ROOT -> stringResource(R.string.root_installer)
-            }
-        },
-    )
-}
-
-@Composable
-private fun LegacyInstallerComponentSetting(
-    selectedComponent: LegacyInstallerComponent?,
-    onComponentSelected: (LegacyInstallerComponent?) -> Unit,
-) {
-    val context = LocalContext.current
-    val installerOptions = remember { context.getInstallerOptions() }
-
-    SelectionSettingItem(
-        title = stringResource(R.string.legacyInstallerComponent),
-        selectedValue = selectedComponent ?: LegacyInstallerComponent.Unspecified,
-        values = installerOptions,
-        onValueSelected = onComponentSelected,
-        valueToString = { component ->
-            when (component) {
-                is LegacyInstallerComponent.Component -> {
-                    val appLabel = runCatching {
-                        val info = context.packageManager.getApplicationInfo(component.clazz, 0)
-                        context.packageManager.getApplicationLabel(info).toString()
-                    }.getOrElse { component.clazz }
-                    "$appLabel (${component.activity})"
-                }
-
-                LegacyInstallerComponent.Unspecified -> stringResource(R.string.unspecified)
-                LegacyInstallerComponent.AlwaysChoose -> stringResource(R.string.always_choose)
             }
         },
     )
@@ -639,23 +593,6 @@ private fun Duration.toDisplayString(): String {
         pluralStringResource(R.plurals.days, days, days)
     } else {
         pluralStringResource(R.plurals.hours, hours, hours)
-    }
-}
-
-@Suppress("DEPRECATION")
-private fun Context.getInstallerOptions(): List<LegacyInstallerComponent> {
-    val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
-        setDataAndType("content://".toUri(), "application/vnd.android.package-archive")
-    }
-    val activities = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-    return listOf(
-        LegacyInstallerComponent.Unspecified,
-        LegacyInstallerComponent.AlwaysChoose,
-    ) + activities.map {
-        LegacyInstallerComponent.Component(
-            clazz = it.activityInfo.packageName,
-            activity = it.activityInfo.name,
-        )
     }
 }
 

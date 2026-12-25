@@ -10,7 +10,6 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = InstallerTypeSerializer::class)
 enum class InstallerType {
-    LEGACY,
     SESSION,
     SHIZUKU,
     ROOT,
@@ -28,7 +27,7 @@ enum class InstallerType {
     }
 }
 
-/** Writes the current installer names and migrates LEGACY to SESSION when reading old state. */
+/** Writes supported installer names and reads the old LEGACY name as SESSION. */
 object InstallerTypeSerializer : KSerializer<InstallerType> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor(
         "com.looker.droidify.datastore.model.InstallerType",
@@ -36,8 +35,7 @@ object InstallerTypeSerializer : KSerializer<InstallerType> {
     )
 
     override fun serialize(encoder: Encoder, value: InstallerType) {
-        val storedValue = if (value == InstallerType.LEGACY) InstallerType.SESSION else value
-        encoder.encodeString(storedValue.name)
+        encoder.encodeString(value.name)
     }
 
     override fun deserialize(decoder: Decoder): InstallerType =
