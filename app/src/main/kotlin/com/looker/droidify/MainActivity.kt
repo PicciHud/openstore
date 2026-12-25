@@ -29,6 +29,7 @@ import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.service.ManualRefreshViewModel
+import com.looker.droidify.service.SelfUpdateManager
 import com.looker.droidify.ui.PagePopGesture
 import com.looker.droidify.ui.PageStack
 import com.looker.droidify.ui.appDetail.AppDetailFragment
@@ -81,6 +82,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var installer: InstallManager
+
+    @Inject
+    lateinit var selfUpdateManager: SelfUpdateManager
 
     lateinit var cursorOwner: CursorOwner
         private set
@@ -192,6 +196,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         backHandler()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Returning from the system installer may not recreate the process.
+        lifecycleScope.launch { selfUpdateManager.reconcilePendingRelease() }
     }
 
     override fun onDestroy() {

@@ -136,6 +136,30 @@ class SelfUpdateManagerTest {
     }
 
     @Test
+    fun `reconcile clears an installed pending release without network`() = runTest {
+        repository.setSelfUpdateEnabled(false)
+        repository.setSelfUpdatePendingRelease(release("v0.7.8-openstore.33"))
+
+        manager.reconcilePendingRelease(1_000_033L)
+
+        assertNull(repository.getInitial().selfUpdatePendingRelease)
+        coVerify(exactly = 0) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `reconcile keeps a pending release newer than the installed app`() = runTest {
+        repository.setSelfUpdatePendingRelease(release("v0.7.8-openstore.33"))
+
+        manager.reconcilePendingRelease(1_000_032L)
+
+        assertEquals(
+            "v0.7.8-openstore.33",
+            repository.getInitial().selfUpdatePendingRelease?.tagName,
+        )
+        coVerify(exactly = 0) { checker.check(any(), any()) }
+    }
+
+    @Test
     fun `up to date clears the pending release and stores the etag`() = runTest {
         repository.setSelfUpdatePendingRelease(release("v0.7.8-openstore.33"))
         coEvery { checker.check(any(), any()) } returns

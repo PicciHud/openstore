@@ -31,6 +31,7 @@ import com.looker.droidify.index.RepositoryUpdater
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.network.Downloader
 import com.looker.droidify.receivers.InstalledAppReceiver
+import com.looker.droidify.service.SelfUpdateManager
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.utility.common.cache.Cache
 import com.looker.droidify.utility.reportLauncherShortcuts
@@ -62,6 +63,9 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
     lateinit var settingsRepository: SettingsRepository
 
     @Inject
+    lateinit var selfUpdateManager: SelfUpdateManager
+
+    @Inject
     lateinit var installer: InstallManager
 
     @Inject
@@ -85,6 +89,7 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
         listenApplications()
         checkLanguage()
         updatePreference()
+        appScope.launch { selfUpdateManager.reconcilePendingRelease() }
         // Shortcut publication does bitmap and Binder work: off the main thread, once per
         // process, and it skips the write when the live shortcuts are already current.
         appScope.launch { reportLauncherShortcuts(this@Droidify) }

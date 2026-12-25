@@ -81,6 +81,18 @@ class SelfUpdateManager @Inject constructor(
         }
     }
 
+    /** Drops a stored release when the running app is already at least that recent. */
+    suspend fun reconcilePendingRelease(
+        installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong(),
+    ) {
+        mutex.withLock {
+            val pending = settingsRepository.getInitial().selfUpdatePendingRelease
+            if (pending != null && !pending.isNewerThan(installedVersionCode)) {
+                settingsRepository.setSelfUpdatePendingRelease(null)
+            }
+        }
+    }
+
     private suspend fun runLocked(
         installedVersionCode: Long,
         settings: Settings,
