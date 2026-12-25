@@ -22,7 +22,41 @@ Below is the record of the work, oldest first within each section: what changed,
 - `InstallManager.kt` selects only the three supported installers. `Context.uninstallPackage` moved to `installer/installers/Installer.kt` for Root and Shizuku; Session keeps its own uninstall implementation. `LegacyInstaller.kt`, `LegacyInstallerComponent.kt`, `utility/common/device/Miui.kt` and 166 definitions of four obsolete strings across 55 XML files are removed.
 - Assistant checks were read-only/static: commit and branch inspection, reference searches, `git diff --check`, XML parsing and resource-diff validation passed. The assistant did not run Gradle, device tests, commits, merges or pushes.
 - Maintainer-reported verification: the full device checklist after code removal passed; the resource smoke test reported no crash; the final Miui-step report was OK. Shizuku was explicitly reported working and tested. Root, MIUI-specific behavior, automatic/silent updates and any other unreported device coverage remain [DA CONFERMARE].
-- Closeout checkpoint: implementation and documentation are ready for the authorized fast-forward merge to `custom` and push. No merge, push, tag or release has been performed at this checkpoint. Feature-branch deletion requires separate confirmation.
+- Closeout verified: the maintainer fast-forward merged `feature/legacy-installer-removal` into `custom` and pushed it. Read-only verification showed `custom` and `origin/custom` both at `e7568d52`, a clean working tree, and identical trees for `custom` and the feature branch. The push includes `e29198ad` (Settings bottom sheets) and the five Legacy Installer/documentation commits through `e7568d52`.
+- The functional documentation is committed in `e7568d52`: `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/CHANGES.md` and this file. `docs/FDROID.md` remains unchanged because submission is suspended.
+
+### Release closeout — open items
+
+- [DA CONFERMARE] The maintainer will run **Build OpenStore release** manually from GitHub on `custom` at `e7568d52`. No workflow conclusion, run number/build number, tag, signed APK asset or published release notes has been reported in this session.
+- [DA CONFERMARE] After the workflow, verify through the public GitHub API that the release is published, the tag points to the built commit, the signed APK asset is present with the expected name and the notes match the tagged changelog. Verify the APK version code and release certificate before installation.
+- [DA CONFERMARE] Install the signed GitHub release through Obtainium or Tern and check the update on the maintainer's phone, including preservation of settings, repositories and favourites. Root, MIUI-specific behavior, automatic/silent updates and any other device coverage not explicitly reported remain unverified as noted above.
+- Open decisions: the exact tag/build number must come from the workflow run and be verified against the highest published number. Deletion of `feature/legacy-installer-removal` requires separate maintainer confirmation. The documentation-only branch `feature/release-closeout-docs` is local and unpushed; its push/merge requires separate authorization. Points 3 and 4 (predictive Back) are deferred by the maintainer and are not part of this closeout.
+
+### Next step and commands
+
+1. The maintainer runs **Build OpenStore release** from the GitHub Actions browser on `custom` at `e7568d52`; do not create a tag manually. Record the actual run conclusion and tag/build number here after the run.
+2. After the workflow, verify the public release and perform the Obtainium/Tern device check. Only after publication is confirmed, rename `## Unreleased` in `CHANGELOG.md` to the published tag and add a new empty `## Unreleased` above it.
+3. The documentation-only commit on `feature/release-closeout-docs` is local and unpushed. After explicit push authorization, run:
+
+```sh
+cd ~/git/openstore
+git status --short --branch
+git log -1 --oneline
+git push -u origin feature/release-closeout-docs
+```
+
+Expected before the push: a clean status on `feature/release-closeout-docs` and the documentation commit as `HEAD`. Expected push result: creation of the remote branch `feature/release-closeout-docs`; this command does not update `custom` and does not create a tag or release.
+
+4. After the GitHub workflow, the following read-only commands can be used for the public checks; actual values remain [DA CONFERMARE] until inspected:
+
+```sh
+cd ~/git/openstore
+git ls-remote origin refs/heads/custom 'refs/tags/v0.7.8-openstore.*'
+curl -fsSL https://api.github.com/repos/PicciHud/openstore/releases/latest
+curl -fsSL 'https://api.github.com/repos/PicciHud/openstore/actions/runs?per_page=5'
+```
+
+Expected after a successful release: the remote tag and `custom` are visible, the latest release JSON contains the published tag, APK asset and notes, and the Actions JSON contains the completed workflow run. Compare the actual tag/build number and source commit with the workflow run; do not assume them in advance.
 
 ## Done
 
