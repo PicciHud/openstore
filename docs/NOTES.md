@@ -1157,8 +1157,10 @@ Branch `feature/self-update`, created from `custom` (`1607f0cb`). OpenStore chec
 | `4dfa3e8d` | `reconcilePendingRelease()` uses the manager mutex and runs at process start and on `MainActivity` resume, clearing a pending release no longer newer than the installed app without network | 24 Manager tests and full maintainer build/lint/install passed; device: startup and manual check succeeded, and the newer debug pending release was retained. Actual signed self-update clearing was not forced |
 | `8ea27397` | Download/verification exceptions delete the file and expose an error/retry state; `CancellationException` is rethrown; added a verification-error message | 7 ViewModel tests and full maintainer build/lint/install passed; device: offline **Download failed/Retry**, then online retry → verification → installer succeeded and installation was cancelled. Verifier `IOException` was not forced on device |
 | `624d5ac7` | Normal outcomes and non-cancellation exceptions advance the completion generation inside the manager mutex; cancellation does not. This closes the exceptional-manual waiter duplicate found by the follow-up review | 25 Manager + 12 Worker focused tests (37 total) and full maintainer build/lint/install passed; device: manual check succeeded |
+| `654f713e` | Download identity now includes the APK asset and a UUID generation; job, progress, verification and failure guards use that generation and filenames are unique, covering same-version replacements and A → B → A sequences | 9 ViewModel tests and full maintainer build/lint/install passed; device: normal download → verification → installer succeeded. Same-version and A → B → A device reproduction was not forced |
+| `3d0e3f46` | Shared `OkHttpDownloader` uses `supervisorScope`/`async`; caller cancellation calls `Call.cancel()` in `finally`, while ordinary network errors keep their existing `NetworkResponse` mapping | 11 downloader + 9 ViewModel focused tests (20 total) and full maintainer build/lint/install passed; device: self-update succeeded, online repository sync succeeded and offline sync showed a failure notification without crashing. The final approach replaced a completion handler that fired too late |
 
-The branch now adds **90 self-update unit tests** in total. The final full maintainer build at `624d5ac7` passed all tests, lint and debug installation.
+The branch now adds **93 unit tests** in total: 92 self-update tests and one shared downloader test. The final full maintainer build at `3d0e3f46` passed all tests, lint and debug installation.
 
 ### Decisions (maintainer, 2026-12-24/25)
 
@@ -1171,10 +1173,11 @@ The branch now adds **90 self-update unit tests** in total. The final full maint
 - On opt-in the maintainer chose to open the existing battery-optimization popup; the existing Settings banner and `SyncPreference` work constraints are reused rather than duplicated.
 - The maintainer approved all four pre-merge review fixes: scheduling/duplicate checks, GitHub rate-limit backoff, invalid-ETag/manual-failure robustness and stale-download invalidation.
 - After the second review, the maintainer chose an **essential-fix scope**: stale installs after background pending changes, duplicate automatic checks after failed manual checks, stale pending releases after installation, and download/verification exceptions. Other observations remain explicitly deferred below.
+- After the asset/generation and blocking-call fixes, the maintainer explicitly accepted a local merge with the remaining minor issues and both predictive-back gaps deferred to follow-up work. Push, tag and branch deletion were not included in that approval.
 
 ### Pre-merge review
 
-- On the pre-fix diff, Sunfire completed **29/29 files with 15 sub-agents and 0 security findings**. Manual review found the original four correctness/rate-limit issues recorded above. A second independent targeted review then found additional correctness/robustness issues: the four approved essential fixes are recorded in the table, and the remaining observations are listed under **Deferred findings** rather than presented as fixed. The follow-up review found one exceptional-completion blocker in `d4c7aed9`; `624d5ac7` fixes it with a regression test and a successful full build. No additional blockers were reported in the other essential paths. Deferred findings still require explicit maintainer triage before merge.
+- On the pre-fix diff, Sunfire completed **29/29 files with 15 sub-agents and 0 security findings**. Manual review found the original four correctness/rate-limit issues recorded above. A second independent targeted review then found additional correctness/robustness issues: the four approved essential fixes are recorded in the table, and the remaining observations are listed under **Deferred findings** rather than presented as fixed. The follow-up review found one exceptional-completion blocker in `d4c7aed9`; `624d5ac7` fixes it with a regression test and a successful full build. No additional blockers were reported in the other essential paths. Final independent review of `654f713e` and `3d0e3f46` found no blockers. Builds and device checks ran on the same working tree immediately before `3d0e3f46`; no code changed afterward. The maintainer explicitly accepted the remaining deferred items for follow-up.
 - No token, password or private key was found in the changed files. The pinned release certificate SHA-256 is public identity, not a secret. Generic workspace credential scans were blocked by the environment's approval policy, so a complete automated secret scan is **not** claimed.
 - Unauthenticated GitHub REST quota is **60 requests/hour per egress IP**; conditional 304 responses do not consume the primary quota. Opt-in frequencies, duplicate suppression and persistent backoff reduce repeated requests, and no GitHub token is embedded in the app.
 
@@ -1183,21 +1186,33 @@ The branch now adds **90 self-update unit tests** in total. The final full maint
 - [DA CONFERMARE] The self-update notification was never seen on the maintainer's device: the worker runs, finds the update (`new: true`) and calls `notify()` without errors (instrumented logging proved the call completes), but the system registers no notification record (id 8) and the shade shows nothing. The app-side call completes and a Robolectric test records the posting; the `self_update` channel exists with importance LOW and is not blocked, POST_NOTIFICATIONS is granted, app importance is DEFAULT and appops allows it. Other notifications from the same debug app (channel `updates`, posted by SyncService) do appear. End-to-end device posting therefore remains unverified. Left aside at the maintainer's request; re-verify on a release build without LeakCanary and, if it still does not show, capture `NotificationService:V` logs during a fresh posting.
 - [DA CONFERMARE] A real GitHub 403/429 response with rate-limit headers was not forced on the device. Header parsing and backoff are unit-tested; device verification used an imported future reset and confirmed both automatic skipping and a successful manual check. The failed-manual/automatic-waiter race is also unit-tested but was not reproduced with a real 403.
 - [DA CONFERMARE] The arbitrary-exception path of `SettingsViewModel.checkSelfUpdate()` was not forced on the device. Its `try/catch/finally` is statically verified, and the invalid-ETag device checks confirmed that the manual button becomes reusable.
-- [DA CONFERMARE] Background pending changes and installer-handoff races were not forced on the device. Seven ViewModel unit tests passed, including repository-driven changes and the latest-stored-pending recheck; normal device download → verification → installer and offline/retry flows succeeded.
+- [DA CONFERMARE] Background pending changes, same-version asset replacement, A → B → A and installer-handoff races were not forced on the device. Nine ViewModel unit tests passed, including repository-driven changes, asset identity, unique generations and the latest-stored-pending recheck; normal device download → verification → installer and offline/retry flows succeeded. The shared downloader also passed 11 unit tests, including blocked-call cancellation, plus online and offline device sync checks.
 - [DA CONFERMARE] A verifier `IOException` was not forced on the device. Its unit test proves the error state and file deletion; the device separately proved offline **Download failed/Retry** and a successful online retry.
+- [DA CONFERMARE] Cancellation while `BufferedSource.read()` is blocked, explicit response/sink closure, cancellation through every shared downloader consumer and a real old OkHttp call during same-version or A → B → A replacement were not integration-tested. `headCall()` is unchanged and outside the new cancellation wrapper.
 - [DA CONFERMARE] A signed release build updating an existing release installation has not been tested with this feature yet, including pending-row clearing after the update. The debug device check passed; because the package name differs, Android showed the release APK as a separate app and the maintainer cancelled the installation.
 - [DA CONFERMARE] F-Droid submission stays suspended; whether a self-update mechanism conflicts with a future F-Droid submission is an open question for the maintainer (F-Droid policy on self-updating apps), not decided here.
 
-### Deferred findings (outside the essential-fix scope)
+### Deferred findings (accepted for follow-up)
 
-- Release identity and the APK filename still use only `versionCode`: same-version asset/digest replacement and A → B → A download generations are not invalidated.
-- `OkHttpDownloader` uses blocking `Call.execute()` and append-mode files. `Job.cancel()` does not immediately cancel the call, and a same-path retry can race writers; the shared downloader was not changed.
+- Deep-stack predictive back from the self-update release-notes page to Settings has no real destination preview: `PageStack` removes the previous page and `revealHomeForPreview()` only handles `records.size == 1`. The follow-up fix belongs in `PageStack` and must coordinate previous-page preview with commit and cancel; simply removing the size guard would show the wrong destination.
+- The full New apps screen is a child of `TabsFragment`, with intentional search-first ordinary Back, but it has no predictive callbacks toward Explore. The follow-up fix belongs in `TabsFragment`, should preserve search-first Back and should be done on a dedicated branch.
 - Clearing the ViewModel without a pending-release change can leave a partial APK; no `onCleared()` cleanup was added.
 - Numeric `Retry-After` is measured from request start, new response ETags are sanitized only on the next read, and importing a null `lastSelfUpdateCheck` does not remove the previous key.
 - Process death between an interval commit and its `UPDATE` can retain the previous periodic interval because startup uses `KEEP` without reconciling the existing request.
 
-These are known correctness/robustness limitations, not claims of a signature bypass or leaked credentials. They require explicit maintainer triage rather than being presented as fixed or merely untested.
+The maintainer explicitly accepted deferring these items for follow-up and a local merge. They remain open work, not fixed behavior or merely untested cases; they are not claims of a signature bypass or leaked credentials.
 
 ### Next step
 
-The targeted review of the essential fixes and this documentation diff is complete; `git status` and `git diff --check` are clean. The maintainer must explicitly accept the deferred findings or request additional fixes before merge. Only after that approval may the maintainer merge `feature/self-update` into `custom` (fast-forward), push and delete the branch. No code changed after `624d5ac7`; its full build/lint/install and device flows are the final functional verification. Before release, verify the highest published build: at this writing `.32` is latest and `.33` is the next possible tag.
+Final independent review of `654f713e` and `3d0e3f46` found no blockers, and the documentation diff passes `git diff --check`. The maintainer explicitly accepted the deferred items for follow-up. `custom` at `1607f0cb` is an ancestor of the branch, so a fast-forward merge is possible. No code changed after `3d0e3f46`; its full build/lint/install and device flows are the final functional verification.
+
+Next maintainer actions, with expected fast-forward merge and `BUILD SUCCESSFUL` plus debug installation:
+
+```sh
+cd ~/git/openstore
+git checkout custom
+git merge --ff-only feature/self-update
+./gradlew testDebugUnitTest lintDebug installDebug
+```
+
+Push, release tag and branch deletion require separate explicit approval. Before release, verify the highest published build: at this writing `.32` is latest and `.33` is the next possible tag.
