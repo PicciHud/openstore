@@ -7,6 +7,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 ### New
 
 - **Settings bottom sheets:** single-choice settings, proxy host/port input and automatic-update exclusions now open in shared Material 3 bottom sheets instead of dialogs. Saved choices and text are preserved, and on Android 13+ the first predictive Back closes the sheet directly, including after rotation. Third-party licenses keeps its existing dialog.
+- **Installer:** the deprecated Legacy installer is removed. **Session** is now the default on every device, including MIUI; **Session**, **Shizuku** and **Root** remain available. Existing `LEGACY` settings and backups are read as **Session**, so older backups still import.
 
 ## v0.7.8-openstore.33
 
