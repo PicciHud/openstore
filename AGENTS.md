@@ -87,7 +87,6 @@ Tests of the legacy database (`app/src/test/kotlin/com/looker/droidify/database/
 - `.github/workflows/build-release.yml` — the only active workflow (`.github/workflows/notify.yml.disabled` is the inherited Droid-ify one and never runs). `.github/dependabot.yml` — weekly dependency PRs.
 - `metadata/` — F-Droid store metadata and changelogs (see `docs/FDROID.md`).
 - `tools/` — `release_notes.sh` (release notes for the workflow), `make_title_font.py` (rebuilds `app/src/main/res/font/roboto_flex_title.ttf`).
-- `release.sh` — inherited from Droid-ify; not used by the OpenStore release flow (releases are built and published by CI).
 
 ## Architecture and code map
 
