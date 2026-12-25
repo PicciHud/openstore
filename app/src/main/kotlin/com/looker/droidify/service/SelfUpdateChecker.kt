@@ -3,6 +3,7 @@ package com.looker.droidify.service
 import com.looker.droidify.model.SelfUpdateRelease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -50,14 +51,15 @@ class SelfUpdateChecker @Inject constructor(
         nowMillis: Long = System.currentTimeMillis(),
     ): Result =
         withContext(Dispatchers.IO) {
-            val request = Request.Builder()
-                .url(url)
-                .header("Accept", "application/vnd.github+json")
-                .apply {
-                    if (etag.isNotBlank()) header("If-None-Match", etag)
-                }
-                .build()
             try {
+                val sanitizedEtag = sanitizeEtag(etag)
+                val request = Request.Builder()
+                    .url(url)
+                    .header("Accept", "application/vnd.github+json")
+                    .apply {
+                        if (sanitizedEtag.isNotBlank()) header("If-None-Match", sanitizedEtag)
+                    }
+                    .build()
                 client.newCall(request).execute().use { response ->
                     when (response.code) {
                         HTTP_NOT_MODIFIED -> Result.NotModified
@@ -82,6 +84,8 @@ class SelfUpdateChecker @Inject constructor(
                         )
                     }
                 }
+            } catch (e: IllegalArgumentException) {
+                Result.Error.InvalidResponse
             } catch (e: SocketTimeoutException) {
                 Result.Error.Timeout
             } catch (e: IOException) {
@@ -92,6 +96,17 @@ class SelfUpdateChecker @Inject constructor(
     companion object {
         const val LATEST_RELEASE_URL =
             "https://api.github.com/repos/PicciHud/openstore/releases/latest"
+
+        /** Returns a header-safe ETag, or an empty string when the stored value is invalid. */
+        internal fun sanitizeEtag(etag: String): String {
+            if (etag.isBlank() || etag.length > MAX_ETAG_LENGTH) return ""
+            return try {
+                Headers.Builder().add("If-None-Match", etag).build()
+                etag
+            } catch (e: IllegalArgumentException) {
+                ""
+            }
+        }
 
         private fun rateLimitReset(response: Response, nowMillis: Long): Long? {
             val retryAfterSeconds = response.header("Retry-After")
@@ -116,6 +131,7 @@ class SelfUpdateChecker @Inject constructor(
             return runCatching { Math.multiplyExact(seconds, 1000L) }.getOrNull()
         }
 
+        private const val MAX_ETAG_LENGTH = 1024
         private const val HTTP_OK = 200
         private const val HTTP_NOT_MODIFIED = 304
     }

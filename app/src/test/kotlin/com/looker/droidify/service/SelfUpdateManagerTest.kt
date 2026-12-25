@@ -221,6 +221,18 @@ class SelfUpdateManagerTest {
     }
 
     @Test
+    fun `invalid stored etag is cleared and not sent`() = runTest {
+        repository.setSelfUpdateEtag("bad\netag")
+        coEvery { checker.check(any(), any()) } returns SelfUpdateChecker.Result.NotModified
+
+        val outcome = manager.run(1_000_032L)
+
+        assertIs<Outcome.UpToDate>(outcome)
+        coVerify(exactly = 1) { checker.check(1_000_032L, "") }
+        assertEquals("", repository.getInitial().selfUpdateEtag)
+    }
+
+    @Test
     fun `a connection error is reported`() = runTest {
         coEvery { checker.check(any(), any()) } returns
             SelfUpdateChecker.Result.Error.NoConnection

@@ -72,7 +72,11 @@ class SelfUpdateManager @Inject constructor(
         installedVersionCode: Long,
         settings: Settings,
     ): Outcome {
-        val result = checker.check(installedVersionCode, settings.selfUpdateEtag)
+        val sanitizedEtag = SelfUpdateChecker.sanitizeEtag(settings.selfUpdateEtag)
+        if (sanitizedEtag != settings.selfUpdateEtag) {
+            settingsRepository.setSelfUpdateEtag(sanitizedEtag)
+        }
+        val result = checker.check(installedVersionCode, sanitizedEtag)
         val outcome = when (result) {
             is SelfUpdateChecker.Result.UpdateAvailable -> {
                 val previous = settings.selfUpdatePendingRelease

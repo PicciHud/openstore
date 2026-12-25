@@ -114,6 +114,29 @@ class SelfUpdateCheckerTest {
     }
 
     @Test
+    fun `malformed etag is ignored`() = runTest {
+        server.enqueue(MockResponse(code = 304))
+
+        val result = checker.check(
+            url(),
+            installedVersionCode = 1_000_032L,
+            etag = "bad\netag",
+        )
+
+        assertIs<Result.NotModified>(result)
+        val request = server.takeRequest()
+        assertNull(request.headers["If-None-Match"])
+    }
+
+    @Test
+    fun `etag sanitizer validates length and header content`() {
+        val valid = "\"abc123\""
+        assertEquals(valid, SelfUpdateChecker.sanitizeEtag(valid))
+        assertEquals("", SelfUpdateChecker.sanitizeEtag("bad\netag"))
+        assertEquals("", SelfUpdateChecker.sanitizeEtag("a".repeat(1025)))
+    }
+
+    @Test
     fun `no If-None-Match header without a stored etag`() = runTest {
         enqueueRelease("v0.7.8-openstore.33")
         checker.check(url(), installedVersionCode = 1_000_032L, etag = "")

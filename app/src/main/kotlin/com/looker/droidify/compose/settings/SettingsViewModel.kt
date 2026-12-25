@@ -159,30 +159,39 @@ class SettingsViewModel @Inject constructor(
         if (_selfUpdateChecking.value) return
         viewModelScope.launch {
             _selfUpdateChecking.value = true
-            val message = when (val outcome = selfUpdateManager.run()) {
-                is SelfUpdateManager.Outcome.UpdateAvailable ->
-                    handler.getString(
-                        R.string.self_update_available,
-                        outcome.release.tagName.removePrefix("v"),
-                    )
+            try {
+                val message = when (val outcome = selfUpdateManager.run()) {
+                    is SelfUpdateManager.Outcome.UpdateAvailable ->
+                        handler.getString(
+                            R.string.self_update_available,
+                            outcome.release.tagName.removePrefix("v"),
+                        )
 
-                SelfUpdateManager.Outcome.UpToDate ->
-                    handler.getString(R.string.self_update_up_to_date)
+                    SelfUpdateManager.Outcome.UpToDate ->
+                        handler.getString(R.string.self_update_up_to_date)
 
-                SelfUpdateManager.Outcome.Error.NoConnection ->
-                    handler.getString(R.string.self_update_error_connection)
+                    SelfUpdateManager.Outcome.Error.NoConnection ->
+                        handler.getString(R.string.self_update_error_connection)
 
-                SelfUpdateManager.Outcome.Error.Timeout ->
-                    handler.getString(R.string.self_update_error_timeout)
+                    SelfUpdateManager.Outcome.Error.Timeout ->
+                        handler.getString(R.string.self_update_error_timeout)
 
-                is SelfUpdateManager.Outcome.Error.Http ->
-                    handler.getString(R.string.self_update_error_http, outcome.code)
+                    is SelfUpdateManager.Outcome.Error.Http ->
+                        handler.getString(R.string.self_update_error_http, outcome.code)
 
-                SelfUpdateManager.Outcome.Error.InvalidResponse ->
-                    handler.getString(R.string.self_update_error_invalid)
+                    SelfUpdateManager.Outcome.Error.InvalidResponse ->
+                        handler.getString(R.string.self_update_error_invalid)
+                }
+                snackbarHostState.showSnackbar(message)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                snackbarHostState.showSnackbar(
+                    handler.getString(R.string.self_update_error_invalid),
+                )
+            } finally {
+                _selfUpdateChecking.value = false
             }
-            snackbarHostState.showSnackbar(message)
-            _selfUpdateChecking.value = false
         }
     }
 
