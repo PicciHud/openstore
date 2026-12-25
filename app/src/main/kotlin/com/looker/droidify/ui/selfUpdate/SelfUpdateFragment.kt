@@ -75,7 +75,6 @@ class SelfUpdateFragment : ScreenFragment() {
                 settingsRepository.data.collectLatest { settings ->
                     val pending = settings.selfUpdatePendingRelease
                     pendingRelease = pending
-                    viewModel.onPendingReleaseChanged(pending)
                     setupView(pending)
                     binding.downloadButton.isVisible = pending != null
                     if (pending == null) {
@@ -93,11 +92,7 @@ class SelfUpdateFragment : ScreenFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.installEvents.collect { event ->
-                    if (pendingRelease?.versionCode == event.versionCode &&
-                        viewModel.isCurrent(event)
-                    ) {
-                        launchInstaller(event.file)
-                    }
+                    launchInstallerIfCurrent(event.file, event.versionCode)
                 }
             }
         }
@@ -174,11 +169,23 @@ class SelfUpdateFragment : ScreenFragment() {
     private fun onDownloadClick() {
         when (val state = viewModel.state.value) {
             is State.Ready -> {
-                if (viewModel.isCurrent(pendingRelease, state.file)) {
-                    launchInstaller(state.file)
+                val file = state.file
+                viewLifecycleOwner.lifecycleScope.launch {
+                    launchInstallerIfCurrent(file)
                 }
             }
             else -> pendingRelease?.let { viewModel.download(it) }
+        }
+    }
+
+    /** Re-reads the stored release immediately before every installer handoff. */
+    private suspend fun launchInstallerIfCurrent(file: File, expectedVersionCode: Long? = null) {
+        val pending = settingsRepository.getInitial().selfUpdatePendingRelease
+        pendingRelease = pending
+        if ((expectedVersionCode == null || pending?.versionCode == expectedVersionCode) &&
+            viewModel.isCurrent(pending, file)
+        ) {
+            launchInstaller(file)
         }
     }
 

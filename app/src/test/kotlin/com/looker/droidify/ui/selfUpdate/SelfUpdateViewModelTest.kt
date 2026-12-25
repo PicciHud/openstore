@@ -1,7 +1,10 @@
 package com.looker.droidify.ui.selfUpdate
 
 import android.content.Context
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
+import com.looker.droidify.datastore.Settings
+import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.network.Downloader
 import com.looker.droidify.network.NetworkResponse
@@ -9,6 +12,7 @@ import com.looker.droidify.network.ProgressListener
 import com.looker.droidify.service.SelfUpdateApkVerifier
 import com.looker.droidify.ui.selfUpdate.SelfUpdateViewModel.InstallEvent
 import com.looker.droidify.ui.selfUpdate.SelfUpdateViewModel.State
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.io.File
@@ -18,6 +22,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -49,6 +55,8 @@ class SelfUpdateViewModelTest {
     private lateinit var dispatcher: CoroutineDispatcher
     private lateinit var downloader: FakeDownloader
     private lateinit var verifier: SelfUpdateApkVerifier
+    private lateinit var settingsRepository: SettingsRepository
+    private lateinit var pendingSettings: MutableStateFlow<Settings>
     private lateinit var viewModel: SelfUpdateViewModel
 
     @Before
@@ -57,17 +65,29 @@ class SelfUpdateViewModelTest {
         Dispatchers.setMain(dispatcher)
         downloader = FakeDownloader()
         verifier = mockk()
-        viewModel = SelfUpdateViewModel(context, downloader, verifier, dispatcher)
+        pendingSettings = MutableStateFlow(Settings())
+        settingsRepository = mockk()
+        every { settingsRepository.data } returns pendingSettings
+        coEvery { settingsRepository.getInitial() } answers { pendingSettings.value }
+        viewModel = SelfUpdateViewModel(
+            context,
+            downloader,
+            verifier,
+            settingsRepository,
+            dispatcher,
+        )
     }
 
     @After
     fun tearDown() {
+        viewModel.viewModelScope.cancel()
         Dispatchers.resetMain()
     }
 
     @Test
     fun `valid download emits an event for the current release`() = runTest(dispatcher) {
         val release = release(33)
+        setPending(release)
         downloader.onDownload = { file ->
             file.writeText("apk")
             success
@@ -89,6 +109,7 @@ class SelfUpdateViewModelTest {
     @Test
     fun `pending change invalidates a ready file and its event`() = runTest(dispatcher) {
         val release = release(33)
+        setPending(release)
         downloader.onDownload = { file ->
             file.writeText("apk")
             success
@@ -100,7 +121,7 @@ class SelfUpdateViewModelTest {
         assertIs<State.Ready>(viewModel.state.value)
         val event = events.single()
 
-        viewModel.onPendingReleaseChanged(release(34))
+        setPending(release(34))
         advanceUntilIdle()
 
         assertIs<State.Idle>(viewModel.state.value)
@@ -113,6 +134,7 @@ class SelfUpdateViewModelTest {
     fun `release change during download suppresses the old event`() = runTest(dispatcher) {
         val oldRelease = release(33)
         val newRelease = release(34)
+        setPending(oldRelease)
         val started = CompletableDeferred<Unit>()
         val finishOldDownload = CompletableDeferred<Unit>()
         lateinit var oldFile: File
@@ -128,7 +150,8 @@ class SelfUpdateViewModelTest {
         viewModel.download(oldRelease)
         started.await()
 
-        viewModel.onPendingReleaseChanged(newRelease)
+        setPending(newRelease)
+        advanceUntilIdle()
         finishOldDownload.complete(Unit)
         advanceUntilIdle()
 
@@ -151,6 +174,7 @@ class SelfUpdateViewModelTest {
     @Test
     fun `clearing pending during download suppresses the old event`() = runTest(dispatcher) {
         val release = release(33)
+        setPending(release)
         val started = CompletableDeferred<Unit>()
         val finishDownload = CompletableDeferred<Unit>()
         lateinit var file: File
@@ -166,13 +190,42 @@ class SelfUpdateViewModelTest {
         viewModel.download(release)
         started.await()
 
-        viewModel.onPendingReleaseChanged(null)
+        setPending(null)
+        advanceUntilIdle()
         finishDownload.complete(Unit)
         advanceUntilIdle()
 
         assertTrue(events.isEmpty())
         assertIs<State.Idle>(viewModel.state.value)
         assertFalse(file.exists())
+    }
+
+    @Test
+    fun `latest stored pending is checked before emitting an install event`() = runTest(dispatcher) {
+        val release = release(33)
+        setPending(release)
+        coEvery { settingsRepository.getInitial() } returns Settings(
+            selfUpdatePendingRelease = release(34),
+        )
+        lateinit var file: File
+        downloader.onDownload = { target ->
+            file = target
+            target.writeText("apk")
+            success
+        }
+        every { verifier.verify(any(), any()) } returns SelfUpdateApkVerifier.Result.Valid
+        val events = recordInstalls()
+
+        viewModel.download(release)
+        advanceUntilIdle()
+
+        assertTrue(events.isEmpty())
+        assertIs<State.Idle>(viewModel.state.value)
+        assertFalse(file.exists())
+    }
+
+    private fun setPending(release: SelfUpdateRelease?) {
+        pendingSettings.value = Settings(selfUpdatePendingRelease = release)
     }
 
     private fun TestScope.recordInstalls(): MutableList<InstallEvent> {

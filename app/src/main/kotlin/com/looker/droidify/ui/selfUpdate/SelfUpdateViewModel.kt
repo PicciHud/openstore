@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.looker.droidify.R
+import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.di.IoDispatcher
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.network.DataSize
@@ -36,6 +37,7 @@ class SelfUpdateViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val downloader: Downloader,
     private val verifier: SelfUpdateApkVerifier,
+    private val settingsRepository: SettingsRepository,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -59,6 +61,15 @@ class SelfUpdateViewModel @Inject constructor(
     private var downloadJob: Job? = null
     private var activeVersionCode: Long? = null
     private var activeFile: File? = null
+
+    init {
+        // The ViewModel stays active while the fragment is paused or in the background.
+        viewModelScope.launch {
+            settingsRepository.data.collect { settings ->
+                onPendingReleaseChanged(settings.selfUpdatePendingRelease)
+            }
+        }
+    }
 
     fun download(release: SelfUpdateRelease) {
         val versionCode = release.versionCode
@@ -122,6 +133,18 @@ class SelfUpdateViewModel @Inject constructor(
         }
         when (result) {
             SelfUpdateApkVerifier.Result.Valid -> {
+                // The fragment may be paused and its settings collector stopped. Re-read the
+                // stored release after the suspending verifier call, then re-check our identity.
+                val pendingVersionCode = settingsRepository.getInitial()
+                    .selfUpdatePendingRelease?.versionCode
+                if (activeVersionCode != versionCode) {
+                    file.delete()
+                    return
+                }
+                if (pendingVersionCode != versionCode) {
+                    cancelActiveDownload()
+                    return
+                }
                 _state.value = State.Ready(file)
                 _installEvents.tryEmit(InstallEvent(versionCode, file))
             }
