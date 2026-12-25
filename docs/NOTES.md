@@ -1207,14 +1207,22 @@ The maintainer explicitly accepted deferring these items for follow-up and a loc
 - The maintainer ran `git checkout custom`, `git merge --ff-only feature/self-update` and `./gradlew testDebugUnitTest lintDebug installDebug`, and reported that everything succeeded. The build result is maintainer-reported, not a build run by the assistant.
 - The assistant subsequently verified a clean working tree with `custom` and `feature/self-update` both at `c97632cf`. At that point `custom` was 23 commits ahead of `origin/custom`; no push, tag or branch deletion had been performed.
 
+### Release 33 outcome (2026-12-25)
+
+- The maintainer started **Build OpenStore release** from `custom` and reported a successful installation through Obtainium on his phone. This is a maintainer device result, not an assistant-run device check.
+- The assistant verified through the public Actions API that run **33** (`workflow_dispatch`) completed with **success** on `b995b59f`: https://github.com/PicciHud/openstore/actions/runs/51776109565.
+- The public latest-release API verified tag `v0.7.8-openstore.33`, `draft=false`, `prerelease=false`, and asset `OpenStore-0.7.8-openstore.33.apk` in `uploaded` state, size **6,076,578 bytes**. The tag points to `b995b59f`.
+- The published notes contain the self-update section, the comparison `v0.7.8-openstore.32...b995b59f` and `Built from b995b59f... with openstoreBuildNumber=33`, matching the changelog preview and the tagged commit.
+- On the release 33 phone, the maintainer reported **Settings → OpenStore → Check now** returning **OpenStore is up to date**, with no pending-update row, a reusable button and no crash. This verifies the installed-version comparison and pending cleanup on the signed build; downloading and installing a newer release in-app remains `[DA CONFERMARE]`.
+
 ### Next step
 
-Merge this documentation branch back to `custom` with a fast-forward, then ask for explicit confirmation before deleting `feature/self-update` and `feature/post-merge-notes`:
+Merge this release-documentation branch back to `custom` with a fast-forward:
 
 ```sh
 cd ~/git/openstore
 git checkout custom
-git merge --ff-only feature/post-merge-notes
+git merge --ff-only feature/release-33-notes
 ```
 
-Expected: fast-forward to the documentation commit. Push and release tag remain unapproved. Before any release, verify the highest published build: at this writing `.32` is latest and `.33` is the next possible tag; the signed release-to-release self-update also remains `[DA CONFERMARE]`.
+Expected: fast-forward to the documentation commit. Any further push requires separate approval. The release 33 manual check has been completed successfully; a signed release-to-release in-app self-update remains `[DA CONFERMARE]` until a newer release is available, and all deferred findings remain follow-up work.
