@@ -3,6 +3,7 @@ package com.looker.droidify.ui.selfUpdate
 import android.content.Context
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
+import com.looker.droidify.R
 import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.model.SelfUpdateRelease
@@ -16,6 +17,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
@@ -221,6 +223,49 @@ class SelfUpdateViewModelTest {
 
         assertTrue(events.isEmpty())
         assertIs<State.Idle>(viewModel.state.value)
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun `downloader exception shows an error and deletes the partial file`() = runTest(dispatcher) {
+        val release = release(33)
+        setPending(release)
+        lateinit var file: File
+        downloader.onDownload = { target ->
+            file = target
+            target.writeText("partial")
+            throw IOException("network")
+        }
+        val events = recordInstalls()
+
+        viewModel.download(release)
+        advanceUntilIdle()
+
+        val error = assertIs<State.Error>(viewModel.state.value)
+        assertEquals(R.string.self_update_error_download, error.messageRes)
+        assertTrue(events.isEmpty())
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun `verifier exception shows an error and deletes the file`() = runTest(dispatcher) {
+        val release = release(33)
+        setPending(release)
+        lateinit var file: File
+        downloader.onDownload = { target ->
+            file = target
+            target.writeText("apk")
+            success
+        }
+        every { verifier.verify(any(), any()) } throws IOException("broken")
+        val events = recordInstalls()
+
+        viewModel.download(release)
+        advanceUntilIdle()
+
+        val error = assertIs<State.Error>(viewModel.state.value)
+        assertEquals(R.string.self_update_error_verification, error.messageRes)
+        assertTrue(events.isEmpty())
         assertFalse(file.exists())
     }
 

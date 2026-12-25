@@ -230,6 +230,7 @@
     <string name="self_update_install">Install</string>
     <string name="self_update_retry">Retry</string>
     <string name="self_update_error_download">Download failed</string>
+    <string name="self_update_error_verification">Could not verify the APK</string>
     <string name="self_update_error_hash">The downloaded file is corrupt (hash mismatch)</string>
     <string name="self_update_error_not_apk">The downloaded file is not a valid APK</string>
     <string name="self_update_error_package">The APK is not OpenStore</string>

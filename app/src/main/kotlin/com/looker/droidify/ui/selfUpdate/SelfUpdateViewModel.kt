@@ -16,6 +16,7 @@ import com.looker.droidify.service.SelfUpdateApkVerifier
 import com.looker.droidify.utility.common.cache.Cache
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -86,25 +87,41 @@ class SelfUpdateViewModel @Inject constructor(
         cancelActiveDownload()
         activeVersionCode = versionCode
         downloadJob = viewModelScope.launch {
-            val file = Cache.getReleaseFile(context, updateApkName(versionCode))
-            activeFile = file
+            var file: File? = null
             try {
+                val newFile = Cache.getReleaseFile(context, updateApkName(versionCode))
+                file = newFile
+                activeFile = newFile
                 _state.value = State.Downloading(null)
-                file.delete()
+                newFile.delete()
                 val response = withContext(ioDispatcher) {
-                    downloader.downloadToFile(asset.downloadUrl, file) { received, total ->
+                    downloader.downloadToFile(asset.downloadUrl, newFile) { received, total ->
                         onProgress(versionCode, received, total)
                     }
                 }
                 if (activeVersionCode != versionCode) return@launch
                 when (response) {
-                    is NetworkResponse.Success -> verify(file, release, versionCode)
+                    is NetworkResponse.Success -> verify(newFile, release, versionCode)
                     is NetworkResponse.Error ->
-                        fail(file, R.string.self_update_error_download, versionCode)
+                        fail(newFile, R.string.self_update_error_download, versionCode)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val messageRes = if (_state.value is State.Verifying) {
+                    R.string.self_update_error_verification
+                } else {
+                    R.string.self_update_error_download
+                }
+                val currentFile = file
+                if (currentFile != null) {
+                    fail(currentFile, messageRes, versionCode)
+                } else if (activeVersionCode == versionCode) {
+                    _state.value = State.Error(messageRes)
                 }
             } finally {
                 if (activeVersionCode != versionCode) {
-                    file.delete()
+                    file?.delete()
                     if (activeFile == file) activeFile = null
                 }
             }
