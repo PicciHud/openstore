@@ -177,6 +177,7 @@ class SelfUpdateManagerTest {
 
     @Test
     fun `automatic check runs when never checked`() = runTest {
+        repository.setSelfUpdateEnabled(true)
         coEvery { checker.check(any(), any()) } returns
             SelfUpdateChecker.Result.UpToDate("etag-1")
 
@@ -198,6 +199,7 @@ class SelfUpdateManagerTest {
 
     @Test
     fun `automatic check skips when the last check is recent`() = runTest {
+        repository.setSelfUpdateEnabled(true)
         repository.setLastSelfUpdateCheck()
 
         val outcome = manager.runAutomatic(1_000_032L)
@@ -222,20 +224,20 @@ class SelfUpdateManagerTest {
     @Test
     fun `automatic check is due exactly at the interval boundary`() {
         val settings = Settings(
-            selfUpdateInterval = SelfUpdateInterval.HOURLY,
+            selfUpdateInterval = SelfUpdateInterval.EVERY_12_HOURS,
             lastSelfUpdateCheck = Instant.fromEpochMilliseconds(1_000L),
         )
 
         assertFalse(
             SelfUpdateManager.isAutomaticCheckDue(
                 settings,
-                Instant.fromEpochMilliseconds(3_600_999L),
+                Instant.fromEpochMilliseconds(43_200_999L),
             ),
         )
         assertTrue(
             SelfUpdateManager.isAutomaticCheckDue(
                 settings,
-                Instant.fromEpochMilliseconds(3_601_000L),
+                Instant.fromEpochMilliseconds(43_201_000L),
             ),
         )
     }
@@ -263,6 +265,7 @@ class SelfUpdateManagerTest {
 
     @Test
     fun `automatic check does not repeat a manual check completed while it waited`() = runTest {
+        repository.setSelfUpdateEnabled(true)
         val manualStarted = CompletableDeferred<Unit>()
         val finishManual = CompletableDeferred<Unit>()
         coEvery { checker.check(any(), any()) } coAnswers {

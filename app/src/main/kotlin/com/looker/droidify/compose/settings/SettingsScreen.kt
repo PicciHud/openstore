@@ -127,10 +127,18 @@ fun SettingsScreen(
             // notice added above it would stay out of sight.
             item(key = "battery notice") {
                 Spacer(modifier = Modifier.height(1.dp))
-                if (!isBackgroundAllowed && settings.autoSync != AutoSync.NEVER) {
+                if (!isBackgroundAllowed &&
+                    (settings.autoSync != AutoSync.NEVER || settings.selfUpdateEnabled)
+                ) {
                     WarningBanner(
                         title = stringResource(R.string.require_background_access),
-                        description = stringResource(R.string.require_background_access_DESC),
+                        description = stringResource(
+                            if (settings.selfUpdateEnabled) {
+                                R.string.self_update_require_background_access_DESC
+                            } else {
+                                R.string.require_background_access_DESC
+                            },
+                        ),
                         onClick = {
                             context.requestBatteryFreedom()
                         },
@@ -346,7 +354,10 @@ fun SettingsScreen(
                         title = stringResource(R.string.self_update_auto),
                         description = stringResource(R.string.self_update_auto_DESC),
                         checked = settings.selfUpdateEnabled,
-                        onCheckedChange = viewModel::setSelfUpdateEnabled,
+                        onCheckedChange = { enabled ->
+                            viewModel.setSelfUpdateEnabled(enabled)
+                            if (enabled) context.requestBatteryFreedom()
+                        },
                     )
                 }
 
@@ -589,9 +600,6 @@ private fun SelfUpdateIntervalSetting(
         onValueSelected = onIntervalSelected,
         valueToString = { interval ->
             when (interval) {
-                SelfUpdateInterval.HOURLY -> stringResource(R.string.self_update_interval_hourly)
-                SelfUpdateInterval.EVERY_6_HOURS ->
-                    stringResource(R.string.self_update_interval_6_hours)
                 SelfUpdateInterval.EVERY_12_HOURS ->
                     stringResource(R.string.self_update_interval_12_hours)
                 SelfUpdateInterval.DAILY -> stringResource(R.string.self_update_interval_daily)

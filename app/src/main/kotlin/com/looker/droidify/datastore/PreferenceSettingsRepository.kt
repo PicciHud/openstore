@@ -263,7 +263,7 @@ class PreferenceSettingsRepository(
         val deleteApkOnInstall = preferences[DELETE_APK_ON_INSTALL] ?: false
         val downloadStatisticsEnabled = preferences[DOWNLOAD_STATISTICS_ENABLED] ?: true
         val reproducibilityLogsEnabled = preferences[REPRODUCIBILITY_LOGS_ENABLED] ?: true
-        val selfUpdateEnabled = preferences[SELF_UPDATE_ENABLED] ?: true
+        val selfUpdateEnabled = preferences[SELF_UPDATE_ENABLED] ?: false
         val selfUpdateInterval = SelfUpdateInterval.fromStoredName(preferences[SELF_UPDATE_INTERVAL])
         val lastSelfUpdateCheck = preferences[LAST_SELF_UPDATE_CHECK]?.let {
             Instant.fromEpochMilliseconds(it)

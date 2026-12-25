@@ -3,7 +3,6 @@ package com.looker.droidify.work
 import android.content.Context
 import android.util.Log
 import androidx.hilt.work.HiltWorker
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
@@ -14,6 +13,8 @@ import com.looker.droidify.R
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.service.SelfUpdateManager
+import com.looker.droidify.sync.SyncPreference
+import com.looker.droidify.sync.toWorkConstraints
 import com.looker.droidify.utility.common.Constants
 import com.looker.droidify.utility.common.createNotificationChannel
 import com.looker.droidify.utility.common.extension.notificationManager
@@ -52,11 +53,7 @@ class SelfUpdateWorker @AssistedInject constructor(
             val request = PeriodicWorkRequestBuilder<SelfUpdateWorker>(
                 interval.duration.toJavaDuration(),
             )
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build(),
-                )
+                .setConstraints(SyncPreference(NetworkType.CONNECTED).toWorkConstraints())
                 .build()
             workManager.enqueueUniquePeriodicWork(
                 TAG,

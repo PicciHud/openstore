@@ -48,7 +48,7 @@ data class Settings(
     val deleteApkOnInstall: Boolean = false,
     val dlStatsEnabled: Boolean = true,
     val rbLogsEnabled: Boolean = true,
-    val selfUpdateEnabled: Boolean = true,
+    val selfUpdateEnabled: Boolean = false,
     val selfUpdateInterval: SelfUpdateInterval = SelfUpdateInterval.DAILY,
     @Contextual
     val lastSelfUpdateCheck: Instant? = null,

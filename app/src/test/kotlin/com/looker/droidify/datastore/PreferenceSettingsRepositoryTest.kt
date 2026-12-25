@@ -122,18 +122,19 @@ class PreferenceSettingsRepositoryTest {
     }
 
     @Test
-    fun `self update settings default to enabled daily`() = runTest {
+    fun `self update settings default to disabled daily`() = runTest {
         val settings = repository.getInitial()
-        assertTrue(settings.selfUpdateEnabled)
+        assertFalse(Settings().selfUpdateEnabled)
+        assertFalse(settings.selfUpdateEnabled)
         assertEquals(SelfUpdateInterval.DAILY, settings.selfUpdateInterval)
         assertEquals(null, settings.lastSelfUpdateCheck)
     }
 
     @Test
     fun `setSelfUpdateEnabled updates setting`() = runTest {
-        repository.setSelfUpdateEnabled(false)
+        repository.setSelfUpdateEnabled(true)
         val settings = repository.getInitial()
-        assertFalse(settings.selfUpdateEnabled)
+        assertTrue(settings.selfUpdateEnabled)
     }
 
     @Test

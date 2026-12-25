@@ -13,8 +13,6 @@ import kotlin.time.Duration.Companion.hours
 
 @Serializable(with = SelfUpdateIntervalSerializer::class)
 enum class SelfUpdateInterval(val duration: Duration) {
-    HOURLY(1.hours),
-    EVERY_6_HOURS(6.hours),
     EVERY_12_HOURS(12.hours),
     DAILY(1.days),
     WEEKLY(7.days),
