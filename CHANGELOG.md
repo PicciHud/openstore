@@ -4,6 +4,8 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+## v0.7.8-openstore.34
+
 ### New
 
 - **Settings bottom sheets:** single-choice settings, proxy host/port input and automatic-update exclusions now open in shared Material 3 bottom sheets instead of dialogs. Saved choices and text are preserved, and on Android 13+ the first predictive Back closes the sheet directly, including after rotation. Third-party licenses keeps its existing dialog.
