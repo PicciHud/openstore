@@ -2,14 +2,21 @@ package com.looker.droidify.service
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.looker.droidify.datastore.PreferenceSettingsRepository
+import com.looker.droidify.datastore.Settings
+import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.service.SelfUpdateManager.Outcome
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -18,14 +25,17 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
 class SelfUpdateManagerTest {
@@ -163,5 +173,114 @@ class SelfUpdateManagerTest {
         val outcome = manager.run(1_000_032L)
 
         assertIs<Outcome.Error.NoConnection>(outcome)
+    }
+
+    @Test
+    fun `automatic check runs when never checked`() = runTest {
+        coEvery { checker.check(any(), any()) } returns
+            SelfUpdateChecker.Result.UpToDate("etag-1")
+
+        val outcome = manager.runAutomatic(1_000_032L)
+
+        assertIs<Outcome.UpToDate>(outcome)
+        coVerify(exactly = 1) { checker.check(1_000_032L, "") }
+    }
+
+    @Test
+    fun `automatic check skips when disabled`() = runTest {
+        repository.setSelfUpdateEnabled(false)
+
+        val outcome = manager.runAutomatic(1_000_032L)
+
+        assertNull(outcome)
+        coVerify(exactly = 0) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `automatic check skips when the last check is recent`() = runTest {
+        repository.setLastSelfUpdateCheck()
+
+        val outcome = manager.runAutomatic(1_000_032L)
+
+        assertNull(outcome)
+        coVerify(exactly = 0) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `manual check runs when automatic is disabled and not due`() = runTest {
+        repository.setSelfUpdateEnabled(false)
+        repository.setLastSelfUpdateCheck()
+        coEvery { checker.check(any(), any()) } returns
+            SelfUpdateChecker.Result.UpToDate("etag-1")
+
+        val outcome = manager.run(1_000_032L)
+
+        assertIs<Outcome.UpToDate>(outcome)
+        coVerify(exactly = 1) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `automatic check is due exactly at the interval boundary`() {
+        val settings = Settings(
+            selfUpdateInterval = SelfUpdateInterval.HOURLY,
+            lastSelfUpdateCheck = Instant.fromEpochMilliseconds(1_000L),
+        )
+
+        assertFalse(
+            SelfUpdateManager.isAutomaticCheckDue(
+                settings,
+                Instant.fromEpochMilliseconds(3_600_999L),
+            ),
+        )
+        assertTrue(
+            SelfUpdateManager.isAutomaticCheckDue(
+                settings,
+                Instant.fromEpochMilliseconds(3_601_000L),
+            ),
+        )
+    }
+
+    @Test
+    fun `concurrent manual checks are serialized`() = runTest {
+        val active = AtomicInteger(0)
+        val maxActive = AtomicInteger(0)
+        coEvery { checker.check(any(), any()) } coAnswers {
+            val current = active.incrementAndGet()
+            maxActive.getAndUpdate { previous -> maxOf(previous, current) }
+            delay(25)
+            active.decrementAndGet()
+            SelfUpdateChecker.Result.UpToDate("etag-1")
+        }
+
+        val first = async { manager.run(1_000_032L) }
+        val second = async { manager.run(1_000_032L) }
+        first.await()
+        second.await()
+
+        assertEquals(1, maxActive.get())
+        coVerify(exactly = 2) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `automatic check does not repeat a manual check completed while it waited`() = runTest {
+        val manualStarted = CompletableDeferred<Unit>()
+        val finishManual = CompletableDeferred<Unit>()
+        coEvery { checker.check(any(), any()) } coAnswers {
+            manualStarted.complete(Unit)
+            finishManual.await()
+            SelfUpdateChecker.Result.UpToDate("etag-1")
+        }
+
+        val manual = async { manager.run(1_000_032L) }
+        manualStarted.await()
+        val automatic = async { manager.runAutomatic(1_000_032L) }
+        yield()
+        finishManual.complete(Unit)
+
+        manual.await()
+        val automaticOutcome = automatic.await()
+
+        assertNull(automaticOutcome)
+        coVerify(exactly = 1) { checker.check(any(), any()) }
     }
 }

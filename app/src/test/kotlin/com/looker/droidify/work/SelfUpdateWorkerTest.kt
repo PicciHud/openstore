@@ -29,7 +29,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
+@OptIn(ExperimentalTime::class)
 @RunWith(RobolectricTestRunner::class)
 class SelfUpdateWorkerTest {
 
@@ -76,14 +79,14 @@ class SelfUpdateWorkerTest {
         val result = worker.doWork()
 
         assertEquals(ListenableWorker.Result.success(), result)
-        coVerify(exactly = 0) { manager.run(any()) }
+        coVerify(exactly = 0) { manager.runAutomatic(any()) }
         assertTrue(notifications().isEmpty())
     }
 
     @Test
     fun `a new update posts a notification`() = runTest {
         enabled(true)
-        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.UpdateAvailable(
+        coEvery { manager.runAutomatic(any()) } returns SelfUpdateManager.Outcome.UpdateAvailable(
             release("v0.7.8-openstore.33"),
             isNew = true,
         )
@@ -97,7 +100,7 @@ class SelfUpdateWorkerTest {
     @Test
     fun `an already known update does not notify again`() = runTest {
         enabled(true)
-        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.UpdateAvailable(
+        coEvery { manager.runAutomatic(any()) } returns SelfUpdateManager.Outcome.UpdateAvailable(
             release("v0.7.8-openstore.33"),
             isNew = false,
         )
@@ -111,7 +114,7 @@ class SelfUpdateWorkerTest {
     @Test
     fun `up to date posts nothing`() = runTest {
         enabled(true)
-        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.UpToDate
+        coEvery { manager.runAutomatic(any()) } returns SelfUpdateManager.Outcome.UpToDate
 
         val result = worker.doWork()
 
@@ -122,7 +125,7 @@ class SelfUpdateWorkerTest {
     @Test
     fun `a connection error retries`() = runTest {
         enabled(true)
-        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.Error.NoConnection
+        coEvery { manager.runAutomatic(any()) } returns SelfUpdateManager.Outcome.Error.NoConnection
 
         val result = worker.doWork()
 
@@ -132,7 +135,7 @@ class SelfUpdateWorkerTest {
     @Test
     fun `a timeout retries`() = runTest {
         enabled(true)
-        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.Error.Timeout
+        coEvery { manager.runAutomatic(any()) } returns SelfUpdateManager.Outcome.Error.Timeout
 
         val result = worker.doWork()
 
@@ -142,11 +145,37 @@ class SelfUpdateWorkerTest {
     @Test
     fun `an http error does not retry`() = runTest {
         enabled(true)
-        coEvery { manager.run(any()) } returns SelfUpdateManager.Outcome.Error.Http(403)
+        coEvery { manager.runAutomatic(any()) } returns SelfUpdateManager.Outcome.Error.Http(403)
 
         val result = worker.doWork()
 
         assertEquals(ListenableWorker.Result.success(), result)
+    }
+
+    @Test
+    fun `a recent automatic check skips the worker`() = runTest {
+        coEvery { settingsRepository.getInitial() } returns Settings(
+            selfUpdateEnabled = true,
+            lastSelfUpdateCheck = Clock.System.now(),
+        )
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        coVerify(exactly = 0) { manager.runAutomatic(any()) }
+        assertTrue(notifications().isEmpty())
+    }
+
+    @Test
+    fun `a state change before the manager re-check skips the worker`() = runTest {
+        enabled(true)
+        coEvery { manager.runAutomatic(any()) } returns null
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        coVerify(exactly = 1) { manager.runAutomatic(any()) }
+        assertTrue(notifications().isEmpty())
     }
 
     @Test

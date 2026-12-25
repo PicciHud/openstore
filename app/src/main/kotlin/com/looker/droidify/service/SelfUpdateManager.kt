@@ -1,21 +1,30 @@
 package com.looker.droidify.service
 
 import com.looker.droidify.BuildConfig
+import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.model.SelfUpdateRelease
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
  * Runs one self-update check end to end: asks the [SelfUpdateChecker] and persists the outcome
  * (ETag, last check time, pending release). Both the manual check from Settings and the
  * periodic worker go through here, so the stored state stays consistent.
  */
+@OptIn(ExperimentalTime::class)
 @Singleton
 class SelfUpdateManager @Inject constructor(
     private val checker: SelfUpdateChecker,
     private val settingsRepository: SettingsRepository,
 ) {
+
+    private val mutex = Mutex()
 
     sealed interface Outcome {
         /**
@@ -35,11 +44,34 @@ class SelfUpdateManager @Inject constructor(
     }
 
     /**
-     * Runs one check. [installedVersionCode] defaults to the running app's version code; tests
-     * pass their own.
+     * Runs a manual check, even when automatic checks are disabled or not due yet. Calls are
+     * serialized with automatic checks; [installedVersionCode] defaults to the running app's
+     * version code and tests pass their own.
      */
-    suspend fun run(installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong()): Outcome {
+    suspend fun run(installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong()): Outcome =
+        mutex.withLock {
+            runLocked(installedVersionCode, settingsRepository.getInitial())
+        }
+
+    /**
+     * Runs an automatic check only when enabled and due, returning null when it is skipped.
+     * The due check is repeated inside the same lock as the request: a worker waiting for a
+     * manual check therefore cannot repeat it immediately afterwards.
+     */
+    suspend fun runAutomatic(
+        installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong(),
+    ): Outcome? = mutex.withLock {
         val settings = settingsRepository.getInitial()
+        if (!settings.selfUpdateEnabled || !isAutomaticCheckDue(settings)) {
+            return@withLock null
+        }
+        runLocked(installedVersionCode, settings)
+    }
+
+    private suspend fun runLocked(
+        installedVersionCode: Long,
+        settings: Settings,
+    ): Outcome {
         return when (val result = checker.check(installedVersionCode, settings.selfUpdateEtag)) {
             is SelfUpdateChecker.Result.UpdateAvailable -> {
                 val previous = settings.selfUpdatePendingRelease
@@ -76,6 +108,18 @@ class SelfUpdateManager @Inject constructor(
             SelfUpdateChecker.Result.Error.Timeout -> Outcome.Error.Timeout
             is SelfUpdateChecker.Result.Error.Http -> Outcome.Error.Http(result.code)
             SelfUpdateChecker.Result.Error.InvalidResponse -> Outcome.Error.InvalidResponse
+        }
+    }
+
+    companion object {
+        /** True when there was no successful check yet or the selected interval has elapsed. */
+        internal fun isAutomaticCheckDue(
+            settings: Settings,
+            now: Instant = Clock.System.now(),
+        ): Boolean {
+            val lastCheck = settings.lastSelfUpdateCheck ?: return true
+            val elapsed = now.toEpochMilliseconds() - lastCheck.toEpochMilliseconds()
+            return elapsed >= settings.selfUpdateInterval.duration.inWholeMilliseconds
         }
     }
 }

@@ -76,12 +76,23 @@ class SelfUpdateWorker @AssistedInject constructor(
     }
 
     override suspend fun doWork(): Result {
-        if (!settingsRepository.getInitial().selfUpdateEnabled) {
+        val settings = settingsRepository.getInitial()
+        if (!settings.selfUpdateEnabled) {
             Log.i(TAG, "Automatic checks disabled, skipping")
             return Result.success()
         }
+        if (!SelfUpdateManager.isAutomaticCheckDue(settings)) {
+            Log.i(TAG, "Automatic check not due, skipping")
+            return Result.success()
+        }
         Log.i(TAG, "Running self-update check")
-        return when (val outcome = selfUpdateManager.run()) {
+        val outcome = selfUpdateManager.runAutomatic()
+        if (outcome == null) {
+            // The state changed while this worker was waiting for another check to finish.
+            Log.i(TAG, "Automatic check skipped after state re-check")
+            return Result.success()
+        }
+        return when (outcome) {
             is SelfUpdateManager.Outcome.UpdateAvailable -> {
                 Log.i(TAG, "Update available: ${outcome.release.tagName}, new: ${outcome.isNew}")
                 if (outcome.isNew) showNotification(outcome)
