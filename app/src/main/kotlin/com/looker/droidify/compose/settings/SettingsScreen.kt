@@ -525,7 +525,7 @@ private fun InstallerTypeSetting(
     SelectionSettingItem(
         title = stringResource(R.string.installer),
         selectedValue = selectedInstaller,
-        values = InstallerType.entries,
+        values = InstallerType.entries.filter { it != InstallerType.LEGACY },
         onValueSelected = onInstallerSelected,
         valueToString = { installer ->
             when (installer) {

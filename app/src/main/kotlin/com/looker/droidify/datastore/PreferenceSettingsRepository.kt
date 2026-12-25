@@ -232,8 +232,7 @@ class PreferenceSettingsRepository(
     }
 
     private fun mapSettings(preferences: Preferences): Settings {
-        val installerType =
-            InstallerType.valueOf(preferences[INSTALLER_TYPE] ?: InstallerType.Default.name)
+        val installerType = InstallerType.fromStoredName(preferences[INSTALLER_TYPE])
         val legacyInstallerComponent = when (preferences[LEGACY_INSTALLER_COMPONENT_TYPE]) {
             "component" -> {
                 preferences[LEGACY_INSTALLER_COMPONENT_CLASS]?.takeIf { it.isNotBlank() }
