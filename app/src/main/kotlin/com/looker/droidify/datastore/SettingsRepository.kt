@@ -84,6 +84,8 @@ interface SettingsRepository {
 
     suspend fun setLastSelfUpdateCheck()
 
+    suspend fun setSelfUpdateRateLimitReset(resetEpochMillis: Long?)
+
     suspend fun setSelfUpdateEtag(etag: String)
 
     suspend fun setSelfUpdatePendingRelease(release: SelfUpdateRelease?)

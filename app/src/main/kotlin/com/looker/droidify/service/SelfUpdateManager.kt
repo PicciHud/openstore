@@ -38,7 +38,7 @@ class SelfUpdateManager @Inject constructor(
         sealed interface Error : Outcome {
             data object NoConnection : Error
             data object Timeout : Error
-            data class Http(val code: Int) : Error
+            data class Http(val code: Int, val rateLimitReset: Long? = null) : Error
             data object InvalidResponse : Error
         }
     }
@@ -72,7 +72,8 @@ class SelfUpdateManager @Inject constructor(
         installedVersionCode: Long,
         settings: Settings,
     ): Outcome {
-        return when (val result = checker.check(installedVersionCode, settings.selfUpdateEtag)) {
+        val result = checker.check(installedVersionCode, settings.selfUpdateEtag)
+        val outcome = when (result) {
             is SelfUpdateChecker.Result.UpdateAvailable -> {
                 val previous = settings.selfUpdatePendingRelease
                 settingsRepository.setSelfUpdatePendingRelease(result.release)
@@ -106,19 +107,34 @@ class SelfUpdateManager @Inject constructor(
 
             SelfUpdateChecker.Result.Error.NoConnection -> Outcome.Error.NoConnection
             SelfUpdateChecker.Result.Error.Timeout -> Outcome.Error.Timeout
-            is SelfUpdateChecker.Result.Error.Http -> Outcome.Error.Http(result.code)
+            is SelfUpdateChecker.Result.Error.Http -> {
+                if (result.rateLimitReset != null) {
+                    settingsRepository.setSelfUpdateRateLimitReset(result.rateLimitReset)
+                }
+                Outcome.Error.Http(result.code, result.rateLimitReset)
+            }
             SelfUpdateChecker.Result.Error.InvalidResponse -> Outcome.Error.InvalidResponse
         }
+        if (result !is SelfUpdateChecker.Result.Error) {
+            settingsRepository.setSelfUpdateRateLimitReset(null)
+        }
+        return outcome
     }
 
     companion object {
-        /** True when there was no successful check yet or the selected interval has elapsed. */
+        /**
+         * True when no backoff is active and either no successful check exists or the interval
+         * has elapsed.
+         */
         internal fun isAutomaticCheckDue(
             settings: Settings,
             now: Instant = Clock.System.now(),
         ): Boolean {
+            val nowMillis = now.toEpochMilliseconds()
+            val rateLimitReset = settings.selfUpdateRateLimitReset
+            if (rateLimitReset != null && nowMillis < rateLimitReset) return false
             val lastCheck = settings.lastSelfUpdateCheck ?: return true
-            val elapsed = now.toEpochMilliseconds() - lastCheck.toEpochMilliseconds()
+            val elapsed = nowMillis - lastCheck.toEpochMilliseconds()
             return elapsed >= settings.selfUpdateInterval.duration.inWholeMilliseconds
         }
     }

@@ -55,6 +55,8 @@ data class Settings(
     val selfUpdateEtag: String = "",
     /** The latest release found newer than the installed app, null when there is none. */
     val selfUpdatePendingRelease: SelfUpdateRelease? = null,
+    /** Epoch milliseconds before which automatic checks are paused, null for no backoff. */
+    val selfUpdateRateLimitReset: Long? = null,
 )
 
 @OptIn(ExperimentalSerializationApi::class)

@@ -128,6 +128,7 @@ class PreferenceSettingsRepositoryTest {
         assertFalse(settings.selfUpdateEnabled)
         assertEquals(SelfUpdateInterval.DAILY, settings.selfUpdateInterval)
         assertEquals(null, settings.lastSelfUpdateCheck)
+        assertEquals(null, settings.selfUpdateRateLimitReset)
     }
 
     @Test
@@ -149,6 +150,15 @@ class PreferenceSettingsRepositoryTest {
         repository.setLastSelfUpdateCheck()
         val settings = repository.getInitial()
         assertTrue(settings.lastSelfUpdateCheck != null)
+    }
+
+    @Test
+    fun `setSelfUpdateRateLimitReset persists and clears timestamp`() = runTest {
+        repository.setSelfUpdateRateLimitReset(1_234L)
+        assertEquals(1_234L, repository.getInitial().selfUpdateRateLimitReset)
+
+        repository.setSelfUpdateRateLimitReset(null)
+        assertEquals(null, repository.getInitial().selfUpdateRateLimitReset)
     }
 
     @Test

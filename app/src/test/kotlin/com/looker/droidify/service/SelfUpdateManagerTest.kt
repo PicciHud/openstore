@@ -163,6 +163,61 @@ class SelfUpdateManagerTest {
         assertEquals("", settings.selfUpdateEtag)
         assertNull(settings.lastSelfUpdateCheck)
         assertNull(settings.selfUpdatePendingRelease)
+        assertNull(settings.selfUpdateRateLimitReset)
+    }
+
+    @Test
+    fun `http rate limit reset is persisted`() = runTest {
+        coEvery { checker.check(any(), any()) } returns
+            SelfUpdateChecker.Result.Error.Http(403, 1_234_567L)
+
+        val outcome = manager.run(1_000_032L)
+
+        val error = assertIs<Outcome.Error.Http>(outcome)
+        assertEquals(1_234_567L, error.rateLimitReset)
+        assertEquals(1_234_567L, repository.getInitial().selfUpdateRateLimitReset)
+    }
+
+    @Test
+    fun `automatic check skips during rate limit backoff`() = runTest {
+        repository.setSelfUpdateEnabled(true)
+        repository.setSelfUpdateRateLimitReset(System.currentTimeMillis() + 60_000L)
+
+        val outcome = manager.runAutomatic(1_000_032L)
+
+        assertNull(outcome)
+        coVerify(exactly = 0) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `manual check runs during backoff and clears it after success`() = runTest {
+        repository.setSelfUpdateRateLimitReset(System.currentTimeMillis() + 60_000L)
+        coEvery { checker.check(any(), any()) } returns
+            SelfUpdateChecker.Result.UpToDate("etag-1")
+
+        val outcome = manager.run(1_000_032L)
+
+        assertIs<Outcome.UpToDate>(outcome)
+        assertNull(repository.getInitial().selfUpdateRateLimitReset)
+        coVerify(exactly = 1) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `rate limit backoff ends at the reset timestamp`() {
+        val settings = Settings(selfUpdateRateLimitReset = 2_000L)
+
+        assertFalse(
+            SelfUpdateManager.isAutomaticCheckDue(
+                settings,
+                Instant.fromEpochMilliseconds(1_999L),
+            ),
+        )
+        assertTrue(
+            SelfUpdateManager.isAutomaticCheckDue(
+                settings,
+                Instant.fromEpochMilliseconds(2_000L),
+            ),
+        )
     }
 
     @Test

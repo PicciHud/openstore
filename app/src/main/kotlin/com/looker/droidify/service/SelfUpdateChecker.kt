@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 import javax.inject.Inject
@@ -34,7 +35,7 @@ class SelfUpdateChecker @Inject constructor(
         sealed interface Error : Result {
             data object NoConnection : Error
             data object Timeout : Error
-            data class Http(val code: Int) : Error
+            data class Http(val code: Int, val rateLimitReset: Long? = null) : Error
             data object InvalidResponse : Error
         }
     }
@@ -42,7 +43,12 @@ class SelfUpdateChecker @Inject constructor(
     suspend fun check(installedVersionCode: Long, etag: String): Result =
         check(LATEST_RELEASE_URL, installedVersionCode, etag)
 
-    internal suspend fun check(url: String, installedVersionCode: Long, etag: String): Result =
+    internal suspend fun check(
+        url: String,
+        installedVersionCode: Long,
+        etag: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Result =
         withContext(Dispatchers.IO) {
             val request = Request.Builder()
                 .url(url)
@@ -70,7 +76,10 @@ class SelfUpdateChecker @Inject constructor(
                             }
                         }
 
-                        else -> Result.Error.Http(response.code)
+                        else -> Result.Error.Http(
+                            response.code,
+                            rateLimitReset(response, nowMillis),
+                        )
                     }
                 }
             } catch (e: SocketTimeoutException) {
@@ -83,6 +92,30 @@ class SelfUpdateChecker @Inject constructor(
     companion object {
         const val LATEST_RELEASE_URL =
             "https://api.github.com/repos/PicciHud/openstore/releases/latest"
+
+        private fun rateLimitReset(response: Response, nowMillis: Long): Long? {
+            val retryAfterSeconds = response.header("Retry-After")
+                ?.trim()
+                ?.toLongOrNull()
+            val retryAfter = if (retryAfterSeconds != null && retryAfterSeconds >= 0) {
+                secondsToMillis(retryAfterSeconds)?.let { delta ->
+                    runCatching { Math.addExact(nowMillis, delta) }.getOrNull()
+                }
+            } else {
+                response.headers.getDate("Retry-After")?.time
+            }
+            val gitHubReset = response.header("X-RateLimit-Reset")
+                ?.trim()
+                ?.toLongOrNull()
+                ?.let { secondsToMillis(it) }
+            return listOfNotNull(retryAfter, gitHubReset).maxOrNull()
+        }
+
+        private fun secondsToMillis(seconds: Long): Long? {
+            if (seconds < 0) return null
+            return runCatching { Math.multiplyExact(seconds, 1000L) }.getOrNull()
+        }
+
         private const val HTTP_OK = 200
         private const val HTTP_NOT_MODIFIED = 304
     }

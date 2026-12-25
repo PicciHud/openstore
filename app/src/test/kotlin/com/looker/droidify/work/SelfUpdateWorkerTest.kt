@@ -167,6 +167,20 @@ class SelfUpdateWorkerTest {
     }
 
     @Test
+    fun `a rate limited automatic check skips the worker`() = runTest {
+        coEvery { settingsRepository.getInitial() } returns Settings(
+            selfUpdateEnabled = true,
+            selfUpdateRateLimitReset = System.currentTimeMillis() + 60_000L,
+        )
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        coVerify(exactly = 0) { manager.runAutomatic(any()) }
+        assertTrue(notifications().isEmpty())
+    }
+
+    @Test
     fun `a state change before the manager re-check skips the worker`() = runTest {
         enabled(true)
         coEvery { manager.runAutomatic(any()) } returns null

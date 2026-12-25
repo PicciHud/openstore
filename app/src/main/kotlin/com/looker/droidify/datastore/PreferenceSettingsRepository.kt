@@ -208,6 +208,16 @@ class PreferenceSettingsRepository(
     override suspend fun setLastSelfUpdateCheck() =
         LAST_SELF_UPDATE_CHECK.update(Clock.System.now().toEpochMilliseconds())
 
+    override suspend fun setSelfUpdateRateLimitReset(resetEpochMillis: Long?) {
+        dataStore.edit { pref ->
+            if (resetEpochMillis == null) {
+                pref.remove(SELF_UPDATE_RATE_LIMIT_RESET)
+            } else {
+                pref[SELF_UPDATE_RATE_LIMIT_RESET] = resetEpochMillis
+            }
+        }
+    }
+
     override suspend fun setSelfUpdateEtag(etag: String) =
         SELF_UPDATE_ETAG.update(etag)
 
@@ -268,6 +278,7 @@ class PreferenceSettingsRepository(
         val lastSelfUpdateCheck = preferences[LAST_SELF_UPDATE_CHECK]?.let {
             Instant.fromEpochMilliseconds(it)
         }
+        val selfUpdateRateLimitReset = preferences[SELF_UPDATE_RATE_LIMIT_RESET]
         val selfUpdateEtag = preferences[SELF_UPDATE_ETAG] ?: ""
         val selfUpdatePendingRelease = preferences[SELF_UPDATE_PENDING_RELEASE]
             ?.let { SelfUpdateRelease.parse(it) }
@@ -297,6 +308,7 @@ class PreferenceSettingsRepository(
             selfUpdateEnabled = selfUpdateEnabled,
             selfUpdateInterval = selfUpdateInterval,
             lastSelfUpdateCheck = lastSelfUpdateCheck,
+            selfUpdateRateLimitReset = selfUpdateRateLimitReset,
             selfUpdateEtag = selfUpdateEtag,
             selfUpdatePendingRelease = selfUpdatePendingRelease,
         )
@@ -336,6 +348,7 @@ class PreferenceSettingsRepository(
         val SELF_UPDATE_ENABLED = booleanPreferencesKey("key_self_update_enabled")
         val SELF_UPDATE_INTERVAL = stringPreferencesKey("key_self_update_interval")
         val LAST_SELF_UPDATE_CHECK = longPreferencesKey("key_last_self_update_check")
+        val SELF_UPDATE_RATE_LIMIT_RESET = longPreferencesKey("key_self_update_rate_limit_reset")
         val SELF_UPDATE_ETAG = stringPreferencesKey("key_self_update_etag")
         val SELF_UPDATE_PENDING_RELEASE = stringPreferencesKey("key_self_update_pending_release")
 
@@ -396,6 +409,11 @@ class PreferenceSettingsRepository(
             set(SELF_UPDATE_INTERVAL, settings.selfUpdateInterval.name)
             settings.lastSelfUpdateCheck?.toEpochMilliseconds()?.let {
                 set(LAST_SELF_UPDATE_CHECK, it)
+            }
+            if (settings.selfUpdateRateLimitReset == null) {
+                remove(SELF_UPDATE_RATE_LIMIT_RESET)
+            } else {
+                set(SELF_UPDATE_RATE_LIMIT_RESET, settings.selfUpdateRateLimitReset)
             }
             set(SELF_UPDATE_ETAG, settings.selfUpdateEtag)
             if (settings.selfUpdatePendingRelease == null) {

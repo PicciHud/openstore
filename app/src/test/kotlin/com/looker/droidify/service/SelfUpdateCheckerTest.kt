@@ -127,6 +127,95 @@ class SelfUpdateCheckerTest {
         val result = checker.check(url(), installedVersionCode = 1_000_032L, etag = "")
         val error = assertIs<Result.Error.Http>(result)
         assertEquals(403, error.code)
+        assertNull(error.rateLimitReset)
+    }
+
+    @Test
+    fun `the latest rate limit reset wins`() = runTest {
+        server.enqueue(
+            MockResponse(
+                code = 403,
+                headers = Headers.Builder()
+                    .add("X-RateLimit-Reset", "2000")
+                    .add("Retry-After", "30")
+                    .build(),
+            ),
+        )
+
+        val result = checker.check(
+            url(),
+            installedVersionCode = 1_000_032L,
+            etag = "",
+            nowMillis = 1_000_000L,
+        )
+
+        val error = assertIs<Result.Error.Http>(result)
+        assertEquals(2_000_000L, error.rateLimitReset)
+    }
+
+    @Test
+    fun `retry after seconds are relative to now`() = runTest {
+        server.enqueue(
+            MockResponse(
+                code = 429,
+                headers = Headers.Builder().add("Retry-After", "120").build(),
+            ),
+        )
+
+        val result = checker.check(
+            url(),
+            installedVersionCode = 1_000_032L,
+            etag = "",
+            nowMillis = 1_000_000L,
+        )
+
+        val error = assertIs<Result.Error.Http>(result)
+        assertEquals(1_120_000L, error.rateLimitReset)
+    }
+
+    @Test
+    fun `retry after HTTP date is parsed`() = runTest {
+        server.enqueue(
+            MockResponse(
+                code = 503,
+                headers = Headers.Builder()
+                    .add("Retry-After", "Sun, 06 Nov 1994 08:49:37 GMT")
+                    .build(),
+            ),
+        )
+
+        val result = checker.check(
+            url(),
+            installedVersionCode = 1_000_032L,
+            etag = "",
+            nowMillis = 1_000_000L,
+        )
+
+        val error = assertIs<Result.Error.Http>(result)
+        assertEquals(784_111_777_000L, error.rateLimitReset)
+    }
+
+    @Test
+    fun `invalid rate limit headers are ignored`() = runTest {
+        server.enqueue(
+            MockResponse(
+                code = 403,
+                headers = Headers.Builder()
+                    .add("X-RateLimit-Reset", "not-a-number")
+                    .add("Retry-After", "not-a-date")
+                    .build(),
+            ),
+        )
+
+        val result = checker.check(
+            url(),
+            installedVersionCode = 1_000_032L,
+            etag = "",
+            nowMillis = 1_000_000L,
+        )
+
+        val error = assertIs<Result.Error.Http>(result)
+        assertNull(error.rateLimitReset)
     }
 
     @Test
