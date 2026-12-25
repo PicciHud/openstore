@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.looker.droidify.R
+import com.looker.droidify.di.IoDispatcher
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.network.DataSize
 import com.looker.droidify.network.Downloader
@@ -14,7 +15,9 @@ import com.looker.droidify.service.SelfUpdateApkVerifier
 import com.looker.droidify.utility.common.cache.Cache
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -25,15 +28,15 @@ import java.io.File
 import javax.inject.Inject
 
 /**
- * The download-verify-install flow of a pending OpenStore update. The steps are atomic: the APK
- * is verified immediately before it is handed to the system installer, and a failed check deletes
- * the file instead of offering it.
+ * The download-verify-install flow of a pending OpenStore update. Every job and file belongs to
+ * a release version: a pending-release change cancels the old job and invalidates its events.
  */
 @HiltViewModel
 class SelfUpdateViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val downloader: Downloader,
     private val verifier: SelfUpdateApkVerifier,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     sealed interface State {
@@ -44,80 +47,138 @@ class SelfUpdateViewModel @Inject constructor(
         data class Error(@StringRes val messageRes: Int) : State
     }
 
+    data class InstallEvent(val versionCode: Long, val file: File)
+
     private val _state = MutableStateFlow<State>(State.Idle)
     val state = _state.asStateFlow()
 
     /** One-shot events of a verified APK ready for the system installer. */
-    private val _installEvents = MutableSharedFlow<File>(extraBufferCapacity = 1)
+    private val _installEvents = MutableSharedFlow<InstallEvent>(extraBufferCapacity = 1)
     val installEvents = _installEvents.asSharedFlow()
 
+    private var downloadJob: Job? = null
+    private var activeVersionCode: Long? = null
+    private var activeFile: File? = null
+
     fun download(release: SelfUpdateRelease) {
-        if (_state.value is State.Downloading || _state.value is State.Verifying) return
+        val versionCode = release.versionCode
+        if (versionCode == null) {
+            _state.value = State.Error(R.string.self_update_error_version)
+            return
+        }
         val asset = release.apkAsset ?: return
-        viewModelScope.launch {
-            _state.value = State.Downloading(null)
-            val file = Cache.getReleaseFile(context, UPDATE_APK_NAME)
-            file.delete()
-            val response = withContext(Dispatchers.IO) {
-                downloader.downloadToFile(asset.downloadUrl, file) { received, total ->
-                    onProgress(received, total)
+        if (activeVersionCode == versionCode &&
+            (_state.value is State.Downloading || _state.value is State.Verifying)
+        ) {
+            return
+        }
+        cancelActiveDownload()
+        activeVersionCode = versionCode
+        downloadJob = viewModelScope.launch {
+            val file = Cache.getReleaseFile(context, updateApkName(versionCode))
+            activeFile = file
+            try {
+                _state.value = State.Downloading(null)
+                file.delete()
+                val response = withContext(ioDispatcher) {
+                    downloader.downloadToFile(asset.downloadUrl, file) { received, total ->
+                        onProgress(versionCode, received, total)
+                    }
                 }
-            }
-            when (response) {
-                is NetworkResponse.Success -> verify(file, release)
-                is NetworkResponse.Error -> {
+                if (activeVersionCode != versionCode) return@launch
+                when (response) {
+                    is NetworkResponse.Success -> verify(file, release, versionCode)
+                    is NetworkResponse.Error ->
+                        fail(file, R.string.self_update_error_download, versionCode)
+                }
+            } finally {
+                if (activeVersionCode != versionCode) {
                     file.delete()
-                    _state.value = State.Error(R.string.self_update_error_download)
+                    if (activeFile == file) activeFile = null
                 }
             }
         }
     }
 
-    private fun onProgress(received: DataSize, total: DataSize?) {
-        // percentBy answers -1 when the total is unknown: that maps to an indeterminate bar.
-        val percent = received.percentBy(total).takeIf { it >= 0 }
-        _state.value = State.Downloading(percent)
+    private suspend fun onProgress(versionCode: Long, received: DataSize, total: DataSize?) {
+        withContext(Dispatchers.Main.immediate) {
+            if (activeVersionCode != versionCode) return@withContext
+            // percentBy answers -1 when the total is unknown: indeterminate progress bar.
+            val percent = received.percentBy(total).takeIf { it >= 0 }
+            _state.value = State.Downloading(percent)
+        }
     }
 
-    private suspend fun verify(file: File, release: SelfUpdateRelease) {
+    private suspend fun verify(file: File, release: SelfUpdateRelease, versionCode: Long) {
+        if (activeVersionCode != versionCode) {
+            file.delete()
+            return
+        }
         _state.value = State.Verifying
-        val result = withContext(Dispatchers.IO) { verifier.verify(file, release) }
+        val result = withContext(ioDispatcher) { verifier.verify(file, release) }
+        if (activeVersionCode != versionCode) {
+            file.delete()
+            return
+        }
         when (result) {
             SelfUpdateApkVerifier.Result.Valid -> {
                 _state.value = State.Ready(file)
-                _installEvents.tryEmit(file)
+                _installEvents.tryEmit(InstallEvent(versionCode, file))
             }
 
-            SelfUpdateApkVerifier.Result.Invalid.Hash -> fail(file, R.string.self_update_error_hash)
+            SelfUpdateApkVerifier.Result.Invalid.Hash ->
+                fail(file, R.string.self_update_error_hash, versionCode)
             SelfUpdateApkVerifier.Result.Invalid.NotAnApk ->
-                fail(file, R.string.self_update_error_not_apk)
+                fail(file, R.string.self_update_error_not_apk, versionCode)
             SelfUpdateApkVerifier.Result.Invalid.PackageName ->
-                fail(file, R.string.self_update_error_package)
+                fail(file, R.string.self_update_error_package, versionCode)
             SelfUpdateApkVerifier.Result.Invalid.VersionCode ->
-                fail(file, R.string.self_update_error_version)
+                fail(file, R.string.self_update_error_version, versionCode)
             SelfUpdateApkVerifier.Result.Invalid.Signature ->
-                fail(file, R.string.self_update_error_signature)
+                fail(file, R.string.self_update_error_signature, versionCode)
         }
     }
 
-    private fun fail(file: File, @StringRes messageRes: Int) {
+    private fun fail(file: File, @StringRes messageRes: Int, versionCode: Long) {
         file.delete()
-        _state.value = State.Error(messageRes)
-    }
-
-    /** Back to idle, e.g. when the pending update disappears or after an error was shown. */
-    fun reset() {
-        if (_state.value is State.Ready || _state.value is State.Error) {
-            _state.value = State.Idle
+        if (activeVersionCode == versionCode) {
+            _state.value = State.Error(messageRes)
         }
     }
 
-    /** The system installer could not be opened; the verified file stays available for retry. */
+    /** Cancels the active job when the pending release changes or disappears. */
+    fun onPendingReleaseChanged(pending: SelfUpdateRelease?) {
+        if (pending?.versionCode != activeVersionCode) {
+            cancelActiveDownload()
+        }
+    }
+
+    /** True when the ready file still belongs to the release shown by the fragment. */
+    fun isCurrent(release: SelfUpdateRelease?, file: File): Boolean =
+        activeVersionCode != null &&
+            release?.versionCode == activeVersionCode &&
+            activeFile == file
+
+    /** True when an install event has not been invalidated by a newer job or pending release. */
+    fun isCurrent(event: InstallEvent): Boolean =
+        activeVersionCode == event.versionCode && activeFile == event.file
+
+    private fun cancelActiveDownload() {
+        downloadJob?.cancel()
+        downloadJob = null
+        activeVersionCode = null
+        val file = activeFile
+        activeFile = null
+        file?.delete()
+        _state.value = State.Idle
+    }
+
+    /** The system installer could not be opened; the current release stays selected for retry. */
     fun installerFailed() {
         _state.value = State.Error(R.string.self_update_error_installer)
     }
 
     companion object {
-        private const val UPDATE_APK_NAME = "openstore-update.apk"
+        private fun updateApkName(versionCode: Long) = "openstore-update-$versionCode.apk"
     }
 }

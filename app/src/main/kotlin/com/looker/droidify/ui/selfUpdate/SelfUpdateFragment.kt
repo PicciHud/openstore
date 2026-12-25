@@ -75,12 +75,12 @@ class SelfUpdateFragment : ScreenFragment() {
                 settingsRepository.data.collectLatest { settings ->
                     val pending = settings.selfUpdatePendingRelease
                     pendingRelease = pending
+                    viewModel.onPendingReleaseChanged(pending)
                     setupView(pending)
                     binding.downloadButton.isVisible = pending != null
                     if (pending == null) {
                         binding.downloadStatus.isVisible = false
                         binding.downloadProgress.isVisible = false
-                        viewModel.reset()
                     }
                 }
             }
@@ -92,7 +92,13 @@ class SelfUpdateFragment : ScreenFragment() {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.installEvents.collect { launchInstaller(it) }
+                viewModel.installEvents.collect { event ->
+                    if (pendingRelease?.versionCode == event.versionCode &&
+                        viewModel.isCurrent(event)
+                    ) {
+                        launchInstaller(event.file)
+                    }
+                }
             }
         }
         return fragmentBinding.root
@@ -167,7 +173,11 @@ class SelfUpdateFragment : ScreenFragment() {
 
     private fun onDownloadClick() {
         when (val state = viewModel.state.value) {
-            is State.Ready -> launchInstaller(state.file)
+            is State.Ready -> {
+                if (viewModel.isCurrent(pendingRelease, state.file)) {
+                    launchInstaller(state.file)
+                }
+            }
             else -> pendingRelease?.let { viewModel.download(it) }
         }
     }
