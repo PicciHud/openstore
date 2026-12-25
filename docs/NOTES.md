@@ -1202,17 +1202,19 @@ The branch now adds **93 unit tests** in total: 92 self-update tests and one sha
 
 The maintainer explicitly accepted deferring these items for follow-up and a local merge. They remain open work, not fixed behavior or merely untested cases; they are not claims of a signature bypass or leaked credentials.
 
+### Merge verification (2026-12-25)
+
+- The maintainer ran `git checkout custom`, `git merge --ff-only feature/self-update` and `./gradlew testDebugUnitTest lintDebug installDebug`, and reported that everything succeeded. The build result is maintainer-reported, not a build run by the assistant.
+- The assistant subsequently verified a clean working tree with `custom` and `feature/self-update` both at `c97632cf`. At that point `custom` was 23 commits ahead of `origin/custom`; no push, tag or branch deletion had been performed.
+
 ### Next step
 
-Final independent review of `654f713e` and `3d0e3f46` found no blockers, and the documentation diff passes `git diff --check`. The maintainer explicitly accepted the deferred items for follow-up. `custom` at `1607f0cb` is an ancestor of the branch, so a fast-forward merge is possible. No code changed after `3d0e3f46`; its full build/lint/install and device flows are the final functional verification.
-
-Next maintainer actions, with expected fast-forward merge and `BUILD SUCCESSFUL` plus debug installation:
+Merge this documentation branch back to `custom` with a fast-forward, then ask for explicit confirmation before deleting `feature/self-update` and `feature/post-merge-notes`:
 
 ```sh
 cd ~/git/openstore
 git checkout custom
-git merge --ff-only feature/self-update
-./gradlew testDebugUnitTest lintDebug installDebug
+git merge --ff-only feature/post-merge-notes
 ```
 
-Push, release tag and branch deletion require separate explicit approval. Before release, verify the highest published build: at this writing `.32` is latest and `.33` is the next possible tag.
+Expected: fast-forward to the documentation commit. Push and release tag remain unapproved. Before any release, verify the highest published build: at this writing `.32` is latest and `.33` is the next possible tag; the signed release-to-release self-update also remains `[DA CONFERMARE]`.
