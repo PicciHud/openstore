@@ -19,3 +19,4 @@ The catalog icon in `metadata/en-US/images/icon.png` uses the OpenStore launcher
 - Show active public development of the hard fork, or evidence for an applicable exception, such as public feedback from people using it.
 - Check that the recipe still detects tags `v<versionName>-openstore.N` and reproduces the latest published release. Run `fdroid checkupdates --auto com.dado.openstore` in fdroiddata.
 - Reopen !61091, answer reviewer feedback there and review outstanding checklist items and CI reports.
+- Decide whether the in-app OpenStore self-update mechanism is compatible with a future F-Droid submission. Submission remains suspended and no recipe change is authorized.

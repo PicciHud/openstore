@@ -6,7 +6,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ### New
 
-- **OpenStore updates itself:** **Settings** has a new OpenStore section that checks GitHub for new OpenStore versions, automatically in the background (every hour to every week, your choice) and on demand with **Check now**, which works even when the automatic checks are off. When a new version is found, a details page shows the release notes; from there the APK downloads, is verified against the release signing certificate, and installs through the usual system confirmation.
+- **OpenStore updates itself:** **Settings → OpenStore** adds **Check now**, which works even when automatic checks are off. Automatic checks are **off by default** and offer 12-hour, daily or weekly checks; enabling them asks about battery optimization. A found update shows the version and release notes. From the details page, the APK can be downloaded and verified (GitHub digest, package, version and release signature) before the usual system installer asks for confirmation. Failures offer **Retry**, and the pending row clears on return or restart after the app is updated.
 
 ## v0.7.8-openstore.32
 
