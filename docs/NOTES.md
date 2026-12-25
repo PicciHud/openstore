@@ -6,6 +6,11 @@ Below is the record of the work, oldest first within each section: what changed,
 
 ## Current work (2026-12-25)
 
+### Technical backlog from the 2026-12-25 audit
+
+- A read-only audit of the whole project (code, performance, quality; the last 120 commits over 7 days, about 30 functional commits in the last 3) found no P0/P1 issue and no confirmed regression. The prioritized task list is [docs/AUDIT-BACKLOG.md](AUDIT-BACKLOG.md): two P2 items (main-thread work per row in the Updates list, pre-existing; missing self-update test cases) and seven P3 items, each with file, evidence and origin (last 3 days vs pre-existing). Areas explicitly checked clean: animations and gestures, legacy installer removal, manifest, launcher shortcuts, catalog icons.
+- `feature/audit-backlog` was created from `custom` at `b10557f7` and holds `23026361` (`docs: add the technical backlog of the 2026-12-25 audit`, the new file) and the commit of this entry; it was fast-forward merged into `custom` and pushed, then deleted. Docs-only change: no build, test or device check was needed or run.
+
 ### Settings bottom sheets — completed and merged
 
 - `feature/settings-bottom-sheet` was created from `custom` at `45e7a348`. The maintainer committed the implementation and documentation as `e29198ad` (`feat(settings): use bottom sheets for preferences`) and merged it into `custom` with `--ff-only`. The assistant verified read-only that the commit contains all nine expected files and that the merge was fast-forward.
