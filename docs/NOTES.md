@@ -38,7 +38,7 @@ Below is the record of the work, oldest first within each section: what changed,
 - `feature/release-closeout-docs` was fast-forward merged into `custom`, pushed, and then deleted locally and remotely after the maintainer's confirmation. The assistant verified a clean `custom` and `origin/custom` at `6fbfc9db3f2e0339dfd0e7eca2100281875b4a14`, with no local or remote closeout branch. The release source is `e7568d52`; current `custom` also contains the subsequent documentation commit `6fbfc9db`.
 - [DA CONFERMARE] Install the signed GitHub release through Obtainium or Tern and check the update on the maintainer's phone, including preservation of settings, repositories and favourites.
 - [DA CONFERMARE] Verify the APK version code and release certificate against `docs/SIGNING.md` before installation. Root, MIUI-specific behavior, automatic/silent updates and any other device coverage not explicitly reported remain unverified as noted above.
-- Points 3 and 4 (predictive Back) remain deferred by the maintainer and are not part of this closeout. `feature/legacy-installer-removal` and `feature/release-33-notes` remain local; no deletion was performed for them.
+- Points 3 and 4 (predictive Back) remain deferred by the maintainer and are not part of this closeout. The local feature branches `feature/legacy-installer-removal`, `feature/release-33-notes` and `feature/release-34-closeout` were deleted on 2026-12-25 with `git branch -d` after verifying each was fully contained in `custom`; only `custom` remains, locally and remotely.
 
 ### Next step
 
