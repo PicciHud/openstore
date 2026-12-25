@@ -353,4 +353,38 @@ class SelfUpdateManagerTest {
         assertNull(automaticOutcome)
         coVerify(exactly = 1) { checker.check(any(), any()) }
     }
+
+    @Test
+    fun `automatic check does not repeat a failed manual check completed while it waited`() = runTest {
+        repository.setSelfUpdateEnabled(true)
+        val manualStarted = CompletableDeferred<Unit>()
+        val finishManual = CompletableDeferred<Unit>()
+        coEvery { checker.check(any(), any()) } coAnswers {
+            manualStarted.complete(Unit)
+            finishManual.await()
+            SelfUpdateChecker.Result.Error.Http(403)
+        }
+
+        val manual = async { manager.run(1_000_032L) }
+        manualStarted.await()
+        val automatic = async { manager.runAutomatic(1_000_032L) }
+        yield()
+        finishManual.complete(Unit)
+
+        assertIs<Outcome.Error.Http>(manual.await())
+        assertNull(automatic.await())
+        coVerify(exactly = 1) { checker.check(any(), any()) }
+    }
+
+    @Test
+    fun `a later automatic check is allowed after a failed manual check`() = runTest {
+        repository.setSelfUpdateEnabled(true)
+        coEvery { checker.check(any(), any()) } returns
+            SelfUpdateChecker.Result.Error.Http(403)
+
+        assertIs<Outcome.Error.Http>(manager.run(1_000_032L))
+        assertIs<Outcome.Error.Http>(manager.runAutomatic(1_000_032L))
+
+        coVerify(exactly = 2) { checker.check(any(), any()) }
+    }
 }

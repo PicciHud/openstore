@@ -4,6 +4,7 @@ import com.looker.droidify.BuildConfig
 import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.model.SelfUpdateRelease
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -25,6 +26,7 @@ class SelfUpdateManager @Inject constructor(
 ) {
 
     private val mutex = Mutex()
+    private val completedGeneration = AtomicLong()
 
     sealed interface Outcome {
         /**
@@ -50,22 +52,33 @@ class SelfUpdateManager @Inject constructor(
      */
     suspend fun run(installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong()): Outcome =
         mutex.withLock {
-            runLocked(installedVersionCode, settingsRepository.getInitial())
+            val outcome = runLocked(installedVersionCode, settingsRepository.getInitial())
+            completedGeneration.incrementAndGet()
+            outcome
         }
 
     /**
      * Runs an automatic check only when enabled and due, returning null when it is skipped.
-     * The due check is repeated inside the same lock as the request: a worker waiting for a
-     * manual check therefore cannot repeat it immediately afterwards.
+     * The due check and completion generation are evaluated inside the same lock as the request:
+     * a worker that waited for any completed check, including a failed one, does not immediately
+     * repeat it. A later worker call follows the normal due and retry rules.
      */
     suspend fun runAutomatic(
         installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong(),
-    ): Outcome? = mutex.withLock {
-        val settings = settingsRepository.getInitial()
-        if (!settings.selfUpdateEnabled || !isAutomaticCheckDue(settings)) {
-            return@withLock null
+    ): Outcome? {
+        val generationAtCall = completedGeneration.get()
+        return mutex.withLock {
+            if (completedGeneration.get() != generationAtCall) {
+                return@withLock null
+            }
+            val settings = settingsRepository.getInitial()
+            if (!settings.selfUpdateEnabled || !isAutomaticCheckDue(settings)) {
+                return@withLock null
+            }
+            val outcome = runLocked(installedVersionCode, settings)
+            completedGeneration.incrementAndGet()
+            outcome
         }
-        runLocked(installedVersionCode, settings)
     }
 
     private suspend fun runLocked(
