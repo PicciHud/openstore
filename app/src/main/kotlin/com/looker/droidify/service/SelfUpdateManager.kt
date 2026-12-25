@@ -5,6 +5,7 @@ import com.looker.droidify.datastore.Settings
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.model.SelfUpdateRelease
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -52,9 +53,7 @@ class SelfUpdateManager @Inject constructor(
      */
     suspend fun run(installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong()): Outcome =
         mutex.withLock {
-            val outcome = runLocked(installedVersionCode, settingsRepository.getInitial())
-            completedGeneration.incrementAndGet()
-            outcome
+            runLockedAndRecord(installedVersionCode, settingsRepository.getInitial())
         }
 
     /**
@@ -75,9 +74,24 @@ class SelfUpdateManager @Inject constructor(
             if (!settings.selfUpdateEnabled || !isAutomaticCheckDue(settings)) {
                 return@withLock null
             }
+            runLockedAndRecord(installedVersionCode, settings)
+        }
+    }
+
+    /** Records normal outcomes and exceptional failures, but not cancellation, for waiting calls. */
+    private suspend fun runLockedAndRecord(
+        installedVersionCode: Long,
+        settings: Settings,
+    ): Outcome {
+        try {
             val outcome = runLocked(installedVersionCode, settings)
             completedGeneration.incrementAndGet()
-            outcome
+            return outcome
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            completedGeneration.incrementAndGet()
+            throw e
         }
     }
 

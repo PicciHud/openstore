@@ -401,6 +401,29 @@ class SelfUpdateManagerTest {
     }
 
     @Test
+    fun `automatic check does not repeat an exceptional manual check completed while it waited`() = runTest {
+        repository.setSelfUpdateEnabled(true)
+        val manualStarted = CompletableDeferred<Unit>()
+        val finishManual = CompletableDeferred<Unit>()
+        coEvery { checker.check(any(), any()) } coAnswers {
+            manualStarted.complete(Unit)
+            finishManual.await()
+            throw IllegalStateException("boom")
+        }
+
+        val manual = async { runCatching { manager.run(1_000_032L) } }
+        manualStarted.await()
+        val automatic = async { manager.runAutomatic(1_000_032L) }
+        yield()
+        finishManual.complete(Unit)
+
+        val failure = assertIs<IllegalStateException>(manual.await().exceptionOrNull())
+        assertEquals("boom", failure.message)
+        assertNull(automatic.await())
+        coVerify(exactly = 1) { checker.check(any(), any()) }
+    }
+
+    @Test
     fun `a later automatic check is allowed after a failed manual check`() = runTest {
         repository.setSelfUpdateEnabled(true)
         coEvery { checker.check(any(), any()) } returns
