@@ -4,6 +4,17 @@ State on 2026-12-23: the annotated tag [`v0.7.8-openstore.31`](https://github.co
 
 Below is the record of the work, oldest first within each section: what changed, the decisions, the checks of every step and the commands the maintainer ran. Finding IDs (R-nn) and proposal IDs (L, S, X, M) refer to the maintainer's private review report, `REVIEW-PRIVATE.md`, untracked because the repository is public and some findings are not fixed. Items marked [DA CONFERMARE] are not verified yet.
 
+## Current work (2026-12-25)
+
+### Settings bottom sheets — `feature/settings-bottom-sheet`
+
+- The branch was created from `custom` at `45e7a348`. The implementation is still uncommitted on this branch; `custom` is still at `45e7a348`. No push, tag, merge or branch deletion has been performed.
+- `compose/settings/components/SettingsBottomSheet.kt` is new. `SelectionSettingItem.kt`, `TextInputSettingItem.kt` and `AutoUpdateExclusionsItem.kt` now use it instead of their previous `AlertDialog` implementations. It uses Material 3 `ModalBottomSheet` with `skipPartiallyExpanded = true`; confirmation hides before callbacks, and on Android 13+ the first predictive Back closes directly, including after rotation. Sheet visibility and proxy edited text use saveable state. Exclusions retain immediate per-app writes and refresh their count on dismissal; their list content now has the same 24 dp horizontal margin as the title. `LicensesDialog.kt` intentionally remains an `AlertDialog`. No dependency was added, and temporary `SheetBackDebug` logging was removed.
+- Assistant verification was read-only/static: repository/code comparison and `git diff --check` passed. The assistant did not run Gradle, device tests, commits, merges or pushes.
+- Maintainer-reported verification: debug builds succeeded after the shared refactor, text-input conversion and exclusions conversion; build/install OK was reported after the final alignment edit. Device reports covered the selection/language/theme sheets, predictive Back/cancel/rotation, proxy input/validation/persistence/keyboard, and exclusions tests 10–17 before the final alignment edit. After that edit the maintainer reported build/install, visual alignment, OK and Back checks as OK, then stated that the tests had been done and asked to close the feature. These are maintainer results, not assistant-run checks.
+- [DA CONFERMARE] No separate device report was quoted for rotation after the final 24 dp alignment-only edit; earlier rotation checks were reported before that edit.
+- Next step: obtain explicit approval for the focused commit `feat(settings): use bottom sheets for preferences`, followed by a fast-forward merge to `custom` and branch deletion only after separate confirmation. Then create a new branch from `custom` for point 2. Legacy Installer analysis found that stored/imported `LEGACY` must read as `SESSION` (maintainer-approved), the MIUI default must no longer select `LEGACY`, and `uninstallPackage` must move out of `LegacyInstaller.kt` because Root and Shizuku use it. No point 2 code has been changed.
+
 ## Done
 
 Commits on `chore/review-and-cleanup` after `custom` (`48eb108f`), oldest first. "Device" means the maintainer checked the change on a phone with a debug build.

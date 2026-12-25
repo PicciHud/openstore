@@ -1,6 +1,7 @@
 package com.looker.droidify.compose.settings.components
 
 import android.content.Context
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,9 +52,9 @@ private fun Context.excludedApps(packageNames: List<String>): List<ExcludedApp> 
 @Composable
 fun AutoUpdateExclusionsItem(enabled: Boolean) {
     val context = LocalContext.current
-    var showDialog by rememberSaveable { mutableStateOf(false) }
+    var showSheet by rememberSaveable { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
-    // Read at once, so the row does not change after it appears. Only the dialog needs the labels.
+    // Read at once, so the row does not change after it appears. Only the sheet needs the labels.
     val excluded = remember(reload) { ProductPreferences.excludedFromAutoUpdate() }
     ActionSettingItem(
         title = stringResource(R.string.auto_update_exclusions),
@@ -63,63 +63,76 @@ fun AutoUpdateExclusionsItem(enabled: Boolean) {
         } else {
             pluralStringResource(R.plurals.auto_update_exclusions_count, excluded.size, excluded.size)
         },
-        onClick = { showDialog = true },
+        onClick = { showSheet = true },
         enabled = enabled && excluded.isNotEmpty(),
     )
-    if (showDialog && excluded.isNotEmpty()) {
-        val apps by produceState<List<ExcludedApp>?>(initialValue = null, excluded) {
-            value = withContext(Dispatchers.IO) { context.excludedApps(excluded) }
-        }
-        apps?.let {
-            ExclusionsDialog(
-                apps = it,
-                onDismiss = {
-                    showDialog = false
-                    reload++
-                },
-            )
+    SettingsBottomSheet(
+        title = stringResource(R.string.auto_update_exclusions),
+        showSheet = showSheet && excluded.isNotEmpty(),
+        onDismiss = {
+            showSheet = false
+            reload++
+        },
+    ) { hideSheet ->
+        if (excluded.isNotEmpty()) {
+            val apps by produceState<List<ExcludedApp>?>(initialValue = null, excluded) {
+                value = withContext(Dispatchers.IO) { context.excludedApps(excluded) }
+            }
+            apps?.let {
+                ExclusionsSheetContent(
+                    apps = it,
+                    onConfirm = { hideSheet {} },
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ExclusionsDialog(apps: List<ExcludedApp>, onDismiss: () -> Unit) {
+private fun ColumnScope.ExclusionsSheetContent(
+    apps: List<ExcludedApp>,
+    onConfirm: () -> Unit,
+) {
     val checked = remember(apps) {
         mutableStateMapOf<String, Boolean>().apply { apps.forEach { put(it.packageName, true) } }
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
-        },
-        title = { Text(stringResource(R.string.auto_update_exclusions)) },
-        text = {
-            LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
-                item {
-                    Text(
-                        text = stringResource(R.string.auto_update_exclusions_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                    )
-                }
-                items(apps, key = { it.packageName }) { app ->
-                    val isChecked = checked[app.packageName] ?: true
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .toggleable(value = isChecked, role = Role.Checkbox) { value ->
-                                checked[app.packageName] = value
-                                ProductPreferences[app.packageName] =
-                                    ProductPreferences[app.packageName]
-                                        .copy(excludeFromAutoUpdate = value)
-                            },
-                    ) {
-                        Checkbox(checked = isChecked, onCheckedChange = null)
-                        Text(text = app.label, modifier = Modifier.padding(start = 8.dp))
-                    }
-                }
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 400.dp)
+            .padding(horizontal = 24.dp),
+    ) {
+        item {
+            Text(
+                text = stringResource(R.string.auto_update_exclusions_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        items(apps, key = { it.packageName }) { app ->
+            val isChecked = checked[app.packageName] ?: true
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = isChecked, role = Role.Checkbox) { value ->
+                        checked[app.packageName] = value
+                        ProductPreferences[app.packageName] =
+                            ProductPreferences[app.packageName]
+                                .copy(excludeFromAutoUpdate = value)
+                    },
+            ) {
+                Checkbox(checked = isChecked, onCheckedChange = null)
+                Text(text = app.label, modifier = Modifier.padding(start = 8.dp))
             }
-        },
-    )
+        }
+    }
+    TextButton(
+        onClick = onConfirm,
+        modifier = Modifier
+            .align(Alignment.End)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(text = stringResource(R.string.ok))
+    }
 }
