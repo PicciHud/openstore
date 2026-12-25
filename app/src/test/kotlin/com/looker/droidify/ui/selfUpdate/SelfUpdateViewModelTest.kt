@@ -204,10 +204,10 @@ class SelfUpdateViewModelTest {
 
     @Test
     fun `latest stored pending is checked before emitting an install event`() = runTest(dispatcher) {
-        val release = release(33)
+        val release = release(33, "sha256:old")
         setPending(release)
         coEvery { settingsRepository.getInitial() } returns Settings(
-            selfUpdatePendingRelease = release(34),
+            selfUpdatePendingRelease = release(33, "sha256:new"),
         )
         lateinit var file: File
         downloader.onDownload = { target ->
@@ -224,6 +224,105 @@ class SelfUpdateViewModelTest {
         assertTrue(events.isEmpty())
         assertIs<State.Idle>(viewModel.state.value)
         assertFalse(file.exists())
+    }
+
+    @Test
+    fun `same version asset change suppresses the old generation`() = runTest(dispatcher) {
+        val oldRelease = release(33, "sha256:old")
+        val newRelease = release(33, "sha256:new")
+        assertEquals(oldRelease.versionCode, newRelease.versionCode)
+        setPending(oldRelease)
+        val started = CompletableDeferred<Unit>()
+        val finishOldDownload = CompletableDeferred<Unit>()
+        lateinit var oldFile: File
+        downloader.onDownload = { file ->
+            oldFile = file
+            file.writeText("old")
+            started.complete(Unit)
+            withContext(NonCancellable) { finishOldDownload.await() }
+            success
+        }
+        every { verifier.verify(any(), any()) } returns SelfUpdateApkVerifier.Result.Valid
+        val events = recordInstalls()
+        viewModel.download(oldRelease)
+        started.await()
+
+        setPending(newRelease)
+        advanceUntilIdle()
+        finishOldDownload.complete(Unit)
+        advanceUntilIdle()
+
+        assertTrue(events.isEmpty())
+        assertIs<State.Idle>(viewModel.state.value)
+        assertFalse(oldFile.exists())
+
+        downloader.onDownload = { file ->
+            file.writeText("new")
+            success
+        }
+        viewModel.download(newRelease)
+        advanceUntilIdle()
+
+        assertIs<State.Ready>(viewModel.state.value)
+        val event = events.single()
+        assertEquals(oldRelease.versionCode, event.versionCode)
+        assertTrue(oldFile.name != event.file.name)
+        assertTrue(viewModel.isCurrent(newRelease, event.file))
+        assertFalse(viewModel.isCurrent(oldRelease, event.file))
+    }
+
+    @Test
+    fun `A B A release sequence uses fresh generations and invalidates old events`() = runTest(dispatcher) {
+        val releaseA = release(33)
+        val releaseB = release(34)
+        every { verifier.verify(any(), any()) } returns SelfUpdateApkVerifier.Result.Valid
+        val events = recordInstalls()
+        lateinit var firstFile: File
+        setPending(releaseA)
+        downloader.onDownload = { file ->
+            firstFile = file
+            file.writeText("first")
+            success
+        }
+        viewModel.download(releaseA)
+        advanceUntilIdle()
+        val firstEvent = events.single()
+
+        setPending(releaseB)
+        advanceUntilIdle()
+        lateinit var secondFile: File
+        downloader.onDownload = { file ->
+            secondFile = file
+            file.writeText("second")
+            success
+        }
+        viewModel.download(releaseB)
+        advanceUntilIdle()
+        val secondEvent = events.last()
+
+        setPending(releaseA)
+        advanceUntilIdle()
+        lateinit var thirdFile: File
+        downloader.onDownload = { file ->
+            thirdFile = file
+            file.writeText("third")
+            success
+        }
+        viewModel.download(releaseA)
+        advanceUntilIdle()
+        val thirdEvent = events.last()
+
+        assertEquals(3, events.size)
+        assertEquals(releaseA.versionCode, firstEvent.versionCode)
+        assertEquals(releaseB.versionCode, secondEvent.versionCode)
+        assertEquals(releaseA.versionCode, thirdEvent.versionCode)
+        assertTrue(firstFile.name != thirdFile.name)
+        assertFalse(firstFile.exists())
+        assertFalse(secondFile.exists())
+        assertTrue(thirdFile.exists())
+        assertFalse(viewModel.isCurrent(firstEvent))
+        assertFalse(viewModel.isCurrent(secondEvent))
+        assertTrue(viewModel.isCurrent(thirdEvent))
     }
 
     @Test
@@ -281,7 +380,7 @@ class SelfUpdateViewModelTest {
         return events
     }
 
-    private fun release(build: Int): SelfUpdateRelease {
+    private fun release(build: Int, digest: String? = null): SelfUpdateRelease {
         val tag = "v0.7.8-openstore.$build"
         return SelfUpdateRelease(
             tagName = tag,
@@ -289,6 +388,7 @@ class SelfUpdateViewModelTest {
                 SelfUpdateRelease.Asset(
                     name = "OpenStore-${tag.removePrefix("v")}.apk",
                     downloadUrl = "https://example.com/$build.apk",
+                    digest = digest,
                 ),
             ),
         )
