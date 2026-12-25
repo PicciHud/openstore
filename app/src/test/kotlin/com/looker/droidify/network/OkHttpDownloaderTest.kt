@@ -16,6 +16,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
@@ -176,6 +177,39 @@ class OkHttpDownloaderTest {
         assertTrue(job.isCancelled)
         assertEquals(1, progressCalls.get())
         assertTrue(file.length() < LARGE_BODY_SIZE)
+    }
+
+    @Test
+    fun `cancelling interrupts a blocked call`() = runTest {
+        val requestStarted = CountDownLatch(1)
+        val releaseResponse = CountDownLatch(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requestStarted.countDown()
+                releaseResponse.await(5, TimeUnit.SECONDS)
+                return MockResponse(code = 200, body = "late")
+            }
+        }
+        val slowClient = client.newBuilder()
+            .readTimeout(10, TimeUnit.SECONDS)
+            .build()
+        val slowDownloader = OkHttpDownloader(slowClient, Dispatchers.IO)
+        val file = File.createTempFile("test", "blocked")
+        val finished = CountDownLatch(1)
+        val job = launch(Dispatchers.IO) {
+            slowDownloader.downloadToFile(url("/blocked"), target = file)
+        }
+        job.invokeOnCompletion { finished.countDown() }
+
+        try {
+            assertTrue(requestStarted.await(2, TimeUnit.SECONDS))
+            job.cancel()
+            assertTrue(finished.await(2, TimeUnit.SECONDS))
+            assertTrue(job.isCancelled)
+        } finally {
+            releaseResponse.countDown()
+            job.cancel()
+        }
     }
 
     private companion object {

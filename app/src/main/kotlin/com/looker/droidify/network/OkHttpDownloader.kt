@@ -7,8 +7,12 @@ import java.net.ConnectException
 import java.net.HttpURLConnection.HTTP_NOT_MODIFIED
 import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import okhttp3.Headers
 import okhttp3.OkHttpClient
@@ -41,34 +45,49 @@ internal class OkHttpDownloader(
         block: ProgressListener?,
     ): NetworkResponse = withContext(dispatcher) {
         try {
+            ensureActive()
             val fileSize = target.length()
             val request = request(url) {
                 if (fileSize > 0) inRange(fileSize)
                 headers()
             }.build()
-            client.newCall(request).execute().use { response ->
-                val networkResponse = response.asNetworkResponse()
-                if (networkResponse !is NetworkResponse.Success) return@use networkResponse
+            val call = client.newCall(request)
+            supervisorScope {
+                val download = async {
+                    call.execute().use { response ->
+                        val networkResponse = response.asNetworkResponse()
+                        if (networkResponse !is NetworkResponse.Success) return@use networkResponse
 
-                target.appendingSink().buffer().use { sink ->
-                    response.body.source().copyTo(
-                        sink = sink,
-                        alreadyRead = fileSize,
-                        contentLength = response.body.contentLength().takeIf { it >= 0 },
-                        block = block,
-                    )
+                        target.appendingSink().buffer().use { sink ->
+                            response.body.source().copyTo(
+                                sink = sink,
+                                alreadyRead = fileSize,
+                                contentLength = response.body.contentLength().takeIf { it >= 0 },
+                                block = block,
+                            )
+                        }
+                        networkResponse
+                    }
                 }
-                networkResponse
+                try {
+                    download.await()
+                } finally {
+                    if (!coroutineContext.isActive) call.cancel()
+                }
             }
         } catch (e: SocketTimeoutException) {
+            ensureActive()
             NetworkResponse.Error.SocketTimeout(e)
         } catch (e: ConnectException) {
+            ensureActive()
             NetworkResponse.Error.ConnectionTimeout(e)
         } catch (e: IOException) {
+            ensureActive()
             NetworkResponse.Error.IO(e)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            ensureActive()
             NetworkResponse.Error.Unknown(e)
         }
     }
