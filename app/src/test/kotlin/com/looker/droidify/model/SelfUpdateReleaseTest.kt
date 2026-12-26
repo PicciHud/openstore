@@ -87,6 +87,21 @@ class SelfUpdateReleaseTest {
     }
 
     @Test
+    fun `a digest with a different algorithm prefix is ignored`() {
+        val release = SelfUpdateRelease(
+            tagName = "v0.7.8-openstore.32",
+            assets = listOf(
+                SelfUpdateRelease.Asset(
+                    name = "OpenStore-0.7.8-openstore.32.apk",
+                    downloadUrl = "https://example.com/app.apk",
+                    digest = "md5:abc123def456",
+                ),
+            ),
+        )
+        assertNull(release.apkSha256)
+    }
+
+    @Test
     fun `is newer than compares version codes`() {
         val release = SelfUpdateRelease.parse(validJson)!!
         assertTrue(release.isNewerThan(1_000_031L))

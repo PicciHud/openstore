@@ -14,9 +14,10 @@ import javax.inject.Inject
 
 /**
  * Verifies a downloaded OpenStore APK before it is handed to the system installer. Every check
- * must pass: the SHA-256 against the GitHub asset digest (when GitHub provides one), the package
- * name, the version code and — the check that matters most — the signature against the pinned
- * release certificate, so an APK signed with any other key is never offered for install.
+ * must pass: the SHA-256 against the GitHub asset digest (mandatory: a release without a digest
+ * is rejected, fail closed), the package name, the version code and — the check that matters
+ * most — the signature against the pinned release certificate, so an APK signed with any other
+ * key is never offered for install.
  */
 class SelfUpdateApkVerifier @Inject constructor(
     @ApplicationContext context: Context,
@@ -36,10 +37,10 @@ class SelfUpdateApkVerifier @Inject constructor(
     private val packageManager = context.packageManager
 
     fun verify(file: File, release: SelfUpdateRelease): Result {
-        release.apkSha256?.let { expected ->
-            if (!sha256(file).hex().equals(expected, ignoreCase = true)) {
-                return Result.Invalid.Hash
-            }
+        // Fail closed: without the GitHub asset digest the APK cannot be hash-verified.
+        val expected = release.apkSha256 ?: return Result.Invalid.Hash
+        if (!sha256(file).hex().equals(expected, ignoreCase = true)) {
+            return Result.Invalid.Hash
         }
         val info = packageManager.getPackageArchiveInfoCompat(file.path)
             ?: return Result.Invalid.NotAnApk

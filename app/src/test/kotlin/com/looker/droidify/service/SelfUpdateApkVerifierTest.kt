@@ -2,6 +2,8 @@ package com.looker.droidify.service
 
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.service.SelfUpdateApkVerifier.Result
+import io.mockk.mockk
+import java.io.File
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -63,5 +65,38 @@ class SelfUpdateApkVerifierTest {
     @Test
     fun `the release package name derives from the build config`() {
         assertEquals("com.dado.openstore", SelfUpdateApkVerifier.RELEASE_PACKAGE_NAME)
+    }
+
+    @Test
+    fun `verify fails closed when the release asset has no digest`() {
+        val verifier = SelfUpdateApkVerifier(mockk(relaxed = true))
+        val file = File.createTempFile("update", ".apk").apply { writeText("apk") }
+
+        // release() carries no assets, so apkSha256 is null: rejected before parsing the APK.
+        val result = verifier.verify(file, release())
+
+        assertIs<Result.Invalid.Hash>(result)
+        file.delete()
+    }
+
+    @Test
+    fun `verify rejects a file whose hash differs from the digest`() {
+        val verifier = SelfUpdateApkVerifier(mockk(relaxed = true))
+        val file = File.createTempFile("update", ".apk").apply { writeText("apk") }
+        val withDigest = SelfUpdateRelease(
+            tagName = "v0.7.8-openstore.32",
+            assets = listOf(
+                SelfUpdateRelease.Asset(
+                    name = "OpenStore-0.7.8-openstore.32.apk",
+                    downloadUrl = "https://example.com/app.apk",
+                    digest = "sha256:" + "0".repeat(64),
+                ),
+            ),
+        )
+
+        val result = verifier.verify(file, withDigest)
+
+        assertIs<Result.Invalid.Hash>(result)
+        file.delete()
     }
 }
