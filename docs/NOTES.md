@@ -1,8 +1,9 @@
 # Working notes
 
-Working notes for the selective porting from Droid-ify v0.7.9 and the self-update backlog work,
-started 2026-12-26. Facts below are verified (builds, tests and device checks run by the
-maintainer); anything not yet verified is marked [DA CONFERMARE].
+Working notes for the selective porting from Droid-ify v0.7.9, the self-update backlog fixes
+and the self-update download-source hardening, started 2026-12-26. Facts below are verified
+(builds, tests and device checks run by the maintainer); anything not verified is marked
+[DA CONFERMARE].
 
 ## Context (verified)
 
@@ -12,11 +13,11 @@ maintainer); anything not yet verified is marked [DA CONFERMARE].
 - Audit outcome: no P0/P1; the security-relevant fixes (signer key rotation `bfabb18a`, install
   file-name check `ed761960`, mid-sync crash `048e2d8a`) were already present in OpenStore.
 
-## Done (verified: maintainer ran `testDebugUnitTest lintDebug installDebug` green and the device checks)
+## Done (verified)
 
-18 commits on `custom` (local `custom` is 18 ahead of `origin/custom`):
+22 commits on `custom`, merged and pushed (`origin/custom` == local `custom` == `f7a9fe13`):
 
-- 13 commits porting Droid-ify v0.7.9 fixes, in three merged `feature/` branches (now deleted):
+- 13 commits porting Droid-ify v0.7.9 fixes, in three merged `feature/` branches (deleted):
   - P2: root shell-escape, cache cleanup of unknown files, Android 13 Parcelable crash, import
     mime `*/*`, release validation off the main thread.
   - P3: cancellable `headCall`, updates-notification refresh on install/uninstall, cache-provider
@@ -25,46 +26,49 @@ maintainer); anything not yet verified is marked [DA CONFERMARE].
     notification.
 - 5 commits fixing the self-update audit-backlog items 02, 03, 05, 07, 08 (worker exception,
   partial-APK cleanup on `onCleared`, digest fail-closed, atomic DataStore write, plus the
-  missing tests). Branch `feature/selfupdate-backlog-02-03-05-07-08` merged and deleted.
-- Device checks passed: import picker with any mime, update + root install, updates
-  notification refresh after uninstall, repository add (headCall), self-update "Check now".
+  missing tests).
+- 4 commits of self-update download-source hardening: APK offered only from HTTPS GitHub
+  hosts (`network/GitHubUrls.kt`, checked in `SelfUpdateRelease.apkAsset`), non-HTTPS requests
+  to GitHub hosts refused by the shared client (redirects included; plain-HTTP F-Droid repos
+  unaffected), release metadata body capped at 1 MB.
+- Every group passed the maintainer's `./gradlew testDebugUnitTest lintDebug installDebug` and the
+  device checks (import picker, update + root install, notification refresh after uninstall,
+  repository add, self-update "Check now"); no crashes.
 - Docs updated in the same commits: `CHANGELOG.md`, `docs/CHANGES.md`, `docs/AUDIT-BACKLOG.md`,
-  `AGENTS.md` (known limitation removed).
+  `AGENTS.md`.
+- Security review of the self-update flow (2026-12-26): no tokens or secrets in the repo or CI;
+  install always goes through the system confirmation; the pinned release certificate is the
+  final anchor. The three hardening points above came out of it.
 
-## Open / [DA CONFERMARE]
+## Open decisions
 
-- [DA CONFERMARE] `git push origin custom` not executed yet at writing time (local
-  `origin/custom` is still 18 commits behind).
-- [DA CONFERMARE] release build from GitHub (workflow dispatch on `custom`) not run yet;
-  post-release checks pending: workflow green, published APK asset on the public API, updates via
-  Obtainium/Tern keep settings, and the self-update notification appears on the previous release
-  once the new one is published.
-- [DA CONFERMARE] upstream `6286fa15` (separate `InstallActivity`): not ported; OpenStore
-  validates install intents in `MainActivity` against the database. Only analyze if a concrete
-  bug appears.
-- Open maintainer decision: `c8666459` delete-APK-on-install default (upstream re-added it as
-  default on; OpenStore keeps it off) — P4 cosmetic.
+- Upstream `6286fa15` (separate `InstallActivity`): not ported; OpenStore validates install
+  intents in `MainActivity` against the database. Analyze only if a concrete bug appears.
+- `c8666459` delete-APK-on-install default (upstream re-added it default on; OpenStore keeps it
+  off) — P4 cosmetic, maintainer's choice.
 - Optional: `b181f8e0` `runInterruptible` around index parsing — P3, already covered equivalently by
   `job?.ensureActive()` in `RepositoryUpdater`.
 - Still open in [docs/AUDIT-BACKLOG.md](AUDIT-BACKLOG.md): 01 (P2, Updates list per-row main
   thread work), 04 (P3 cold-start `runBlocking`), 06 (P3 bottom-sheet callback).
 
+## Observed, not a defect [DA CONFERMARE]
+
+- The self-update notification appears on debug builds (versionCode 780 < any published
+  release) but not on an up-to-date release install. Expected from the version scheme; whether
+  the previous release shows the notification once the next one is published is still unobserved.
+
 ## Next step
 
-1. Push `custom` (command below), then run the release workflow from the GitHub web UI on
-   `custom` and verify the published release.
-2. After publication, rename the `## Unreleased` section of `CHANGELOG.md` to the published tag
-   and add a new empty `## Unreleased`.
-3. Next work group: backlog item 01 (move `readUpdateInfos` off the main thread in the Updates
-   list) on a new `feature/` branch.
+1. When a release is wanted: run the `build-release.yml` workflow from the GitHub web UI on
+   `custom` (run number = build number N; a tag instead must be `v0.7.8-openstore.<N>` with
+   N = highest existing build number + 1). No post-release verification is mandated in these
+   notes; the maintainer reports any problem directly.
+2. Next work group: backlog item 01 (move `readUpdateInfos` off the main thread in the Updates
+   list) on a new `feature/` branch from `custom`.
 
-## Commands to execute
+## Commands
 
 ```sh
 cd ~/git/openstore
-git push origin custom
+git push origin custom   # after any new local commit on custom
 ```
-
-Release: GitHub web UI → Actions → `build-release.yml` → Run workflow on `custom` (the run number
-is the build number N; a tag instead must be `v0.7.8-openstore.<N>` with N = highest existing
-build number + 1).
