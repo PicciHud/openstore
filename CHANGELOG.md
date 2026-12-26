@@ -14,6 +14,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 - The updates notification now refreshes when an app is installed or uninstalled, instead of keeping a stale count.
 - Install notifications now show the app name instead of the package name.
 - Self-update: the downloaded APK is rejected when GitHub provides no file digest (fail closed), a failed automatic check no longer fails the background worker silently, and clearing the update screen deletes a partial download.
+- Self-update: the update APK is downloaded only over HTTPS from GitHub hosts, and the release metadata answer is read with a size cap.
 
 ## v0.7.8-openstore.34
 
