@@ -65,7 +65,15 @@ class SelfUpdateChecker @Inject constructor(
                         HTTP_NOT_MODIFIED -> Result.NotModified
                         HTTP_OK -> {
                             val newEtag = response.header("ETag") ?: ""
-                            val release = SelfUpdateRelease.parse(response.body.string())
+                            val body = response.body ?: return@use Result.Error.InvalidResponse
+                            // Cap the read: a malformed or huge response must not exhaust memory
+                            // (a body over the cap is truncated and then fails JSON parsing).
+                            val text = body.source().use { source ->
+                                val buffer = okio.Buffer()
+                                source.read(buffer, MAX_RESPONSE_BYTES)
+                                buffer.readUtf8()
+                            }
+                            val release = SelfUpdateRelease.parse(text)
                                 ?: return@use Result.Error.InvalidResponse
                             // Without its APK asset a release cannot be installed: treat it as
                             // not an update instead of offering a broken download.
@@ -132,6 +140,7 @@ class SelfUpdateChecker @Inject constructor(
         }
 
         private const val MAX_ETAG_LENGTH = 1024
+        private const val MAX_RESPONSE_BYTES = 1024 * 1024L // 1 MB cap for the metadata JSON
         private const val HTTP_OK = 200
         private const val HTTP_NOT_MODIFIED = 304
     }
