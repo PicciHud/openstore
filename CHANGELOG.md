@@ -12,6 +12,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 - Downloaded APKs are verified off the main thread, removing the pause before the install prompt.
 - The Root installer escapes the APK path in its shell command.
 - The updates notification now refreshes when an app is installed or uninstalled, instead of keeping a stale count.
+- Install notifications now show the app name instead of the package name.
 
 ## v0.7.8-openstore.34
 
