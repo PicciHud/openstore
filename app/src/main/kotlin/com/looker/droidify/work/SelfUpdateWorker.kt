@@ -22,6 +22,7 @@ import com.looker.droidify.utility.notifications.selfUpdateAvailableNotification
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlin.time.toJavaDuration
+import kotlinx.coroutines.CancellationException
 
 /**
  * Periodic self-update check. Scheduled only while the automatic checks are enabled; the
@@ -83,7 +84,16 @@ class SelfUpdateWorker @AssistedInject constructor(
             return Result.success()
         }
         Log.i(TAG, "Running self-update check")
-        val outcome = selfUpdateManager.runAutomatic()
+        val outcome = try {
+            selfUpdateManager.runAutomatic()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // An unexpected failure must not mark the worker failed with no retry and no log:
+            // report success and let the next periodic run try again.
+            Log.e(TAG, "Self-update check threw unexpectedly", e)
+            return Result.success()
+        }
         if (outcome == null) {
             // The state changed while this worker was waiting for another check to finish.
             Log.i(TAG, "Automatic check skipped after state re-check")

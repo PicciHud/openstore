@@ -153,6 +153,29 @@ class SelfUpdateWorkerTest {
     }
 
     @Test
+    fun `an invalid response does not retry`() = runTest {
+        enabled(true)
+        coEvery { manager.runAutomatic(any()) } returns SelfUpdateManager.Outcome.Error.InvalidResponse
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertTrue(notifications().isEmpty())
+    }
+
+    @Test
+    fun `an unexpected exception still returns success`() = runTest {
+        enabled(true)
+        coEvery { manager.runAutomatic(any()) } throws RuntimeException("boom")
+
+        val result = worker.doWork()
+
+        // The worker must not be marked failed with no retry and no log.
+        assertEquals(ListenableWorker.Result.success(), result)
+        assertTrue(notifications().isEmpty())
+    }
+
+    @Test
     fun `a recent automatic check skips the worker`() = runTest {
         coEvery { settingsRepository.getInitial() } returns Settings(
             selfUpdateEnabled = true,
