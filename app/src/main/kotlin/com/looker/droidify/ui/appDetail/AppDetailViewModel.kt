@@ -92,6 +92,7 @@ class AppDetailViewModel @Inject constructor(
             val installItem = InstallItem(
                 packageName = packageName.toPackageName(),
                 installFileName = fileName,
+                appName = state.value.products.firstOrNull()?.name ?: packageName,
             )
             installer install installItem
         }

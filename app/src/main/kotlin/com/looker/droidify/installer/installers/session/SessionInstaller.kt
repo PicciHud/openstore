@@ -71,7 +71,13 @@ class SessionInstaller(private val context: Context) : Installer {
                     }
                 }
 
-                val pendingIntent = PendingIntent.getBroadcast(context, id, intent, flags)
+                // Carry the real app name to the receiver for the install notification,
+                // without mutating the shared intent used by uninstall.
+                val installIntent = Intent(intent).putExtra(
+                    SessionInstallerReceiver.EXTRA_APP_NAME,
+                    installItem.appName,
+                )
+                val pendingIntent = PendingIntent.getBroadcast(context, id, installIntent, flags)
 
                 if (cont.isActive) activeSession.commit(pendingIntent.intentSender)
             }

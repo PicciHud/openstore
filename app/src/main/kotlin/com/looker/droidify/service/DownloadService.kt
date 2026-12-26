@@ -326,6 +326,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             val installItem = InstallItem(
                 packageName = task.packageName.toPackageName(),
                 installFileName = task.release.cacheFileName,
+                appName = task.name,
             )
             installer install installItem
         }
