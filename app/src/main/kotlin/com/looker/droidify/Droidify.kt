@@ -128,7 +128,7 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
         }
         appScope.launch {
             registerReceiver(
-                InstalledAppReceiver(packageManager),
+                InstalledAppReceiver(packageManager, settingsRepository),
                 IntentFilter().apply {
                     addAction(Intent.ACTION_PACKAGE_ADDED)
                     addAction(Intent.ACTION_PACKAGE_REMOVED)
