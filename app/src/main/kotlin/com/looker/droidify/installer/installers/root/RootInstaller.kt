@@ -9,6 +9,7 @@ import com.looker.droidify.installer.model.InstallState
 import com.looker.droidify.utility.common.SdkCheck
 import com.looker.droidify.utility.common.cache.Cache
 import com.topjohnwu.superuser.Shell
+import com.topjohnwu.superuser.ShellUtils
 
 class RootInstaller(private val context: Context) : Installer {
 
@@ -17,7 +18,9 @@ class RootInstaller(private val context: Context) : Installer {
     ): InstallState {
         val releaseFile = Cache.getReleaseFile(context, installItem.installFileName)
         val installCommand = INSTALL_COMMAND.format(
-            releaseFile.absolutePath,
+            // Escape the path for the root shell command (defense in depth: the file name is
+            // already validated against the database before an install starts).
+            ShellUtils.escapedString(releaseFile.absolutePath),
             currentUser(),
             context.packageName,
             releaseFile.length(),
