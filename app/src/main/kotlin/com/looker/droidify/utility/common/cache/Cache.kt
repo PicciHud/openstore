@@ -133,10 +133,15 @@ object Cache {
 
         private fun getFileAndTypeForUri(uri: Uri): Pair<File, String> {
             return when (uri.pathSegments?.firstOrNull()) {
-                RELEASE_DIR -> Pair(
-                    File(context!!.cacheDir, uri.encodedPath!!),
-                    "application/vnd.android.package-archive",
-                )
+                RELEASE_DIR -> {
+                    val releasesDir = File(context!!.cacheDir, RELEASE_DIR).canonicalFile
+                    val file = File(context!!.cacheDir, uri.encodedPath!!).canonicalFile
+                    // The resolved path must stay inside the releases directory (no ".." traversal).
+                    if (!file.path.startsWith(releasesDir.path + File.separator)) {
+                        throw SecurityException()
+                    }
+                    Pair(file, "application/vnd.android.package-archive")
+                }
 
                 else -> throw SecurityException()
             }
