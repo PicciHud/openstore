@@ -102,16 +102,13 @@ object Cache {
         context: Context,
         dirHours: Map<String, Duration> = DirectoryExpiration,
     ) = withContext(Dispatchers.IO) {
-        context.cacheDir
-            .listFiles { it.name !in dirHours.keys }
-            ?.forEach(File::deleteRecursively)
-
-        dirHours.forEach { (name, duration) ->
+        // Expire only the known cache directories. Files and directories in cacheDir owned by
+        // other components are left alone, and an entry that is not a directory is skipped
+        // instead of crashing the cleanup.
+        for ((name, duration) in dirHours) {
             val dir = File(context.cacheDir, name)
-            if (dir.exists()) {
-                require(dir.isDirectory) { "Not a directory: ${dir.path}" }
-                dir.deleteOlderThan(duration)
-            }
+            if (!dir.exists() || !dir.isDirectory) continue
+            dir.deleteOlderThan(duration)
         }
     }
 
