@@ -241,6 +241,14 @@ class SelfUpdateViewModel @Inject constructor(
         _state.value = State.Error(R.string.self_update_error_installer)
     }
 
+    override fun onCleared() {
+        super.onCleared()
+        // Invalidate the running generation first, so the download's finally deletes its
+        // partial file; cancelActiveDownload also drops the tracked file.
+        activeGeneration = null
+        cancelActiveDownload()
+    }
+
     companion object {
         private fun updateApkName(versionCode: Long, generation: String) =
             "openstore-update-$versionCode-$generation.apk"

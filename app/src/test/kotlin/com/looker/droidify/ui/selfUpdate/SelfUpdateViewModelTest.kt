@@ -368,6 +368,50 @@ class SelfUpdateViewModelTest {
         assertFalse(file.exists())
     }
 
+    @Test
+    fun `onCleared deletes the partial file of the running download`() = runTest(dispatcher) {
+        val release = release(33)
+        setPending(release)
+        val started = CompletableDeferred<Unit>()
+        lateinit var file: File
+        downloader.onDownload = { target ->
+            file = target
+            target.writeText("partial")
+            started.complete(Unit)
+            CompletableDeferred<Unit>().await() // never completes; cancelled by onCleared
+            success
+        }
+        viewModel.download(release)
+        started.await()
+        assertTrue(file.exists())
+
+        viewModel.callOnCleared()
+        advanceUntilIdle()
+
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun `a second tap while downloading does not start another job`() = runTest(dispatcher) {
+        val release = release(33)
+        setPending(release)
+        val started = CompletableDeferred<Unit>()
+        downloader.onDownload = { target ->
+            target.writeText("apk")
+            started.complete(Unit)
+            CompletableDeferred<Unit>().await()
+            success
+        }
+        viewModel.download(release)
+        started.await()
+        assertIs<State.Downloading>(viewModel.state.value)
+
+        viewModel.download(release)
+        advanceUntilIdle()
+
+        assertEquals(1, downloader.calls)
+    }
+
     private fun setPending(release: SelfUpdateRelease?) {
         pendingSettings.value = Settings(selfUpdatePendingRelease = release)
     }
@@ -394,8 +438,16 @@ class SelfUpdateViewModelTest {
         )
     }
 
+    /** Calls the protected `onCleared()` the way the framework does when the ViewModel is cleared. */
+    private fun SelfUpdateViewModel.callOnCleared() {
+        SelfUpdateViewModel::class.java.getDeclaredMethod("onCleared").apply {
+            isAccessible = true
+        }.invoke(this)
+    }
+
     private class FakeDownloader : Downloader {
         var onDownload: suspend (File) -> NetworkResponse = { error("No download stub") }
+        var calls = 0
 
         override suspend fun headCall(
             url: String,
@@ -407,6 +459,9 @@ class SelfUpdateViewModelTest {
             target: File,
             headers: Headers.Builder.() -> Unit,
             block: ProgressListener?,
-        ): NetworkResponse = onDownload(target)
+        ): NetworkResponse {
+            calls++
+            return onDownload(target)
+        }
     }
 }
