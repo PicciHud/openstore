@@ -56,6 +56,21 @@ class HttpClientTest {
     }
 
     @Test
+    fun `non-HTTPS requests to GitHub hosts are refused`() {
+        val client = buildHttpClient { Proxy.NO_PROXY }
+        assertThrows<IOException> { get(client, "http://github.com/PicciHud/openstore/releases") }
+        assertThrows<IOException> { get(client, "http://objects.githubusercontent.com/x/a.apk") }
+        assertThrows<IOException> { get(client, "http://raw.githubusercontent.com/x/a.apk") }
+    }
+
+    @Test
+    fun `plain HTTP to non-GitHub hosts stays allowed for F-Droid repositories`() {
+        val client = buildHttpClient { Proxy.NO_PROXY }
+        server.enqueue(MockResponse(code = 200))
+        assertEquals(200, get(client, server.url("/repo/index-v1.jar").toString()))
+    }
+
+    @Test
     fun `invalid proxy blocks every request`() {
         val client = buildHttpClient { null }
         val error = assertThrows<IOException> { get(client, server.url("/").toString()) }
