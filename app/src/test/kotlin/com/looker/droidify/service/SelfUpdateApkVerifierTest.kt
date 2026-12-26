@@ -88,7 +88,7 @@ class SelfUpdateApkVerifierTest {
             assets = listOf(
                 SelfUpdateRelease.Asset(
                     name = "OpenStore-0.7.8-openstore.32.apk",
-                    downloadUrl = "https://example.com/app.apk",
+                    downloadUrl = "https://objects.githubusercontent.com/openstore/app.apk",
                     digest = "sha256:" + "0".repeat(64),
                 ),
             ),

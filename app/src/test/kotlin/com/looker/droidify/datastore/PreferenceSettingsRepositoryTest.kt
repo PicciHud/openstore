@@ -175,7 +175,7 @@ class PreferenceSettingsRepositoryTest {
             assets = listOf(
                 SelfUpdateRelease.Asset(
                     name = "OpenStore-0.7.8-openstore.33.apk",
-                    downloadUrl = "https://example.com/app.apk",
+                    downloadUrl = "https://objects.githubusercontent.com/openstore/app.apk",
                 ),
             ),
         )

@@ -19,7 +19,7 @@ class SelfUpdateReleaseTest {
           "assets": [
             {
               "name": "OpenStore-0.7.8-openstore.32.apk",
-              "browser_download_url": "https://example.com/OpenStore-0.7.8-openstore.32.apk",
+              "browser_download_url": "https://github.com/PicciHud/openstore/releases/download/v0.7.8-openstore.32/OpenStore-0.7.8-openstore.32.apk",
               "size": 5994396,
               "digest": "sha256:abc123def456"
             },
@@ -68,8 +68,10 @@ class SelfUpdateReleaseTest {
     fun `apk asset is the one named after the version`() {
         val release = SelfUpdateRelease.parse(validJson)!!
         assertEquals("OpenStore-0.7.8-openstore.32.apk", release.apkAsset?.name)
-        assertEquals("https://example.com/OpenStore-0.7.8-openstore.32.apk",
-            release.apkAsset?.downloadUrl)
+        assertEquals(
+            "https://github.com/PicciHud/openstore/releases/download/v0.7.8-openstore.32/OpenStore-0.7.8-openstore.32.apk",
+            release.apkAsset?.downloadUrl,
+        )
         assertEquals(5994396L, release.apkAsset?.size)
     }
 
@@ -87,13 +89,31 @@ class SelfUpdateReleaseTest {
     }
 
     @Test
+    fun `the apk asset is rejected unless its download URL is a trusted GitHub https URL`() {
+        fun releaseWithUrl(url: String) = SelfUpdateRelease(
+            tagName = "v0.7.8-openstore.32",
+            assets = listOf(
+                SelfUpdateRelease.Asset(
+                    name = "OpenStore-0.7.8-openstore.32.apk",
+                    downloadUrl = url,
+                    digest = "sha256:abc123",
+                ),
+            ),
+        )
+        assertTrue(releaseWithUrl("https://objects.githubusercontent.com/openstore/app.apk").apkAsset != null)
+        assertNull(releaseWithUrl("http://github.com/openstore/app.apk").apkAsset) // plain HTTP
+        assertNull(releaseWithUrl("https://evil.example.com/app.apk").apkAsset) // wrong host
+        assertNull(releaseWithUrl("not a url").apkAsset)
+    }
+
+    @Test
     fun `a digest with a different algorithm prefix is ignored`() {
         val release = SelfUpdateRelease(
             tagName = "v0.7.8-openstore.32",
             assets = listOf(
                 SelfUpdateRelease.Asset(
                     name = "OpenStore-0.7.8-openstore.32.apk",
-                    downloadUrl = "https://example.com/app.apk",
+                    downloadUrl = "https://objects.githubusercontent.com/openstore/app.apk",
                     digest = "md5:abc123def456",
                 ),
             ),

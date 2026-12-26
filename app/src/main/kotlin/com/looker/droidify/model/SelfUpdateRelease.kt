@@ -1,5 +1,6 @@
 package com.looker.droidify.model
 
+import com.looker.droidify.network.isTrustedSelfUpdateUrl
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -36,11 +37,16 @@ data class SelfUpdateRelease(
     val versionCode: Long?
         get() = buildNumber?.let { VERSION_CODE_BASE + it }
 
-    /** The APK asset `OpenStore-<versionName>.apk`, null when the release carries none. */
+    /**
+     * The APK asset `OpenStore-<versionName>.apk`, null when the release carries none or the
+     * download URL is not a trusted GitHub HTTPS URL: an untrusted URL is never downloaded.
+     */
     val apkAsset: Asset?
         get() {
             val expected = "OpenStore-${tagName.removePrefix("v")}.apk"
-            return assets.firstOrNull { it.name == expected }
+            return assets.firstOrNull {
+                it.name == expected && isTrustedSelfUpdateUrl(it.downloadUrl)
+            }
         }
 
     /** SHA-256 of the APK from the asset digest `sha256:<hex>`, when GitHub provides one. */

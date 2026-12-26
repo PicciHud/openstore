@@ -41,7 +41,7 @@ class SelfUpdateCheckerTest {
     private fun releaseBody(tag: String, withApk: Boolean): String {
         val assets = if (withApk) {
             """[{"name": "OpenStore-${tag.removePrefix("v")}.apk",
-                "browser_download_url": "https://example.com/app.apk",
+                "browser_download_url": "https://objects.githubusercontent.com/openstore/app.apk",
                 "size": 1000, "digest": "sha256:abc123"}]"""
         } else {
             "[]"

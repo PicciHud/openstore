@@ -60,7 +60,7 @@ class SelfUpdateWorkerTest {
         assets = listOf(
             SelfUpdateRelease.Asset(
                 name = "OpenStore-${tag.removePrefix("v")}.apk",
-                downloadUrl = "https://example.com/app.apk",
+                downloadUrl = "https://objects.githubusercontent.com/openstore/app.apk",
             ),
         ),
     )

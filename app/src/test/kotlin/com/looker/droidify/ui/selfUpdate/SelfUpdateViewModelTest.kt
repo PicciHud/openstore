@@ -431,7 +431,7 @@ class SelfUpdateViewModelTest {
             assets = listOf(
                 SelfUpdateRelease.Asset(
                     name = "OpenStore-${tag.removePrefix("v")}.apk",
-                    downloadUrl = "https://example.com/$build.apk",
+                    downloadUrl = "https://objects.githubusercontent.com/openstore/$build.apk",
                     digest = digest,
                 ),
             ),
