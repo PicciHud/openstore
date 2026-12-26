@@ -116,12 +116,15 @@ class SelfUpdateManager @Inject constructor(
             settingsRepository.setSelfUpdateEtag(sanitizedEtag)
         }
         val result = checker.check(installedVersionCode, sanitizedEtag)
+        // Every non-error outcome is recorded in one atomic DataStore transaction (backlog 08).
         val outcome = when (result) {
             is SelfUpdateChecker.Result.UpdateAvailable -> {
                 val previous = settings.selfUpdatePendingRelease
-                settingsRepository.setSelfUpdatePendingRelease(result.release)
-                settingsRepository.setSelfUpdateEtag(result.etag)
-                settingsRepository.setLastSelfUpdateCheck()
+                settingsRepository.recordSelfUpdateCheckResult(
+                    etag = result.etag,
+                    pendingRelease = result.release,
+                    clearRateLimitReset = true,
+                )
                 Outcome.UpdateAvailable(
                     release = result.release,
                     isNew = previous?.versionCode != result.release.versionCode,
@@ -129,21 +132,31 @@ class SelfUpdateManager @Inject constructor(
             }
 
             is SelfUpdateChecker.Result.UpToDate -> {
-                settingsRepository.setSelfUpdatePendingRelease(null)
-                settingsRepository.setSelfUpdateEtag(result.etag)
-                settingsRepository.setLastSelfUpdateCheck()
+                settingsRepository.recordSelfUpdateCheckResult(
+                    etag = result.etag,
+                    pendingRelease = null,
+                    clearRateLimitReset = true,
+                )
                 Outcome.UpToDate
             }
 
             SelfUpdateChecker.Result.NotModified -> {
-                settingsRepository.setLastSelfUpdateCheck()
                 // The release data is unchanged, so a pending release is still the latest one.
                 // It is dropped when the app was updated in the meantime and is no longer newer.
                 val pending = settings.selfUpdatePendingRelease
                 if (pending != null && pending.isNewerThan(installedVersionCode)) {
+                    settingsRepository.recordSelfUpdateCheckResult(
+                        etag = sanitizedEtag,
+                        pendingRelease = pending,
+                        clearRateLimitReset = true,
+                    )
                     Outcome.UpdateAvailable(release = pending, isNew = false)
                 } else {
-                    if (pending != null) settingsRepository.setSelfUpdatePendingRelease(null)
+                    settingsRepository.recordSelfUpdateCheckResult(
+                        etag = sanitizedEtag,
+                        pendingRelease = null,
+                        clearRateLimitReset = true,
+                    )
                     Outcome.UpToDate
                 }
             }
@@ -157,9 +170,6 @@ class SelfUpdateManager @Inject constructor(
                 Outcome.Error.Http(result.code, result.rateLimitReset)
             }
             SelfUpdateChecker.Result.Error.InvalidResponse -> Outcome.Error.InvalidResponse
-        }
-        if (result !is SelfUpdateChecker.Result.Error) {
-            settingsRepository.setSelfUpdateRateLimitReset(null)
         }
         return outcome
     }

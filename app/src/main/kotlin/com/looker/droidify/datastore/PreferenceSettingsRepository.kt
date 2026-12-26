@@ -202,6 +202,25 @@ class PreferenceSettingsRepository(
         }
     }
 
+    override suspend fun recordSelfUpdateCheckResult(
+        etag: String,
+        pendingRelease: SelfUpdateRelease?,
+        clearRateLimitReset: Boolean,
+    ) {
+        dataStore.edit { pref ->
+            pref[SELF_UPDATE_ETAG] = etag
+            if (pendingRelease == null) {
+                pref.remove(SELF_UPDATE_PENDING_RELEASE)
+            } else {
+                pref[SELF_UPDATE_PENDING_RELEASE] = SelfUpdateRelease.encode(pendingRelease)
+            }
+            pref[LAST_SELF_UPDATE_CHECK] = Clock.System.now().toEpochMilliseconds()
+            if (clearRateLimitReset) {
+                pref.remove(SELF_UPDATE_RATE_LIMIT_RESET)
+            }
+        }
+    }
+
     private fun mapSettings(preferences: Preferences): Settings {
         val installerType = InstallerType.fromStoredName(preferences[INSTALLER_TYPE])
         val language = preferences[LANGUAGE] ?: "system"

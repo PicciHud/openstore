@@ -86,6 +86,18 @@ interface SettingsRepository {
     suspend fun setSelfUpdateEtag(etag: String)
 
     suspend fun setSelfUpdatePendingRelease(release: SelfUpdateRelease?)
+
+    /**
+     * Records the outcome of one self-update check in a single atomic DataStore transaction:
+     * ETag, pending release, last check time and, when [clearRateLimitReset], the rate-limit
+     * backoff. A crash between the network answer and this call can no longer leave a partial
+     * state behind.
+     */
+    suspend fun recordSelfUpdateCheckResult(
+        etag: String,
+        pendingRelease: SelfUpdateRelease?,
+        clearRateLimitReset: Boolean,
+    )
 }
 
 inline fun <T> SettingsRepository.get(crossinline block: suspend Settings.() -> T): Flow<T> {
