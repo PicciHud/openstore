@@ -57,6 +57,8 @@ import java.util.*
 import kotlin.time.Duration
 
 private const val BACKUP_MIME_TYPE = "application/json"
+// Import accepts any mime type: some file managers report .json files as octet-stream.
+private const val IMPORT_MIME_TYPE = "*/*"
 private const val SETTINGS_BACKUP_NAME = "openstore_settings"
 private const val REPO_BACKUP_NAME = "openstore_repos"
 
@@ -304,7 +306,7 @@ fun SettingsScreen(
                     ActionSettingItem(
                         title = stringResource(R.string.import_settings_title),
                         description = stringResource(R.string.import_settings_DESC),
-                        onClick = { importSettingsLauncher.launch(arrayOf(BACKUP_MIME_TYPE)) },
+                        onClick = { importSettingsLauncher.launch(arrayOf(IMPORT_MIME_TYPE)) },
                     )
                 }
 
@@ -320,7 +322,7 @@ fun SettingsScreen(
                     ActionSettingItem(
                         title = stringResource(R.string.import_repos_title),
                         description = stringResource(R.string.import_repos_DESC),
-                        onClick = { importReposLauncher.launch(arrayOf(BACKUP_MIME_TYPE)) },
+                        onClick = { importReposLauncher.launch(arrayOf(IMPORT_MIME_TYPE)) },
                     )
                 }
 
