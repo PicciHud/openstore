@@ -9,11 +9,16 @@ import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -32,10 +37,17 @@ internal class OkHttpDownloader(
         url: String,
         headers: Headers.Builder.() -> Unit,
     ): NetworkResponse = withContext(dispatcher) {
-        val headRequest = request(url, headers)
-            .head()
-            .build()
-        client.newCall(headRequest).execute().use { it.asNetworkResponse() }
+        try {
+            client.newCall(request(url, headers).head().build())
+                .executeCancellable { it.asNetworkResponse() }
+        } catch (e: IOException) {
+            // Also covers the SocketException raised when a cancelled call is interrupted.
+            e.asNetworkError()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            NetworkResponse.Error.Unknown(e)
+        }
     }
 
     override suspend fun downloadToFile(
@@ -119,6 +131,24 @@ internal class OkHttpDownloader(
     ): Request.Builder = Request.Builder()
         .url(url)
         .headers(Headers.Builder().apply(headers).build())
+}
+
+private fun IOException.asNetworkError(): NetworkResponse.Error = when (this) {
+    is SocketTimeoutException -> NetworkResponse.Error.SocketTimeout(this)
+    is ConnectException -> NetworkResponse.Error.ConnectionTimeout(this)
+    else -> NetworkResponse.Error.IO(this)
+}
+
+@OptIn(InternalCoroutinesApi::class, ExperimentalCoroutinesApi::class)
+private suspend inline fun <T> Call.executeCancellable(block: (Response) -> T): T {
+    // Cancel the call as soon as the calling coroutine is cancelled, even while
+    // execute() is blocked on the network (a finally alone would run only after it returns).
+    val handle = currentCoroutineContext().job.invokeOnCompletion(onCancelling = true) { cancel() }
+    try {
+        return execute().use(block)
+    } finally {
+        handle.dispose()
+    }
 }
 
 private fun Response.asNetworkResponse(): NetworkResponse =

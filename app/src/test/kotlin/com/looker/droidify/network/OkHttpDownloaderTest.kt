@@ -212,6 +212,39 @@ class OkHttpDownloaderTest {
         }
     }
 
+    @Test
+    fun `cancelling interrupts a blocked head call`() = runTest {
+        val requestStarted = CountDownLatch(1)
+        val releaseResponse = CountDownLatch(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requestStarted.countDown()
+                releaseResponse.await(5, TimeUnit.SECONDS)
+                return MockResponse(code = 200)
+            }
+        }
+        val slowClient = client.newBuilder()
+            .readTimeout(10, TimeUnit.SECONDS)
+            .build()
+        val slowDownloader = OkHttpDownloader(slowClient, Dispatchers.IO)
+        val finished = CountDownLatch(1)
+        val job = launch(Dispatchers.IO) {
+            slowDownloader.headCall(url("/blocked-head"))
+        }
+        job.invokeOnCompletion { finished.countDown() }
+
+        try {
+            assertTrue(requestStarted.await(2, TimeUnit.SECONDS))
+            job.cancel()
+            // The call is cancelled at once, not after the 10 s read timeout.
+            assertTrue(finished.await(2, TimeUnit.SECONDS))
+            assertTrue(job.isCancelled)
+        } finally {
+            releaseResponse.countDown()
+            job.cancel()
+        }
+    }
+
     private companion object {
         const val CURRENT_ETAG = "\"73ff6c74615547729ecedd240ad9f01d\""
         const val LARGE_BODY_SIZE = 1024 * 1024
