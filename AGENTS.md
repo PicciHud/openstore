@@ -138,6 +138,6 @@ Submission is suspended. See the [submission record](docs/FDROID.md). Do not reo
 
 ## Known limitations (accepted, tracked)
 
-- Self-update: a partial APK can remain if the ViewModel is cleared without a pending-release change (no `onCleared()` cleanup); numeric `Retry-After` is measured from request start; new response ETags are sanitized only on the next read; importing a null `lastSelfUpdateCheck` does not remove the previous key; process death between an interval commit and its `UPDATE` can retain the previous periodic interval.
+- Self-update: numeric `Retry-After` is measured from request start; new response ETags are sanitized only on the next read; importing a null `lastSelfUpdateCheck` does not remove the previous key; process death between an interval commit and its `UPDATE` can retain the previous periodic interval.
 - Predictive back has no preview for a deep stack (self-update release-notes page → Settings), and the New apps screen has no predictive callbacks toward Explore.
 - The current prioritized work list is [docs/AUDIT-BACKLOG.md](docs/AUDIT-BACKLOG.md).

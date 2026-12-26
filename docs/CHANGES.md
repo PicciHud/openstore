@@ -93,6 +93,18 @@ Fixes ported one by one from the upstream commits after the fork base `1e1550ba`
 | App scope and sync download on IO | The application scope and the sync download job run on `Dispatchers.IO` instead of `Dispatchers.Default`, since their work is blocking. | `f8785551`, `448a2b87` | `Droidify.kt`, `service/SyncService.kt` |
 | App name in the install notification | `InstallItem` carries `appName` (default: package name); the session installer sends it as `EXTRA_APP_NAME` in the commit intent and the receiver prefers it over the package-derived name. Call sites with a known name pass it: download/update flow, app page, unarchive worker. | `3d6e7dba` | `installer/model/InstallItem.kt`, `installer/installers/session/SessionInstaller.kt`, `installer/installers/session/SessionInstallerReceiver.kt`, `service/DownloadService.kt`, `ui/appDetail/AppDetailViewModel.kt`, `work/UnarchiveWorker.kt` |
 
+### Self-update hardening from the audit backlog
+
+Fixes from `docs/AUDIT-BACKLOG.md` items 02, 03, 05, 07, 08 (2026-12-26 audit).
+
+| Area | Behavior to preserve | Main files |
+| --- | --- | --- |
+| Worker resilience | `SelfUpdateWorker.doWork` catches a non-cancellation exception from `runAutomatic()`, logs it and returns `Result.success()`: the worker is never marked failed silently. | `work/SelfUpdateWorker.kt` |
+| Partial APK cleanup | `SelfUpdateViewModel.onCleared` invalidates the active generation and deletes the tracked partial file, so a cleared ViewModel never leaves a partial APK in `cache/releases/`. | `ui/selfUpdate/SelfUpdateViewModel.kt` |
+| Digest fail-closed | `SelfUpdateApkVerifier.verify` returns `Invalid.Hash` when the GitHub asset has no `sha256:` digest; the hash check is unconditional. | `service/SelfUpdateApkVerifier.kt` |
+| Atomic check result | `SettingsRepository.recordSelfUpdateCheckResult` writes ETag, pending release, last check time and rate-limit reset in one DataStore transaction; error outcomes only persist the rate-limit reset. | `datastore/SettingsRepository.kt`, `datastore/PreferenceSettingsRepository.kt`, `service/SelfUpdateManager.kt` |
+| Test coverage | Worker exception and `InvalidResponse` paths, ViewModel `onCleared` and double-tap, verifier `verify(file)` missing/wrong digest, non-`sha256:` digest prefix. | `SelfUpdateWorkerTest`, `SelfUpdateViewModelTest`, `SelfUpdateApkVerifierTest`, `SelfUpdateReleaseTest` |
+
 Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` keeps the Droid-ify selection, search and restore logic.
 
 ## Release notes
