@@ -87,6 +87,9 @@ Fixes ported one by one from the upstream commits after the fork base `1e1550ba`
 | Parcelable compat | The typed `getParcelable` overloads are used only from API 34; on Android 13 (API 33) the deprecated overloads are used, avoiding the Android crash. | `3a8902f0` | `utility/Parcelable.kt` |
 | Backup import | The settings and repository import pickers accept any mime type (`*/*`); export still writes `application/json`, and a malformed import keeps its snackbar. | `1ef53aed` | `compose/settings/SettingsScreen.kt` |
 | Release validation | `ReleaseFileValidator.validate` runs on `Dispatchers.IO`, so hashing the APK and reading its package info no longer jank the main thread during an install. | `e6d6f7dc` | `service/ReleaseFileValidator.kt` |
+| Head requests | `OkHttpDownloader.headCall` cancels the in-flight `Call` when the calling coroutine is cancelled, like `downloadToFile` already did. | `52681711` | `network/OkHttpDownloader.kt`, test `network/OkHttpDownloaderTest.kt` |
+| Updates notification on install/uninstall | `InstalledAppReceiver` handles package add/remove off the main thread (`goAsync` + IO) and then re-posts or clears the updates notification, so its count never stays stale after an install or uninstall. An update (`EXTRA_REPLACING`) only updates the installed table on ADDED. | `3d6e7dba` | `receivers/InstalledAppReceiver.kt`, `Droidify.kt` |
+| Cache provider paths | The cache provider resolves the URI path canonically and serves only files inside `cacheDir/releases`, so a `..` in the URI cannot escape it. | backlog item 09 (pre-existing upstream) | `utility/common/cache/Cache.kt` |
 
 Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are relative to `app/src/main/kotlin/com/looker/droidify/`. `TabsFragment` keeps the Droid-ify selection, search and restore logic.
 
