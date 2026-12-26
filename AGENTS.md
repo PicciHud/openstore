@@ -12,6 +12,7 @@ Documentation map:
 - [docs/SIGNING.md](docs/SIGNING.md) — release signing key setup and pinned certificate (maintainer only).
 - [docs/FDROID.md](docs/FDROID.md) — F-Droid submission status and recipe record.
 - [docs/AUDIT-BACKLOG.md](docs/AUDIT-BACKLOG.md) — current technical backlog from the latest audit.
+- [docs/NOTES.md](docs/NOTES.md) — working notes: selective porting from Droid-ify v0.7.9 and open items.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute.
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community rules and contact.
 
