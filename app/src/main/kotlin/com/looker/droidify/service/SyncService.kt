@@ -584,7 +584,7 @@ class SyncService : ConnectionService<SyncService.Binder>() {
         task: Task,
         repository: Repository,
         isIndexModified: Boolean,
-    ): CoroutinesJob = launch(Dispatchers.Default, start = CoroutineStart.LAZY) {
+    ): CoroutinesJob = launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
         val thisJob = coroutineContext[CoroutinesJob]
         var isNewlyModified = isIndexModified
         try {
