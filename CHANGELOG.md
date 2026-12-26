@@ -4,6 +4,14 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ## Unreleased
 
+### Fixed
+
+- Importing settings or repositories accepts backup files of any type, not only files labeled JSON: some file managers report `.json` files as octet-stream.
+- No more crash on Android 13 when reading data passed between screens.
+- Cache cleanup keeps the files it does not manage in the app cache folder and no longer fails when a cache entry is not a folder.
+- Downloaded APKs are verified off the main thread, removing the pause before the install prompt.
+- The Root installer escapes the APK path in its shell command.
+
 ## v0.7.8-openstore.34
 
 ### New
