@@ -11,6 +11,8 @@ import com.looker.droidify.utility.common.extension.getPackageArchiveInfoCompat
 import com.looker.droidify.utility.common.extension.signerHashes
 import com.looker.droidify.utility.common.extension.versionCodeCompat
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.looker.droidify.R.string as strings
 
 class ReleaseFileValidator(
@@ -19,21 +21,22 @@ class ReleaseFileValidator(
     private val release: Release,
 ) : FileValidator {
 
-    override suspend fun validate(file: File): ValidationResult {
+    // Hashing and PackageManager parsing are blocking: run them off the main thread.
+    override suspend fun validate(file: File): ValidationResult = withContext(Dispatchers.IO) {
         val checksum = sha256(file).hex()
         if (!checksum.equals(release.hash, ignoreCase = true)) {
-            return invalid(strings.integrity_check_error_DESC)
+            return@withContext invalid(strings.integrity_check_error_DESC)
         }
         val packageInfo = context.packageManager.getPackageArchiveInfoCompat(file.path)
-            ?: return invalid(strings.file_format_error_DESC)
+            ?: return@withContext invalid(strings.file_format_error_DESC)
         if (packageInfo.packageName != packageName ||
             packageInfo.versionCodeCompat != release.versionCode
         ) {
-            return invalid(strings.invalid_metadata_error_DESC)
+            return@withContext invalid(strings.invalid_metadata_error_DESC)
         }
 
         if (!isSignerAccepted(release.signature, packageInfo.signerHashes)) {
-            return invalid(strings.invalid_signature_error_DESC)
+            return@withContext invalid(strings.invalid_signature_error_DESC)
         }
 
         val permissions = packageInfo.permissions
@@ -41,9 +44,9 @@ class ReleaseFileValidator(
             ?.toSet()
             .orEmpty()
         if (!release.permissions.containsAll(permissions)) {
-            return invalid(strings.invalid_permissions_error_DESC)
+            return@withContext invalid(strings.invalid_permissions_error_DESC)
         }
-        return ValidationResult.Valid
+        ValidationResult.Valid
     }
 
     private fun invalid(@StringRes id: Int): ValidationResult.Invalid =
