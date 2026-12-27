@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.looker.droidify.R
 import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.di.IoDispatcher
+import com.looker.droidify.di.SelfUpdateNetwork
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.network.DataSize
 import com.looker.droidify.network.Downloader
@@ -38,7 +39,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SelfUpdateViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val downloader: Downloader,
+    @SelfUpdateNetwork private val downloader: Downloader,
     private val verifier: SelfUpdateApkVerifier,
     private val settingsRepository: SettingsRepository,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,

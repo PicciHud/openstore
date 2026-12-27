@@ -1,5 +1,6 @@
 package com.looker.droidify.service
 
+import com.looker.droidify.di.SelfUpdateNetwork
 import com.looker.droidify.model.SelfUpdateRelease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,7 +21,7 @@ import javax.inject.Inject
  * persists the new ETag returned in the result.
  */
 class SelfUpdateChecker @Inject constructor(
-    private val client: OkHttpClient,
+    @SelfUpdateNetwork private val client: OkHttpClient,
 ) {
 
     sealed interface Result {

@@ -16,15 +16,22 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.runBlocking
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.net.InetSocketAddress
+import java.net.ProtocolException
 import java.net.Proxy
 import java.net.ProxySelector
 import java.net.SocketAddress
 import java.net.URI
 import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+annotation class SelfUpdateNetwork
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -47,7 +54,40 @@ object NetworkModule {
         client = httpClient,
         dispatcher = dispatcher,
     )
+
+    @Singleton
+    @Provides
+    @SelfUpdateNetwork
+    fun provideSelfUpdateClient(httpClient: OkHttpClient): OkHttpClient =
+        httpClient.newBuilder()
+            .restrictDestinations { it.isHttps && isGitHubHost(it.host) }
+            .build()
+
+    @Singleton
+    @Provides
+    @SelfUpdateNetwork
+    fun provideSelfUpdateDownloader(
+        @SelfUpdateNetwork client: OkHttpClient,
+        @IoDispatcher dispatcher: CoroutineDispatcher,
+    ): Downloader = OkHttpDownloader(client, dispatcher)
 }
+
+// Application interceptors run once. Inspect each network response before OkHttp follows
+// its Location so the next host is checked before any connection to it is attempted.
+private fun OkHttpClient.Builder.restrictDestinations(allowed: (HttpUrl) -> Boolean) =
+    addInterceptor { chain ->
+        val request = chain.request()
+        if (!allowed(request.url)) throw ProtocolException("Request destination not allowed")
+        chain.proceed(request)
+    }.addNetworkInterceptor { chain ->
+        val response = chain.proceed(chain.request())
+        val location = if (response.isRedirect) response.header("Location") else null
+        if (location != null && response.request.url.resolve(location)?.let(allowed) != true) {
+            response.close()
+            throw ProtocolException("Redirect destination not allowed")
+        }
+        response
+    }
 
 /**
  * Builds the app's HTTP client. [readProxy] runs once, at the first request, never here; a null
@@ -64,16 +104,7 @@ internal fun buildHttpClient(readProxy: () -> Proxy?): OkHttpClient {
             }
             chain.proceed(chain.request())
         }
-        .addInterceptor { chain ->
-            // GitHub hosts (API and CDN, including redirect targets) are HTTPS-only: never let
-            // a redirect downgrade a request to a GitHub host to plain HTTP. Other hosts keep
-            // their own scheme, so plain-HTTP F-Droid repositories are unaffected.
-            val url = chain.request().url
-            if (isGitHubHost(url.host) && !url.isHttps) {
-                throw IOException("Refusing non-HTTPS request to GitHub host: ${url.host}")
-            }
-            chain.proceed(chain.request())
-        }
+        .restrictDestinations { it.isHttps || !isGitHubHost(it.host) }
         .connectTimeout(30_000L, TimeUnit.MILLISECONDS)
         .readTimeout(15_000L, TimeUnit.MILLISECONDS)
         .writeTimeout(15_000L, TimeUnit.MILLISECONDS)
