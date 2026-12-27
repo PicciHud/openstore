@@ -160,14 +160,15 @@ class FilterSheet : BottomSheetDialogFragment() {
         private class ChipViewHolder(val binding: FilterChipBinding) :
             RecyclerView.ViewHolder(binding.root) {
             private val light = itemView.context.isLightTheme
-            private val surface = itemView.context.getColorFromAttr(MaterialR.attr.colorSurfaceContainerHighest)
-            private val neutralText = itemView.context.getColorFromAttr(MaterialR.attr.colorOnSurface)
             private val iconShape = GradientDrawable()
-            private val badge = GradientDrawable().apply { shape = GradientDrawable.OVAL }
 
             init {
                 binding.glyph.background = iconShape
-                binding.check.background = badge
+                binding.check.background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(itemView.context.getColorFromAttr(androidx.appcompat.R.attr.colorPrimary))
+                }
+                binding.check.imageTintList = itemView.context.getColorFromAttr(MaterialR.attr.colorOnPrimary)
             }
 
             fun bind(name: String, @DrawableRes icon: Int, pair: FilterColors, selected: Boolean) {
@@ -177,10 +178,7 @@ class FilterSheet : BottomSheetDialogFragment() {
                     setText(name)
                     isChecked = selected
                     isSelected = selected
-                    backgroundTintList = if (selected) baseColor else surface
-                    setTextColor(if (selected) inkColor else neutralText)
                     cornerRadius = if (selected) 26.dp else 20.dp
-                    strokeColor = inkColor
                     strokeWidth = if (selected) (1.6f * resources.displayMetrics.density).roundToInt() else 0
                 }
                 with(binding.glyph) {
@@ -190,10 +188,6 @@ class FilterSheet : BottomSheetDialogFragment() {
                     iconShape.setColor(if (selected) inkColor else baseColor)
                 }
                 binding.check.isVisible = selected
-                if (selected) {
-                    badge.setColor(inkColor)
-                    binding.check.imageTintList = baseColor
-                }
             }
         }
 

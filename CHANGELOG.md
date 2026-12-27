@@ -8,8 +8,7 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### New
 
-- Category and repository icons in Explore filters now use a wider range of pastel colors.
-- In Explore filters, the Categories icon now has an outline that matches the Repositories icon.
+- Explore filters use distinct pastel icons and highlight selected categories and repositories in your theme colors, including Material You. The Categories icon now has an outline that matches the Repositories icon.
 
 ## v0.7.8-openstore.37
 
