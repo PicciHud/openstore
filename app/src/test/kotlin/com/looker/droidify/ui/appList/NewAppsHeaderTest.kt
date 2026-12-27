@@ -38,7 +38,8 @@ class NewAppsHeaderTest {
         val rows = NewAppsAdapter(toggleOrder = {}, open = {})
         val selection = NewAppsSelection(ProductFilter(), "", oldest = false)
         rows.submitList(listOf(NewAppsRow.Header(10, selection)))
-        val holder = rows.createViewHolder(RecyclerView(context), rows.getItemViewType(0))
+        val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
+        val holder = rows.createViewHolder(list, rows.getItemViewType(0))
         rows.bindViewHolder(holder, 0)
         val header = NewAppsHeaderBinding.bind(holder.itemView)
         val width = (320 * context.resources.displayMetrics.density).toInt()
