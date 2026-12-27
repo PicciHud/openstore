@@ -2,6 +2,7 @@ package com.looker.droidify
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -12,6 +13,7 @@ import androidx.activity.BackEventCompat
 import androidx.activity.viewModels
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.WindowCompat
@@ -23,6 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
 import com.google.android.material.R as MaterialR
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.looker.droidify.data.model.toPackageName
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.database.Database
@@ -33,6 +36,7 @@ import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.installers.session.InstallConfirmations
+import com.looker.droidify.installer.installers.session.SessionConflict
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.service.ManualRefreshViewModel
 import com.looker.droidify.service.SelfUpdateManager
@@ -185,8 +189,10 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.findFragmentByTag(CursorOwner::class.java.name) as CursorOwner
         }
 
+        lifecycleScope.launch { installer.checkBoot(foreground = true) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch { installer.conflicts.collect { showSessionConflict(it) } }
                 installer.confirmations.newRequests.collect { request ->
                     val detail = pages.page as? AppDetailFragment
                     if (detail != null && detail.showsPackage(request.packageName)) {
@@ -224,6 +230,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        conflictDialog?.dismiss()
         super.onDestroy()
         onBackPressedCallback = null
     }
@@ -330,8 +337,27 @@ class MainActivity : AppCompatActivity() {
             }
 
             ACTION_INSTALL_DETAILS -> {
-                val request = installer.confirmations.resolve(intent) ?: return
-                showConfirmation(installDetails(request.packageName), request)
+                val request = installer.confirmations.resolve(intent)
+                if (request != null) {
+                    showConfirmation(installDetails(request.packageName), request)
+                } else {
+                    // A previous process owned the confirmation. Never execute a supplied prompt.
+                    val name = intent.getInstallPackageName ?: return
+                    val id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+                    if (id < 0) return
+                    lifecycleScope.launch {
+                        this@MainActivity.withResumed { Unit }
+                        val conflict = installer.previousSession(name, id)
+                        this@MainActivity.withResumed {
+                            if (conflict == null) {
+                                Toast.makeText(this@MainActivity, R.string.session_unavailable, Toast.LENGTH_LONG).show()
+                            } else {
+                                installDetails(name)
+                                showSessionConflict(conflict)
+                            }
+                        }
+                    }
+                }
             }
 
             ACTION_INSTALL -> {
@@ -349,6 +375,10 @@ class MainActivity : AppCompatActivity() {
                         if (isKnownRelease) {
                             // Wait for the foreground collector even on a cold notification start.
                             this@MainActivity.withResumed { Unit }
+                            if (!installer.canUseDownload(packageName, cacheFile)) {
+                                Toast.makeText(this@MainActivity, R.string.session_download_again, Toast.LENGTH_LONG).show()
+                                return@launch
+                            }
                             val installItem = InstallItem(
                                 packageName = packageName.toPackageName(),
                                 installFileName = cacheFile,
@@ -400,6 +430,31 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private var conflictDialog: AlertDialog? = null
+
+    private fun showSessionConflict(conflict: SessionConflict) {
+        if (conflict.ids.isEmpty()) {
+            Toast.makeText(this, R.string.session_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (conflictDialog?.isShowing == true) return
+        conflictDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.session_previous)
+            .setMessage(getString(R.string.session_discard_message, conflict.packageName, conflict.ids.size))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                lifecycleScope.launch {
+                    val message = if (installer.discardSessions(conflict)) {
+                        R.string.session_download_again
+                    } else {
+                        R.string.session_unavailable
+                    }
+                    Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                }
+            }
+            .show()
     }
 
     private fun AppDetailFragment.showsPackage(packageName: String): Boolean =

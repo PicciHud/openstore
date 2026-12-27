@@ -34,6 +34,7 @@ import com.looker.droidify.network.validation.ValidationResult
 import com.looker.droidify.utility.common.Constants
 import com.looker.droidify.utility.common.SdkCheck
 import com.looker.droidify.utility.common.cache.Cache
+import com.looker.droidify.utility.common.cache.SessionApkCache
 import com.looker.droidify.utility.common.createNotificationChannel
 import com.looker.droidify.utility.common.extension.notificationManager
 import com.looker.droidify.utility.common.extension.startForegroundSafe
@@ -49,6 +50,7 @@ import java.io.IOException
 import java.text.NumberFormat
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -60,6 +62,7 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.looker.droidify.R.string as stringRes
 
 @AndroidEntryPoint
@@ -311,8 +314,14 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         )
     }
 
-    private suspend fun publishSuccess(task: Task) {
+    private suspend fun publishSuccess(task: Task, session: Boolean) {
         val currentInstaller = settingsRepository.getInitial().installerType
+        // Do not hand a different installer a reference into the wrong cache.
+        if (session != (currentInstaller == InstallerType.SESSION)) {
+            updateCurrentState(State.Cancel(task.packageName))
+            return
+        }
+        if (session) installer.sessions.downloaded(task.packageName, task.release.cacheFileName)
         val autoInstallWithSessionInstaller =
             SdkCheck.canAutoInstall(task.release.targetSdkVersion) &&
                 currentInstaller == InstallerType.SESSION &&
@@ -449,8 +458,33 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
     }
 
     private suspend fun handleDownload(task: Task) {
-        if (Cache.getReleaseFile(this, task.release.cacheFileName).exists()) {
-            publishSuccess(task)
+        val session = settingsRepository.getInitial().installerType == InstallerType.SESSION
+        val fileName = task.release.cacheFileName
+        if (session) {
+            if (!Cache.isReleaseFileName(fileName) ||
+                !installer.checkSessions(task.packageName)
+            ) {
+                updateCurrentState(State.Cancel(task.packageName))
+                return
+            }
+            installer.sessions.forgetDownload(task.packageName)
+        }
+        val releaseFile = try {
+            withContext(Dispatchers.IO) {
+                if (session) SessionApkCache.current(this@DownloadService).file(fileName)
+                else Cache.getReleaseFile(this@DownloadService, fileName)
+            }
+        } catch (_: IOException) {
+            updateCurrentState(State.Error(task.packageName))
+            showErrorNotification(task, could_not_download_FORMAT, getString(io_error_DESC))
+            return
+        }
+        val validator = ReleaseFileValidator(this, task.packageName, task.release)
+        val cached = withContext(Dispatchers.IO) {
+            if (session) SessionApkCache.reusable(releaseFile, validator) else releaseFile.isFile
+        }
+        if (cached) {
+            publishSuccess(task, session)
             return
         }
         if (!started) {
@@ -465,7 +499,19 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         }
         publishForegroundState(connectionState)
         currentCoroutineContext().ensureActive()
-        downloadFile(task, Cache.getPartialReleaseFile(this, task.release.cacheFileName))
+        val target = try {
+            withContext(Dispatchers.IO) {
+                val partial = Cache.getPartialReleaseFile(this@DownloadService, task.release.cacheFileName)
+                // The downloader resumes any non-empty target with a Range request.
+                if (session && partial.exists()) partial.outputStream().use { }
+                partial
+            }
+        } catch (_: IOException) {
+            updateCurrentState(State.Error(task.packageName))
+            showErrorNotification(task, could_not_download_FORMAT, getString(io_error_DESC))
+            return
+        }
+        downloadFile(task, target, releaseFile, validator, session)
     }
 
     private fun createNotificationIntent(packageName: String): PendingIntent? =
@@ -475,11 +521,20 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .toPendingIntent(this)
 
-    private suspend fun downloadFile(task: Task, target: File) {
+    private suspend fun downloadFile(
+        task: Task,
+        target: File,
+        releaseFile: File,
+        validator: ReleaseFileValidator,
+        session: Boolean,
+    ) {
         val response = downloader.downloadToFile(
             url = task.url,
             target = target,
-            headers = { if (task.authentication.isNotEmpty()) authentication(task.authentication) },
+            headers = {
+                if (task.authentication.isNotEmpty()) authentication(task.authentication)
+                if (session) set("Cache-Control", "no-cache")
+            },
         ) { read, total ->
             // The callback runs on IO. Never overwrite a cancellation or a queued retry.
             val context = currentCoroutineContext()
@@ -494,23 +549,14 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
 
         when (response) {
             is NetworkResponse.Success -> {
-                val releaseValidator = ReleaseFileValidator(
-                    context = this@DownloadService,
-                    packageName = task.packageName,
-                    release = task.release,
-                )
-                val result = releaseValidator.validate(target)
+                val result = validator.validate(target)
                 if (result is ValidationResult.Invalid) {
                     target.delete()
                     updateCurrentState(State.Error(task.packageName))
                     showErrorNotification(task, could_not_validate_FORMAT, result.message)
                     return
                 }
-                val releaseFile = Cache.getReleaseFile(
-                    this@DownloadService,
-                    task.release.cacheFileName,
-                )
-                if (!moveFile(target, releaseFile)) {
+                if (!withContext(Dispatchers.IO) { moveFile(target, releaseFile) }) {
                     target.delete()
                     updateCurrentState(State.Error(task.packageName))
                     showErrorNotification(
@@ -520,7 +566,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                     )
                     return
                 }
-                publishSuccess(task)
+                publishSuccess(task, session)
             }
 
             is NetworkResponse.Error -> {

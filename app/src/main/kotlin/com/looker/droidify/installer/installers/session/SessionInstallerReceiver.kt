@@ -36,8 +36,13 @@ class SessionInstallerReceiver : BroadcastReceiver() {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
         val sessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
         val uninstall = intent.getBooleanExtra(ACTION_UNINSTALL, false)
+        // A late cancellation must not clear a newer notification for the same package.
+        if (!uninstall && installManager.sessions.isRetired(sessionId)) return
         if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            if (!uninstall) installManager.confirmations.finish(sessionId)
+            if (!uninstall) {
+                installManager.sessions.finished(sessionId)
+                installManager.confirmations.finish(sessionId)
+            }
             notifyStatus(intent, context)
             return
         }
@@ -45,6 +50,7 @@ class SessionInstallerReceiver : BroadcastReceiver() {
         val prompt = intent.getParcelableExtraCompat<Intent>(Intent.EXTRA_INTENT)
         if (!uninstall) {
             if (sessionId < 0) return
+            installManager.sessions.created(sessionId)
             installManager.awaitingConfirmation(sessionId)
             val packageName = intent.getStringExtra(PackageInstaller.EXTRA_PACKAGE_NAME) ?: return
             val request = installManager.confirmations.register(sessionId, packageName, prompt ?: return)

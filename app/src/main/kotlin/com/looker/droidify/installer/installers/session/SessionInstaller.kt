@@ -14,7 +14,7 @@ import com.looker.droidify.installer.installers.Installer
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.installer.model.InstallState
 import com.looker.droidify.utility.common.SdkCheck
-import com.looker.droidify.utility.common.cache.Cache
+import com.looker.droidify.utility.common.cache.SessionApkCache
 import com.looker.droidify.utility.common.sdkAbove
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -34,7 +34,8 @@ class SessionInstaller(
     override suspend fun install(
         installItem: InstallItem,
     ): InstallState = suspendCancellableCoroutine { cont ->
-        val cacheFile = Cache.getReleaseFile(context, installItem.installFileName)
+        val cacheFile = SessionApkCache.current(context).file(installItem.installFileName)
+        if (!cacheFile.isFile) return@suspendCancellableCoroutine cont.resume(InstallState.Failed)
         val id = installer.createSession(sessionParams(installItem))
 
         val callback = object : PackageInstaller.SessionCallback() {

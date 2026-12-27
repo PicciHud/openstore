@@ -102,6 +102,8 @@ object Cache {
         context: Context,
         dirHours: Map<String, Duration> = DirectoryExpiration,
     ) = withContext(Dispatchers.IO) {
+        // Session APKs have a boot boundary instead of the normal release expiry.
+        SessionApkCache.clean(context)
         // Expire only the known cache directories. Files and directories in cacheDir owned by
         // other components are left alone, and an entry that is not a directory is skipped
         // instead of crashing the cleanup.
