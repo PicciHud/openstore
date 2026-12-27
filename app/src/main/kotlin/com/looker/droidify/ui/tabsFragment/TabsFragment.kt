@@ -388,7 +388,7 @@ class TabsFragment : ScreenFragment() {
         val search = searchMenuItem?.actionView as FocusSearchView
         val localQuery = savedInstanceState?.getString(STATE_NEW_SEARCH)
         if (newApps != null && localQuery != null) {
-            search.allowFocus = savedInstanceState?.getBoolean(STATE_SEARCH_FOCUSED) == true
+            search.allowFocus = savedInstanceState.getBoolean(STATE_SEARCH_FOCUSED)
             openSearch()
             search.setQuery(localQuery, false)
             newApps?.setSearchQuery(localQuery)

@@ -176,7 +176,7 @@ class SelfUpdateViewModel @Inject constructor(
                     return
                 }
                 if (pending?.versionCode != versionCode ||
-                    pending?.apkAsset != release.apkAsset
+                    pending.apkAsset != release.apkAsset
                 ) {
                     cancelActiveDownload()
                     return

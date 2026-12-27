@@ -2,7 +2,6 @@ package com.looker.droidify.ui.appDetail
 
 import android.content.Context
 import android.view.View
-import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.OrientationHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -51,7 +50,7 @@ class ScreenshotPageLayoutManager(context: Context) :
 class ScreenshotPageSnapHelper : SnapHelper() {
 
     private fun RecyclerView.LayoutManager.isRtl(): Boolean =
-        layoutDirection == ViewCompat.LAYOUT_DIRECTION_RTL
+        layoutDirection == View.LAYOUT_DIRECTION_RTL
 
     private fun perPage(layoutManager: RecyclerView.LayoutManager): Int =
         (layoutManager as? ScreenshotPageLayoutManager)?.perPage ?: 1

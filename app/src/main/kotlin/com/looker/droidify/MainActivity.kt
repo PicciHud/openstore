@@ -301,7 +301,7 @@ class MainActivity : AppCompatActivity() {
                 tabsFragment.selectUpdates()
                 // Only the launcher shortcut asks for a fresh check; the updates notification
                 // just opens the list.
-                if (intent?.getBooleanExtra(EXTRA_CHECK_UPDATES, false) == true) {
+                if (intent.getBooleanExtra(EXTRA_CHECK_UPDATES, false)) {
                     tabsFragment.refreshRepositories()
                 }
                 backHandler()
