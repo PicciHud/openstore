@@ -2,13 +2,18 @@ package com.looker.droidify.utility.notifications
 
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.looker.droidify.R
 import com.looker.droidify.installer.model.InstallState
 import com.looker.droidify.utility.common.Constants.NOTIFICATION_CHANNEL_INSTALL
 import com.looker.droidify.utility.common.Constants.NOTIFICATION_ID_INSTALL
+import com.looker.droidify.utility.common.createNotificationChannel
+import com.looker.droidify.utility.common.extension.notificationManager
 
 fun NotificationManager.installNotification(
     packageName: String,
@@ -84,4 +89,40 @@ fun Context.createInstallNotification(
             block()
         }
         .build()
+}
+
+/** Replace the progress or confirmation notification for this package only. */
+internal fun Context.notifyInstallSuccess(packageName: String, appName: String) {
+    val manager = notificationManager ?: return
+    try {
+        manager.removeInstallNotification(packageName)
+        if (!manager.areNotificationsEnabled()) return
+        createNotificationChannel(NOTIFICATION_CHANNEL_INSTALL, getString(R.string.install))
+        val launch = packageManager.getLaunchIntentForPackage(packageName)
+            ?: packageManager.getLeanbackLaunchIntentForPackage(packageName)
+        manager.installNotification(packageName, completedInstallNotification(packageName, appName, launch))
+    } catch (e: RuntimeException) {
+        // A notification failure must never change the install result or stop the queue.
+        Log.w("InstallNotification", "Could not report completed installation", e)
+    }
+}
+
+internal fun Context.completedInstallNotification(
+    packageName: String,
+    appName: String,
+    launch: Intent?,
+): Notification = createInstallNotification(appName, InstallState.Installed) {
+    if (launch?.component?.packageName == packageName) {
+        setTimeoutAfter(0L)
+        setContentTitle(appName)
+        setContentText(getString(R.string.installed_tap_to_open))
+        setContentIntent(
+            PendingIntent.getActivity(
+                this@completedInstallNotification,
+                0,
+                launch,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+        )
+    }
 }

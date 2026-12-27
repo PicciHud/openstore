@@ -8,19 +8,22 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### New
 
-- Floating buttons stay hidden while the search field is open, even when switching tabs.
-- The New apps carousel fades smoothly from the last page back to the first while the page dots stay visible.
+- Installation notifications show the app name. Tap to open a newly installed or updated app directly. Apps without a launcher show a brief confirmation instead.
+- Explore filters use distinct pastel icons. The Categories icon now has an outline that matches Repositories, and selected filters use your theme colors, including Material You.
 - The bottom bar and side rail use a compass for Explore, a grid for Installed and a download arrow for Updates. Only the selected icon is filled.
-- Explore filters use distinct pastel icons and highlight selected categories and repositories in your theme colors, including Material You. The Categories icon now has an outline that matches the Repositories icon.
+- The New apps carousel fades from the last page into the first without a flash. The dots stay visible and the arrow opens the full list only when you use it.
+- Floating buttons hide while search is open, even when you switch tabs. Closing search restores the buttons for your current scroll position.
 
 ### Fixed
 
-- OpenStore reapplies your automatic update schedule at startup and respects the full wait requested by GitHub.
-- Restoring settings without a last update check clears the previous date so it cannot delay the next check.
+- Swiping back from New apps now previews Explore on devices with predictive Back.
 - The sort button in New apps keeps the same size when you switch between newest and oldest first.
+- In app details, you can scroll to the last screenshot without the gallery snapping back.
 - The bottom bar stays visible during small scrolls when Updates barely exceeds the screen height.
-- On devices with predictive Back, swiping back from New apps now previews Explore.
-- In app details, you can now scroll to the last screenshot without the gallery snapping back.
+- Switching themes in landscape keeps the selected tab visible without flashing the navigation icons.
+- OpenStore waits the full time requested by GitHub before checking again automatically and discards invalid cache identifiers in update responses.
+- Restoring settings without a last update check clears the previous date so it cannot delay the next check.
+- OpenStore reapplies your automatic update schedule at startup if a frequency change was interrupted.
 
 ## v0.7.8-openstore.37
 

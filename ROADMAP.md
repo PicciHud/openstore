@@ -14,7 +14,7 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | --- | --- | --- | --- | --- | --- |
 | F-001 | Parallel repository sync | Sync multiple repositories concurrently to reduce the time needed to refresh the catalog. Keep progress and errors visible for each repository. | High | TBD | Proposed |
 | F-002 | Similar apps | Show related apps at the bottom of the app details page using information already available in the local catalog. | Medium-high | TBD | Proposed |
-| F-003 | Installation complete notification | Show the app name after a successful installation and let users open the app directly from the notification when it can be launched. | Low | TBD | Planned |
+| F-003 | Installation complete notification | Show the app name after a successful installation and let users open the app directly from the notification when it can be launched. | Low | TBD | Verified |
 
 ## Interface and navigation
 
@@ -29,8 +29,6 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | UI-007 | Themed filter selection | Use the active Material 3 color scheme for the background of selected category and repository chips, including Material You colors when enabled. Keep each icon’s distinctive color independent of the selection background. | Low | TBD | Verified |
 | UI-008 | Smoother New apps carousel | As the last app page fades out to the right, fade the first page in from the right at the same time. Avoid a visible reset or flash. Keep the arrow page and full list manual only. Preserve normal paging, the five-second interval, indicators, card size and layout. | Medium | TBD | Verified |
 | UI-009 | Stable New apps sort button | Keep the Newest first and Oldest first button the same width and height in both states. Allow room for both translated labels. | Low | TBD | Verified |
-
-Before the next merge, address F-003.
 
 ## Reported issues
 
