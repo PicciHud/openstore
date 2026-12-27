@@ -145,4 +145,4 @@ Submission is suspended. See the [submission record](docs/FDROID.md). Do not reo
 
 - Self-update: numeric `Retry-After` is measured from request start; new response ETags are sanitized only on the next read; importing a null `lastSelfUpdateCheck` does not remove the previous key; process death between an interval commit and its `UPDATE` can retain the previous periodic interval.
 - Predictive back has no preview for a deep stack (self-update release-notes page → Settings, UI-BUG-02).
-- See [the technical backlog](docs/AUDIT-BACKLOG.md) for deferred UI bugs, compiler warning W04 and the unresolved follow-up IDs.
+- See [the technical backlog](docs/AUDIT-BACKLOG.md) for deferred UI-BUG-02 and compiler warning W04.

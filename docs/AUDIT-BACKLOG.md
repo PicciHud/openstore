@@ -8,7 +8,7 @@ For feature proposals and issues reported during everyday use, see the [OpenStor
 
 All original audit items (01–09) are closed. The detailed table retains their findings and fixes.
 [Release 37](../CHANGELOG.md#v078-openstore37) includes the fixes for audit items 01, 04 and 06, UI-BUG-03 and warnings W01–W03, W05 and W06.
-The maintainer verified UI-BUG-01 and UI-BUG-04 on the debug build. UI-BUG-02 and W04 remain deferred. Follow-up IDs 05–20 still lack descriptions. See the [release checks](NOTES.md#release-37) for device verification status.
+The maintainer verified UI-BUG-01 and UI-BUG-04 on the debug build. UI-BUG-02 and W04 remain deferred. See the [release checks](NOTES.md#release-37) for device verification status.
 
 ## Reported UI bugs
 
@@ -48,8 +48,6 @@ Warnings reported by the maintainer in the debug build at `b27f3fa7`. Locations 
 | 21D | Done | On manual retry, recheck and clear interrupted sessions of that app. Share a single install request across entry points and release Android callbacks on exit. | `aaa87de3` |
 
 The maintainer reported a successful debug build and device checks for the complete Session flow, including offline reuse and invalidation after reboot. See [working notes](NOTES.md).
-
-Follow-up IDs 05–20 have no recorded descriptions in this repository. Reconcile them with the original follow-up list before assigning status or priority.
 
 ## Priority legend
 
