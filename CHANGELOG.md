@@ -12,6 +12,7 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### Fixed
 
+- On devices with predictive Back, swiping back from New apps now previews Explore.
 - In app details, you can now scroll to the last screenshot without the gallery snapping back.
 
 ## v0.7.8-openstore.37

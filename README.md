@@ -10,7 +10,7 @@ OpenStore is an Android client for F-Droid repositories. It is an independent ha
 
 ## Differences from Droid-ify
 
-- **Bottom navigation:** Explore, Installed and Updates are in a bottom bar (a side rail in landscape). The gear at the top right opens a menu from the bottom with Favourites, Repositories and Settings, and Back returns to the list you left, with its scroll position, tab and search. On Android 13 and later, the back gesture previews the tabs when you close a page directly above them. New apps → Explore and Update available → Settings do not yet show the destination during the gesture.
+- **Bottom navigation:** Explore, Installed and Updates are in a bottom bar (a side rail in landscape). The gear at the top right opens a menu from the bottom with Favourites, Repositories and Settings, and Back returns to the list you left, with its scroll position, tab and search. On Android 13 and later, the back gesture previews the tabs when you close a page directly above them. On devices with predictive Back, swiping back from New apps previews Explore. If search is open, Back closes it first. Update available → Settings still lacks a preview.
 - **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again. The bar stays in place when a list is empty.
 - **Search button:** a floating button opens search in Explore, Installed and New apps. Updates keeps the **Update all** button instead.
 - **Launcher shortcuts:** a long press on the app icon offers **Search** and **Updates** (Android 7.1+), with vector icons.

@@ -8,7 +8,7 @@ For feature proposals and issues reported during everyday use, see the [OpenStor
 
 All original audit items (01–09) are closed. The detailed table retains their findings and fixes.
 [Release 37](../CHANGELOG.md#v078-openstore37) includes the fixes for audit items 01, 04 and 06, UI-BUG-03 and warnings W01–W03, W05 and W06.
-UI-BUG-01 and UI-BUG-04 are planned. UI-BUG-02 and W04 remain deferred. Follow-up IDs 05–20 still lack descriptions. See the [release checks](NOTES.md#release-37) for device verification status.
+The maintainer verified UI-BUG-01 on the debug build. UI-BUG-04 is planned. UI-BUG-02 and W04 remain deferred. Follow-up IDs 05–20 still lack descriptions. See the [release checks](NOTES.md#release-37) for device verification status.
 
 ## Reported UI bugs
 
@@ -16,7 +16,7 @@ These IDs follow the maintainer's four reports in order and are separate from th
 
 | ID | Status | Issue |
 | --- | --- | --- |
-| UI-BUG-01 | Planned | Back from New apps to Explore lacks a predictive preview. Keep search dismissal first when search is open. |
+| UI-BUG-01 | Fixed | Predictive Back from New apps previews Explore. Back closes an open search first. The maintainer confirmed the build and phone checks. |
 | UI-BUG-02 | Deferred | The back gesture moves the Update available page without showing Settings underneath. Restore the preview and handle cancellation. |
 | UI-BUG-03 | Fixed | Download progress pushed the action button below the screen on the Update available page. The maintainer confirmed the debug build and device checks with progress and the button visible while notes scroll. |
 | UI-BUG-04 | Planned | The bottom bar hides and reappears after very small scrolls when Updates barely fills the screen. Reproduce near the viewport height threshold (reported with three apps). |

@@ -80,6 +80,13 @@ internal class PagePopGesture(
         }
     }
 
+    /** A lifecycle or navigation change can interrupt the gesture without a cancel event. */
+    fun reset() {
+        stopAnimator()
+        progress = 0f
+        pageView()?.let { reset(it) }
+    }
+
     private fun animate(
         view: View,
         from: Float,
@@ -89,7 +96,7 @@ internal class PagePopGesture(
         onEnd: () -> Unit = {},
     ) {
         stopAnimator()
-        val animator = ValueAnimator.ofFloat(from, to).apply {
+        val motion = ValueAnimator.ofFloat(from, to).apply {
             this.duration = duration
             interpolator = if (to > from) AccelerateInterpolator() else DecelerateInterpolator()
             addUpdateListener { animation ->
@@ -97,13 +104,14 @@ internal class PagePopGesture(
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
+                    if (animator === animation) animator = null
                     if (to <= 0f) reset(view)
                     onEnd()
                 }
             })
-            start()
         }
-        this.animator = animator
+        animator = motion
+        motion.start()
     }
 
     /** At progress zero the mapping itself is the identity transform. */

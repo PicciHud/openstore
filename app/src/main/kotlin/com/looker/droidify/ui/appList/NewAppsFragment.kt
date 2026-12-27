@@ -14,6 +14,7 @@ import com.looker.droidify.R
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
 import com.looker.droidify.ui.tabsFragment.ExploreFilterViewModel
 import com.looker.droidify.ui.tabsFragment.TabsFragment
+import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.extension.mainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +55,8 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Explore is visible behind this list during predictive Back.
+        view.setBackgroundColor(view.context.getColorFromAttr(android.R.attr.colorBackground).defaultColor)
         val tabs = requireParentFragment() as TabsFragment
         val controls = RecyclerViewWithFabBinding.bind(view)
         binding = controls

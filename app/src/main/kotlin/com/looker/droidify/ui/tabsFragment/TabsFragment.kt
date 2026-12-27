@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
+import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
@@ -85,6 +86,7 @@ class TabsFragment : ScreenFragment() {
     private var themeMenuItem: MenuItem? = null
     private var filterMenuItem: MenuItem? = null
     private var newApps: NewAppsFragment? = null
+    private var newAppsBack: NewAppsBackPreview? = null
     private var navigation: NavigationBarView? = null
     private var viewPager: ViewPager2? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
@@ -288,6 +290,11 @@ class TabsFragment : ScreenFragment() {
             registerOnPageChangeCallback(pageChangeCallback)
             offscreenPageLimit = 1
         }
+        newAppsBack = NewAppsBackPreview(
+            pager = requireNotNull(viewPager),
+            pageView = { newApps?.view },
+            close = { closeNewApps(animateExit = true) },
+        )
         updateHomeScreen()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -328,7 +335,23 @@ class TabsFragment : ScreenFragment() {
         onBackPressedCallback = object : OnBackPressedCallback(
             enabled = !isHidden && !mainActivity.hasPageOnTop && backAction != BackAction.None,
         ) {
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                if (backAction == BackAction.CloseNewApps && !childFragmentManager.isStateSaved) {
+                    newAppsBack?.start(backEvent.touchX)
+                }
+            }
+
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                newAppsBack?.progressed(backEvent.progress)
+            }
+
+            override fun handleOnBackCancelled() {
+                newAppsBack?.cancel()
+            }
+
             override fun handleOnBackPressed() {
+                if (backAction == BackAction.CloseNewApps && newAppsBack?.commit() == true) return
+                newAppsBack?.reset()
                 performOnBackPressed()
             }
         }
@@ -350,7 +373,14 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
+    override fun onStop() {
+        newAppsBack?.reset()
+        super.onStop()
+    }
+
     override fun onDestroyView() {
+        newAppsBack?.reset()
+        newAppsBack = null
         super.onDestroyView()
 
         searchMenuItem = null
@@ -584,13 +614,18 @@ class TabsFragment : ScreenFragment() {
         updateHomeScreen()
     }
 
-    private fun closeNewApps() {
-        val screen = newApps ?: return
-        if (childFragmentManager.isStateSaved) return
+    private fun closeNewApps(animateExit: Boolean = false): Boolean {
+        val screen = newApps ?: return false
+        if (childFragmentManager.isStateSaved) return false
+        if (!animateExit) newAppsBack?.reset()
         searchMenuItem?.collapseActionView()
-        childFragmentManager.commitNow { remove(screen) }
+        childFragmentManager.commitNow {
+            if (animateExit) setCustomAnimations(0, R.animator.new_apps_exit)
+            remove(screen)
+        }
         newApps = null
         updateHomeScreen()
+        return true
     }
 
     /** Keep Explore laid out behind the child screen, including its horizontal rail position. */
@@ -636,6 +671,7 @@ class TabsFragment : ScreenFragment() {
      */
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
+        if (hidden) newAppsBack?.reset()
         refreshBackCallback()
         if (view == null) return
         // The toolbar, the title and the arrow follow the state this page kept while covered.
