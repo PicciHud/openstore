@@ -10,6 +10,10 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 - Explore filters use distinct pastel icons and highlight selected categories and repositories in your theme colors, including Material You. The Categories icon now has an outline that matches the Repositories icon.
 
+### Fixed
+
+- In app details, you can now scroll to the last screenshot without the gallery snapping back.
+
 ## v0.7.8-openstore.37
 
 ### Fixed
