@@ -121,6 +121,8 @@ data class AppListState(
         source: AppListFragment.Source,
         searchQuery: String,
         filter: ProductFilter,
+        checkSilent: Boolean = false,
+        exclusionRevision: Long = 0L,
     ) = when (source) {
         AppListFragment.Source.AVAILABLE -> Available(
             searchQuery = searchQuery,
@@ -139,6 +141,8 @@ data class AppListState(
             searchQuery = searchQuery,
             order = source.order,
             skipSignatureCheck = skipSignatureCheck,
+            checkSilent = checkSilent,
+            exclusionRevision = exclusionRevision,
         )
     }
 }

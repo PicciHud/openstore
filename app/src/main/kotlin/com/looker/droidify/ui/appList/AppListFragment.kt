@@ -1,8 +1,6 @@
 package com.looker.droidify.ui.appList
 
-import android.content.pm.PackageManager
 import android.database.Cursor
-import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
@@ -23,9 +21,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.looker.droidify.R
 import com.looker.droidify.content.ProductPreferences
 import com.looker.droidify.database.CursorOwner
-import com.looker.droidify.installer.installers.session.canUpdateWithoutUserAction
-import com.looker.droidify.installer.installers.session.updateOwner
-import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.extension.sortOrderName
 import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.databinding.RecyclerViewWithFabBinding
@@ -35,13 +30,11 @@ import com.looker.droidify.service.DownloadService
 import com.looker.droidify.ui.tabsFragment.ExploreFilterViewModel
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.extension.dp
-import com.looker.droidify.utility.common.extension.getPackageInfoCompat
 import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.extension.systemBarsMargin
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.utility.getParcelableCompat
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.Locale
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -97,9 +90,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private lateinit var appListAdapter: AppListAdapter
     private var updatesHeader: UpdatesHeaderAdapter? = null
     private var listHeader: ListHeaderAdapter? = null
-
-    /** Last cursor of the Updates list, to read its rows again when a setting changes. */
-    private var updatesCursor: Cursor? = null
 
     // Updates list only: download and install progress of each row.
     private val downloadConnection = Connection(
@@ -238,19 +228,16 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     launch {
                         viewModel.signerMismatches.collect { updatesHeader?.signerMismatches = it }
                     }
-                    launch {
-                        // The settings arrive after the first rows: read the rows again.
-                        viewModel.checkSilentUpdates.collect {
-                            val cursor = updatesCursor
-                            if (cursor != null && !cursor.isClosed) {
-                                appListAdapter.updateInfos = cursor.readUpdateInfos()
-                            }
-                        }
-                    }
                 }
                 launch {
                     val requests = if (source == Source.AVAILABLE) {
                         combine(viewModel.state, exploreFilter.filter) { _, _ -> }
+                    } else if (source == Source.UPDATES) {
+                        combine(
+                            viewModel.state,
+                            viewModel.checkSilentUpdates,
+                            ProductPreferences.exclusionRevision,
+                        ) { _, _, _ -> }
                     } else {
                         viewModel.state
                     }
@@ -301,16 +288,14 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         _binding = null
         updatesHeader = null
         listHeader = null
-        updatesCursor = null
         mainActivity.cursorOwner.detach(this)
     }
 
     override fun onCursorData(request: CursorOwner.Request, cursor: Cursor?) {
         if (source == Source.UPDATES) {
-            updatesCursor = cursor
-            val infos = cursor?.readUpdateInfos().orEmpty()
-            appListAdapter.updateInfos = infos
-            updatesHeader?.summary = cursor?.let { infos.size to infos.values.sumOf { it.size } }
+            val updates = cursor as UpdatesCursor?
+            appListAdapter.updateInfos = updates?.infos.orEmpty()
+            updatesHeader?.summary = updates?.summary
         }
         appListAdapter.cursor = cursor
         appListAdapter.upToDate = source == Source.UPDATES && searchQuery.isEmpty()
@@ -366,64 +351,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         }
     }
 
-    /** New version, size, changes and new permissions of every row of the Updates list. */
-    private fun Cursor.readUpdateInfos(): Map<String, UpdateInfo> {
-        val cursor = this
-        val packageManager = requireContext().packageManager
-        val checkSilent = viewModel.checkSilentUpdates.value
-        val self = requireContext().packageName
-        return buildMap {
-            for (position in 0 until cursor.count) {
-                cursor.moveToPosition(position)
-                val product = Database.ProductAdapter.transformUpdateProduct(cursor) ?: continue
-                val packageName = Database.ProductAdapter.transformPackageName(cursor)
-                val info = product.toUpdateInfo()
-                val manual = ProductPreferences[packageName].excludeFromAutoUpdate
-                val needsConfirmation = checkSilent && !manual && !canUpdateWithoutUserAction(
-                    sdk = Build.VERSION.SDK_INT,
-                    updateTargetSdk = product.displayRelease?.targetSdkVersion ?: 0,
-                    owner = packageManager.updateOwner(packageName),
-                    self = self,
-                )
-                put(
-                    packageName,
-                    info.copy(
-                        newPermissions = packageManager.newPermissionLabels(
-                            packageName,
-                            product.displayRelease?.permissions.orEmpty(),
-                        ),
-                        manual = manual,
-                        needsConfirmation = needsConfirmation,
-                    ),
-                )
-            }
-        }
-    }
-
-    /**
-     * Labels of the permissions that the release asks for and the installed version does not.
-     * Permissions that this device does not define (of other apps) have no label and are left out,
-     * as in the permissions of the app page.
-     */
-    private fun PackageManager.newPermissionLabels(
-        packageName: String,
-        release: List<String>,
-    ): List<String> {
-        if (release.isEmpty()) return emptyList()
-        val info = getPackageInfoCompat(packageName, PackageManager.GET_PERMISSIONS)
-            ?: return emptyList()
-        // An installed version without permissions has none to compare: all are new.
-        val installed = info.requestedPermissions.orEmpty().toSet()
-        return newPermissions(release, installed).mapNotNull { permission ->
-            try {
-                getPermissionInfo(permission, 0).loadLabel(this).toString()
-                    .replaceFirstChar { it.titlecase(Locale.getDefault()) }
-            } catch (_: PackageManager.NameNotFoundException) {
-                null
-            }
-        }
-    }
-
     internal fun setSearchFabVisible(visible: Boolean) {
         if (source == Source.UPDATES) return
         listControls?.setSearchVisible(visible)
@@ -445,5 +372,9 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     }
 
     private fun currentRequest() =
-        viewModel.state.value.toRequest(source, searchQuery, exploreFilter.filter.value)
+        viewModel.state.value.toRequest(
+            source, searchQuery, exploreFilter.filter.value,
+            checkSilent = viewModel.checkSilentUpdates.value,
+            exclusionRevision = ProductPreferences.exclusionRevision.value,
+        )
 }

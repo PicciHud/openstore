@@ -14,7 +14,10 @@ import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 object ProductPreferences {
@@ -24,6 +27,10 @@ object ProductPreferences {
         extraBufferCapacity = Int.MAX_VALUE,
     )
     private val subject = mutableSubject.asSharedFlow()
+
+    // Exclusions change row labels without changing the database query or update locks.
+    private val mutableExclusionRevision = MutableStateFlow(0L)
+    val exclusionRevision = mutableExclusionRevision.asStateFlow()
 
     fun init(context: Context, scope: CoroutineScope) {
         preferences = context.getSharedPreferences("product_preferences", Context.MODE_PRIVATE)
@@ -78,6 +85,9 @@ object ProductPreferences {
                         .use { it.writeDictionary(productPreference::serialize) }
                 }.toByteArray().toString(Charset.defaultCharset()),
             )
+        }
+        if (oldProductPreference.excludeFromAutoUpdate != productPreference.excludeFromAutoUpdate) {
+            mutableExclusionRevision.update { it + 1 }
         }
         if (oldProductPreference.ignoreUpdates != productPreference.ignoreUpdates ||
             oldProductPreference.ignoreVersionCode != productPreference.ignoreVersionCode

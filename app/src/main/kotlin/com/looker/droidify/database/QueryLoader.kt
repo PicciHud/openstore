@@ -9,11 +9,12 @@ import androidx.loader.content.AsyncTaskLoader
 
 /**
  * Loads a cursor in the background. [onTimed], when set, receives the row count (null when the
- * load was cancelled) and the time spent running the query and filling the first window.
+ * load was cancelled) and the time spent querying, filling the first window and preparing rows.
  */
 class QueryLoader(
     context: Context,
     private val onTimed: ((rows: Int?, nanos: Long) -> Unit)? = null,
+    private val prepare: ((Cursor, CancellationSignal) -> Cursor)? = null,
     private val query: (CancellationSignal) -> Cursor?,
 ) : AsyncTaskLoader<Cursor>(context) {
     private val observer = ForceLoadContentObserver()
@@ -32,19 +33,22 @@ class QueryLoader(
         val startNanos = SystemClock.elapsedRealtimeNanos()
         try {
             val cursor = query(cancellationSignal)
-            if (cursor != null) {
+            val result = cursor?.let {
                 try {
                     cursor.count // Ensure the cursor window is filled
                     cursor.registerContentObserver(observer)
+                    // Observe changes during preparation, before the UI can access the cursor.
+                    prepare?.invoke(cursor, cancellationSignal) ?: cursor
                 } catch (e: Exception) {
                     cursor.close()
                     throw e
                 }
             }
             onTimed?.invoke(cursor?.count ?: 0, SystemClock.elapsedRealtimeNanos() - startNanos)
-            return cursor
+            return result
         } catch (e: OperationCanceledException) {
             onTimed?.invoke(null, SystemClock.elapsedRealtimeNanos() - startNanos)
+            if (isLoadInBackgroundCanceled) return null
             throw e
         } finally {
             synchronized(this) {

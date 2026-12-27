@@ -8,6 +8,7 @@ import androidx.loader.app.LoaderManager
 import androidx.loader.content.Loader
 import com.looker.droidify.datastore.model.SortOrder
 import com.looker.droidify.model.ProductFilter
+import com.looker.droidify.ui.appList.UpdatesCursor
 import java.util.concurrent.ConcurrentHashMap
 
 class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
@@ -31,6 +32,8 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
             val searchQuery: String,
             val order: SortOrder,
             val skipSignatureCheck: Boolean = false,
+            val checkSilent: Boolean = false,
+            val exclusionRevision: Long = 0L,
         ) : Request(3)
 
         data object Repositories : Request(4)
@@ -82,7 +85,14 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
 
     override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
         val request = activeRequests[id]!!.request
-        return QueryLoader(requireContext(), onTimed = searchTimer(request)) {
+        val context = requireContext().applicationContext
+        return QueryLoader(
+            context,
+            onTimed = searchTimer(request),
+            prepare = if (request is Request.Updates) {
+                { cursor, signal -> UpdatesCursor(cursor, context, request.checkSilent, signal) }
+            } else null,
+        ) {
             when (request) {
                 is Request.Available ->
                     Database.ProductAdapter

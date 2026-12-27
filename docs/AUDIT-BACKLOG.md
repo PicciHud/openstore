@@ -8,11 +8,10 @@ For feature proposals and issues reported during everyday use, see the [OpenStor
 
 | Order | Original audit ID | Priority | Remaining work |
 | --- | --- | --- | --- |
-| 1 | 01 | P2 | Move Updates row metadata work off the main thread. Check scrolling and list refresh with many updates. |
-| 2 | 04 | P3 | Review blocking theme lookup at cold start. Preserve the selected theme on the first frame. |
-| 3 | 06 | P3 | Preserve the Settings bottom sheet callback when rotation interrupts dismissal. |
+| 1 | 04 | P3 | Review blocking theme lookup at cold start. Preserve the selected theme on the first frame. |
+| 2 | 06 | P3 | Preserve the Settings bottom sheet callback when rotation interrupts dismissal. |
 
-Original audit items 02, 03, 05, 07, 08 and 09 are closed. The detailed table retains their findings and fixes.
+Original audit items 01, 02, 03, 05, 07, 08 and 09 are closed. The detailed table retains their findings and fixes.
 
 ## Follow-up work
 
@@ -44,7 +43,7 @@ The "Origin" column distinguishes problems introduced in the last 3 days, pre-ex
 
 | ID | Area | Problem | File / function | Evidence / commit | Priority | Proposed action | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | Performance / Updates list | Per-row main-thread work on cursor delivery and when `checkSilentUpdates` emits with an open cursor: JSON parse of `ProductPreferences[packageName]` plus PackageManager binder calls (`getPackageInfoCompat`, `getPermissionInfo().loadLabel()`, `updateOwner`) for each update row; jank grows with the number of updates | `app/src/main/kotlin/com/looker/droidify/ui/appList/AppListFragment.kt:246` (`checkSilentUpdates.collect`), `:311` (`onCursorData`) and `:370-420` (`readUpdateInfos`, `newPermissionLabels`) | Code inspection; pre-existing | P2 | Move metadata work off the main thread for both paths. Keep results aligned with the current cursor and settings without sharing a moving cursor across threads. | Pre-existing |
+| 01 | Performance / Updates list | Cursor delivery and settings changes used to parse products, read preferences and query PackageManager on the main thread. | `ui/appList/UpdatesCursor.kt`, `database/QueryLoader.kt`, `database/CursorOwner.kt`, `ui/appList/AppListFragment.kt` | `UpdatesCursorTest`, `ListOrderTest` | P2 | The loader prepares metadata and totals before delivery. The maintainer confirmed the debug build and device checks. | Fixed |
 | 02 | Tests / self-update | Coverage gaps: worker exception path and `InvalidResponse -> success`, ViewModel `onCleared`/double click, verifier `verify(file)` end-to-end and missing-digest branch, release digest prefix other than `sha256:` | `app/src/test/kotlin/com/looker/droidify/work/SelfUpdateWorkerTest.kt`, `ui/selfUpdate/SelfUpdateViewModelTest.kt`, `service/SelfUpdateApkVerifierTest.kt`, `model/SelfUpdateReleaseTest.kt` | Missing cases in the test files | P2 | ~~Add the listed test cases~~ **Done** on `feature/selfupdate-backlog-02-03-05-07-08`: worker exception + `InvalidResponse`, ViewModel `onCleared`/double tap, verifier `verify(file)` missing/wrong digest, non-`sha256:` digest prefix | Fixed |
 | 03 | Reliability / self-update | An unexpected non-cancellation exception from `runAutomatic()` propagates out of `doWork()` (no try/catch): WorkManager marks the worker `failed`, no retry, no error log — silent until the next periodic run | `app/src/main/kotlin/com/looker/droidify/work/SelfUpdateWorker.kt:86`, `service/SelfUpdateManager.kt:86-97` (`runLockedAndRecord` rethrows) | `654f713e`, `8ea27397` | P3 | ~~Wrap `runAutomatic()` in `doWork()` with try/catch~~ **Done** on `feature/selfupdate-backlog-02-03-05-07-08`: `doWork()` catches non-cancellation exceptions, logs and returns `Result.success()` | Fixed |
 | 04 | Performance / cold start | `runBlocking { newSettings.first() }` on the main thread in `onCreate` to apply the theme; possible jank on cold start when DataStore is not cached | `app/src/main/kotlin/com/looker/droidify/MainActivity.kt:124-132` (`collectChange`) | `86634ecd` (2025-01-04) | P3 | Apply the theme from the first emission inside `lifecycleScope` without `runBlocking` | Pre-existing |
