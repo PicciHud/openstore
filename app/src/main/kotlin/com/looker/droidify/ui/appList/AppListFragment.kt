@@ -115,7 +115,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         // Updates has neither the arrow nor the search button.
         val hasScrollToTop = source != Source.UPDATES
         recyclerView = binding.recyclerView.apply {
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = if (source == Source.UPDATES) {
+                UpdatesLayoutManager(context) { (parentFragment as? TabsFragment)?.bottomBarSpace ?: 0 }
+            } else {
+                LinearLayoutManager(context)
+            }
             isMotionEventSplittingEnabled = false
             setHasFixedSize(true)
             recycledViewPool.setMaxRecycledViews(AppListAdapter.ViewType.PRODUCT.ordinal, 30)
@@ -329,7 +333,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private fun updateNavigation(scrollingDown: Boolean, atTop: Boolean) {
         (parentFragment as? TabsFragment)?.setListNavigationHidden(
             source = source,
-            hidden = hidesNavigation(scrollingDown, atTop, appListAdapter.hasApps),
+            hidden = hidesNavigation(scrollingDown, atTop, appListAdapter.hasApps) &&
+                (recyclerView.layoutManager as? UpdatesLayoutManager)?.canHideBar() != false,
         )
     }
 

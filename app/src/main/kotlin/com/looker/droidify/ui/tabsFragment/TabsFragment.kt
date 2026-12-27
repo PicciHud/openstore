@@ -558,6 +558,15 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
+    /** Space the list would gain now, excluding space already released by the slide. */
+    internal val bottomBarSpace: Int
+        get() {
+            val bar = navigation ?: return 0
+            if (bar is NavigationRailView) return 0
+            return (bar.measuredHeight + (bar.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin)
+                .coerceAtLeast(0)
+        }
+
     internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
         if (newApps == null && viewPager?.currentItem == source.ordinal) setNavigationHidden(hidden)
     }

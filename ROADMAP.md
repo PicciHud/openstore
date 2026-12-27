@@ -30,7 +30,7 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | UI-008 | Smoother New apps carousel | As the last app page fades out to the right, fade the first page in from the right at the same time. Avoid a visible reset or flash. Keep the arrow page and full list manual only. Preserve normal paging, the five-second interval, indicators, card size and layout. | Medium | TBD | Planned |
 | UI-009 | Stable New apps sort button | Keep the Newest first and Oldest first button the same width and height in both states. Allow room for both translated labels. | Low | TBD | Planned |
 
-Before the next merge, address UI-BUG-04, then UI-005, UI-009 and UI-008 in that order.
+Before the next merge, address UI-005, UI-009 and UI-008 in that order.
 
 ## Reported issues
 
