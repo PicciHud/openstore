@@ -8,6 +8,8 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 - **Priority** is TBD until the maintainer assigns Low, Medium, High or Critical. It is independent of complexity.
 - **Status** starts at Proposed. Planned means the maintainer has agreed to schedule the work. In progress and Blocked describe work already started. Verified means the debug build and device checks passed.
 
+[Release 38](CHANGELOG.md#v078-openstore38) shipped F-003, UI-002, UI-003, UI-005 through UI-009 and BUG-003. See the [release checks](docs/NOTES.md#release-38) for signed APK verification and device results.
+
 ## Features
 
 | ID | Feature | Scope | Complexity | Priority | Status |

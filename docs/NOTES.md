@@ -5,6 +5,17 @@
 - [GitHub Actions](https://github.com/PicciHud/openstore/actions/runs/52176458725) built and published [v0.7.8-openstore.38](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.38) from `6a8f1a2e`. See the [changelog](../CHANGELOG.md#v078-openstore38).
 - The maintainer verified the debug builds and phone behavior for UI-002, UI-003, UI-005 through UI-009, BUG-003, UI-BUG-01, UI-BUG-04, SU-01 through SU-04 and F-003.
 - The downloaded APK has package `com.dado.openstore`, version code `1000038` and one signer matching the pinned certificate. Its SHA-256 matched both the release notes and GitHub asset metadata. The published changes matched the changelog.
+- The maintainer confirmed that the signed release 38 installed successfully on the phone through Obtainium.
+- **[DA CONFERMARE]** For release 38 specifically, check that settings, repositories and favourites are intact. An upgrade through Tern still needs confirmation on a device with an earlier signed version. If none is available, defer that check to the next release.
+
+To verify the installed release with a connected phone, run this read-only check.
+
+```sh
+cd ~/git/openstore
+adb shell dumpsys package com.dado.openstore | grep -E 'versionCode=|versionName='
+```
+
+Expect `versionCode=1000038` and `versionName=0.7.8-openstore.38`. Compare settings, repositories and favourites in the app.
 
 ## Release 37
 
@@ -12,9 +23,9 @@
 - The maintainer confirmed the debug builds and phone checks for Updates metadata (`62fba81e`), startup theme (`b27f3fa7`), Settings dismissal (`c1a19381`), warning fixes (`f58a5bca`, `2e36b916`) and download controls (`cecee3a6`). All original audit items are closed.
 - The [roadmap](../ROADMAP.md) records the approved proposals UI-003 and UI-006 through UI-008. The [backlog](AUDIT-BACKLOG.md) lists the deferred items.
 
-## Signed upgrade checks
+### Earlier signed upgrade checks
 
-The maintainer confirmed successful in-place upgrades with Obtainium and Tern, notification delivery and preservation of settings, repositories and favourites. See [download verification](#download-verification) for the separate APK checks.
+Before release 38, the maintainer confirmed successful in-place upgrades with Obtainium and Tern, notification delivery and preservation of settings, repositories and favourites. See [download verification](#download-verification) for the separate APK checks.
 
 ## Context (verified)
 
