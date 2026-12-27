@@ -13,9 +13,9 @@ and the self-update download-source hardening, started 2026-12-26. Facts below a
 - Audit outcome: no P0/P1; the security-relevant fixes (signer key rotation `bfabb18a`, install
   file-name check `ed761960`, mid-sync crash `048e2d8a`) were already present in OpenStore.
 
-## Done (verified)
+## Verified milestone (2026-12-26)
 
-22 commits on `custom`, merged and pushed (`origin/custom` == local `custom` == `f7a9fe13`):
+The following 22 commits were merged and pushed to `custom` by `f7a9fe13` (excluding the initial notes in `1f6d2b1b`):
 
 - 13 commits porting Droid-ify v0.7.9 fixes, in three merged `feature/` branches (deleted):
   - P2: root shell-escape, cache cleanup of unknown files, Android 13 Parcelable crash, import
@@ -40,7 +40,12 @@ and the self-update download-source hardening, started 2026-12-26. Facts below a
   install always goes through the system confirmation; the pinned release certificate is the
   final anchor. The three hardening points above came out of it.
 
-## Session installer follow-up (21A–21D)
+## Follow-up work (2026-12-27)
+
+- 01–02: read complete release metadata within the 1 MiB limit (`4842af5c`) and validate each GitHub redirect before following it (`006fff8d`).
+- 03–04: serialize APK downloads through cancellation (`1d302184`) and report backup write and close failures (`2ee2b05b`).
+
+### Session installer follow-up (21A–21D)
 
 The maintainer reported that the debug build and phone checks passed. The checks covered
 multiple downloads, Home during confirmation, notification order, Back navigation, process
@@ -103,5 +108,5 @@ The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maint
 
 ```sh
 cd ~/git/openstore
-git push origin custom   # after any new local commit on custom
+git push origin custom   # only when explicitly requested by the maintainer
 ```

@@ -99,7 +99,7 @@ Fixes ported one by one from the upstream commits after the fork base `1e1550ba`
 
 ### Self-update hardening from the audit backlog
 
-Fixes from `docs/AUDIT-BACKLOG.md` items 02, 03, 05, 07, 08 (2026-12-26 audit).
+Fixes from `docs/AUDIT-BACKLOG.md` items 02, 03, 05, 07, 08 (audit of 2026-12-25, fixes on 2026-12-26).
 
 | Area | Behavior to preserve | Main files |
 | --- | --- | --- |
