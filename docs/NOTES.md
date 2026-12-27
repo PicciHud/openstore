@@ -87,7 +87,6 @@ The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maint
   off) — P4 cosmetic, maintainer's choice.
 - Optional: `b181f8e0` `runInterruptible` around index parsing — P3, already covered equivalently by
   `job?.ensureActive()` in `RepositoryUpdater`.
-- Still open in [docs/AUDIT-BACKLOG.md](AUDIT-BACKLOG.md): 06 (P3 bottom-sheet callback).
 
 ## Observed, not a defect [DA CONFERMARE]
 
@@ -100,7 +99,7 @@ The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maint
 1. When a release is wanted: run the `build-release.yml` workflow from the GitHub web UI on
    `custom` (run number = build number N; a tag instead must be `v0.7.8-openstore.<N>` with
    N = highest existing build number + 1). Follow the [download verification checklist](#download-verification) for the signed asset.
-2. The maintainer confirmed the debug build (with `--no-build-cache`) and device checks for original audit item 01. The debug build and device checks for 04 also passed, with no visible theme flicker. Continue with 06 (Settings dismissal) on `feature/audit-01-04-06`.
+2. The maintainer confirmed the debug build (with `--no-build-cache`) and device checks for original audit item 01. The debug build and device checks for 04 also passed, with no visible theme flicker. The maintainer confirmed the debug build and all device checks for 06 (Settings dismissal). All original audit items are closed.
 
 ## Commands
 

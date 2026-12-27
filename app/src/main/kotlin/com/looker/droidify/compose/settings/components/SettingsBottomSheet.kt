@@ -8,9 +8,14 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -19,22 +24,14 @@ fun SettingsBottomSheet(
     title: String,
     showSheet: Boolean,
     onDismiss: () -> Unit,
-    content: @Composable ColumnScope.(hideSheet: (onHidden: () -> Unit) -> Unit) -> Unit,
+    content: @Composable ColumnScope.(hideSheet: (onConfirm: () -> Unit) -> Unit) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-
-    fun hideSheet(onHidden: () -> Unit = {}) {
-        scope.launch {
-            sheetState.hide()
-            onDismiss()
-            onHidden()
-        }
-    }
-
-    if (showSheet) {
+    val dismissal = remember { SettingsSheetDismissal() }
+    if (showSheet || dismissal.closing) {
         ModalBottomSheet(
-            onDismissRequest = onDismiss,
+            onDismissRequest = { if (!dismissal.closing) onDismiss() },
             sheetState = sheetState,
         ) {
             Text(
@@ -42,7 +39,35 @@ fun SettingsBottomSheet(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
             )
-            content { onHidden -> hideSheet(onHidden) }
+            content { onConfirm ->
+                dismissal.close(scope, onDismiss, onConfirm) { sheetState.hide() }
+            }
+        }
+    }
+}
+
+// Only the animation belongs to the composition. Rotation must restore a closed sheet
+// even when the animation is interrupted by the setting change itself.
+internal class SettingsSheetDismissal {
+    var closing by mutableStateOf(false)
+        private set
+
+    fun close(
+        scope: CoroutineScope,
+        onDismiss: () -> Unit,
+        onConfirm: () -> Unit,
+        hide: suspend () -> Unit,
+    ) {
+        if (closing) return
+        closing = true
+        onDismiss()
+        onConfirm()
+        scope.launch {
+            try {
+                hide()
+            } finally {
+                closing = false
+            }
         }
     }
 }
