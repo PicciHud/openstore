@@ -25,6 +25,5 @@
         android:minHeight="48dp"
         android:maxWidth="164dp"
         android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:text="@string/new_apps_newest" />
+        android:paddingEnd="12dp" />
 </LinearLayout>

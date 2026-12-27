@@ -2,6 +2,7 @@ package com.looker.droidify.ui.appList
 
 import android.text.TextUtils
 import android.view.LayoutInflater
+import android.view.View.MeasureSpec
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.StringRes
@@ -86,7 +87,20 @@ internal class NewAppsAdapter(
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             R.layout.new_apps_header -> Header(NewAppsHeaderBinding.inflate(inflater, parent, false)).apply {
-                binding.sortOrder.setOnClickListener { toggleOrder() }
+                binding.sortOrder.apply {
+                    // Measure both translations once per header, using the themed button's
+                    // padding, font scale and XML maxWidth, including any wrapped lines.
+                    val spec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                    setText(R.string.new_apps_newest)
+                    measure(spec, spec)
+                    val newestWidth = measuredWidth
+                    val newestHeight = measuredHeight
+                    setText(R.string.new_apps_oldest)
+                    measure(spec, spec)
+                    minWidth = maxOf(newestWidth, measuredWidth)
+                    minHeight = maxOf(newestHeight, measuredHeight)
+                    setOnClickListener { toggleOrder() }
+                }
             }
             R.layout.new_apps_heading -> Heading(NewAppsHeadingBinding.inflate(inflater, parent, false).root)
             else -> Row(ProductItemBinding.inflate(inflater, parent, false)).apply {
