@@ -19,7 +19,10 @@ import com.looker.droidify.utility.common.sdkAbove
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-class SessionInstaller(private val context: Context) : Installer {
+class SessionInstaller(
+    private val context: Context,
+    private val onSessionCreated: (Int) -> Unit,
+) : Installer {
 
     private val installer = context.packageManager.packageInstaller
     private val intent = Intent(context, SessionInstallerReceiver::class.java)
@@ -58,6 +61,7 @@ class SessionInstaller(private val context: Context) : Installer {
         installer.registerSessionCallback(callback, Handler(Looper.getMainLooper()))
 
         try {
+            onSessionCreated(id)
             val session = installer.openSession(id)
 
             session.use { activeSession ->
@@ -71,12 +75,11 @@ class SessionInstaller(private val context: Context) : Installer {
                     }
                 }
 
-                // Carry the real app name to the receiver for the install notification,
-                // without mutating the shared intent used by uninstall.
-                val installIntent = Intent(intent).putExtra(
-                    SessionInstallerReceiver.EXTRA_APP_NAME,
-                    installItem.appName,
-                )
+                // Include the package even when the pending-action callback omits it.
+                val installIntent = Intent(intent)
+                    .putExtra(SessionInstallerReceiver.EXTRA_APP_NAME, installItem.appName)
+                    .putExtra(PackageInstaller.EXTRA_PACKAGE_NAME, installItem.packageName.name)
+                    .putExtra(PackageInstaller.EXTRA_SESSION_ID, id)
                 val pendingIntent = PendingIntent.getBroadcast(context, id, installIntent, flags)
 
                 if (cont.isActive) activeSession.commit(pendingIntent.intentSender)

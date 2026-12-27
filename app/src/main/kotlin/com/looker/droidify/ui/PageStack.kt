@@ -75,6 +75,22 @@ internal class PageStack(
         }
     }
 
+    /** Notification destinations have a single Back step to the existing tabs. */
+    fun showOverHome(destination: Fragment) {
+        fragmentManager.executePendingTransactions()
+        val tabs = requireNotNull(home)
+        val top = page
+        records.clear()
+        records += Record(tabs::class.java.name, tabs.arguments, null)
+        if (top === destination) return
+        fragmentManager.commitNow {
+            setReorderingAllowed(true)
+            top?.let { remove(it) }
+            hide(tabs)
+            add(containerId, destination, PAGE_TAG)
+        }
+    }
+
     /** Opens [fragment] over the screen on top, which keeps its state for the return. */
     fun push(fragment: Fragment) {
         fragmentManager.executePendingTransactions()

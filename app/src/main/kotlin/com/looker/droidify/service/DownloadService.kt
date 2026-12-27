@@ -290,14 +290,20 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             .setAction(MainActivity.ACTION_INSTALL)
             .setData("package:${task.packageName}".toUri())
             .putExtra(MainActivity.EXTRA_CACHE_FILE_NAME, task.release.cacheFileName)
-            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            .toPendingIntent(this)
+            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val notification = createInstallNotification(
             appName = task.name,
             state = InstallState.Pending,
             autoCancel = true,
         ) {
-            setContentIntent(intent)
+            setContentIntent(
+                PendingIntent.getActivity(
+                    this@DownloadService,
+                    0,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
         }
         notificationManager?.installNotification(
             packageName = task.packageName,

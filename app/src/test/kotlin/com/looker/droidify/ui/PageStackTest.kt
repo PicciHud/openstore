@@ -55,6 +55,26 @@ class PageStackTest {
     }
 
     @Test
+    fun `install notifications replace details and Back returns directly to the same tabs`() {
+        val pages = stack()
+        pages.startHome()
+        val home = requireNotNull(pages.current)
+        pages.push(PageStackTestPage())
+        pages.push(PageStackTestPage())
+        pages.showOverHome(PageStackTestPage())
+        val second = PageStackTestPage()
+        pages.showOverHome(second)
+        pages.showOverHome(second)
+        assertSame(second, pages.current)
+        assertTrue(second.isResumed)
+        assertTrue(pages.pop())
+        assertSame(home, pages.current)
+        assertFalse(pages.canGoBack)
+        assertFalse(home.isHidden)
+        assertEquals(1, homesBuilt)
+    }
+
+    @Test
     fun `the first page hides the tabs instead of replacing them`() {
         val pages = stack()
         pages.startHome()

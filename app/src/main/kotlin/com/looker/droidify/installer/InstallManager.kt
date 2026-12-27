@@ -9,6 +9,7 @@ import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.model.InstallerType
 import com.looker.droidify.installer.installers.Installer
 import com.looker.droidify.installer.installers.root.RootInstaller
+import com.looker.droidify.installer.installers.session.InstallConfirmations
 import com.looker.droidify.installer.installers.session.SessionInstaller
 import com.looker.droidify.installer.installers.shizuku.ShizukuInstaller
 import com.looker.droidify.installer.model.InstallItem
@@ -16,8 +17,6 @@ import com.looker.droidify.installer.model.InstallState
 import com.looker.droidify.service.SyncService
 import com.looker.droidify.utility.common.Constants
 import com.looker.droidify.utility.common.cache.Cache
-import com.looker.droidify.utility.common.extension.addAndCompute
-import com.looker.droidify.utility.common.extension.filter
 import com.looker.droidify.utility.common.extension.notificationManager
 import com.looker.droidify.utility.common.extension.updateAsMutable
 import com.looker.droidify.utility.notifications.createInstallNotification
@@ -33,6 +32,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class InstallManager(
@@ -40,6 +41,9 @@ class InstallManager(
     private val settingsRepository: SettingsRepository,
 ) {
 
+    internal val confirmations = InstallConfirmations()
+    private val queue = InstallQueue()
+    private val updatesMutex = Mutex()
     private val installItems = Channel<InstallItem>()
     private val uninstallItems = Channel<PackageName>()
 
@@ -73,66 +77,68 @@ class InstallManager(
         updateState { put(packageName, InstallState.Failed) }
     }
 
-    private fun CoroutineScope.installer() = launch {
-        val currentQueue = mutableSetOf<String>()
-        installItems.filter { item ->
-            currentQueue.addAndCompute(item.packageName.name) { isAdded ->
-                if (isAdded) {
-                    updateState { put(item.packageName, InstallState.Pending) }
-                }
-            }
-        }.consumeEach { item ->
-            // Always release the package, also when its state was removed before it was
-            // processed, or later installs of the package would be ignored.
-            try {
-                if (state.value.containsKey(item.packageName)) {
-                    updateState { put(item.packageName, InstallState.Installing) }
-                    notificationManager?.installNotification(
-                        packageName = item.packageName.name,
-                        notification = context.createInstallNotification(
-                            appName = item.packageName.name,
-                            state = InstallState.Installing,
-                        ),
-                    )
-                    val settings = settingsRepository.getInitial()
-                    val installer = currentInstaller(settings)
+    internal fun awaitingConfirmation(sessionId: Int) = queue.awaitingConfirmation(sessionId)
 
-                    val result = try {
-                        withContext(Dispatchers.IO) { installer.install(item) }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.e(
-                            "InstallManager",
-                            "Install failed for ${item.packageName.name}",
-                            e,
-                        )
-                        InstallState.Failed
-                    }
-                    if (result == InstallState.Installed && settings.deleteApkOnInstall) {
-                        val apkFile = Cache.getReleaseFile(context, item.installFileName)
-                        apkFile.delete()
-                    }
-                    if (result == InstallState.Installed && SyncService.autoUpdating) {
-                        val updates = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
-                        when {
-                            updates.isEmpty() -> {
-                                SyncService.autoUpdating = false
-                                notificationManager?.cancel(Constants.NOTIFICATION_ID_UPDATES)
-                            }
-                            updates.map { it.packageName } != SyncService.autoUpdateStartedFor -> {
-                                notificationManager?.notify(
-                                    Constants.NOTIFICATION_ID_UPDATES,
-                                    updatesAvailableNotification(context, updates),
-                                )
-                            }
-                        }
-                    }
-                    notificationManager?.removeInstallNotification(item.packageName.name)
-                    updateState { put(item.packageName, result) }
+    private fun CoroutineScope.installer() = launch {
+        queue.consume(
+            items = installItems,
+            onQueued = { item -> updateState { put(item.packageName, InstallState.Pending) } },
+            install = ::processInstall,
+        )
+    }
+
+    private suspend fun processInstall(item: InstallItem, onSessionCreated: (Int) -> Unit) {
+        if (!state.value.containsKey(item.packageName)) return
+        updateState { put(item.packageName, InstallState.Installing) }
+        notificationManager?.installNotification(
+            packageName = item.packageName.name,
+            notification = context.createInstallNotification(
+                appName = item.packageName.name,
+                state = InstallState.Installing,
+            ),
+        )
+        val settings = settingsRepository.getInitial()
+        val installer = currentInstaller(settings, onSessionCreated)
+
+        val result = try {
+            withContext(Dispatchers.IO) { installer.install(item) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(
+                "InstallManager",
+                "Install failed for ${item.packageName.name}",
+                e,
+            )
+            InstallState.Failed
+        }
+        if (result == InstallState.Installed && settings.deleteApkOnInstall) {
+            val apkFile = Cache.getReleaseFile(context, item.installFileName)
+            apkFile.delete()
+        }
+        if (result == InstallState.Installed && SyncService.autoUpdating) {
+            refreshAutomaticUpdates()
+        }
+        notificationManager?.removeInstallNotification(item.packageName.name)
+        updateState { put(item.packageName, result) }
+    }
+
+    // Two manual confirmations can finish concurrently. Keep the shared notification in order.
+    private suspend fun refreshAutomaticUpdates() {
+        updatesMutex.withLock<Unit> {
+            if (!SyncService.autoUpdating) return
+            val updates = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
+            when {
+                updates.isEmpty() -> {
+                    SyncService.autoUpdating = false
+                    notificationManager?.cancel(Constants.NOTIFICATION_ID_UPDATES)
                 }
-            } finally {
-                currentQueue.remove(item.packageName.name)
+                updates.map { it.packageName } != SyncService.autoUpdateStartedFor -> {
+                    notificationManager?.notify(
+                        Constants.NOTIFICATION_ID_UPDATES,
+                        updatesAvailableNotification(context, updates),
+                    )
+                }
             }
         }
     }
@@ -154,12 +160,14 @@ class InstallManager(
         }
     }
 
-    private fun currentInstaller(settings: Settings): Installer =
-        when (settings.installerType) {
-            InstallerType.SESSION -> SessionInstaller(context)
-            InstallerType.SHIZUKU -> ShizukuInstaller(context)
-            InstallerType.ROOT -> RootInstaller(context)
-        }
+    private fun currentInstaller(
+        settings: Settings,
+        onSessionCreated: (Int) -> Unit = {},
+    ): Installer = when (settings.installerType) {
+        InstallerType.SESSION -> SessionInstaller(context, onSessionCreated)
+        InstallerType.SHIZUKU -> ShizukuInstaller(context)
+        InstallerType.ROOT -> RootInstaller(context)
+    }
 
     private inline fun updateState(block: MutableMap<PackageName, InstallState>.() -> Unit) {
         state.update { it.updateAsMutable(block) }

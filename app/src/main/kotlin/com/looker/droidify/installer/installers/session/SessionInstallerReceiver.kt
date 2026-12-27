@@ -1,9 +1,14 @@
 package com.looker.droidify.installer.installers.session
 
+import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.util.Log
+import androidx.core.net.toUri
+import com.looker.droidify.MainActivity
 import com.looker.droidify.R
 import com.looker.droidify.data.model.toPackageName
 import com.looker.droidify.installer.InstallManager
@@ -12,7 +17,6 @@ import com.looker.droidify.utility.common.Constants.NOTIFICATION_CHANNEL_INSTALL
 import com.looker.droidify.utility.common.createNotificationChannel
 import com.looker.droidify.utility.common.extension.getPackageName
 import com.looker.droidify.utility.common.extension.notificationManager
-import com.looker.droidify.utility.getParcelableCompat
 import com.looker.droidify.utility.getParcelableExtraCompat
 import com.looker.droidify.utility.notifications.createInstallNotification
 import com.looker.droidify.utility.notifications.installNotification
@@ -28,20 +32,39 @@ class SessionInstallerReceiver : BroadcastReceiver() {
     lateinit var installManager: InstallManager
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (!intent.hasExtra(PackageInstaller.EXTRA_STATUS)) return
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
-
-        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            // The system confirmation prompt, unchanged: the app does not claim to be another
-            // installer or a known source.
-            val promptIntent: Intent? = intent.getParcelableExtraCompat(Intent.EXTRA_INTENT)
-
-            promptIntent?.let {
-                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-                context.startActivity(it)
-            }
-        } else {
+        val sessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+        val uninstall = intent.getBooleanExtra(ACTION_UNINSTALL, false)
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            if (!uninstall) installManager.confirmations.finish(sessionId)
             notifyStatus(intent, context)
+            return
+        }
+
+        val prompt = intent.getParcelableExtraCompat<Intent>(Intent.EXTRA_INTENT)
+        if (!uninstall) {
+            if (sessionId < 0) return
+            installManager.awaitingConfirmation(sessionId)
+            val packageName = intent.getStringExtra(PackageInstaller.EXTRA_PACKAGE_NAME) ?: return
+            val request = installManager.confirmations.register(sessionId, packageName, prompt ?: return)
+                ?: return
+            val appName = intent.getStringExtra(EXTRA_APP_NAME) ?: packageName
+            context.notificationManager?.installNotification(
+                packageName,
+                confirmationNotification(context, request, appName),
+            )
+            return
+        }
+
+        if (prompt != null) {
+            try {
+                context.startActivity(prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: ActivityNotFoundException) {
+                Log.w("SessionInstaller", "No activity for the confirmation", e)
+            } catch (e: SecurityException) {
+                Log.w("SessionInstaller", "Cannot open the confirmation", e)
+            }
         }
     }
 
@@ -109,4 +132,27 @@ class SessionInstallerReceiver : BroadcastReceiver() {
 
         private const val SUCCESS_TIMEOUT = 5_000L
     }
+}
+
+/** Only the details activity is launched by the notification. */
+internal fun confirmationNotification(
+    context: Context,
+    request: InstallConfirmations.Request,
+    appName: String,
+) = context.createInstallNotification(appName, InstallState.Pending, autoCancel = false) {
+    setOngoing(true)
+    val details = Intent(context, MainActivity::class.java)
+        .setAction(MainActivity.ACTION_INSTALL_DETAILS)
+        .setData("package:${request.packageName}".toUri())
+        .putExtra(PackageInstaller.EXTRA_SESSION_ID, request.id)
+        .putExtra(InstallConfirmations.EXTRA_TOKEN, request.token)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    setContentIntent(
+        PendingIntent.getActivity(
+            context,
+            request.id,
+            details,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        ),
+    )
 }

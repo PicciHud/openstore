@@ -1,5 +1,6 @@
 package com.looker.droidify
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -14,9 +15,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.WindowCompat
+import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withResumed
 import com.google.android.material.R as MaterialR
 import com.looker.droidify.data.model.toPackageName
 import com.looker.droidify.database.CursorOwner
@@ -27,12 +32,14 @@ import com.looker.droidify.datastore.extension.isDarkTheme
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
+import com.looker.droidify.installer.installers.session.InstallConfirmations
 import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.service.ManualRefreshViewModel
 import com.looker.droidify.service.SelfUpdateManager
 import com.looker.droidify.ui.PagePopGesture
 import com.looker.droidify.ui.PageStack
 import com.looker.droidify.ui.appDetail.AppDetailFragment
+import com.looker.droidify.ui.appDetail.AppDetailViewModel
 import com.looker.droidify.ui.favourites.FavouritesFragment
 import com.looker.droidify.ui.repository.EditRepositoryFragment
 import com.looker.droidify.ui.repository.RepositoriesFragment
@@ -71,6 +78,7 @@ class MainActivity : AppCompatActivity() {
         const val ACTION_SELF_UPDATE = "${BuildConfig.APPLICATION_ID}.intent.action.SELF_UPDATE"
         const val EXTRA_CHECK_UPDATES = "check_updates"
         const val ACTION_INSTALL = "${BuildConfig.APPLICATION_ID}.intent.action.INSTALL"
+        const val ACTION_INSTALL_DETAILS = "${BuildConfig.APPLICATION_ID}.intent.action.INSTALL_DETAILS"
         const val EXTRA_CACHE_FILE_NAME =
             "${BuildConfig.APPLICATION_ID}.intent.extra.CACHE_FILE_NAME"
     }
@@ -175,6 +183,17 @@ class MainActivity : AppCompatActivity() {
         } else {
             cursorOwner =
                 supportFragmentManager.findFragmentByTag(CursorOwner::class.java.name) as CursorOwner
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                installer.confirmations.newRequests.collect { request ->
+                    val detail = pages.page as? AppDetailFragment
+                    if (detail != null && detail.showsPackage(request.packageName)) {
+                        showConfirmation(detail, request)
+                    }
+                }
+            }
         }
 
         pages.restoreFrom(savedInstanceState)
@@ -310,10 +329,15 @@ class MainActivity : AppCompatActivity() {
                 navigateSelfUpdate()
             }
 
+            ACTION_INSTALL_DETAILS -> {
+                val request = installer.confirmations.resolve(intent) ?: return
+                showConfirmation(installDetails(request.packageName), request)
+            }
+
             ACTION_INSTALL -> {
                 val packageName = intent.getInstallPackageName
                 if (!packageName.isNullOrEmpty()) {
-                    navigateProduct(packageName)
+                    installDetails(packageName)
                     val cacheFile = intent.getStringExtra(EXTRA_CACHE_FILE_NAME) ?: return
                     // This activity is exported, so any app can send this intent. Install only a
                     // downloaded release of this package, never an arbitrary path (R-20).
@@ -323,6 +347,8 @@ class MainActivity : AppCompatActivity() {
                                 Database.ProductAdapter.hasReleaseFile(packageName, cacheFile)
                         }
                         if (isKnownRelease) {
+                            // Wait for the foreground collector even on a cold notification start.
+                            this@MainActivity.withResumed { Unit }
                             val installItem = InstallItem(
                                 packageName = packageName.toPackageName(),
                                 installFileName = cacheFile,
@@ -372,6 +398,46 @@ class MainActivity : AppCompatActivity() {
                         navigateProduct(packageName)
                     }
                 }
+            }
+        }
+    }
+
+    private fun AppDetailFragment.showsPackage(packageName: String): Boolean =
+        arguments?.getString(AppDetailViewModel.ARG_PACKAGE_NAME) == packageName
+
+    private fun installDetails(packageName: String): AppDetailFragment {
+        val current = pages.current as? AppDetailFragment
+        val detail = current?.takeIf { it.showsPackage(packageName) } ?: AppDetailFragment(packageName)
+        pages.showOverHome(detail)
+        backHandler()
+        return detail
+    }
+
+    private var confirmationGeneration = 0L
+
+    private fun showConfirmation(detail: AppDetailFragment, request: InstallConfirmations.Request) {
+        val generation = ++confirmationGeneration
+        detail.lifecycleScope.launch {
+            detail.withResumed {
+                detail.requireView().doOnPreDraw {
+                    if (generation != confirmationGeneration || !detail.isResumed ||
+                        pages.page !== detail || !detail.showsPackage(request.packageName) ||
+                        !installer.confirmations.isPending(request)
+                    ) return@doOnPreDraw
+
+                    // Launch from the visible page, without bringing an older installer task forward.
+                    val prompt = Intent(request.prompt).apply {
+                        flags = flags and Intent.FLAG_ACTIVITY_NEW_TASK.inv()
+                    }
+                    try {
+                        startActivity(prompt)
+                    } catch (e: ActivityNotFoundException) {
+                        Log.w("MainActivity", "No activity for the confirmation", e)
+                    } catch (e: SecurityException) {
+                        Log.w("MainActivity", "Cannot open the confirmation", e)
+                    }
+                }
+                detail.requireView().invalidate()
             }
         }
     }
