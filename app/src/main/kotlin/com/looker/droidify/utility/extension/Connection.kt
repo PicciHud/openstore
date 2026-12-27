@@ -7,13 +7,15 @@ import com.looker.droidify.model.findSuggested
 import com.looker.droidify.service.Connection
 import com.looker.droidify.service.DownloadService
 import com.looker.droidify.utility.extension.android.Android
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-fun Connection<DownloadService.Binder, DownloadService>.startUpdate(
+suspend fun Connection<DownloadService.Binder, DownloadService>.startUpdate(
     packageName: String,
     installedItem: InstalledItem?,
     products: List<Pair<Product, Repository>>,
 ) {
-    if (binder == null || products.isEmpty()) return
+    if (products.isEmpty()) return
 
     val (product, repository) = products.findSuggested(installedItem) ?: return
 
@@ -27,11 +29,13 @@ fun Connection<DownloadService.Binder, DownloadService>.startUpdate(
             ?: firstOrNull()
     } ?: return
 
-    requireNotNull(binder).enqueue(
-        packageName = packageName,
-        name = product.name,
-        repository = repository,
-        release = selectedRelease,
-        isUpdate = installedItem != null,
-    )
+    withContext(Dispatchers.Main.immediate) {
+        binder?.enqueue(
+            packageName = packageName,
+            name = product.name,
+            repository = repository,
+            release = selectedRelease,
+            isUpdate = installedItem != null,
+        )
+    }
 }

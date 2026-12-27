@@ -75,17 +75,24 @@ class UnarchiveWorker @AssistedInject constructor(
             c.bind(context)
         }
 
-        binder.enqueue(
-            packageName,
-            product.name,
-            repository,
-            product.releases.first(),
-        )
-
-        // Wait until the download completes
-        val downloadResult = binder.downloadState.first { it isComplete packageName }
-        connection.unbind(context)
-        return downloadResult
+        return try {
+            withContext(Dispatchers.Main.immediate) {
+                binder.enqueue(
+                    packageName,
+                    product.name,
+                    repository,
+                    product.releases.first(),
+                )
+                // Cancelling a waiting package leaves the other download's progress visible.
+                val result = binder.downloadState.first {
+                    packageName !in it.queue && !it.isDownloading(packageName)
+                }
+                if (result.isComplete(packageName)) result
+                else DownloadService.DownloadState(DownloadService.State.Cancel(packageName))
+            }
+        } finally {
+            connection.unbind(context)
+        }
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
