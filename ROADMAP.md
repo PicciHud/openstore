@@ -27,14 +27,14 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | UI-005 | Outline and filled navigation icons | Use SVG set B in the bottom bar and landscape rail with a compass for Explore, a four-tile grid for Installed and a download arrow over a tray for Updates. Match outline and filled shapes. Only the active icon is filled. Switch immediately or with a subtle transition, preserving icon bounds, alignment, labels, layout and navigation behavior. | Medium | TBD | Verified |
 | UI-006 | Distinct pastel filter icons | Give category and repository icons distinct colors from one coordinated pastel palette. Keep each icon legible in light and dark themes. | Low | TBD | Verified |
 | UI-007 | Themed filter selection | Use the active Material 3 color scheme for the background of selected category and repository chips, including Material You colors when enabled. Keep each icon’s distinctive color independent of the selection background. | Low | TBD | Verified |
-| UI-008 | Smoother New apps carousel | As the last app page fades out to the right, fade the first page in from the right at the same time. Avoid a visible reset or flash. Keep the arrow page and full list manual only. Preserve normal paging, the five-second interval, indicators, card size and layout. | Medium | TBD | Planned |
+| UI-008 | Smoother New apps carousel | As the last app page fades out to the right, fade the first page in from the right at the same time. Avoid a visible reset or flash. Keep the arrow page and full list manual only. Preserve normal paging, the five-second interval, indicators, card size and layout. | Medium | TBD | Verified |
 | UI-009 | Stable New apps sort button | Keep the Newest first and Oldest first button the same width and height in both states. Allow room for both translated labels. | Low | TBD | Verified |
 
-Before the next merge, address UI-008.
+Before the next merge, address the self-update fixes, then UI-002 and F-003.
 
 ## Reported issues
 
-The [UI bug list](docs/AUDIT-BACKLOG.md#reported-ui-bugs) records the verified New apps preview, the deferred Settings preview and the planned Updates bar fix. The download button fix (UI-BUG-03) shipped in [release 37](CHANGELOG.md#v078-openstore37).
+The [UI bug list](docs/AUDIT-BACKLOG.md#reported-ui-bugs) records the verified New apps preview, the deferred Settings preview and the verified Updates bar fix. The download button fix (UI-BUG-03) shipped in [release 37](CHANGELOG.md#v078-openstore37).
 
 | ID | Issue | Scope | Complexity | Priority | Status |
 | --- | --- | --- | --- | --- | --- |

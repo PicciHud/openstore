@@ -8,6 +8,7 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### New
 
+- The New apps carousel fades smoothly from the last page back to the first while the page dots stay visible.
 - The bottom bar and side rail use a compass for Explore, a grid for Installed and a download arrow for Updates. Only the selected icon is filled.
 - Explore filters use distinct pastel icons and highlight selected categories and repositories in your theme colors, including Material You. The Categories icon now has an outline that matches the Repositories icon.
 

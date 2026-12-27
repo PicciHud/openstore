@@ -33,6 +33,15 @@ class ExpandingDotsIndicator(context: Context, attrs: AttributeSet?) : View(cont
     var scrollPosition: Float = 0f
         private set
 
+    private var wrapFrom = -1
+    private var wrapProgress = 0f
+
+    internal fun setWrapProgress(from: Int, progress: Float) {
+        wrapFrom = if (progress < 1f) from else -1
+        wrapProgress = progress
+        invalidate()
+    }
+
     internal fun setPageCount(count: Int) {
         val newCount = count.coerceAtLeast(0)
         if (pageCount == newCount) return
@@ -66,7 +75,11 @@ class ExpandingDotsIndicator(context: Context, attrs: AttributeSet?) : View(cont
             (width - paddingLeft - paddingRight - contentWidth(pageCount)) / 2f
         val top = paddingTop + (height - paddingTop - paddingBottom - dotSize) / 2f
         for (index in 0 until pageCount) {
-            val expansion = dotExpansion(scrollPosition, index)
+            val expansion = if (wrapFrom >= 0) {
+                wrapDotExpansion(wrapFrom, wrapProgress, index)
+            } else {
+                dotExpansion(scrollPosition, index)
+            }
             val dotWidth = dotSize + activeExtraWidth * expansion
             paint.alpha = ((INACTIVE_ALPHA + (1f - INACTIVE_ALPHA) * expansion) * 255).roundToInt()
             bounds.set(left, top, left + dotWidth, top + dotSize)
@@ -89,3 +102,10 @@ class ExpandingDotsIndicator(context: Context, attrs: AttributeSet?) : View(cont
 /** The outgoing and incoming dots share one continuous expansion during a page transition. */
 internal fun dotExpansion(position: Float, index: Int): Float =
     (1f - abs(position - index)).coerceIn(0f, 1f)
+
+/** Transfer the pill directly between the two app pages, skipping the manual arrow. */
+internal fun wrapDotExpansion(from: Int, progress: Float, index: Int): Float = when (index) {
+    0 -> progress
+    from -> 1f - progress
+    else -> 0f
+}
