@@ -32,7 +32,7 @@ OpenStore is an Android client for F-Droid repositories. It is an independent ha
 - **Self-update:** **Settings → OpenStore** checks GitHub releases on demand with **Check now**; automatic checks are off by default (12 hours, daily or weekly) and ask about battery optimization. A found update shows the version and markdown release notes; the APK is downloaded, verified against the GitHub digest, package, version code and the release signing certificate, and installed only through the system confirmation.
 - **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the bundled libraries and their licenses.
 
-The full list of fork changes with the affected files is in [docs/CHANGES.md](docs/CHANGES.md); what changed in each release is in [CHANGELOG.md](CHANGELOG.md).
+See the [roadmap](ROADMAP.md) for proposed features and reported issues, the [changelog](CHANGELOG.md) for released changes and the [fork changes](docs/CHANGES.md) for implementation details.
 
 ## Download
 

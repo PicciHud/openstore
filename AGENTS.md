@@ -8,6 +8,7 @@ Documentation map:
 
 - [README.md](README.md) — what the app is, user-visible behavior, download, build from source.
 - [CHANGELOG.md](CHANGELOG.md) — what changes in the app with each release (users).
+- [ROADMAP.md](ROADMAP.md) — proposed features, reported issues and maintenance ideas. Keep published IDs stable and use the audit backlog for audit findings.
 - [docs/CHANGES.md](docs/CHANGES.md) — every fork change from Droid-ify: behavior to preserve and affected files.
 - [docs/SIGNING.md](docs/SIGNING.md) — release signing key setup and pinned certificate (maintainer only).
 - [docs/FDROID.md](docs/FDROID.md) — F-Droid submission status and recipe record.
@@ -22,7 +23,7 @@ Documentation map:
 - Work in small, independently testable steps. After each step report: files changed, verification result, next step. Wait for "avanti" before the next one.
 - Always work on a dedicated `feature/` branch created from `custom`, never directly on `custom`. Merge it back only at the end, when every step is verified, and delete it after the merge. `custom` is the default branch, the release source and the only permanent branch.
 - A functional step is committed only after a successful debug build **and** the device checks on the maintainer's phone. Guide him through those checks one at a time, each with its expected result, and distinguish his device results from your own checks.
-- Update the affected docs (`README.md`, `CHANGELOG.md`, `docs/CHANGES.md`, `docs/FDROID.md`, this file) on the same dedicated branch, before the merge.
+- Update the affected docs (`README.md`, `ROADMAP.md`, `CHANGELOG.md`, `docs/CHANGES.md`, `docs/FDROID.md`, this file) on the same dedicated branch, before the merge.
 - If a material requirement is ambiguous, ask ONE focused question.
 - Do not run local builds or delete files yourself: give the maintainer the exact command and wait for the result. Every step that needs the maintainer's action must include the complete commands, ready to paste, one block at a time from `cd ~/git/openstore` onward, each followed by its expected output. Never reference commands from an earlier message or leave out a step.
 - Keep personal data out of tracked files: refer to "the maintainer", and never write names, e-mail addresses, home paths, device models or host names in docs, tests, fixtures or logs. The application ID `com.dado.openstore` and the repository URL are identity and stay as they are.

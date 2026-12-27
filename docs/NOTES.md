@@ -57,6 +57,10 @@ death, selective retry, and APK reuse offline before and after a device restart.
 Follow-up 01–04 and 21 are complete. See the [backlog](AUDIT-BACKLOG.md) for the separate
 original audit IDs and the outstanding reconciliation of follow-up IDs 05–20.
 
+## Planning
+
+The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maintenance ideas. Keep its IDs separate from the [technical backlog](AUDIT-BACKLOG.md). Record user-visible changes in the [changelog](../CHANGELOG.md) when they are ready for release.
+
 ## Open decisions
 
 - Upstream `6286fa15` (separate `InstallActivity`): not ported; OpenStore validates install

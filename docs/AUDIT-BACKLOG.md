@@ -2,6 +2,8 @@
 
 Tasks from the read-only code, performance and quality audit of 2026-12-25 (branch `custom` at `b10557f7`, 120 commits reviewed over the last 7 days, ~30 functional commits in the last 3 days). Ordered by priority and technical dependencies. The original task IDs below belong to that audit. The follow-up work used a separate numbering scheme.
 
+For feature proposals and issues reported during everyday use, see the [OpenStore roadmap](../ROADMAP.md).
+
 ## Current work list
 
 | Order | Original audit ID | Priority | Remaining work |
