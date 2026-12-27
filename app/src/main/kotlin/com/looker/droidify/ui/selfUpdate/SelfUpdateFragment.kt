@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
-import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -19,7 +18,7 @@ import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.ui.ScreenFragment
 import com.looker.droidify.ui.selfUpdate.SelfUpdateViewModel.State
 import com.looker.droidify.utility.common.extension.contentUri
-import com.looker.droidify.utility.common.extension.systemBarsPadding
+import com.looker.droidify.utility.common.extension.systemBarsMargin
 import com.looker.droidify.utility.extension.mainActivity
 import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
@@ -65,10 +64,8 @@ class SelfUpdateFragment : ScreenFragment() {
         markwon = Markwon.create(requireContext())
         mainActivity.onToolbarCreated(toolbar)
         toolbar.title = getString(stringRes.self_update_page_title)
-        val scroll = NestedScrollView(binding.root.context)
-        scroll.addView(binding.root)
-        scroll.systemBarsPadding()
-        fragmentBinding.fragmentContent.addView(scroll)
+        binding.root.systemBarsMargin(persistentPadding = 0)
+        fragmentBinding.fragmentContent.addView(binding.root)
         binding.downloadButton.setOnClickListener { onDownloadClick() }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {

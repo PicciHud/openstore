@@ -8,6 +8,7 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### Fixed
 
+- The download button stays visible when the progress bar appears while updating OpenStore.
 - Rotating the screen while a settings panel closes no longer loses a confirmed choice or proxy entry.
 - OpenStore now reads your theme in the background during startup and shows the first screen in your chosen colors.
 - The Updates screen now loads app details in the background to keep the screen responsive when many updates are available.

@@ -9,6 +9,17 @@ For feature proposals and issues reported during everyday use, see the [OpenStor
 All original audit items (01–09) are closed. The detailed table retains their findings and fixes.
 Compiler warnings and the unresolved follow-up numbering are tracked separately below.
 
+## Reported UI bugs
+
+These IDs follow the maintainer's four reports in order and are separate from the original audit IDs.
+
+| ID | Status | Issue |
+| --- | --- | --- |
+| UI-BUG-01 | Deferred | Back from New apps to Explore lacks a predictive preview. Keep search dismissal first when search is open. |
+| UI-BUG-02 | Deferred | The back gesture moves the Update available page without showing Settings underneath. Restore the preview and handle cancellation. |
+| UI-BUG-03 | Fixed | Download progress pushed the action button below the screen on the Update available page. The maintainer confirmed the debug build and device checks with progress and the button visible while notes scroll. |
+| UI-BUG-04 | Deferred | The bottom bar hides and reappears after very small scrolls when Updates barely fills the screen. Reproduce near the viewport height threshold (reported with three apps). |
+
 ## Compiler warnings
 
 Warnings reported by the maintainer in the debug build at `b27f3fa7`. Locations are relative to the Kotlin source root. These IDs are independent of both audit lists.
