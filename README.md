@@ -10,7 +10,7 @@ OpenStore is an Android client for F-Droid repositories. It is an independent ha
 
 ## Differences from Droid-ify
 
-- **Bottom navigation:** Explore, Installed and Updates are in a bottom bar (a side rail in landscape). The gear at the top right opens a menu from the bottom with Favourites, Repositories and Settings, and Back returns to the list you left, with its scroll position, tab and search. On Android 13 and later, closing a page with the back gesture follows your finger and reveals the list underneath.
+- **Bottom navigation:** Explore, Installed and Updates are in a bottom bar (a side rail in landscape). The gear at the top right opens a menu from the bottom with Favourites, Repositories and Settings, and Back returns to the list you left, with its scroll position, tab and search. On Android 13 and later, the back gesture previews the tabs when you close a page directly above them. New apps → Explore and Update available → Settings do not yet show the destination during the gesture.
 - **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again. The bar stays in place when a list is empty.
 - **Search button:** a floating button opens search in Explore, Installed and New apps. Updates keeps the **Update all** button instead.
 - **Launcher shortcuts:** a long press on the app icon offers **Search** and **Updates** (Android 7.1+), with vector icons.
@@ -19,7 +19,7 @@ OpenStore is an Android client for F-Droid repositories. It is an independent ha
 - **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
 - **Fuzzy search:** from three characters, search ignores case, accents and punctuation and tolerates a typo.
 - **Material 3 Expressive look:** System, Light and Dark themes with Roboto Flex titles; tap the moon or sun in the top bar to switch. Progress bars are wavy and show the percentage when it is known.
-- **Settings bottom sheets:** single-choice settings, proxy host/port input and the automatic-update exclusions list use a shared Material 3 bottom sheet. Third-party licenses keeps its dialog.
+- **Settings bottom sheets:** single-choice settings, proxy host/port input and the automatic-update exclusions list open in a fully expanded Material 3 bottom sheet. Confirmed choices and proxy edits survive rotation during dismissal. Third-party licenses keeps its dialog.
 - **Installer choices:** **Session** (default on every device, including MIUI), **Shizuku** and **Root**. A stored or imported `LEGACY` value is read as **Session**.
 - **Session installer:** After a device restart, OpenStore discards its unfinished regular installations. If only OpenStore closed, tap Install or Update on the app page to automatically clear an interrupted installation and retry. Session can reuse an available APK after checking it again, even if OpenStore was closed. After a device restart it downloads a fresh copy. The option to delete APKs after successful installation still applies.
 - **New apps in Explore:** apps that first appeared in an enabled repository in the last 30 days, in an auto-advancing carousel; the arrow at the end opens the full searchable list grouped by date (up to 50 apps).
@@ -29,7 +29,7 @@ OpenStore is an Android client for F-Droid repositories. It is an independent ha
 - **Repositories:** the number of enabled repositories, a switch for each one, a sync-status badge under each address (green success, red error, gray never synced) and **Last sync** / **Last error** on the repository page.
 - **Download notification:** on Android 16 and later the download can appear as a Live Update with the percentage in the status bar and on the lock screen.
 - **Automatic updates:** single apps can be excluded (switch on the app page, list in Settings); Updates marks the apps Android will ask to confirm.
-- **Self-update:** **Settings → OpenStore** checks GitHub releases on demand with **Check now**; automatic checks are off by default (12 hours, daily or weekly) and ask about battery optimization. A found update shows the version and markdown release notes; the APK is downloaded, verified against the GitHub digest, package, version code and the release signing certificate, and installed only through the system confirmation.
+- **Self-update:** **Settings → OpenStore** checks GitHub releases on demand with **Check now**; automatic checks are off by default (12 hours, daily or weekly) and ask about battery optimization. You can scroll through the versions and release notes while the download button and progress stay in view. The APK is downloaded, verified against the GitHub digest, package, version code and the release signing certificate, and installed only through the system confirmation.
 - **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the bundled libraries and their licenses.
 
 See the [roadmap](ROADMAP.md) for proposed features and reported issues, the [changelog](CHANGELOG.md) for released changes and the [fork changes](docs/CHANGES.md) for implementation details.
@@ -57,7 +57,7 @@ Open a terminal in the download folder. Replace `OpenStore.apk` with the file na
 | macOS | `shasum -a 256 OpenStore.apk` |
 | Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\OpenStore.apk` |
 
-Compare the result with **APK SHA-256** in the [GitHub release notes](https://github.com/PicciHud/openstore/releases) for that exact version. Each APK has its own checksum. Older releases may omit it.
+Compare the result with **APK SHA-256** in the [GitHub release notes](https://github.com/PicciHud/openstore/releases) for that exact version. Each APK has its own checksum. The workflow publishes this checksum starting with [release 37](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.37).
 
 ### Check the signing certificate
 

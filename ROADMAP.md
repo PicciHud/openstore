@@ -31,6 +31,8 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 
 ## Reported issues
 
+The [UI bug list](docs/AUDIT-BACKLOG.md#reported-ui-bugs) tracks the two predictive Back gaps and the Updates bar issue separately. The download button fix (UI-BUG-03) shipped in [release 37](CHANGELOG.md#v078-openstore37).
+
 | ID | Issue | Scope | Complexity | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | BUG-001 | Updates appear late | Reproduce cases where available updates do not appear immediately in Updates. Check when sync finishes, when database changes become visible and when the list refreshes. | TBD | TBD | Proposed |

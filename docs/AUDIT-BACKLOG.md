@@ -7,7 +7,8 @@ For feature proposals and issues reported during everyday use, see the [OpenStor
 ## Current work list
 
 All original audit items (01–09) are closed. The detailed table retains their findings and fixes.
-Compiler warnings and the unresolved follow-up numbering are tracked separately below.
+[Release 37](../CHANGELOG.md#v078-openstore37) includes the fixes for audit items 01, 04 and 06, UI-BUG-03 and warnings W01–W03, W05 and W06.
+UI-BUG-01, UI-BUG-02, UI-BUG-04 and W04 remain deferred. Follow-up IDs 05–20 still lack descriptions. See the [release checks](NOTES.md#release-37) for device verification status.
 
 ## Reported UI bugs
 

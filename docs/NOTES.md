@@ -1,9 +1,25 @@
 # Working notes
 
-Working notes for the selective porting from Droid-ify v0.7.9, the self-update backlog fixes
-and the self-update download-source hardening, started 2026-12-26. Facts below are verified
-(builds, tests and device checks run by the maintainer); anything not verified is marked
-[DA CONFERMARE].
+## Release 37
+
+- [GitHub Actions](https://github.com/PicciHud/openstore/actions/runs/52162579555) built and published [v0.7.8-openstore.37](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.37) from `5e2fc752`. Commit `10627c78` recorded the release and reopened Unreleased.
+- The maintainer confirmed the debug builds and phone checks for Updates metadata (`62fba81e`), startup theme (`b27f3fa7`), Settings dismissal (`c1a19381`), warning fixes (`f58a5bca`, `2e36b916`) and download controls (`cecee3a6`). All original audit items are closed.
+- The [roadmap](../ROADMAP.md) records the approved proposals UI-003 and UI-006 through UI-008. The [backlog](AUDIT-BACKLOG.md) lists the deferred items. **[DA CONFERMARE]** Choose which to tackle next and recover the original descriptions for follow-up IDs 05–20 before assigning them a status.
+
+## Next device checks [DA CONFERMARE]
+
+The signed APK passed the [computer checks](#download-verification). The notification seen in Debug does not verify the upgrade path between signed releases. An upgrade from a previous signed release on the phone remains unconfirmed.
+
+1. If an earlier signed release is still installed, record its settings, repositories and favourites. With automatic self-update checks enabled and notifications allowed, check whether OpenStore announces release 37 before updating.
+2. Check an in-place upgrade through Obtainium and through Tern on separate eligible installations if available. Preserve existing data. If already on 37, leave the untested path for the next release.
+3. Run this read-only check before and after the upgrade, then compare the saved settings, repositories and favourites in the app.
+
+```sh
+cd ~/git/openstore
+adb shell dumpsys package com.dado.openstore | grep -E 'versionCode=|versionName='
+```
+
+Expect the previous version before the upgrade and `versionCode=1000037` with `versionName=0.7.8-openstore.37` afterwards.
 
 ## Context (verified)
 
@@ -87,23 +103,3 @@ The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maint
   off) — P4 cosmetic, maintainer's choice.
 - Optional: `b181f8e0` `runInterruptible` around index parsing — P3, already covered equivalently by
   `job?.ensureActive()` in `RepositoryUpdater`.
-
-## Observed, not a defect [DA CONFERMARE]
-
-- The self-update notification appears on debug builds (versionCode 780 < any published
-  release) but not on an up-to-date release install. Expected from the version scheme; whether
-  the previous release shows the notification once the next one is published is still unobserved.
-
-## Next step
-
-1. When a release is wanted: run the `build-release.yml` workflow from the GitHub web UI on
-   `custom` (run number = build number N; a tag instead must be `v0.7.8-openstore.<N>` with
-   N = highest existing build number + 1). Follow the [download verification checklist](#download-verification) for the signed asset.
-2. The maintainer confirmed the debug build (with `--no-build-cache`) and device checks for original audit item 01. The debug build and device checks for 04 also passed, with no visible theme flicker. The maintainer confirmed the debug build and all device checks for 06 (Settings dismissal). All original audit items are closed.
-
-## Commands
-
-```sh
-cd ~/git/openstore
-git push origin custom   # only when explicitly requested by the maintainer
-```
