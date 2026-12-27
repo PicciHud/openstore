@@ -1,17 +1,26 @@
 package com.looker.droidify.ui.tabsFragment
 
 import androidx.annotation.ColorInt
+import androidx.core.graphics.ColorUtils
+import com.looker.droidify.model.CategoryGroup
 
-/** Stable category order, independent of which groups the enabled repositories contain. */
-internal enum class FilterColors(@ColorInt val dark: Int, @ColorInt val pastel: Int) {
-    PURPLE(0xff453759.toInt(), 0xffddc4ff.toInt()),
-    BLUE(0xff263e55.toInt(), 0xffafdbff.toInt()),
-    GREEN(0xff24483e.toInt(), 0xffa6e9d3.toInt()),
-    PINK(0xff513742.toInt(), 0xffffc4d8.toInt()),
-    AMBER(0xff51432b.toInt(), 0xffffdc9d.toInt()),
-    ;
-
+internal data class FilterColors(@ColorInt val dark: Int, @ColorInt val pastel: Int) {
     companion object {
-        fun forIndex(index: Int) = entries[index % entries.size]
+        fun forGroup(group: CategoryGroup) = forIndex(group.ordinal)
+
+        // Reserve all category slots, even for groups absent from the current catalog.
+        fun forRepository(position: Int) = forIndex(CategoryGroup.entries.size + position)
+
+        private fun forIndex(index: Int): FilterColors {
+            // A step near the golden angle separates adjacent chips in one to three columns.
+            // Vary lightness within a pastel range and shift it when the hue wheel repeats.
+            val hue = (268 + 137 * (index % 360)) % 360
+            val tone = (5 * (index % 9) + index / 360) % 9
+            val hsl = floatArrayOf(hue.toFloat(), 0.79f, 0.76f + tone * 0.01f)
+            val pastel = ColorUtils.HSLToColor(hsl)
+            hsl[1] = 0.60f
+            hsl[2] = 0.20f + tone * 0.005f
+            return FilterColors(ColorUtils.HSLToColor(hsl), pastel)
+        }
     }
 }

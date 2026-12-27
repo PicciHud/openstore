@@ -170,8 +170,7 @@ class FilterSheet : BottomSheetDialogFragment() {
                 binding.check.background = badge
             }
 
-            fun bind(name: String, @DrawableRes icon: Int, index: Int, selected: Boolean) {
-                val pair = FilterColors.forIndex(index)
+            fun bind(name: String, @DrawableRes icon: Int, pair: FilterColors, selected: Boolean) {
                 val baseColor = ColorStateList.valueOf(if (light) pair.pastel else pair.dark)
                 val inkColor = ColorStateList.valueOf(if (light) pair.dark else pair.pastel)
                 with(binding.choice) {
@@ -228,11 +227,11 @@ class FilterSheet : BottomSheetDialogFragment() {
                 is Item.Group -> (holder as ChipViewHolder).bind(
                     holder.itemView.context.getString(item.group.titleResId),
                     item.group.iconResId,
-                    item.group.ordinal,
+                    FilterColors.forGroup(item.group),
                     item.selected,
                 )
                 is Item.Repository -> (holder as ChipViewHolder).bind(
-                    item.name, R.drawable.ic_storage, item.index, item.selected,
+                    item.name, R.drawable.ic_storage, FilterColors.forRepository(item.index), item.selected,
                 )
             }
         }
