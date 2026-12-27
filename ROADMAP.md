@@ -38,5 +38,5 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | ID | Improvement | Scope | Complexity | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | TECH-001 | Code review and simplification | Review code added since the fork. Remove unused paths, consolidate duplicated logic and replace avoidable hardcoded values where this improves maintainability. | High | TBD | Proposed |
-| TECH-002 | GitHub environment secrets | Move release signing secrets from repository settings to a GitHub environment. Limit access to the release job that needs them. | Medium | TBD | Proposed |
+| TECH-002 | GitHub environment secrets | Move release signing secrets from repository settings to a GitHub environment. Limit access to the release job that needs them. Keep the [public certificate fingerprint](README.md#check-the-signing-certificate) available for download verification. | Medium | TBD | Proposed |
 | TECH-003 | Translation review | Review all supported languages for missing, outdated or inconsistent strings and unintended references to the original app. | High | TBD | Proposed |

@@ -73,7 +73,7 @@ Check that verification succeeds and reports exactly one signer. The signer's **
 441ce33e1bc82b42206a2e2cb0653fe2e10675e0f9597c65badfbca99a27d7f6
 ```
 
-The certificate fingerprint stays the same across releases signed with this key. If verification fails or either value differs, do not install the APK.
+This public fingerprint identifies the signing certificate and stays the same across releases signed with this key. Sharing it does not expose the private signing key. Compare the file checksum with the release notes and the certificate digest with the fingerprint above. If verification fails or either value differs, do not install the APK.
 
 ## Build from source
 

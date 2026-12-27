@@ -57,6 +57,19 @@ death, selective retry, and APK reuse offline before and after a device restart.
 Follow-up 01–04 and 21 are complete. See the [backlog](AUDIT-BACKLOG.md) for the separate
 original audit IDs and the outstanding reconciliation of follow-up IDs 05–20.
 
+## Download verification
+
+- Completed in `e8af3072`: the workflow calculates the signed APK checksum after checking the signer. The README publishes the certificate fingerprint. The changelog links to the verification instructions. The checksum step was tested locally with a sample file.
+- **[DA CONFERMARE]** Verify the published result on the next release that includes this workflow. No release date or tag is assumed. There are no open decisions about which digest goes where.
+- Download the signed APK from that release. In the download directory, substitute its actual file name for `OpenStore.apk` and run the following commands with Android SDK Build Tools on the path.
+
+```sh
+sha256sum OpenStore.apk
+apksigner verify --verbose --print-certs OpenStore.apk
+```
+
+Compare the first result with **APK SHA-256** for the same asset in the release notes. Check that signature verification succeeds with one signer and compare its certificate digest with the [README fingerprint](../README.md#check-the-signing-certificate). These checks run on the computer.
+
 ## Planning
 
 The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maintenance ideas. Keep its IDs separate from the [technical backlog](AUDIT-BACKLOG.md). Record user-visible changes in the [changelog](../CHANGELOG.md) when they are ready for release.
@@ -82,8 +95,7 @@ The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maint
 
 1. When a release is wanted: run the `build-release.yml` workflow from the GitHub web UI on
    `custom` (run number = build number N; a tag instead must be `v0.7.8-openstore.<N>` with
-   N = highest existing build number + 1). No post-release verification is mandated in these
-   notes; the maintainer reports any problem directly.
+   N = highest existing build number + 1). Follow the [download verification checklist](#download-verification) for the signed asset.
 2. Next suggested work group: original audit item 01 (move `readUpdateInfos` off the main thread in the Updates
    list) on a new `feature/` branch from `custom`.
 

@@ -133,7 +133,7 @@ After UI changes check: light/dark, portrait/landscape, narrow screens, gesture 
 
 - Secrets (GitHub Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 - The maintainer owns the key and its backup. The same signing identity must be kept for updates.
-- CI verifies the signed APK against the single release certificate pinned in the workflow before publication. See [docs/SIGNING.md](docs/SIGNING.md) for the setup and the public fingerprint.
+- CI verifies the signed APK against the single release certificate pinned in the workflow before publication. Keep the public certificate fingerprint in [README.md](README.md#check-the-signing-certificate) and [docs/SIGNING.md](docs/SIGNING.md) aligned with the workflow pin. The changelog links to verification instructions. The workflow publishes each signed APK checksum in its GitHub release notes.
 - Never generate a replacement key, print credentials, or commit a keystore, its Base64 or passwords.
 
 ## F-Droid

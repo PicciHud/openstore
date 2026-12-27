@@ -2,7 +2,7 @@
 
 What changes in the app with each OpenStore release, from release 26. The notes of the earlier releases are on [GitHub](https://github.com/PicciHud/openstore/releases); the changes from Droid-ify, with the affected files, are in [docs/CHANGES.md](docs/CHANGES.md).
 
-[Verify the download](https://github.com/PicciHud/openstore#verify-the-download) using the signing certificate fingerprint and the APK SHA-256 published in the [release notes](https://github.com/PicciHud/openstore/releases) for your version.
+To [verify a download](https://github.com/PicciHud/openstore#verify-the-download), use the public signing certificate fingerprint in the README and the APK checksum in the [GitHub release notes](https://github.com/PicciHud/openstore/releases) for that version. Older releases may omit the checksum.
 
 ## Unreleased
 
