@@ -14,6 +14,15 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 - The Updates screen now loads app details in the background to keep the screen responsive when many updates are available.
 - OpenStore now reports an error if it cannot save a settings or repository backup.
 - Cancelling or restarting a download keeps the remaining apps in order. Removing a waiting app keeps the current download progress visible.
+- With the Session installer, if you press Home during confirmation, tap the notification to reopen the same prompt over the correct app's details. Other apps can continue installing while you decide. Back returns to the list without cycling through earlier notifications.
+- OpenStore clears unfinished Session installations after the device restarts. If only OpenStore closed, you can retry an interrupted installation from the app page in one tap. Session reuses verified APKs until the phone restarts, then downloads them again.
+- Finishing a download while you browse another app's details no longer opens an installation prompt over that page.
+- OpenStore now reads the complete update information from GitHub up to 1 MiB and checks each redirect before following it.
+
+## v0.7.8-openstore.36
+
+### Fixed
+
 - Importing settings or repositories accepts backup files of any type, not only files labeled JSON: some file managers report `.json` files as octet-stream.
 - No more crash on Android 13 when reading data passed between screens.
 - Cache cleanup keeps the files it does not manage in the app cache folder and no longer fails when a cache entry is not a folder.
@@ -21,11 +30,8 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 - The Root installer escapes the APK path in its shell command.
 - The updates notification now refreshes when an app is installed or uninstalled, instead of keeping a stale count.
 - Install notifications now show the app name instead of the package name.
-- With the Session installer, if you press Home during confirmation, tap the notification to reopen the same prompt over the correct app's details. Other apps can continue installing while you decide. Back returns to the list without cycling through earlier notifications.
-- OpenStore clears unfinished Session installations after the device restarts. If only OpenStore closed, you can retry an interrupted installation from the app page in one tap. Session reuses verified APKs until the phone restarts, then downloads them again.
-- Finishing a download while you browse another app's details no longer opens an installation prompt over that page.
 - Self-update: the downloaded APK is rejected when GitHub provides no file digest (fail closed), a failed automatic check no longer fails the background worker silently, and clearing the update screen deletes a partial download.
-- Self-update: OpenStore checks release information and downloads its APK only over HTTPS from GitHub hosts, including after redirects. Release information is limited to 1 MiB.
+- Self-update: the update APK is downloaded only over HTTPS from GitHub hosts, and the release metadata answer is read with a size cap.
 
 ## v0.7.8-openstore.34
 
