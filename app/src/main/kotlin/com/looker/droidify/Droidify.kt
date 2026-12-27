@@ -47,6 +47,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -80,9 +81,14 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
     @Inject
     lateinit var preferences: DataStore<Preferences>
 
+    internal lateinit var startupTheme: StateFlow<StartupTheme?>
+        private set
+
     override fun onCreate() {
         super.onCreate()
 
+        // Overlap the first DataStore read with database and package initialization.
+        startupTheme = settingsRepository.data.startupTheme(appScope)
         val databaseUpdated = Database.init(this)
         ProductPreferences.init(this, appScope)
         RepositoryUpdater.init(appScope, downloader)

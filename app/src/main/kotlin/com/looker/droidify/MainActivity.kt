@@ -26,11 +26,9 @@ import androidx.lifecycle.withResumed
 import com.google.android.material.R as MaterialR
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.database.Database
-import com.looker.droidify.datastore.SettingsRepository
 import com.looker.droidify.datastore.extension.getThemeRes
 import com.looker.droidify.datastore.extension.isDarkTheme
 import com.looker.droidify.datastore.model.Theme
-import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.installers.session.InstallConfirmations
 import com.looker.droidify.service.ManualRefreshViewModel
@@ -56,18 +54,12 @@ import com.looker.droidify.utility.common.extension.inputManager
 import com.looker.droidify.utility.common.getInstallPackageName
 import com.looker.droidify.utility.common.log
 import com.looker.droidify.utility.common.requestNotificationPermission
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
@@ -122,28 +114,6 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface CustomUserRepositoryInjector {
-        fun settingsRepository(): SettingsRepository
-    }
-
-    private fun collectChange() {
-        val hiltEntryPoint =
-            EntryPointAccessors.fromApplication(this, CustomUserRepositoryInjector::class.java)
-        val newSettings = hiltEntryPoint.settingsRepository().get { theme to dynamicTheme }
-        runBlocking {
-            val (theme, dynamicTheme) = newSettings.first()
-            applyTheme(theme, dynamicTheme)
-        }
-        lifecycleScope.launch {
-            newSettings.drop(1).collect { (theme, dynamicTheme) ->
-                applyTheme(theme, dynamicTheme)
-                recreate()
-            }
-        }
-    }
-
     private fun applyTheme(theme: Theme, dynamicTheme: Boolean) {
         val configuration = resources.configuration
         setTheme(configuration.getThemeRes(theme, dynamicTheme))
@@ -157,7 +127,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        collectChange()
+        val themes = (application as Droidify).startupTheme
+        val initial = themes.value
+        val applied = initial ?: StartupTheme()
+        applyTheme(applied.theme, applied.dynamic)
         super.onCreate(savedInstanceState)
         manualRefresh.resumePendingRequest()
         val rootView = FrameLayout(this).apply { id = R.id.main_content }
@@ -221,6 +194,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         backHandler()
+
+        if (initial == null) rootView.awaitStartupTheme(themes, applied)
+        lifecycleScope.launch {
+            // A late first value can require rebuilding already inflated or restored views.
+            themes.first { it != null && it != applied }
+            this@MainActivity.withResumed { recreate() }
+        }
     }
 
     override fun onResume() {
