@@ -115,7 +115,7 @@ Layout filenames are relative to `app/src/main/res/layout/`. Kotlin paths are re
 
 ## Release notes
 
-Starting with [release 27](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.27), `.github/workflows/build-release.yml` uses `tools/release_notes.sh` to include the hand-written Unreleased section of [CHANGELOG.md](../CHANGELOG.md). When the section is empty or unchanged from the previous release, the script lists feature, fix and performance commits. The workflow adds the fork base, comparison link, source commit and build number.
+Starting with [release 27](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.27), `.github/workflows/build-release.yml` uses `tools/release_notes.sh` to include the hand-written Unreleased section of [CHANGELOG.md](../CHANGELOG.md). When the section is empty or unchanged from the previous release, the script lists feature, fix and performance commits. The workflow adds the fork base, comparison link, source commit and build number. After verifying the release signature, it adds the signed APK file name, SHA-256 checksum and [download verification instructions](../README.md#verify-the-download) to the GitHub release notes.
 
 ## Files changed for name and applicationId
 

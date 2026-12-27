@@ -237,6 +237,18 @@ jobs:
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Add signed APK checksum to release notes
+        shell: bash
+        env:
+          APK: ${{ steps.sign.outputs.apk }}
+        run: |
+          set -euo pipefail
+          checksum=$(sha256sum "$APK")
+          checksum=${checksum%% *}
+          [[ "$checksum" =~ ^[0-9a-f]{64}$ ]]
+          printf '\n### APK SHA-256\n\n```text\n%s  %s\n```\n\n[Verify the download](https://github.com/%s#verify-the-download)\n' \
+            "$checksum" "${APK##*/}" "$GITHUB_REPOSITORY" >> "$RUNNER_TEMP/release-input/release-notes.md"
+
       - name: Publish GitHub Release
         shell: bash
         env:

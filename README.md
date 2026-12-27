@@ -40,10 +40,40 @@ The full list of fork changes with the affected files is in [docs/CHANGES.md](do
 <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FPicciHud%2Fopenstore"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="50" alt="Add OpenStore to Obtainium"></a>
 <a href="https://tern.munzzyy.dev/add/#url=https://github.com/PicciHud/openstore"><img src="https://tern.munzzyy.dev/badge.png" height="50" alt="Add OpenStore to Tern"></a>
 
-- **GitHub Releases:** download `OpenStore-<version>.apk` from the [latest release](https://github.com/PicciHud/openstore/releases/latest) and install it.
+- **GitHub Releases:** download `OpenStore-<version>.apk` from the [latest release](https://github.com/PicciHud/openstore/releases/latest) and [verify it](#verify-the-download) before installing.
 - **Obtainium** or **Tern:** use the badge on your Android device, or paste `https://github.com/PicciHud/openstore` into **Add App**.
 
 Releases are named `<version>-openstore.<N>` (tag `v<version>-openstore.<N>`, asset `OpenStore-<version>-openstore.<N>.apk`, version code `1_000_000 + N`). OpenStore is not available on F-Droid.
+
+## Verify the download
+
+### Check the APK file
+
+Open a terminal in the download folder. Replace `OpenStore.apk` with the file name of the APK you downloaded.
+
+| System | Command |
+| --- | --- |
+| Linux | `sha256sum OpenStore.apk` |
+| macOS | `shasum -a 256 OpenStore.apk` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\OpenStore.apk` |
+
+Compare the result with **APK SHA-256** in the [GitHub release notes](https://github.com/PicciHud/openstore/releases) for that exact version. Each APK has its own checksum. Older releases may omit it.
+
+### Check the signing certificate
+
+With Android SDK Build Tools on your PATH, run the following command.
+
+```sh
+apksigner verify --verbose --print-certs OpenStore.apk
+```
+
+Check that verification succeeds and reports exactly one signer. The signer's **certificate SHA-256 digest** must match the OpenStore release fingerprint below. Ignore capitalization and colons when comparing.
+
+```text
+441ce33e1bc82b42206a2e2cb0653fe2e10675e0f9597c65badfbca99a27d7f6
+```
+
+The certificate fingerprint stays the same across releases signed with this key. If verification fails or either value differs, do not install the APK.
 
 ## Build from source
 
