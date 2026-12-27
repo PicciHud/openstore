@@ -14,6 +14,8 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### Fixed
 
+- OpenStore reapplies your automatic update schedule at startup and respects the full wait requested by GitHub.
+- Restoring settings without a last update check clears the previous date so it cannot delay the next check.
 - The sort button in New apps keeps the same size when you switch between newest and oldest first.
 - The bottom bar stays visible during small scrolls when Updates barely exceeds the screen height.
 - On devices with predictive Back, swiping back from New apps now previews Explore.

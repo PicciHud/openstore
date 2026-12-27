@@ -216,17 +216,17 @@ class SelfUpdateWorkerTest {
     }
 
     @Test
-    fun `initial scheduling keeps an existing periodic work`() {
+    fun `scheduling reapplies the saved interval to existing periodic work`() {
         val workManager = mockk<WorkManager>(relaxed = true)
         mockkObject(WorkManager.Companion)
         every { WorkManager.Companion.getInstance(context) } returns workManager
 
-        SelfUpdateWorker.schedule(context, SelfUpdateInterval.DAILY, initial = true)
+        SelfUpdateWorker.schedule(context, SelfUpdateInterval.WEEKLY)
 
         verify {
             workManager.enqueueUniquePeriodicWork(
                 "SelfUpdateWorker",
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 any(),
             )
         }
@@ -238,7 +238,7 @@ class SelfUpdateWorkerTest {
         mockkObject(WorkManager.Companion)
         every { WorkManager.Companion.getInstance(context) } returns workManager
 
-        SelfUpdateWorker.schedule(context, SelfUpdateInterval.DAILY, initial = false)
+        SelfUpdateWorker.schedule(context, SelfUpdateInterval.DAILY)
 
         verify {
             workManager.enqueueUniquePeriodicWork(

@@ -10,6 +10,17 @@ All original audit items (01–09) are closed. The detailed table retains their 
 [Release 37](../CHANGELOG.md#v078-openstore37) includes the fixes for audit items 01, 04 and 06, UI-BUG-03 and warnings W01–W03, W05 and W06.
 The maintainer verified UI-BUG-01 and UI-BUG-04 on the debug build. UI-BUG-02 and W04 remain deferred. See the [release checks](NOTES.md#release-37) for device verification status.
 
+## Self-update checks
+
+The maintainer confirmed the combined debug build and device checks for SU-01 through SU-04.
+
+| ID | Change | Regression coverage |
+| --- | --- | --- |
+| SU-01 | Count numeric Retry-After seconds from response receipt. | SelfUpdateCheckerTest |
+| SU-02 | Validate response ETags before saving either successful release result. | SelfUpdateCheckerTest |
+| SU-03 | Clear the previous last check when an imported backup has no timestamp. | PreferenceSettingsRepositoryTest |
+| SU-04 | Reapply the saved interval at startup to recover interrupted schedule changes. | SelfUpdateWorkerTest |
+
 ## Reported UI bugs
 
 These IDs follow the maintainer's four reports in order and are separate from the original audit IDs.

@@ -178,15 +178,11 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
             }
             launch {
                 settingsRepository.get { selfUpdateEnabled to selfUpdateInterval }
-                    .collectIndexed { index, (enabled, interval) ->
+                    .collect { (enabled, interval) ->
                         if (enabled) {
-                            // The initial emission happens at every process start: keep an
-                            // existing schedule instead of resetting it and running immediately.
-                            SelfUpdateWorker.schedule(
-                                applicationContext,
-                                interval,
-                                initial = index == 0,
-                            )
+                            // Reconcile a saved change even if the previous process stopped
+                            // between writing the preference and updating WorkManager.
+                            SelfUpdateWorker.schedule(applicationContext, interval)
                         } else {
                             SelfUpdateWorker.removeSchedule(applicationContext)
                         }

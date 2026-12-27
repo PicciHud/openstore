@@ -14,14 +14,14 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | --- | --- | --- | --- | --- | --- |
 | F-001 | Parallel repository sync | Sync multiple repositories concurrently to reduce the time needed to refresh the catalog. Keep progress and errors visible for each repository. | High | TBD | Proposed |
 | F-002 | Similar apps | Show related apps at the bottom of the app details page using information already available in the local catalog. | Medium-high | TBD | Proposed |
-| F-003 | Installation complete notification | Show the app name after a successful installation and let users open the app directly from the notification when it can be launched. | Low | TBD | Proposed |
+| F-003 | Installation complete notification | Show the app name after a successful installation and let users open the app directly from the notification when it can be launched. | Low | TBD | Planned |
 
 ## Interface and navigation
 
 | ID | Improvement | Scope | Complexity | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | UI-001 | App details redesign | Reorganize the app details page, taking inspiration from Aurora Store while keeping OpenStore’s visual identity. | High | TBD | Proposed |
-| UI-002 | Floating buttons during search | Hide the floating buttons while search is open in Explore. When search closes, restore the buttons appropriate for the current scroll position. | Low | TBD | Proposed |
+| UI-002 | Floating buttons during search | Hide the floating buttons while search is open in Explore. When search closes, restore the buttons appropriate for the current scroll position. | Low | TBD | Planned |
 | UI-003 | Categories icon | Replace the filled Categories icon with an outlined icon that matches the stroke and style of the Repositories icon. | Very low | TBD | Verified |
 | UI-004 | Typography | Review typefaces, sizes, weights and heading levels to improve readability and consistency across screens. | Medium | TBD | Proposed |
 | UI-005 | Outline and filled navigation icons | Use SVG set B in the bottom bar and landscape rail with a compass for Explore, a four-tile grid for Installed and a download arrow over a tray for Updates. Match outline and filled shapes. Only the active icon is filled. Switch immediately or with a subtle transition, preserving icon bounds, alignment, labels, layout and navigation behavior. | Medium | TBD | Verified |
@@ -30,7 +30,7 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | UI-008 | Smoother New apps carousel | As the last app page fades out to the right, fade the first page in from the right at the same time. Avoid a visible reset or flash. Keep the arrow page and full list manual only. Preserve normal paging, the five-second interval, indicators, card size and layout. | Medium | TBD | Verified |
 | UI-009 | Stable New apps sort button | Keep the Newest first and Oldest first button the same width and height in both states. Allow room for both translated labels. | Low | TBD | Verified |
 
-Before the next merge, address the self-update fixes, then UI-002 and F-003.
+Before the next merge, address UI-002 and then F-003.
 
 ## Reported issues
 

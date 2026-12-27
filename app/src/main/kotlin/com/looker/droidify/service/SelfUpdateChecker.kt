@@ -49,7 +49,7 @@ class SelfUpdateChecker @Inject constructor(
         url: String,
         installedVersionCode: Long,
         etag: String,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: () -> Long = System::currentTimeMillis,
     ): Result =
         withContext(Dispatchers.IO) {
             try {
@@ -65,7 +65,7 @@ class SelfUpdateChecker @Inject constructor(
                     when (response.code) {
                         HTTP_NOT_MODIFIED -> Result.NotModified
                         HTTP_OK -> {
-                            val newEtag = response.header("ETag") ?: ""
+                            val newEtag = sanitizeEtag(response.header("ETag").orEmpty())
                             val source = response.body.source()
                             // Buffer through EOF or one byte past the limit, even for chunked bodies.
                             if (source.request(MAX_RESPONSE_BYTES + 1)) {
@@ -86,7 +86,7 @@ class SelfUpdateChecker @Inject constructor(
 
                         else -> Result.Error.Http(
                             response.code,
-                            rateLimitReset(response, nowMillis),
+                            rateLimitReset(response, nowMillis()),
                         )
                     }
                 }
