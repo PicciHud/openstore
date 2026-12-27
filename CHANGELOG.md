@@ -6,6 +6,25 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ## Unreleased
 
+### New
+
+- Installation notifications show the app name. Tap to open a newly installed or updated app directly. Apps without a launcher show a brief confirmation instead.
+- Explore filters use distinct pastel icons. The Categories icon now has an outline that matches Repositories, and selected filters use your theme colors, including Material You.
+- The bottom bar and side rail use a compass for Explore, a grid for Installed and a download arrow for Updates. Only the selected icon is filled.
+- The New apps carousel fades from the last page into the first without a flash. The dots stay visible and the arrow opens the full list only when you use it.
+- Floating buttons hide while search is open, even when you switch tabs. Closing search restores the buttons for your current scroll position.
+
+### Fixed
+
+- Swiping back from New apps now previews Explore on devices with predictive Back.
+- The sort button in New apps keeps the same size when you switch between newest and oldest first.
+- In app details, you can scroll to the last screenshot without the gallery snapping back.
+- The bottom bar stays visible during small scrolls when Updates barely exceeds the screen height.
+- Switching themes in landscape keeps the selected tab visible without flashing the navigation icons.
+- OpenStore waits the full time requested by GitHub before checking again automatically and discards invalid cache identifiers in update responses.
+- Restoring settings without a last update check clears the previous date so it cannot delay the next check.
+- OpenStore reapplies your automatic update schedule at startup if a frequency change was interrupted.
+
 ## v0.7.8-openstore.37
 
 ### Fixed

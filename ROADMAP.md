@@ -6,7 +6,7 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 
 - **Complexity** estimates implementation effort, from Very low to High. An unknown estimate stays TBD until the issue is investigated.
 - **Priority** is TBD until the maintainer assigns Low, Medium, High or Critical. It is independent of complexity.
-- **Status** starts at Proposed. Planned means the maintainer has agreed to schedule the work. In progress and Blocked describe work already started.
+- **Status** starts at Proposed. Planned means the maintainer has agreed to schedule the work. In progress and Blocked describe work already started. Verified means the debug build and device checks passed.
 
 ## Features
 
@@ -14,29 +14,31 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | --- | --- | --- | --- | --- | --- |
 | F-001 | Parallel repository sync | Sync multiple repositories concurrently to reduce the time needed to refresh the catalog. Keep progress and errors visible for each repository. | High | TBD | Proposed |
 | F-002 | Similar apps | Show related apps at the bottom of the app details page using information already available in the local catalog. | Medium-high | TBD | Proposed |
-| F-003 | Installation complete notification | Show the app name after a successful installation and let users open the app directly from the notification when it can be launched. | Low | TBD | Proposed |
+| F-003 | Installation complete notification | Show the app name after a successful installation and let users open the app directly from the notification when it can be launched. | Low | TBD | Verified |
 
 ## Interface and navigation
 
 | ID | Improvement | Scope | Complexity | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | UI-001 | App details redesign | Reorganize the app details page, taking inspiration from Aurora Store while keeping OpenStore’s visual identity. | High | TBD | Proposed |
-| UI-002 | Floating buttons during search | Hide the floating buttons while search is open in Explore. When search closes, restore the buttons appropriate for the current scroll position. | Low | TBD | Proposed |
-| UI-003 | Categories icon | Replace the filled Categories icon with an outlined icon that matches the stroke and style of the Repositories icon. | Very low | TBD | Proposed |
+| UI-002 | Floating buttons during search | Hide floating buttons during search in Explore, Installed, Updates and New apps. When search closes, restore the buttons appropriate for the current scroll position. | Low | TBD | Verified |
+| UI-003 | Categories icon | Replace the filled Categories icon with an outlined icon that matches the stroke and style of the Repositories icon. | Very low | TBD | Verified |
 | UI-004 | Typography | Review typefaces, sizes, weights and heading levels to improve readability and consistency across screens. | Medium | TBD | Proposed |
-| UI-005 | Animated navigation icons | Use outlined icons for inactive tabs and filled icons for the selected tab. Animate the transition when the selection changes. | Medium | TBD | Proposed |
-| UI-006 | More varied filter icon colors | Use a wider range of colors for category and repository icons so entries are easier to distinguish. Reduce repeated shades and keep icons legible in light and dark themes. | Low | TBD | Proposed |
-| UI-007 | Themed filter selection | Use the active Material 3 color scheme for the background of selected category and repository chips, including Material You colors when enabled. Keep each icon’s distinctive color independent of the selection background. | Low | TBD | Proposed |
-| UI-008 | Smoother New apps carousel | Refine acceleration and deceleration between pages, especially when returning from the last page to the first. Keep the page indicators in sync with the motion and preserve manual swiping and automatic paging. | Medium | TBD | Proposed |
+| UI-005 | Outline and filled navigation icons | Use SVG set B in the bottom bar and landscape rail with a compass for Explore, a four-tile grid for Installed and a download arrow over a tray for Updates. Match outline and filled shapes. Only the active icon is filled. Switch immediately or with a subtle transition, preserving icon bounds, alignment, labels, layout and navigation behavior. | Medium | TBD | Verified |
+| UI-006 | Distinct pastel filter icons | Give category and repository icons distinct colors from one coordinated pastel palette. Keep each icon legible in light and dark themes. | Low | TBD | Verified |
+| UI-007 | Themed filter selection | Use the active Material 3 color scheme for the background of selected category and repository chips, including Material You colors when enabled. Keep each icon’s distinctive color independent of the selection background. | Low | TBD | Verified |
+| UI-008 | Smoother New apps carousel | As the last app page fades out to the right, fade the first page in from the right at the same time. Avoid a visible reset or flash. Keep the arrow page and full list manual only. Preserve normal paging, the five-second interval, indicators, card size and layout. | Medium | TBD | Verified |
+| UI-009 | Stable New apps sort button | Keep the Newest first and Oldest first button the same width and height in both states. Allow room for both translated labels. | Low | TBD | Verified |
 
 ## Reported issues
 
-The [UI bug list](docs/AUDIT-BACKLOG.md#reported-ui-bugs) tracks the two predictive Back gaps and the Updates bar issue separately. The download button fix (UI-BUG-03) shipped in [release 37](CHANGELOG.md#v078-openstore37).
+The [UI bug list](docs/AUDIT-BACKLOG.md#reported-ui-bugs) records the verified New apps preview, the deferred Settings preview and the verified Updates bar fix. The download button fix (UI-BUG-03) shipped in [release 37](CHANGELOG.md#v078-openstore37).
 
 | ID | Issue | Scope | Complexity | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | BUG-001 | Updates appear late | Reproduce cases where available updates do not appear immediately in Updates. Check when sync finishes, when database changes become visible and when the list refreshes. | TBD | TBD | Proposed |
 | BUG-002 | Droid-ify links when sharing | Review links generated by Share on the app details page, including the fallback for other repositories. Remove unintended Droid-ify references while keeping existing links working. | Low-medium | TBD | Proposed |
+| BUG-003 | Screenshot gallery snaps back | Investigate why swiping to the last screenshot in some app details pages, including Droid-ify, snaps back to the previous position. Make the last screenshot reachable in both orientations. | TBD | TBD | Verified |
 
 ## Quality and maintenance
 

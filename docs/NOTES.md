@@ -4,22 +4,11 @@
 
 - [GitHub Actions](https://github.com/PicciHud/openstore/actions/runs/52162579555) built and published [v0.7.8-openstore.37](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.37) from `5e2fc752`. Commit `10627c78` recorded the release and reopened Unreleased.
 - The maintainer confirmed the debug builds and phone checks for Updates metadata (`62fba81e`), startup theme (`b27f3fa7`), Settings dismissal (`c1a19381`), warning fixes (`f58a5bca`, `2e36b916`) and download controls (`cecee3a6`). All original audit items are closed.
-- The [roadmap](../ROADMAP.md) records the approved proposals UI-003 and UI-006 through UI-008. The [backlog](AUDIT-BACKLOG.md) lists the deferred items. **[DA CONFERMARE]** Choose which to tackle next and recover the original descriptions for follow-up IDs 05–20 before assigning them a status.
+- The [roadmap](../ROADMAP.md) records the approved proposals UI-003 and UI-006 through UI-008. The [backlog](AUDIT-BACKLOG.md) lists the deferred items.
 
-## Next device checks [DA CONFERMARE]
+## Signed upgrade checks
 
-The signed APK passed the [computer checks](#download-verification). The notification seen in Debug does not verify the upgrade path between signed releases. An upgrade from a previous signed release on the phone remains unconfirmed.
-
-1. If an earlier signed release is still installed, record its settings, repositories and favourites. With automatic self-update checks enabled and notifications allowed, check whether OpenStore announces release 37 before updating.
-2. Check an in-place upgrade through Obtainium and through Tern on separate eligible installations if available. Preserve existing data. If already on 37, leave the untested path for the next release.
-3. Run this read-only check before and after the upgrade, then compare the saved settings, repositories and favourites in the app.
-
-```sh
-cd ~/git/openstore
-adb shell dumpsys package com.dado.openstore | grep -E 'versionCode=|versionName='
-```
-
-Expect the previous version before the upgrade and `versionCode=1000037` with `versionName=0.7.8-openstore.37` afterwards.
+The maintainer confirmed successful in-place upgrades with Obtainium and Tern, notification delivery and preservation of settings, repositories and favourites. See [download verification](#download-verification) for the separate APK checks.
 
 ## Context (verified)
 
@@ -76,7 +65,7 @@ death, selective retry, and APK reuse offline before and after a device restart.
   The first launch handles previous-boot sessions if the boot broadcast was delayed.
 
 Follow-up 01–04 and 21 are complete. See the [backlog](AUDIT-BACKLOG.md) for the separate
-original audit IDs and the outstanding reconciliation of follow-up IDs 05–20.
+original audit IDs.
 
 ## Download verification
 

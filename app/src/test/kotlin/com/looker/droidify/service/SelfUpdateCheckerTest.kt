@@ -60,6 +60,15 @@ class SelfUpdateCheckerTest {
     }
 
     @Test
+    fun `oversized response ETags are discarded before either success result is stored`() = runTest {
+        val oversized = "a".repeat(1025)
+        enqueueRelease("v0.7.8-openstore.33", oversized)
+        enqueueRelease("v0.7.8-openstore.33", oversized)
+        assertEquals("", assertIs<Result.UpdateAvailable>(checker.check(url(), 1_000_032L, "")).etag)
+        assertEquals("", assertIs<Result.UpToDate>(checker.check(url(), 1_000_033L, "")).etag)
+    }
+
+    @Test
     fun `newer release with APK is an update`() = runTest {
         enqueueRelease("v0.7.8-openstore.33")
         val result = checker.check(url(), installedVersionCode = 1_000_032L, etag = "")
@@ -199,7 +208,7 @@ class SelfUpdateCheckerTest {
             url(),
             installedVersionCode = 1_000_032L,
             etag = "",
-            nowMillis = 1_000_000L,
+            nowMillis = { 1_000_000L },
         )
 
         val error = assertIs<Result.Error.Http>(result)
@@ -207,7 +216,11 @@ class SelfUpdateCheckerTest {
     }
 
     @Test
-    fun `retry after seconds are relative to now`() = runTest {
+    fun `retry after seconds start when the response arrives`() = runTest {
+        var time = 1_000_000L
+        val delayed = SelfUpdateChecker(client.newBuilder().addInterceptor { chain ->
+            chain.proceed(chain.request()).also { time += 3_000L }
+        }.build())
         server.enqueue(
             MockResponse(
                 code = 429,
@@ -215,15 +228,15 @@ class SelfUpdateCheckerTest {
             ),
         )
 
-        val result = checker.check(
+        val result = delayed.check(
             url(),
             installedVersionCode = 1_000_032L,
             etag = "",
-            nowMillis = 1_000_000L,
+            nowMillis = { time },
         )
 
         val error = assertIs<Result.Error.Http>(result)
-        assertEquals(1_120_000L, error.rateLimitReset)
+        assertEquals(1_123_000L, error.rateLimitReset)
     }
 
     @Test
@@ -241,7 +254,7 @@ class SelfUpdateCheckerTest {
             url(),
             installedVersionCode = 1_000_032L,
             etag = "",
-            nowMillis = 1_000_000L,
+            nowMillis = { 1_000_000L },
         )
 
         val error = assertIs<Result.Error.Http>(result)
@@ -264,7 +277,7 @@ class SelfUpdateCheckerTest {
             url(),
             installedVersionCode = 1_000_032L,
             etag = "",
-            nowMillis = 1_000_000L,
+            nowMillis = { 1_000_000L },
         )
 
         val error = assertIs<Result.Error.Http>(result)

@@ -55,29 +55,41 @@ class ScreenshotPageSnapHelper : SnapHelper() {
     private fun perPage(layoutManager: RecyclerView.LayoutManager): Int =
         (layoutManager as? ScreenshotPageLayoutManager)?.perPage ?: 1
 
-    /** Distance of [view] from the start edge (the right edge in right-to-left layouts). */
-    private fun distanceToStart(layoutManager: RecyclerView.LayoutManager, view: View): Int {
+    // A short final page overlaps the preceding page. With four images and three slots,
+    // the two reachable starts are positions 0 and 1, not 0 and 3.
+    private fun lastStart(layoutManager: RecyclerView.LayoutManager): Int =
+        (layoutManager.itemCount - perPage(layoutManager)).coerceAtLeast(0)
+
+    private fun snapDistance(layoutManager: RecyclerView.LayoutManager, view: View): Int {
         val helper = OrientationHelper.createHorizontalHelper(layoutManager)
+        val last = lastStart(layoutManager)
+        // Cell widths are rounded down. Leave the spare pixels at the leading edge
+        // on the final page so its last image aligns exactly with the trailing edge.
+        val inset = if (last > 0 && layoutManager.getPosition(view) == last) {
+            helper.totalSpace - perPage(layoutManager) * helper.getDecoratedMeasurement(view)
+        } else 0
         return if (layoutManager.isRtl()) {
-            helper.getDecoratedEnd(view) - helper.endAfterPadding
+            helper.getDecoratedEnd(view) - helper.endAfterPadding + inset
         } else {
-            helper.getDecoratedStart(view) - helper.startAfterPadding
+            helper.getDecoratedStart(view) - helper.startAfterPadding - inset
         }
     }
 
     override fun calculateDistanceToFinalSnap(
         layoutManager: RecyclerView.LayoutManager,
         targetView: View,
-    ): IntArray = intArrayOf(distanceToStart(layoutManager, targetView), 0)
+    ): IntArray = intArrayOf(snapDistance(layoutManager, targetView), 0)
 
     override fun findSnapView(layoutManager: RecyclerView.LayoutManager): View? {
         val perPage = perPage(layoutManager)
+        val last = lastStart(layoutManager)
         var closest: View? = null
         var closestDistance = Int.MAX_VALUE
         for (index in 0 until layoutManager.childCount) {
             val child = layoutManager.getChildAt(index) ?: continue
-            if (layoutManager.getPosition(child) % perPage != 0) continue
-            val distance = abs(distanceToStart(layoutManager, child))
+            val position = layoutManager.getPosition(child)
+            if (position !in 0..last || (position != last && position % perPage != 0)) continue
+            val distance = abs(snapDistance(layoutManager, child))
             if (distance < closestDistance) {
                 closest = child
                 closestDistance = distance
@@ -96,7 +108,14 @@ class ScreenshotPageSnapHelper : SnapHelper() {
         if (first == RecyclerView.NO_POSITION) return RecyclerView.NO_POSITION
         val perPage = perPage(layoutManager)
         val forward = if (layoutManager.isRtl()) velocityX < 0 else velocityX > 0
-        val page = first / perPage + if (forward) 1 else 0
-        return (page * perPage).coerceAtMost(layoutManager.itemCount - 1)
+        val last = lastStart(layoutManager)
+        val start = first - first % perPage
+        if (forward) return (start + perPage).coerceAtMost(last)
+        val child = linear.findViewByPosition(first)
+        return if (first == start && child != null && snapDistance(linear, child) == 0) {
+            (start - perPage).coerceAtLeast(0)
+        } else {
+            start.coerceAtMost(last)
+        }
     }
 }

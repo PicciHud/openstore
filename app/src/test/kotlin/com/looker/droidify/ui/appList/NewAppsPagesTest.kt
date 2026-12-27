@@ -8,6 +8,18 @@ import org.junit.Test
 /** The automatic advance walks the pages of the apps and never reaches the arrow. */
 class NewAppsPagesTest {
     @Test
+    fun `the first page is opaque behind the last by mid transition`() {
+        assertEquals(0, wrapIncomingAlpha(0f))
+        assertEquals(255, wrapOutgoingAlpha(0f))
+        assertTrue(wrapIncomingAlpha(0.25f) in 1..254)
+        assertTrue(wrapOutgoingAlpha(0.25f) in 1..254)
+        assertEquals(255, wrapIncomingAlpha(0.5f))
+        assertTrue(wrapOutgoingAlpha(0.5f) in 1..254)
+        assertEquals(255, wrapIncomingAlpha(1f))
+        assertEquals(0, wrapOutgoingAlpha(1f))
+    }
+
+    @Test
     fun `a page follows the one before and the last one returns to the first`() {
         val appPages = 5
         assertEquals(1, nextAppPage(0, appPages))

@@ -1,8 +1,5 @@
 package com.looker.droidify.ui.appList
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
@@ -13,9 +10,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
@@ -55,7 +54,7 @@ internal const val RAIL_INTERVAL = 5_000L
 /** Duration of one automatic page turn; manual dragging and flinging keep their own timing. */
 internal const val RAIL_AUTO_PAGE_MS = 900
 
-/** Fade out and back in when the automatic cycle returns from the last page to the first. */
+/** Crossfade when the automatic cycle returns from the last page to the first. */
 internal const val RAIL_RESET_MS = 500L
 
 /** How often the timer looks at the page: the countdown restarts while a gesture is running. */
@@ -147,7 +146,7 @@ internal class NewAppsRail(
     private var released = false
     private val onScreen = Rect()
     private var autoJob: Job? = null
-    private var resetAnimator: ValueAnimator? = null
+    private var wrap: Runnable? = null
 
     init {
         binding.pages.apply {
@@ -210,7 +209,7 @@ internal class NewAppsRail(
      * One page every [RAIL_INTERVAL], and never the arrow: the automatic advance shows the apps
      * only, so it can neither open the full list nor an app. A drag, a fling or a page that is not
      * on screen restarts the countdown, which leaves the whole pause to read the page. The wrap to
-     * the first page fades through the reset instead of rewinding through every page.
+     * the first page crossfades directly between the two ends of the cycle.
      */
     private fun startAutoAdvance() {
         autoJob?.cancel()
@@ -219,7 +218,7 @@ internal class NewAppsRail(
                 var waited = 0L
                 while (true) {
                     delay(RAIL_TICK)
-                    if (resetAnimator != null || !canAdvance() ||
+                    if (wrap != null || !canAdvance() ||
                         binding.pages.scrollState != RecyclerView.SCROLL_STATE_IDLE
                     ) {
                         waited = 0
@@ -273,41 +272,50 @@ internal class NewAppsRail(
         manager.startSmoothScroll(scroller)
     }
 
-    /** Fades through the cycle reset, so the first page appears without a rewind or a hard cut. */
+    /** Move to the first real page behind the outgoing image, without scrolling via the arrow. */
     private fun fadeResetToPage(target: Int) {
         cancelFadeReset()
-        val animator = ValueAnimator.ofFloat(1f, 0f, 1f)
-        resetAnimator = animator
-        animator.duration = RAIL_RESET_MS
-        animator.interpolator = AccelerateDecelerateInterpolator()
-        var pageRestored = false
-        animator.addUpdateListener { animation ->
-            if (!pageRestored && animation.animatedFraction >= 0.5f) {
-                pageRestored = true
-                showPage(target)
+        val pages = binding.pages
+        if (!pages.isLaidOut || pages.width == 0 || pages.hasPendingAdapterUpdates()) return
+        val from = selectedPage
+        released = false
+        pages.captureLastPage()
+        showPage(target)
+        binding.dots.setWrapProgress(from, 0f)
+        // Start the clock only after the first page has been laid out behind the old one.
+        // Use the display frame clock, as for normal RecyclerView automatic turns.
+        val frames = object : Runnable {
+            var start = 0L
+
+            override fun run() {
+                if (wrap !== this) return
+                val elapsed = AnimationUtils.currentAnimationTimeMillis() - start
+                if (elapsed >= RAIL_RESET_MS) {
+                    cancelFadeReset()
+                    return
+                }
+                val time = elapsed.toFloat() / RAIL_RESET_MS
+                val progress = time * time * (3f - 2f * time)
+                pages.setWrapProgress(progress)
+                binding.dots.setWrapProgress(from, progress)
+                pages.postOnAnimation(this)
             }
-            val alpha = animation.animatedValue as Float
-            binding.pages.alpha = alpha
-            binding.dots.alpha = alpha
         }
-        animator.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) {
-                if (resetAnimator !== animation) return
-                resetAnimator = null
-                binding.pages.alpha = 1f
-                binding.dots.alpha = 1f
+        wrap = frames
+        pages.doOnPreDraw {
+            if (wrap === frames) {
+                frames.start = AnimationUtils.currentAnimationTimeMillis()
+                pages.postOnAnimation(frames)
             }
-        })
-        animator.start()
+        }
     }
 
-    /** A gesture or a recycled header cancels the reset and leaves no delayed action behind. */
     private fun cancelFadeReset() {
-        val animator = resetAnimator ?: return
-        resetAnimator = null
-        animator.cancel()
-        binding.pages.alpha = 1f
-        binding.dots.alpha = 1f
+        val frames = wrap ?: return
+        wrap = null
+        binding.pages.removeCallbacks(frames)
+        binding.pages.setWrapProgress(1f)
+        binding.dots.setWrapProgress(0, 1f)
     }
 
     private fun appPages(): Int = appPageCount(columns.itemCount, columns.hasEndPage)

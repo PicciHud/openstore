@@ -43,14 +43,9 @@ class SelfUpdateWorker @AssistedInject constructor(
         fun schedule(
             context: Context,
             interval: SelfUpdateInterval,
-            initial: Boolean = false,
         ) {
             val workManager = WorkManager.getInstance(context)
-            val policy = if (initial) {
-                ExistingPeriodicWorkPolicy.KEEP
-            } else {
-                ExistingPeriodicWorkPolicy.UPDATE
-            }
+            val policy = ExistingPeriodicWorkPolicy.UPDATE
             val request = PeriodicWorkRequestBuilder<SelfUpdateWorker>(
                 interval.duration.toJavaDuration(),
             )

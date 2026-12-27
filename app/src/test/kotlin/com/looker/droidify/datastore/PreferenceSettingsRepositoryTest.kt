@@ -1,5 +1,6 @@
 package com.looker.droidify.datastore
 
+import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.cash.turbine.test
 import com.looker.droidify.datastore.model.AutoSync
@@ -7,6 +8,7 @@ import com.looker.droidify.datastore.model.SelfUpdateInterval
 import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.model.SelfUpdateRelease
 import com.looker.droidify.utility.common.Exporter
+import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -143,6 +145,19 @@ class PreferenceSettingsRepositoryTest {
         repository.setSelfUpdateInterval(SelfUpdateInterval.WEEKLY)
         val settings = repository.getInitial()
         assertEquals(SelfUpdateInterval.WEEKLY, settings.selfUpdateInterval)
+    }
+
+    @Test
+    fun `import replaces the last check and clears it when absent`() = runTest {
+        repository.setLastSelfUpdateCheck()
+        val saved = repository.getInitial()
+        assertTrue(saved.lastSelfUpdateCheck != null)
+        coEvery { exporter.import(Uri.EMPTY) } returns Settings()
+        repository.import(Uri.EMPTY)
+        assertEquals(null, repository.getInitial().lastSelfUpdateCheck)
+        coEvery { exporter.import(Uri.EMPTY) } returns saved
+        repository.import(Uri.EMPTY)
+        assertEquals(saved.lastSelfUpdateCheck, repository.getInitial().lastSelfUpdateCheck)
     }
 
     @Test

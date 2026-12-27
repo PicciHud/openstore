@@ -20,6 +20,7 @@ import com.looker.droidify.utility.common.extension.notificationManager
 import com.looker.droidify.utility.getParcelableExtraCompat
 import com.looker.droidify.utility.notifications.createInstallNotification
 import com.looker.droidify.utility.notifications.installNotification
+import com.looker.droidify.utility.notifications.notifyInstallSuccess
 import com.looker.droidify.utility.notifications.removeInstallNotification
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -93,18 +94,15 @@ class SessionInstallerReceiver : BroadcastReceiver() {
                 ?: packageName.substringAfterLast('.')
             when (status) {
                 PackageInstaller.STATUS_SUCCESS -> {
-                    notificationManager?.removeInstallNotification(packageName)
-                    val notification = context.createInstallNotification(
-                        appName = appName,
-                        state = InstallState.Installed,
-                        isUninstall = isUninstall,
-                    ) {
-                        setTimeoutAfter(SUCCESS_TIMEOUT)
+                    if (isUninstall) {
+                        notificationManager?.removeInstallNotification(packageName)
+                        notificationManager?.installNotification(
+                            packageName,
+                            context.createInstallNotification(appName, InstallState.Installed, isUninstall = true),
+                        )
+                    } else {
+                        context.notifyInstallSuccess(packageName, appName)
                     }
-                    notificationManager?.installNotification(
-                        packageName = packageName,
-                        notification = notification,
-                    )
                 }
 
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
@@ -133,8 +131,6 @@ class SessionInstallerReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_UNINSTALL = "action_uninstall"
         const val EXTRA_APP_NAME = "app_name"
-
-        private const val SUCCESS_TIMEOUT = 5_000L
     }
 }
 

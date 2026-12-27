@@ -22,9 +22,10 @@ internal fun listFabState(
     searchRequested: Boolean,
     atTop: Boolean,
     hasApps: Boolean,
+    searchExpanded: Boolean = false,
 ): ListFabState = ListFabState(
-    searchVisible = enabled && (searchRequested || !hasApps),
-    arrowVisible = enabled && hasApps && !atTop,
+    searchVisible = enabled && !searchExpanded && (searchRequested || !hasApps),
+    arrowVisible = enabled && !searchExpanded && hasApps && !atTop,
 )
 
 /** When both controls are visible, the arrow rests one search-button height plus the gap above it. */
@@ -61,6 +62,7 @@ internal class ListFabController(
     )
 
     private var searchRequested = true
+    private var searchExpanded = false
     private var atTop = initiallyAtTop
     private var renderedState: ListFabState? = null
     private var batchDepth = 0
@@ -88,6 +90,13 @@ internal class ListFabController(
             // The first layout supplies the button height used by the arrow's resting position.
             render(animate = false, force = true)
         }
+    }
+
+    // Keep tracking scroll state while hidden so closing search restores the right controls.
+    fun setSearchExpanded(expanded: Boolean) {
+        if (searchExpanded == expanded) return
+        searchExpanded = expanded
+        invalidate()
     }
 
     fun setSearchVisible(visible: Boolean) {
@@ -152,6 +161,7 @@ internal class ListFabController(
             searchRequested = searchRequested,
             atTop = atTop,
             hasApps = hasApps(),
+            searchExpanded = searchExpanded,
         )
         val previous = renderedState
         if (!force && state == previous) {

@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
+import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
@@ -54,6 +55,7 @@ import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.looker.droidify.R.string as stringRes
@@ -85,6 +87,7 @@ class TabsFragment : ScreenFragment() {
     private var themeMenuItem: MenuItem? = null
     private var filterMenuItem: MenuItem? = null
     private var newApps: NewAppsFragment? = null
+    private var newAppsBack: NewAppsBackPreview? = null
     private var navigation: NavigationBarView? = null
     private var viewPager: ViewPager2? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
@@ -92,6 +95,9 @@ class TabsFragment : ScreenFragment() {
     private var searchQuery = ""
     private var pendingSearchQuery: String? = null
     private val searchDebouncer by lazy { Debouncer(lifecycleScope, SEARCH_DEBOUNCE_MILLIS) }
+
+    internal val searchExpanded: StateFlow<Boolean>
+        get() = viewModel.isSearchActionItemExpanded
 
     internal val refreshInProgress
         get() = combine(mainActivity.manualRefresh.pending, SyncService.isSyncing) { pending, syncing ->
@@ -234,18 +240,19 @@ class TabsFragment : ScreenFragment() {
         // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
         val navigation = home.root.findViewById<NavigationBarView>(R.id.bottom_navigation)
         val rail = navigation is NavigationRailView
-        // Material sizes the active indicator of each item one frame after the first layout, so
-        // the first frame shows icons and labels a few pixels higher. Show the items from the
-        // second frame: the container behind has the same color as the bar.
-        navigation.alpha = 0f
-        navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
+        // The bottom bar needs a second frame for Material to size its indicator. Keep the
+        // rail visible from the first frame so theme recreation never draws an empty strip.
+        if (!rail) {
+            navigation.alpha = 0f
+            navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
+        }
         this.navigation = navigation
 
         for (source in AppListFragment.Source.entries) {
             val icon = when (source) {
-                AppListFragment.Source.AVAILABLE -> R.drawable.ic_public
-                AppListFragment.Source.INSTALLED -> R.drawable.ic_list
-                AppListFragment.Source.UPDATES -> R.drawable.ic_download
+                AppListFragment.Source.AVAILABLE -> R.drawable.ic_nav_explore
+                AppListFragment.Source.INSTALLED -> R.drawable.ic_nav_installed
+                AppListFragment.Source.UPDATES -> R.drawable.ic_nav_updates
             }
             navigation.menu.add(0, source.titleResId, source.ordinal, source.titleResId).setIcon(icon)
         }
@@ -288,6 +295,11 @@ class TabsFragment : ScreenFragment() {
             registerOnPageChangeCallback(pageChangeCallback)
             offscreenPageLimit = 1
         }
+        newAppsBack = NewAppsBackPreview(
+            pager = requireNotNull(viewPager),
+            pageView = { newApps?.view },
+            close = { closeNewApps(animateExit = true) },
+        )
         updateHomeScreen()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -328,7 +340,23 @@ class TabsFragment : ScreenFragment() {
         onBackPressedCallback = object : OnBackPressedCallback(
             enabled = !isHidden && !mainActivity.hasPageOnTop && backAction != BackAction.None,
         ) {
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                if (backAction == BackAction.CloseNewApps && !childFragmentManager.isStateSaved) {
+                    newAppsBack?.start(backEvent.touchX)
+                }
+            }
+
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                newAppsBack?.progressed(backEvent.progress)
+            }
+
+            override fun handleOnBackCancelled() {
+                newAppsBack?.cancel()
+            }
+
             override fun handleOnBackPressed() {
+                if (backAction == BackAction.CloseNewApps && newAppsBack?.commit() == true) return
+                newAppsBack?.reset()
                 performOnBackPressed()
             }
         }
@@ -350,7 +378,14 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
+    override fun onStop() {
+        newAppsBack?.reset()
+        super.onStop()
+    }
+
     override fun onDestroyView() {
+        newAppsBack?.reset()
+        newAppsBack = null
         super.onDestroyView()
 
         searchMenuItem = null
@@ -404,8 +439,13 @@ class TabsFragment : ScreenFragment() {
         } else if (savedInstanceState?.containsKey(STATE_PAGE) == true) {
             viewPager?.setCurrentItem(savedInstanceState.getInt(STATE_PAGE), false)
         }
-        // The first onPageSelected comes after the first layout: have the title before it.
-        viewPager?.let { updateTitle(AppListFragment.Source.entries[it.currentItem]) }
+        // The first onPageSelected can arrive after layout. Restore the rail's checked
+        // icon and label before drawing, without triggering a navigation action.
+        viewPager?.let { pager ->
+            val source = AppListFragment.Source.entries[pager.currentItem]
+            (navigation as? NavigationRailView)?.menu?.findItem(source.titleResId)?.isChecked = true
+            updateTitle(source)
+        }
     }
 
     private val backAction: BackAction
@@ -528,6 +568,15 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
+    /** Space the list would gain now, excluding space already released by the slide. */
+    internal val bottomBarSpace: Int
+        get() {
+            val bar = navigation ?: return 0
+            if (bar is NavigationRailView) return 0
+            return (bar.measuredHeight + (bar.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin)
+                .coerceAtLeast(0)
+        }
+
     internal fun setListNavigationHidden(source: AppListFragment.Source, hidden: Boolean) {
         if (newApps == null && viewPager?.currentItem == source.ordinal) setNavigationHidden(hidden)
     }
@@ -584,13 +633,18 @@ class TabsFragment : ScreenFragment() {
         updateHomeScreen()
     }
 
-    private fun closeNewApps() {
-        val screen = newApps ?: return
-        if (childFragmentManager.isStateSaved) return
+    private fun closeNewApps(animateExit: Boolean = false): Boolean {
+        val screen = newApps ?: return false
+        if (childFragmentManager.isStateSaved) return false
+        if (!animateExit) newAppsBack?.reset()
         searchMenuItem?.collapseActionView()
-        childFragmentManager.commitNow { remove(screen) }
+        childFragmentManager.commitNow {
+            if (animateExit) setCustomAnimations(0, R.animator.new_apps_exit)
+            remove(screen)
+        }
         newApps = null
         updateHomeScreen()
+        return true
     }
 
     /** Keep Explore laid out behind the child screen, including its horizontal rail position. */
@@ -636,6 +690,7 @@ class TabsFragment : ScreenFragment() {
      */
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
+        if (hidden) newAppsBack?.reset()
         refreshBackCallback()
         if (view == null) return
         // The toolbar, the title and the arrow follow the state this page kept while covered.

@@ -24,6 +24,7 @@ import com.looker.droidify.utility.common.extension.notificationManager
 import com.looker.droidify.utility.common.extension.updateAsMutable
 import com.looker.droidify.utility.notifications.createInstallNotification
 import com.looker.droidify.utility.notifications.installNotification
+import com.looker.droidify.utility.notifications.notifyInstallSuccess
 import com.looker.droidify.utility.notifications.removeInstallNotification
 import com.looker.droidify.utility.notifications.updatesAvailableNotification
 import kotlinx.coroutines.CancellationException
@@ -193,7 +194,12 @@ class InstallManager(
         if (result == InstallState.Installed && SyncService.autoUpdating) {
             refreshAutomaticUpdates()
         }
-        notificationManager?.removeInstallNotification(item.packageName.name)
+        // Session reports success in its receiver, which can run before or after this callback.
+        if (result != InstallState.Installed) {
+            notificationManager?.removeInstallNotification(item.packageName.name)
+        } else if (settings.installerType != InstallerType.SESSION) {
+            context.notifyInstallSuccess(item.packageName.name, item.appName)
+        }
         updateState { put(item.packageName, result) }
     }
 

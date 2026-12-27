@@ -349,8 +349,11 @@ class PreferenceSettingsRepository(
             set(REPRODUCIBILITY_LOGS_ENABLED, settings.rbLogsEnabled)
             set(SELF_UPDATE_ENABLED, settings.selfUpdateEnabled)
             set(SELF_UPDATE_INTERVAL, settings.selfUpdateInterval.name)
-            settings.lastSelfUpdateCheck?.toEpochMilliseconds()?.let {
-                set(LAST_SELF_UPDATE_CHECK, it)
+            val lastCheck = settings.lastSelfUpdateCheck
+            if (lastCheck == null) {
+                remove(LAST_SELF_UPDATE_CHECK)
+            } else {
+                set(LAST_SELF_UPDATE_CHECK, lastCheck.toEpochMilliseconds())
             }
             if (settings.selfUpdateRateLimitReset == null) {
                 remove(SELF_UPDATE_RATE_LIMIT_RESET)

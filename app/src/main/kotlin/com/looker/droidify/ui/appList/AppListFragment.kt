@@ -115,7 +115,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         // Updates has neither the arrow nor the search button.
         val hasScrollToTop = source != Source.UPDATES
         recyclerView = binding.recyclerView.apply {
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = if (source == Source.UPDATES) {
+                UpdatesLayoutManager(context) { (parentFragment as? TabsFragment)?.bottomBarSpace ?: 0 }
+            } else {
+                LinearLayoutManager(context)
+            }
             isMotionEventSplittingEnabled = false
             setHasFixedSize(true)
             recycledViewPool.setMaxRecycledViews(AppListAdapter.ViewType.PRODUCT.ordinal, 30)
@@ -165,9 +169,10 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     (parentFragment as? TabsFragment)?.updateAll()
                 }
                 viewLifecycleOwner.lifecycleScope.launch {
-                    viewModel.showUpdateAllButton.collect {
-                        isVisible = it
-                    }
+                    val tabs = requireParentFragment() as TabsFragment
+                    combine(viewModel.showUpdateAllButton, tabs.searchExpanded) { available, expanded ->
+                        available && !expanded
+                    }.collect { isVisible = it }
                 }
                 systemBarsMargin(16.dp)
             }
@@ -177,11 +182,16 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val tabs = requireParentFragment() as TabsFragment
+        if (source != Source.UPDATES) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                tabs.searchExpanded.collect { listControls?.setSearchExpanded(it) }
+            }
+        }
         binding.pullToRefresh.isEnabled = source == Source.AVAILABLE
         if (source == Source.AVAILABLE) {
             val refresh = binding.pullToRefresh
             val indicator = binding.refreshIndicator
-            val tabs = requireParentFragment() as TabsFragment
             refresh.setOnRefreshListener {
                 refresh.isRefreshing = false
                 tabs.refreshRepositories()
@@ -221,7 +231,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 }
                 if (source == Source.UPDATES) {
                     launch {
-                        (requireParentFragment() as TabsFragment).refreshInProgress.collect {
+                        tabs.refreshInProgress.collect {
                             appListAdapter.syncing = it
                         }
                     }
@@ -329,7 +339,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private fun updateNavigation(scrollingDown: Boolean, atTop: Boolean) {
         (parentFragment as? TabsFragment)?.setListNavigationHidden(
             source = source,
-            hidden = hidesNavigation(scrollingDown, atTop, appListAdapter.hasApps),
+            hidden = hidesNavigation(scrollingDown, atTop, appListAdapter.hasApps) &&
+                (recyclerView.layoutManager as? UpdatesLayoutManager)?.canHideBar() != false,
         )
     }
 

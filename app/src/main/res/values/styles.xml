@@ -187,6 +187,9 @@
     </style>
 
     <style name="Widget.OpenStore.FilterChip" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/filter_chip_background</item>
+        <item name="android:textColor">@color/filter_chip_text</item>
+        <item name="strokeColor">?attr/colorPrimary</item>
         <item name="android:checkable">true</item>
         <item name="android:ellipsize">end</item>
         <item name="android:gravity">start|center_vertical</item>

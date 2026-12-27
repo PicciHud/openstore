@@ -15,6 +15,17 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ExpandingDotsIndicatorTest {
     @Test
+    fun `wrap transfers the pill directly to the first app without lighting the arrow`() {
+        for (progress in listOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
+            val weights = (0..5).map { wrapDotExpansion(4, progress, it) }
+            assertEquals(progress, weights[0], 0.0001f)
+            assertEquals(1f - progress, weights[4], 0.0001f)
+            assertEquals(0f, weights[5], 0.0001f)
+            assertEquals(1f, weights.sum(), 0.0001f)
+        }
+    }
+
+    @Test
     fun `the outgoing and incoming dots share one continuous expansion`() {
         val epsilon = 0.0001f
         assertEquals(1f, dotExpansion(2f, 2), epsilon)
