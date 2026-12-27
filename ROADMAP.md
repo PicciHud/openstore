@@ -22,9 +22,12 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | --- | --- | --- | --- | --- | --- |
 | UI-001 | App details redesign | Reorganize the app details page, taking inspiration from Aurora Store while keeping OpenStore’s visual identity. | High | TBD | Proposed |
 | UI-002 | Floating buttons during search | Hide the floating buttons while search is open in Explore. When search closes, restore the buttons appropriate for the current scroll position. | Low | TBD | Proposed |
-| UI-003 | Categories icon | Make the categories icon easier to recognize and consistent with the rest of the icon set. | Very low | TBD | Proposed |
+| UI-003 | Categories icon | Replace the filled Categories icon with an outlined icon that matches the stroke and style of the Repositories icon. | Very low | TBD | Proposed |
 | UI-004 | Typography | Review typefaces, sizes, weights and heading levels to improve readability and consistency across screens. | Medium | TBD | Proposed |
 | UI-005 | Animated navigation icons | Use outlined icons for inactive tabs and filled icons for the selected tab. Animate the transition when the selection changes. | Medium | TBD | Proposed |
+| UI-006 | More varied filter icon colors | Use a wider range of colors for category and repository icons so entries are easier to distinguish. Reduce repeated shades and keep icons legible in light and dark themes. | Low | TBD | Proposed |
+| UI-007 | Themed filter selection | Use the active Material 3 color scheme for the background of selected category and repository chips, including Material You colors when enabled. Keep each icon’s distinctive color independent of the selection background. | Low | TBD | Proposed |
+| UI-008 | Smoother New apps carousel | Refine acceleration and deceleration between pages, especially when returning from the last page to the first. Keep the page indicators in sync with the motion and preserve manual swiping and automatic paging. | Medium | TBD | Proposed |
 
 ## Reported issues
 
