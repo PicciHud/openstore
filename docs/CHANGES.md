@@ -100,6 +100,7 @@ Fixes from `docs/AUDIT-BACKLOG.md` items 02, 03, 05, 07, 08 (2026-12-26 audit).
 | Area | Behavior to preserve | Main files |
 | --- | --- | --- |
 | Worker resilience | `SelfUpdateWorker.doWork` catches a non-cancellation exception from `runAutomatic()`, logs it and returns `Result.success()`: the worker is never marked failed silently. | `work/SelfUpdateWorker.kt` |
+| Release metadata | Read the entire response across network chunks up to 1 MiB. Reject larger bodies before parsing, even if the first 1 MiB contains valid JSON. | `service/SelfUpdateChecker.kt`, test `service/SelfUpdateCheckerTest.kt` |
 | Partial APK cleanup | `SelfUpdateViewModel.onCleared` invalidates the active generation and deletes the tracked partial file, so a cleared ViewModel never leaves a partial APK in `cache/releases/`. | `ui/selfUpdate/SelfUpdateViewModel.kt` |
 | Digest fail-closed | `SelfUpdateApkVerifier.verify` returns `Invalid.Hash` when the GitHub asset has no `sha256:` digest; the hash check is unconditional. | `service/SelfUpdateApkVerifier.kt` |
 | Atomic check result | `SettingsRepository.recordSelfUpdateCheckResult` writes ETag, pending release, last check time and rate-limit reset in one DataStore transaction; error outcomes only persist the rate-limit reset. | `datastore/SettingsRepository.kt`, `datastore/PreferenceSettingsRepository.kt`, `service/SelfUpdateManager.kt` |

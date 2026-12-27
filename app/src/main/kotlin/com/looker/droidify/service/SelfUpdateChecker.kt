@@ -65,15 +65,12 @@ class SelfUpdateChecker @Inject constructor(
                         HTTP_NOT_MODIFIED -> Result.NotModified
                         HTTP_OK -> {
                             val newEtag = response.header("ETag") ?: ""
-                            val body = response.body ?: return@use Result.Error.InvalidResponse
-                            // Cap the read: a malformed or huge response must not exhaust memory
-                            // (a body over the cap is truncated and then fails JSON parsing).
-                            val text = body.source().use { source ->
-                                val buffer = okio.Buffer()
-                                source.read(buffer, MAX_RESPONSE_BYTES)
-                                buffer.readUtf8()
+                            val source = response.body.source()
+                            // Buffer through EOF or one byte past the limit, even for chunked bodies.
+                            if (source.request(MAX_RESPONSE_BYTES + 1)) {
+                                return@use Result.Error.InvalidResponse
                             }
-                            val release = SelfUpdateRelease.parse(text)
+                            val release = SelfUpdateRelease.parse(source.readUtf8())
                                 ?: return@use Result.Error.InvalidResponse
                             // Without its APK asset a release cannot be installed: treat it as
                             // not an update instead of offering a broken download.

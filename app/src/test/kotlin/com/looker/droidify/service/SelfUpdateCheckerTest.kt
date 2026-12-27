@@ -71,6 +71,36 @@ class SelfUpdateCheckerTest {
     }
 
     @Test
+    fun `chunked release preserves long UTF-8 notes and the following APK asset`() = runTest {
+        val notes = "Release notes 🚀 ".repeat(4096)
+        val body = releaseBody("v0.7.8-openstore.33", withApk = true).replace("notes", notes)
+        server.enqueue(MockResponse.Builder().chunkedBody(body, 257).build())
+
+        val result = checker.check(url(), installedVersionCode = 1_000_032L, etag = "")
+        val update = assertIs<Result.UpdateAvailable>(result)
+        assertEquals(notes, update.release.body)
+        assertEquals(1_000_033L, update.release.versionCode)
+    }
+
+    @Test
+    fun `release at the byte limit is accepted`() = runTest {
+        val body = releaseBody("v0.7.8-openstore.33", withApk = true).padEnd(1024 * 1024)
+        server.enqueue(MockResponse(code = 200, body = body))
+
+        val result = checker.check(url(), installedVersionCode = 1_000_032L, etag = "")
+        assertIs<Result.UpdateAvailable>(result)
+    }
+
+    @Test
+    fun `one extra byte rejects even a valid JSON prefix without Content-Length`() = runTest {
+        val body = releaseBody("v0.7.8-openstore.33", withApk = true).padEnd(1024 * 1024 + 1)
+        server.enqueue(MockResponse.Builder().chunkedBody(body, 8192).build())
+
+        val result = checker.check(url(), installedVersionCode = 1_000_032L, etag = "")
+        assertIs<Result.Error.InvalidResponse>(result)
+    }
+
+    @Test
     fun `same release is up to date`() = runTest {
         enqueueRelease("v0.7.8-openstore.32")
         val result = checker.check(url(), installedVersionCode = 1_000_032L, etag = "")
