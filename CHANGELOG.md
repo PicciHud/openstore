@@ -6,6 +6,10 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ## Unreleased
 
+### New
+
+- In Explore filters, the Categories icon now has an outline that matches the Repositories icon.
+
 ## v0.7.8-openstore.37
 
 ### Fixed
