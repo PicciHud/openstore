@@ -10,7 +10,6 @@ import io.mockk.every
 import io.mockk.mockk
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -35,7 +34,7 @@ class RemovedSettingsImportTest {
         }
         val context = mockk<Context> { every { contentResolver } returns resolver }
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
-        val exporter = DatastoreModule.provideSettingsExporter(context, TestScope(dispatcher), dispatcher)
+        val exporter = DatastoreModule.provideSettingsExporter(context, dispatcher)
 
         val settings = exporter.import(mockk<Uri>())
 
@@ -72,7 +71,7 @@ class RemovedSettingsImportTest {
         }
         val context = mockk<Context> { every { contentResolver } returns resolver }
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
-        val exporter = DatastoreModule.provideSettingsExporter(context, TestScope(dispatcher), dispatcher)
+        val exporter = DatastoreModule.provideSettingsExporter(context, dispatcher)
 
         val settings = exporter.import(mockk<Uri>())
 

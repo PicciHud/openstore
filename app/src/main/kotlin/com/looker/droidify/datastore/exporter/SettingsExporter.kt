@@ -4,10 +4,8 @@ import android.content.Context
 import android.net.Uri
 import com.looker.droidify.datastore.Settings
 import com.looker.droidify.utility.common.Exporter
+import com.looker.droidify.utility.common.writeBackup
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
@@ -19,23 +17,14 @@ import java.io.IOException
 @OptIn(ExperimentalSerializationApi::class)
 class SettingsExporter(
     private val context: Context,
-    private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher,
     private val json: Json,
 ) : Exporter<Settings> {
 
     override suspend fun export(item: Settings, target: Uri) {
-        scope.launch(ioDispatcher) {
-            try {
-                context.contentResolver.openOutputStream(target, "wt").use {
-                    if (it != null) json.encodeToStream(item, it)
-                }
-            } catch (e: SerializationException) {
-                e.printStackTrace()
-                cancel()
-            } catch (e: IOException) {
-                e.printStackTrace()
-                cancel()
+        withContext(ioDispatcher) {
+            context.contentResolver.writeBackup(target) { stream ->
+                json.encodeToStream(item, stream)
             }
         }
     }

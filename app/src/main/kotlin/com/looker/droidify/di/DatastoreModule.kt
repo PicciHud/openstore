@@ -20,7 +20,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
 import javax.inject.Singleton
 
@@ -59,11 +58,9 @@ object DatastoreModule {
     @Provides
     fun provideSettingsExporter(
         @ApplicationContext context: Context,
-        @ApplicationScope scope: CoroutineScope,
         @IoDispatcher dispatcher: CoroutineDispatcher,
     ): Exporter<Settings> = SettingsExporter(
         context = context,
-        scope = scope,
         ioDispatcher = dispatcher,
         json = Json {
             encodeDefaults = true

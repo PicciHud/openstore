@@ -35,11 +35,13 @@ import com.looker.droidify.utility.common.extension.updateAsMutable
 import com.looker.droidify.work.CleanUpWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.util.*
 import javax.inject.Inject
 import kotlin.time.Duration
@@ -292,7 +294,7 @@ class SettingsViewModel @Inject constructor(
 
     fun exportRepos(uri: Uri) {
         launchFileAction(R.string.io_error_DESC) {
-            val repos = Database.RepositoryAdapter.getAll()
+            val repos = withContext(Dispatchers.IO) { Database.RepositoryAdapter.getAll() }
             repositoryExporter.export(repos, uri)
         }
     }

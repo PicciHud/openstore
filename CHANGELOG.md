@@ -6,6 +6,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 
 ### Fixed
 
+- OpenStore now reports an error if it cannot save a settings or repository backup.
 - Cancelling or restarting a download keeps the remaining apps in order. Removing a waiting app keeps the current download progress visible.
 - Importing settings or repositories accepts backup files of any type, not only files labeled JSON: some file managers report `.json` files as octet-stream.
 - No more crash on Android 13 when reading data passed between screens.
