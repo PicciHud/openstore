@@ -6,6 +6,8 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ## Unreleased
 
+## v0.7.8-openstore.38
+
 ### New
 
 - Installation notifications show the app name. Tap to open a newly installed or updated app directly. Apps without a launcher show a brief confirmation instead.

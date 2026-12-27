@@ -1,5 +1,11 @@
 # Working notes
 
+## Release 38
+
+- [GitHub Actions](https://github.com/PicciHud/openstore/actions/runs/52176458725) built and published [v0.7.8-openstore.38](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.38) from `6a8f1a2e`. See the [changelog](../CHANGELOG.md#v078-openstore38).
+- The maintainer verified the debug builds and phone behavior for UI-002, UI-003, UI-005 through UI-009, BUG-003, UI-BUG-01, UI-BUG-04, SU-01 through SU-04 and F-003.
+- The downloaded APK has package `com.dado.openstore`, version code `1000038` and one signer matching the pinned certificate. Its SHA-256 matched both the release notes and GitHub asset metadata. The published changes matched the changelog.
+
 ## Release 37
 
 - [GitHub Actions](https://github.com/PicciHud/openstore/actions/runs/52162579555) built and published [v0.7.8-openstore.37](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.37) from `5e2fc752`. Commit `10627c78` recorded the release and reopened Unreleased.

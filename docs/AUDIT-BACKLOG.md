@@ -8,7 +8,7 @@ For feature proposals and issues reported during everyday use, see the [OpenStor
 
 All original audit items (01–09) are closed. The detailed table retains their findings and fixes.
 [Release 37](../CHANGELOG.md#v078-openstore37) includes the fixes for audit items 01, 04 and 06, UI-BUG-03 and warnings W01–W03, W05 and W06.
-The maintainer verified UI-BUG-01 and UI-BUG-04 on the debug build. UI-BUG-02 and W04 remain deferred. See the [release checks](NOTES.md#release-37) for device verification status.
+[Release 38](../CHANGELOG.md#v078-openstore38) includes UI-BUG-01, UI-BUG-04 and SU-01 through SU-04. UI-BUG-02 and W04 remain deferred. See the [release checks](NOTES.md#release-38) for device verification status.
 
 ## Self-update checks
 
