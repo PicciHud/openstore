@@ -65,8 +65,8 @@ original audit IDs and the outstanding reconciliation of follow-up IDs 05–20.
 ## Download verification
 
 - Completed in `e8af3072`: the workflow calculates the signed APK checksum after checking the signer. The README publishes the certificate fingerprint. The changelog links to the verification instructions. The checksum step was tested locally with a sample file.
-- **[DA CONFERMARE]** Verify the published result on the next release that includes this workflow. No release date or tag is assumed. There are no open decisions about which digest goes where.
-- Download the signed APK from that release. In the download directory, substitute its actual file name for `OpenStore.apk` and run the following commands with Android SDK Build Tools on the path.
+- Verified on [v0.7.8-openstore.37](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.37) from `5e2fc752`. The downloaded APK matched the SHA-256 in both the release notes and the GitHub asset metadata. Android Build Tools verified a single signer matching the pinned certificate, package `com.dado.openstore` and version code `1000037`.
+- For future releases, download the signed APK from the release being checked. In the download directory, substitute its actual file name for `OpenStore.apk` and run the following commands with Android SDK Build Tools on the path.
 
 ```sh
 sha256sum OpenStore.apk

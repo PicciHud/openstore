@@ -6,6 +6,8 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ## Unreleased
 
+## v0.7.8-openstore.37
+
 ### Fixed
 
 - The download button stays visible when the progress bar appears while updating OpenStore.
