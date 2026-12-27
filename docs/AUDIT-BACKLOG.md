@@ -12,6 +12,19 @@ For feature proposals and issues reported during everyday use, see the [OpenStor
 
 Original audit items 01, 02, 03, 04, 05, 07, 08 and 09 are closed. The detailed table retains their findings and fixes.
 
+## Compiler warnings for future maintenance
+
+Open warnings reported by the maintainer in the debug build at `b27f3fa7`. Locations are relative to the Kotlin source root. These IDs are independent of both audit lists.
+
+| ID | Reported location | Remaining work |
+| --- | --- | --- |
+| W01 | `MainActivity.kt:304` | Remove the redundant safe call on the non-null `Intent` when reading `EXTRA_CHECK_UPDATES`. |
+| W02 | `compose/settings/components/SettingsBottomSheet.kt:24` | Migrate deprecated `rememberModalBottomSheetState` to `rememberBottomSheetState` with initial value `Hidden`. Preserve full expansion and dismissal behavior. |
+| W03 | `ui/appDetail/ScreenshotPager.kt:54` | Replace deprecated `ViewCompat.LAYOUT_DIRECTION_RTL` and check paging in both layout directions. |
+| W04 | `ui/selfUpdate/SelfUpdateFragment.kt:195` | Replace deprecated `Intent.ACTION_INSTALL_PACKAGE` while preserving system confirmation for verified APKs across supported Android versions. |
+| W05 | `ui/selfUpdate/SelfUpdateViewModel.kt:179` | Remove the redundant safe call on the non-null `SelfUpdateRelease` when comparing APK assets. |
+| W06 | `ui/tabsFragment/TabsFragment.kt:391` | Remove the redundant safe call on the non-null `Bundle` when restoring search focus. |
+
 ## Follow-up work
 
 | Follow-up ID | Status | Result | Reference |
