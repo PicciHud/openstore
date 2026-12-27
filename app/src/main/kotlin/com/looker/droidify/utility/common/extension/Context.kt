@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.AttrRes
@@ -21,6 +22,18 @@ import androidx.core.content.res.use
 import androidx.core.net.toUri
 import com.looker.droidify.R
 import com.looker.droidify.utility.common.log
+import java.io.IOException
+
+/** An unknown boot must never authorize reuse of APKs from a previous boot. */
+internal fun Context.deviceBootCount(): Int {
+    val count = try {
+        Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1)
+    } catch (e: SecurityException) {
+        throw IOException("Cannot read the device boot count", e)
+    }
+    if (count < 0) throw IOException("Device boot count unavailable")
+    return count
+}
 
 /** An explicit theme in Settings can override system night mode. */
 internal val Context.isLightTheme: Boolean

@@ -326,8 +326,6 @@
         <item quantity="many">%1$d app · Filtrate</item>
         <item quantity="other">%1$d app · Filtrate</item>
     </plurals>
-    <string name="session_previous">Installazione incompleta</string>
-    <string name="session_discard_message">App: %1$s\nSessioni incomplete: %2$d\n\nEliminare queste sessioni? Potrai poi riprovare a installare l’app.</string>
     <string name="session_download_again">Premi Installa o Aggiorna per riprovare.</string>
     <string name="session_unavailable">Impossibile avviare una nuova installazione. Controlla le notifiche di installazione o riprova più tardi.</string>
 </resources>

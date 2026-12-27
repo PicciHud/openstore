@@ -13,7 +13,6 @@ import androidx.activity.BackEventCompat
 import androidx.activity.viewModels
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.WindowCompat
@@ -25,8 +24,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
 import com.google.android.material.R as MaterialR
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.looker.droidify.data.model.toPackageName
 import com.looker.droidify.database.CursorOwner
 import com.looker.droidify.database.Database
 import com.looker.droidify.datastore.SettingsRepository
@@ -36,8 +33,6 @@ import com.looker.droidify.datastore.model.Theme
 import com.looker.droidify.datastore.get
 import com.looker.droidify.installer.InstallManager
 import com.looker.droidify.installer.installers.session.InstallConfirmations
-import com.looker.droidify.installer.installers.session.SessionConflict
-import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.service.ManualRefreshViewModel
 import com.looker.droidify.service.SelfUpdateManager
 import com.looker.droidify.ui.PagePopGesture
@@ -68,6 +63,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -83,8 +79,8 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_CHECK_UPDATES = "check_updates"
         const val ACTION_INSTALL = "${BuildConfig.APPLICATION_ID}.intent.action.INSTALL"
         const val ACTION_INSTALL_DETAILS = "${BuildConfig.APPLICATION_ID}.intent.action.INSTALL_DETAILS"
-        const val EXTRA_CACHE_FILE_NAME =
-            "${BuildConfig.APPLICATION_ID}.intent.extra.CACHE_FILE_NAME"
+        const val EXTRA_DOWNLOAD_TOKEN =
+            "${BuildConfig.APPLICATION_ID}.intent.extra.DOWNLOAD_TOKEN"
     }
 
     internal val manualRefresh: ManualRefreshViewModel by viewModels()
@@ -192,7 +188,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch { installer.checkBoot(foreground = true) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                launch { installer.conflicts.collect { showSessionConflict(it) } }
+                launch {
+                    installer.sessionUnavailable.collect {
+                        Toast.makeText(this@MainActivity, R.string.session_unavailable, Toast.LENGTH_LONG).show()
+                    }
+                }
                 installer.confirmations.newRequests.collect { request ->
                     val detail = pages.page as? AppDetailFragment
                     if (detail != null && detail.showsPackage(request.packageName)) {
@@ -230,7 +230,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        conflictDialog?.dismiss()
         super.onDestroy()
         onBackPressedCallback = null
     }
@@ -308,7 +307,12 @@ class MainActivity : AppCompatActivity() {
         handleIntent(intent)
     }
 
+    private var installNavigation: Job? = null
+
     private fun handleIntent(intent: Intent?) {
+        // A slower database or PackageInstaller lookup must not override a newer tap.
+        installNavigation?.cancel()
+        confirmationGeneration++
         when (intent?.action) {
             ACTION_UPDATES -> {
                 navigateToTabsFragment()
@@ -345,15 +349,14 @@ class MainActivity : AppCompatActivity() {
                     val name = intent.getInstallPackageName ?: return
                     val id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
                     if (id < 0) return
-                    lifecycleScope.launch {
-                        this@MainActivity.withResumed { Unit }
-                        val conflict = installer.previousSession(name, id)
+                    installNavigation = lifecycleScope.launch {
+                        val interrupted = installer.hasInterruptedSession(name, id)
                         this@MainActivity.withResumed {
-                            if (conflict == null) {
+                            if (!interrupted) {
                                 Toast.makeText(this@MainActivity, R.string.session_unavailable, Toast.LENGTH_LONG).show()
                             } else {
                                 installDetails(name)
-                                showSessionConflict(conflict)
+                                Toast.makeText(this@MainActivity, R.string.session_download_again, Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -361,31 +364,27 @@ class MainActivity : AppCompatActivity() {
             }
 
             ACTION_INSTALL -> {
-                val packageName = intent.getInstallPackageName
-                if (!packageName.isNullOrEmpty()) {
-                    installDetails(packageName)
-                    val cacheFile = intent.getStringExtra(EXTRA_CACHE_FILE_NAME) ?: return
-                    // This activity is exported, so any app can send this intent. Install only a
-                    // downloaded release of this package, never an arbitrary path (R-20).
-                    lifecycleScope.launch {
-                        val isKnownRelease = withContext(Dispatchers.IO) {
-                            Cache.isReleaseFileName(cacheFile) &&
-                                Database.ProductAdapter.hasReleaseFile(packageName, cacheFile)
-                        }
-                        if (isKnownRelease) {
-                            // Wait for the foreground collector even on a cold notification start.
-                            this@MainActivity.withResumed { Unit }
-                            if (!installer.canUseDownload(packageName, cacheFile)) {
-                                Toast.makeText(this@MainActivity, R.string.session_download_again, Toast.LENGTH_LONG).show()
-                                return@launch
-                            }
-                            val installItem = InstallItem(
-                                packageName = packageName.toPackageName(),
-                                installFileName = cacheFile,
-                            )
-                            installer install installItem
+                val name = intent.getInstallPackageName ?: return
+                val token = intent.getStringExtra(EXTRA_DOWNLOAD_TOKEN) ?: return
+                // The exported activity accepts no path or installer from a notification.
+                val item = installer.requests.resolve(name, token)
+                if (item == null) {
+                    // After process death the user can retry, without claiming a newer download.
+                    if (!installer.requests.hasPending(name)) installDetails(name)
+                    Toast.makeText(this, R.string.session_download_again, Toast.LENGTH_LONG).show()
+                    return
+                }
+                installNavigation = lifecycleScope.launch {
+                    val known = withContext(Dispatchers.IO) {
+                        Cache.isReleaseFileName(item.installFileName) &&
+                            Database.ProductAdapter.hasReleaseFile(name, item.installFileName)
+                    }
+                    this@MainActivity.withResumed {
+                        if (known && installer.requests.resolve(name, token) === item) {
+                            installDetails(name)
+                            lifecycleScope.launch { installer install item }
                         } else {
-                            log("Ignored install request for $packageName", "MainActivity", Log.WARN)
+                            Toast.makeText(this@MainActivity, R.string.session_download_again, Toast.LENGTH_LONG).show()
                         }
                     }
                 }
@@ -430,31 +429,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-    }
-
-    private var conflictDialog: AlertDialog? = null
-
-    private fun showSessionConflict(conflict: SessionConflict) {
-        if (conflict.ids.isEmpty()) {
-            Toast.makeText(this, R.string.session_unavailable, Toast.LENGTH_LONG).show()
-            return
-        }
-        if (conflictDialog?.isShowing == true) return
-        conflictDialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.session_previous)
-            .setMessage(getString(R.string.session_discard_message, conflict.packageName, conflict.ids.size))
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.delete) { _, _ ->
-                lifecycleScope.launch {
-                    val message = if (installer.discardSessions(conflict)) {
-                        R.string.session_download_again
-                    } else {
-                        R.string.session_unavailable
-                    }
-                    Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
-                }
-            }
-            .show()
     }
 
     private fun AppDetailFragment.showsPackage(packageName: String): Boolean =

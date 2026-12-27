@@ -2,8 +2,8 @@ package com.looker.droidify.installer.installers.session
 
 import android.content.Context
 import android.os.Build
-import android.provider.Settings
 import android.util.AtomicFile
+import com.looker.droidify.utility.common.extension.deviceBootCount
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -29,8 +29,7 @@ internal class AndroidSessionSource(private val context: Context) : SessionSourc
     private val marker by lazy { AtomicFile(File(context.noBackupFilesDir, "installer-boot")) }
     private val installer get() = context.packageManager.packageInstaller
 
-    override fun bootCount(): Int =
-        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT)
+    override fun bootCount(): Int = context.deviceBootCount()
 
     override fun lastBoot(): Int? = try {
         marker.readFully().decodeToString().toIntOrNull()
@@ -50,13 +49,13 @@ internal class AndroidSessionSource(private val context: Context) : SessionSourc
     }
 
     override fun sessions(): List<OwnedSession> = installer.mySessions.map { info ->
-        val standalone = Build.VERSION.SDK_INT < 29 ||
+        val standalone = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
             (!info.isStaged && !info.isMultiPackage && info.parentSessionId == -1)
         OwnedSession(
             info.sessionId,
             info.appPackageName,
             info.isActive,
-            standalone && (Build.VERSION.SDK_INT < 35 || !info.isUnarchival),
+            standalone && (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM || !info.isUnarchival),
         )
     }
 
@@ -72,50 +71,62 @@ internal class SessionInventory(
     private val retry = mutableSetOf<Int>()
     private val live = ConcurrentHashMap.newKeySet<Int>()
     private val retired = ConcurrentHashMap.newKeySet<Int>()
-    private val downloads = ConcurrentHashMap<String, String>()
+    // A session created between Android's createSession and our callback must never qualify.
+    private val interrupted = ConcurrentHashMap<Int, String>()
 
     fun created(id: Int) {
-        retired.remove(id)
+        synchronized(live) {
+            retired.remove(id)
+            interrupted.remove(id)
+            live.add(id)
+        }
+    }
+
+    // Main-thread callbacks and IO cleanup claim the ID under the same short lock.
+    fun acceptConfirmation(id: Int): Boolean = synchronized(live) {
+        if (id in retired) return false
+        interrupted.remove(id)
         live.add(id)
+        true
     }
 
     fun finished(id: Int) {
-        live.remove(id)
+        synchronized(live) {
+            interrupted.remove(id)
+            live.remove(id)
+        }
     }
 
     fun isRetired(id: Int) = id in retired
 
-    fun downloaded(packageName: String, file: String) {
-        downloads[packageName] = file
-    }
-
-    fun forgetDownload(packageName: String) {
-        downloads.remove(packageName)
-    }
-
-    fun hasDownload(packageName: String, file: String) = downloads[packageName] == file
-
-    fun claimDownload(packageName: String, file: String) = downloads.remove(packageName, file)
-
     @Synchronized
     fun initialize(bootBroadcast: Boolean = false, beforeInstall: Boolean = false) {
-        if (!initialized) {
-            val current = source.bootCount()
-            val previous = source.lastBoot()
-            // An upgrade or process restart is not proof of a reboot.
-            if (previous == null && !bootBroadcast && !beforeInstall) return
-            if (previous != current) {
-                if (previous != null || bootBroadcast) {
-                    source.sessions().filter { it.ordinary && it.id !in live }.mapTo(retry) { it.id }
-                    cleanPreviousBoot()
-                }
-                source.recordBoot(current)
-                check(source.lastBoot() == current) { "Could not record device boot" }
-            }
-            initialized = true
-        } else if (retry.isNotEmpty()) {
+        if (initialized) {
             cleanPreviousBoot()
+            return
         }
+        val current = source.bootCount()
+        val previous = source.lastBoot()
+        // An upgrade or process restart is not proof of a reboot.
+        if (previous == null && !bootBroadcast && !beforeInstall) return
+        val rebooted = previous != current && (previous != null || bootBroadcast)
+        for (session in source.sessions()) {
+            if (!session.ordinary) continue
+            synchronized(live) {
+                if (session.id !in live) {
+                    if (rebooted) retry.add(session.id)
+                    else if (!session.active && session.packageName != null) {
+                        interrupted[session.id] = session.packageName
+                    }
+                }
+            }
+        }
+        cleanPreviousBoot()
+        if (previous != current) {
+            source.recordBoot(current)
+            check(source.lastBoot() == current) { "Could not record device boot" }
+        }
+        initialized = true
     }
 
     // Only retry IDs seen at the boot boundary. One rejection must not block other packages.
@@ -138,26 +149,34 @@ internal class SessionInventory(
         initialize(beforeInstall = true)
         val matching = source.sessions().filter { it.packageName == packageName }
         if (matching.isEmpty()) return null
-        // Empty IDs mean busy or protected. No consent can override those checks.
-        val removable = matching.all { it.ordinary && !it.active && it.id !in live }
+        // A mixed set is unsafe even if one of the sessions is interrupted.
+        val removable = matching.all {
+            it.ordinary && !it.active && it.id !in live && interrupted[it.id] == packageName
+        }
         return SessionConflict(packageName, if (removable) matching.map { it.id }.toSet() else emptySet())
     }
 
     @Synchronized
-    fun discard(request: SessionConflict): Boolean {
-        if (request.ids.isEmpty() || conflict(request.packageName) != request) return false
+    fun discardOnRetry(request: SessionConflict, manualRetry: Boolean): Boolean {
+        if (!manualRetry || request.ids.isEmpty()) return false
+        val remaining = request.ids.toMutableSet()
         for (id in request.ids) {
-            val current = conflict(request.packageName) ?: break
-            if (id !in current.ids || !request.ids.containsAll(current.ids)) return false
-            abandon(id)
+            if (conflict(request.packageName)?.ids != remaining) return false
+            remaining.remove(id)
+            if (!abandon(id, request.packageName)) return false
+            interrupted.remove(id)
         }
         return conflict(request.packageName) == null
     }
 
-    private fun abandon(id: Int) {
-        retired.add(id)
+    private fun abandon(id: Int, expectedPackage: String? = null): Boolean {
+        synchronized(live) {
+            if (id in live || (expectedPackage != null && interrupted[id] != expectedPackage)) return false
+            retired.add(id)
+        }
         try {
             source.abandon(id)
+            return true
         } catch (e: Exception) {
             retired.remove(id)
             throw e

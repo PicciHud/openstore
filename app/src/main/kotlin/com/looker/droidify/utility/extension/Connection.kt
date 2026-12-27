@@ -14,6 +14,7 @@ suspend fun Connection<DownloadService.Binder, DownloadService>.startUpdate(
     packageName: String,
     installedItem: InstalledItem?,
     products: List<Pair<Product, Repository>>,
+    manualRetry: Boolean = false,
 ) {
     if (products.isEmpty()) return
 
@@ -36,6 +37,7 @@ suspend fun Connection<DownloadService.Binder, DownloadService>.startUpdate(
             repository = repository,
             release = selectedRelease,
             isUpdate = installedItem != null,
+            manualRetry = manualRetry,
         )
     }
 }

@@ -16,10 +16,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.looker.droidify.data.model.PackageName
 import com.looker.droidify.database.Database
 import com.looker.droidify.installer.InstallManager
-import com.looker.droidify.installer.model.InstallItem
 import com.looker.droidify.model.Product
 import com.looker.droidify.model.Repository
 import com.looker.droidify.service.Connection
@@ -57,11 +55,12 @@ class UnarchiveWorker @AssistedInject constructor(
         }
     }
 
-    suspend fun downloadProductAndWait(
+    private suspend fun downloadProductAndWait(
         context: Context,
         packageName: String,
         product: Product,
         repository: Repository,
+        unarchiveId: Int,
     ): DownloadService.DownloadState {
         lateinit var connection: Connection<DownloadService.Binder, DownloadService>
         val binder = suspendCancellableCoroutine { cont ->
@@ -82,6 +81,7 @@ class UnarchiveWorker @AssistedInject constructor(
                     product.name,
                     repository,
                     product.releases.first(),
+                    unarchiveId = unarchiveId,
                 )
                 // Cancelling a waiting package leaves the other download's progress visible.
                 val result = binder.downloadState.first {
@@ -99,6 +99,7 @@ class UnarchiveWorker @AssistedInject constructor(
         val packageName = inputData.getString(EXTRA_UNARCHIVE_PACKAGE_NAME) ?: return@withContext Result.failure()
         val unarchiveId = inputData.getInt(EXTRA_UNARCHIVE_ID, -1)
 
+        if (unarchiveId < 0) return@withContext Result.failure()
         val packageManger = applicationContext.packageManager
         val packageInfo = packageManger.getPackageInfo(
             packageName,
@@ -121,6 +122,7 @@ class UnarchiveWorker @AssistedInject constructor(
             packageName,
             product,
             repository,
+            unarchiveId,
         )
 
         if (result.currentItem !is DownloadService.State.Success) {
@@ -128,14 +130,9 @@ class UnarchiveWorker @AssistedInject constructor(
             return@withContext Result.failure()
         }
 
-        installManager.install(
-            InstallItem(
-                PackageName(packageName),
-                result.currentItem.release.cacheFileName,
-                unarchiveId,
-                appName = product.name,
-            ),
-        )
+        val item = result.currentItem.installItem
+        if (item.unarchiveId != unarchiveId) return@withContext Result.failure()
+        installManager.install(item)
         Result.success()
     }
 }

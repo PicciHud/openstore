@@ -1,6 +1,33 @@
 # Technical backlog
 
-Tasks from the read-only code, performance and quality audit of 2026-12-25 (branch `custom` at `b10557f7`, 120 commits reviewed over the last 7 days, ~30 functional commits in the last 3 days). Ordered by priority and technical dependencies. No task has been implemented; this file is the work list for the next steps, one at a time.
+Tasks from the read-only code, performance and quality audit of 2026-12-25 (branch `custom` at `b10557f7`, 120 commits reviewed over the last 7 days, ~30 functional commits in the last 3 days). Ordered by priority and technical dependencies. The original task IDs below belong to that audit. The follow-up work used a separate numbering scheme.
+
+## Current work list
+
+| Order | Original audit ID | Priority | Remaining work |
+| --- | --- | --- | --- |
+| 1 | 01 | P2 | Move Updates row metadata work off the main thread. Check scrolling and list refresh with many updates. |
+| 2 | 04 | P3 | Review blocking theme lookup at cold start. Preserve the selected theme on the first frame. |
+| 3 | 06 | P3 | Preserve the Settings bottom sheet callback when rotation interrupts dismissal. |
+
+Original audit items 02, 03, 05, 07, 08 and 09 are closed. The detailed table retains their findings and fixes.
+
+## Follow-up work
+
+| Follow-up ID | Status | Result | Reference |
+| --- | --- | --- | --- |
+| 01 | Done | Read complete self-update metadata within the 1 MiB limit. | `4842af5c` |
+| 02 | Done | Validate the GitHub destination before following each self-update redirect. | `006fff8d` |
+| 03 | Done | Serialize APK downloads and wait for cancellation before advancing. | `1d302184` |
+| 04 | Done | Wait for backup exports to finish and report write and close failures. | `2ee2b05b` |
+| 21A | Done | Only the matching app page may claim the finished download. | `faac9efb` |
+| 21B | Done | Resume the matching confirmation from its notification and release the queue for other packages. | `dab3c950` |
+| 21C | Done | Clear previous-boot sessions and revalidate cached Session APKs within one boot. | `e87cacfd` |
+| 21D | Done | On manual retry, recheck and clear interrupted sessions of that app. Share a single install request across entry points and release Android callbacks on exit. | [Session lifecycle](CHANGES.md) |
+
+The maintainer reported a successful debug build and device checks for the complete Session flow, including offline reuse and invalidation after reboot. See [working notes](NOTES.md).
+
+Follow-up IDs 05–20 have no recorded descriptions in this repository. Reconcile them with the original follow-up list before assigning status or priority.
 
 ## Priority legend
 
@@ -11,7 +38,7 @@ Tasks from the read-only code, performance and quality audit of 2026-12-25 (bran
 
 The "Origin" column distinguishes problems introduced in the last 3 days, pre-existing problems, and recommended improvements not tied to a bug.
 
-## Tasks
+## Original audit tasks
 
 | ID | Area | Problem | File / function | Evidence / commit | Priority | Proposed action | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -24,12 +51,6 @@ The "Origin" column distinguishes problems introduced in the last 3 days, pre-ex
 | 07 | Self-update / APK verification | SHA-256 check is skipped when the GitHub asset has no `digest` (`release.apkSha256?.let`); only the certificate pin remains. `AGENTS.md` describes the hash check as unconditional | `app/src/main/kotlin/com/looker/droidify/service/SelfUpdateApkVerifier.kt:39-43` | `b06ad309` | P3 | ~~Make the digest mandatory (fail-closed)~~ **Done** on `feature/selfupdate-backlog-02-03-05-07-08`: `verify()` returns `Invalid.Hash` when the asset has no digest | Fixed |
 | 08 | Self-update / persistence | The four DataStore writes (`pendingRelease`, `etag`, `lastSelfUpdateCheck`, `rateLimitReset`) are separate, non-atomic calls: an intermediate crash leaves a partial state, self-healing at the next check | `app/src/main/kotlin/com/looker/droidify/service/SelfUpdateManager.kt:122-163` | `7cc2f224`, `ebd4d559` | P3 | ~~Serialize the writes into a single DataStore `edit { }` update~~ **Done** on `feature/selfupdate-backlog-02-03-05-07-08`: new `SettingsRepository.recordSelfUpdateCheckResult` writes etag, pending release, last check and rate-limit reset in one transaction | Fixed |
 | 09 | Security / cache provider | `File(cacheDir, uri.encodedPath)` without canonicalization: theoretical path traversal via the provider URI. Provider is `exported="false"` with per-URI grants, so not reachable by external apps | `app/src/main/kotlin/com/looker/droidify/utility/common/cache/Cache.kt:137-146` | Pre-existing (upstream) | P3 | ~~Canonicalize the path and verify it stays under `cacheDir/releases`~~ **Done** on `feature/upstream-v079-p3-reliability`: the provider canonicalizes the URI path and serves only files under `cacheDir/releases` | Pre-existing; fixed |
-
-## Suggested order
-
-1. **01 + 02 together** (both P2; 01 is the only concrete performance bottleneck, 02 covers the area with the most recent fixes).
-2. **03–06 together** (all P3, same self-update/Settings area — one dedicated `feature/` branch).
-3. **07–09** afterwards, at lower cadence.
 
 ## Areas checked with no significant findings (2026-12-25 audit)
 

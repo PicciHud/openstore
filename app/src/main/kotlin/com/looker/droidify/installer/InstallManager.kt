@@ -11,7 +11,6 @@ import com.looker.droidify.installer.installers.Installer
 import com.looker.droidify.installer.installers.root.RootInstaller
 import com.looker.droidify.installer.installers.session.AndroidSessionSource
 import com.looker.droidify.installer.installers.session.InstallConfirmations
-import com.looker.droidify.installer.installers.session.SessionConflict
 import com.looker.droidify.installer.installers.session.SessionInstaller
 import com.looker.droidify.installer.installers.session.SessionInventory
 import com.looker.droidify.installer.installers.shizuku.ShizukuInstaller
@@ -46,12 +45,13 @@ class InstallManager(
     private val settingsRepository: SettingsRepository,
 ) {
 
+    internal val requests = InstallRequests()
     internal val confirmations = InstallConfirmations()
     internal val sessions = SessionInventory(AndroidSessionSource(context)) { error ->
         Log.w("InstallManager", "Could not discard a previous boot session", error)
     }
-    internal val conflicts = MutableSharedFlow<SessionConflict>(extraBufferCapacity = 1)
-    private val queue = InstallQueue()
+    internal val sessionUnavailable = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val queue = InstallQueue(requests::isCurrent)
     private val updatesMutex = Mutex()
     private val installItems = Channel<InstallItem>()
     private val uninstallItems = Channel<PackageName>()
@@ -75,44 +75,32 @@ class InstallManager(
             }
         }
 
-    internal suspend fun canUseDownload(name: String, file: String): Boolean =
-        settingsRepository.getInitial().installerType != InstallerType.SESSION ||
-            sessions.hasDownload(name, file)
-
-    internal suspend fun previousSession(packageName: String, id: Int): SessionConflict? =
+    internal suspend fun hasInterruptedSession(packageName: String, id: Int): Boolean =
         withContext(Dispatchers.IO) {
             try {
-                sessions.conflict(packageName)?.takeIf { id in it.ids }
+                sessions.conflict(packageName)?.ids?.contains(id) == true
             } catch (e: Exception) {
                 Log.w("InstallManager", "Cannot check previous session", e)
-                null
-            }
-        }
-
-    internal suspend fun checkSessions(packageName: String): Boolean {
-        val conflict = withContext(Dispatchers.IO) {
-            try {
-                sessions.conflict(packageName)
-            } catch (e: Exception) {
-                Log.w("InstallManager", "Cannot check existing sessions", e)
-                SessionConflict(packageName, emptySet())
-            }
-        } ?: return true
-        conflicts.tryEmit(conflict)
-        return false
-    }
-
-    internal suspend fun discardSessions(conflict: SessionConflict): Boolean =
-        withContext(Dispatchers.IO) {
-            try {
-                if (!sessions.discard(conflict)) return@withContext false
-                notificationManager?.removeInstallNotification(conflict.packageName)
-                true
-            } catch (e: Exception) {
-                Log.w("InstallManager", "Cannot discard previous sessions", e)
                 false
             }
         }
+
+    // Only an explicit retry from the app page may replace an interrupted session.
+    internal suspend fun checkSessions(packageName: String, manualRetry: Boolean = false): Boolean {
+        val allowed = withContext(Dispatchers.IO) {
+            try {
+                val conflict = sessions.conflict(packageName) ?: return@withContext true
+                if (!sessions.discardOnRetry(conflict, manualRetry)) return@withContext false
+                notificationManager?.removeInstallNotification(packageName)
+                true
+            } catch (e: Exception) {
+                Log.w("InstallManager", "Cannot prepare installation session", e)
+                false
+            }
+        }
+        if (!allowed) sessionUnavailable.tryEmit(Unit)
+        return allowed
+    }
 
     fun close() {
         uninstallItems.close()
@@ -157,9 +145,7 @@ class InstallManager(
         }
         // The user can cancel a queued item while the system is listing sessions.
         if (state.value[item.packageName] != InstallState.Pending) return
-        if (settings.installerType == InstallerType.SESSION &&
-            !sessions.claimDownload(item.packageName.name, item.installFileName)
-        ) {
+        if (!requests.claim(item, settings.installerType)) {
             setFailed(item.packageName)
             return
         }
@@ -167,7 +153,7 @@ class InstallManager(
         notificationManager?.installNotification(
             packageName = item.packageName.name,
             notification = context.createInstallNotification(
-                appName = item.packageName.name,
+                appName = item.appName,
                 state = InstallState.Installing,
             ),
         )

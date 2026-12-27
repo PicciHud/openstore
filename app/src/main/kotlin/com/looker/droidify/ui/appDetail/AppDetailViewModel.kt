@@ -87,15 +87,8 @@ class AppDetailViewModel @Inject constructor(
         }
     }
 
-    fun installPackage(packageName: String, fileName: String) {
-        viewModelScope.launch {
-            val installItem = InstallItem(
-                packageName = packageName.toPackageName(),
-                installFileName = fileName,
-                appName = state.value.products.firstOrNull()?.name ?: packageName,
-            )
-            installer install installItem
-        }
+    fun installPackage(item: InstallItem) {
+        viewModelScope.launch { installer install item }
     }
 
     fun uninstallPackage() {

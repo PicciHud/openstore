@@ -40,6 +40,23 @@ and the self-update download-source hardening, started 2026-12-26. Facts below a
   install always goes through the system confirmation; the pinned release certificate is the
   final anchor. The three hardening points above came out of it.
 
+## Session installer follow-up (21A–21D)
+
+The maintainer reported that the debug build and phone checks passed. The checks covered
+multiple downloads, Home during confirmation, notification order, Back navigation, process
+death, selective retry, and APK reuse offline before and after a device restart.
+
+- During the same boot, a stale notification can lead back to the app page. Only a manual
+  retry there can discard interrupted ordinary sessions for that package. Recheck the
+  remaining IDs before each removal and stop if a confirmation becomes live.
+- A download request belongs to one process and installer. Its notification carries a token.
+  A new download supersedes the earlier request even when the file name is identical.
+- A reboot invalidates old cache entries immediately. Physical cleanup can run later.
+  The first launch handles previous-boot sessions if the boot broadcast was delayed.
+
+Follow-up 01–04 and 21 are complete. See the [backlog](AUDIT-BACKLOG.md) for the separate
+original audit IDs and the outstanding reconciliation of follow-up IDs 05–20.
+
 ## Open decisions
 
 - Upstream `6286fa15` (separate `InstallActivity`): not ported; OpenStore validates install
@@ -63,7 +80,7 @@ and the self-update download-source hardening, started 2026-12-26. Facts below a
    `custom` (run number = build number N; a tag instead must be `v0.7.8-openstore.<N>` with
    N = highest existing build number + 1). No post-release verification is mandated in these
    notes; the maintainer reports any problem directly.
-2. Next work group: backlog item 01 (move `readUpdateInfos` off the main thread in the Updates
+2. Next suggested work group: original audit item 01 (move `readUpdateInfos` off the main thread in the Updates
    list) on a new `feature/` branch from `custom`.
 
 ## Commands

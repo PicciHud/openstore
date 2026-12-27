@@ -13,6 +13,7 @@ class SessionInventoryTest {
         val entries = mutableListOf<OwnedSession>()
         val abandoned = mutableListOf<Int>()
         var refused: Int? = null
+        var afterAbandon: (Int) -> Unit = {}
 
         override fun bootCount() = boot
         override fun lastBoot() = recorded
@@ -25,6 +26,7 @@ class SessionInventoryTest {
             if (id == refused) throw SecurityException()
             entries.removeAll { it.id == id }
             abandoned += id
+            afterAbandon(id)
         }
     }
 
@@ -88,41 +90,75 @@ class SessionInventoryTest {
     }
 
     @Test
-    fun `same boot needs explicit consent for the exact sessions of one package`() {
-        source.entries += listOf(first, second)
-        val consent = requireNotNull(inventory.conflict("example.a"))
-        source.entries += first.copy(id = 3)
-        assertFalse(inventory.discard(consent))
+    fun `only a manual retry clears interrupted sessions of the selected package`() {
+        source.entries += listOf(first, second, first.copy(id = 3))
+        val request = requireNotNull(inventory.conflict("example.a"))
+        assertFalse(inventory.discardOnRetry(request, manualRetry = false))
         assertTrue(source.abandoned.isEmpty())
-        assertTrue(inventory.discard(requireNotNull(inventory.conflict("example.a"))))
+        assertTrue(inventory.discardOnRetry(request, manualRetry = true))
         assertEquals(listOf(second), source.entries)
-        assertFalse(inventory.discard(consent))
+        assertFalse(inventory.acceptConfirmation(1))
+        assertNull(inventory.conflict("example.a"))
+        assertFalse(inventory.discardOnRetry(request, manualRetry = true))
     }
 
     @Test
-    fun `new activity or a live confirmation invalidates a previous choice`() {
+    fun `a newly appearing session protects the entire package before its creation callback`() {
         source.entries += first
-        val consent = requireNotNull(inventory.conflict("example.a"))
-        inventory.created(1)
-        assertFalse(inventory.discard(consent))
-        inventory.finished(1)
-        source.entries[0] = first.copy(active = true)
-        assertFalse(inventory.discard(consent))
-        source.entries[0] = first.copy(ordinary = false)
-        assertFalse(inventory.discard(consent))
+        val request = requireNotNull(inventory.conflict("example.a"))
+        source.entries += first.copy(id = 3)
+        assertFalse(inventory.discardOnRetry(request, true))
+        assertTrue(requireNotNull(inventory.conflict("example.a")).ids.isEmpty())
         assertTrue(source.abandoned.isEmpty())
     }
 
     @Test
-    fun `each verification grants a single install attempt in its process`() {
-        inventory.downloaded("example.a", "new.apk")
-        assertFalse(inventory.claimDownload("example.b", "new.apk"))
-        assertFalse(inventory.claimDownload("example.a", "old.apk"))
-        assertFalse(SessionInventory(source).claimDownload("example.a", "new.apk"))
-        assertTrue(inventory.claimDownload("example.a", "new.apk"))
-        assertFalse(inventory.claimDownload("example.a", "new.apk"))
-        inventory.downloaded("example.a", "new.apk")
-        inventory.forgetDownload("example.a")
-        assertFalse(inventory.claimDownload("example.a", "new.apk"))
+    fun `active or protected sessions at startup are never candidates even if later idle`() {
+        source.entries += listOf(first.copy(active = true), second.copy(ordinary = false))
+        inventory.initialize(beforeInstall = true)
+        source.entries[0] = first
+        source.entries[1] = second
+        for (name in listOf("example.a", "example.b")) {
+            assertFalse(inventory.discardOnRetry(requireNotNull(inventory.conflict(name)), true))
+        }
+        assertTrue(source.abandoned.isEmpty())
+    }
+
+    @Test
+    fun `activity protection or a new confirmation invalidates the retry`() {
+        source.entries += first
+        val request = requireNotNull(inventory.conflict("example.a"))
+        source.entries[0] = first.copy(active = true)
+        assertFalse(inventory.discardOnRetry(request, true))
+        source.entries[0] = first.copy(ordinary = false)
+        assertFalse(inventory.discardOnRetry(request, true))
+        source.entries[0] = first
+        assertTrue(inventory.acceptConfirmation(1))
+        assertFalse(inventory.discardOnRetry(request, true))
+        inventory.finished(1)
+        assertFalse(inventory.discardOnRetry(request, true))
+        assertTrue(source.abandoned.isEmpty())
+    }
+
+    @Test
+    fun `confirmation arriving between two removals protects the remaining session`() {
+        source.entries += listOf(first, first.copy(id = 3))
+        val request = requireNotNull(inventory.conflict("example.a"))
+        source.afterAbandon = { assertTrue(inventory.acceptConfirmation(3)) }
+        assertFalse(inventory.discardOnRetry(request, true))
+        assertEquals(listOf(1), source.abandoned)
+        assertEquals(listOf(3), source.entries.map { it.id })
+    }
+
+    @Test
+    fun `a refused retry leaves the original confirmation usable`() {
+        source.entries += first
+        source.refused = 1
+        val request = requireNotNull(inventory.conflict("example.a"))
+        val result = runCatching { inventory.discardOnRetry(request, true) }
+        assertTrue(result.exceptionOrNull() is SecurityException)
+        assertFalse(inventory.isRetired(1))
+        assertTrue(inventory.acceptConfirmation(1))
+        assertTrue(source.abandoned.isEmpty())
     }
 }

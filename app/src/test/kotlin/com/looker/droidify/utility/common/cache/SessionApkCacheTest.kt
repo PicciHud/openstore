@@ -37,6 +37,7 @@ class SessionApkCacheTest {
         val old = SessionApkCache(folder.root, 7).file("release.apk")
         old.writeText("verified")
         val unrelated = File(old.parentFile, "notes.txt").apply { writeText("keep") }
+        val unknown = File(old.parentFile, "boot-7-invalid name.apk").apply { writeText("keep") }
         val rebooted = SessionApkCache(folder.root, 70)
         val fresh = rebooted.file("release.apk")
         assertFalse(SessionApkCache.reusable(fresh, validator))

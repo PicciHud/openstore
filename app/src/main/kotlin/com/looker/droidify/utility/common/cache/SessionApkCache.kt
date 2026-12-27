@@ -1,9 +1,9 @@
 package com.looker.droidify.utility.common.cache
 
 import android.content.Context
-import android.provider.Settings
 import com.looker.droidify.network.validation.FileValidator
 import com.looker.droidify.network.validation.ValidationResult
+import com.looker.droidify.utility.common.extension.deviceBootCount
 import java.io.File
 import java.io.IOException
 
@@ -11,7 +11,7 @@ import java.io.IOException
  * entry immediately, even before the cleanup worker has had a chance to remove it. */
 internal class SessionApkCache(cacheDir: File, bootCount: Int) {
     private val directory = File(cacheDir, "session-apks")
-    private val prefix = "boot-$bootCount-"
+    private val prefix = "$BOOT_PREFIX$bootCount-"
 
     init {
         require(bootCount >= 0)
@@ -27,18 +27,24 @@ internal class SessionApkCache(cacheDir: File, bootCount: Int) {
 
     fun cleanPreviousBoots() {
         directory.listFiles()?.forEach { file ->
-            if (file.isFile && !file.name.startsWith(prefix) && entry.matches(file.name)) {
+            if (file.name.startsWith(prefix)) return@forEach
+            val name = entry.matchEntire(file.name)?.groupValues?.get(1) ?: return@forEach
+            if (Cache.isReleaseFileName(name) && file.isFile) {
                 file.delete()
             }
         }
     }
 
     companion object {
-        private val entry = Regex("boot-[0-9]+-[A-Za-z0-9._+=-]+[.]apk")
+        private const val BOOT_PREFIX = "boot-"
+        private val entry = Regex("${BOOT_PREFIX}[0-9]+-(.+)")
 
         fun clean(context: Context) {
-            val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
-            if (boot >= 0) SessionApkCache(context.cacheDir, boot).cleanPreviousBoots()
+            try {
+                current(context).cleanPreviousBoots()
+            } catch (_: IOException) {
+                // Leave all boots alone if Android cannot identify the current one.
+            }
         }
 
         suspend fun reusable(file: File, validator: FileValidator): Boolean = try {
@@ -50,7 +56,7 @@ internal class SessionApkCache(cacheDir: File, bootCount: Int) {
 
         fun current(context: Context) = SessionApkCache(
             context.cacheDir,
-            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT),
+            context.deviceBootCount(),
         )
     }
 }

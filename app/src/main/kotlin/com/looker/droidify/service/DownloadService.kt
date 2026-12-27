@@ -91,8 +91,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         data class Error(val name: String) : State(name)
         data class Cancel(val name: String) : State(name)
 
-        /** [id] tells apart two downloads of the same release (see [ReadyDownloads]). */
-        data class Success(val name: String, val release: Release, val id: Long) : State(name)
+        class Success(val installItem: InstallItem) : State(installItem.packageName.name)
     }
 
     data class DownloadState(
@@ -139,6 +138,8 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         val url: String,
         val authentication: String,
         val isUpdate: Boolean = false,
+        val manualRetry: Boolean,
+        val unarchiveId: Int?,
     ) {
         val notificationTag: String
             get() = "download-$packageName"
@@ -172,6 +173,8 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             repository: Repository,
             release: Release,
             isUpdate: Boolean = false,
+            manualRetry: Boolean = false,
+            unarchiveId: Int? = null,
         ) {
             val task = Task(
                 packageName = packageName,
@@ -180,6 +183,8 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                 url = release.getDownloadUrl(repository),
                 authentication = repository.authentication,
                 isUpdate = isUpdate,
+                manualRetry = manualRetry,
+                unarchiveId = unarchiveId,
             )
             notificationManager?.cancel(
                 task.notificationTag,
@@ -288,11 +293,11 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         )
     }
 
-    private fun showNotificationInstall(task: Task) {
+    private fun showNotificationInstall(task: Task, token: String) {
         val intent = Intent(this, MainActivity::class.java)
             .setAction(MainActivity.ACTION_INSTALL)
             .setData("package:${task.packageName}".toUri())
-            .putExtra(MainActivity.EXTRA_CACHE_FILE_NAME, task.release.cacheFileName)
+            .putExtra(MainActivity.EXTRA_DOWNLOAD_TOKEN, token)
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val notification = createInstallNotification(
             appName = task.name,
@@ -314,32 +319,30 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         )
     }
 
-    private suspend fun publishSuccess(task: Task, session: Boolean) {
-        val currentInstaller = settingsRepository.getInitial().installerType
+    private suspend fun publishSuccess(task: Task, installerType: InstallerType) {
         // Do not hand a different installer a reference into the wrong cache.
-        if (session != (currentInstaller == InstallerType.SESSION)) {
+        if (installerType != settingsRepository.getInitial().installerType) {
             updateCurrentState(State.Cancel(task.packageName))
             return
         }
-        if (session) installer.sessions.downloaded(task.packageName, task.release.cacheFileName)
+        val item = InstallItem(
+            packageName = task.packageName.toPackageName(),
+            installFileName = task.release.cacheFileName,
+            appName = task.name,
+            unarchiveId = task.unarchiveId,
+        )
+        val token = installer.requests.publish(item, installerType)
         val autoInstallWithSessionInstaller =
             SdkCheck.canAutoInstall(task.release.targetSdkVersion) &&
-                currentInstaller == InstallerType.SESSION &&
+                installerType == InstallerType.SESSION &&
                 task.isUpdate
-        val installNow = currentInstaller == InstallerType.ROOT ||
-            currentInstaller == InstallerType.SHIZUKU ||
+        val installNow = installerType == InstallerType.ROOT ||
+            installerType == InstallerType.SHIZUKU ||
             autoInstallWithSessionInstaller
-        readyDownloads.publish(task.packageName, task.release, taken = installNow)
-
-        showNotificationInstall(task)
-        if (installNow) {
-            val installItem = InstallItem(
-                packageName = task.packageName.toPackageName(),
-                installFileName = task.release.cacheFileName,
-                appName = task.name,
-            )
-            installer install installItem
-        }
+        readyDownloads.publish(item, taken = installNow || task.unarchiveId != null)
+        // The unarchive worker submits its own request after observing success.
+        if (task.unarchiveId != null) return
+        if (installNow) installer install item else showNotificationInstall(task, token)
     }
 
     private val stateNotificationBuilder by lazy {
@@ -458,17 +461,16 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
     }
 
     private suspend fun handleDownload(task: Task) {
-        val session = settingsRepository.getInitial().installerType == InstallerType.SESSION
+        val installerType = settingsRepository.getInitial().installerType
+        val session = installerType == InstallerType.SESSION
         val fileName = task.release.cacheFileName
-        if (session) {
-            if (!Cache.isReleaseFileName(fileName) ||
-                !installer.checkSessions(task.packageName)
-            ) {
-                updateCurrentState(State.Cancel(task.packageName))
-                return
-            }
-            installer.sessions.forgetDownload(task.packageName)
+        if (!Cache.isReleaseFileName(fileName) ||
+            (session && !installer.checkSessions(task.packageName, task.manualRetry))
+        ) {
+            updateCurrentState(State.Cancel(task.packageName))
+            return
         }
+        installer.requests.forget(task.packageName)
         val releaseFile = try {
             withContext(Dispatchers.IO) {
                 if (session) SessionApkCache.current(this@DownloadService).file(fileName)
@@ -484,7 +486,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             if (session) SessionApkCache.reusable(releaseFile, validator) else releaseFile.isFile
         }
         if (cached) {
-            publishSuccess(task, session)
+            publishSuccess(task, installerType)
             return
         }
         if (!started) {
@@ -511,7 +513,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
             showErrorNotification(task, could_not_download_FORMAT, getString(io_error_DESC))
             return
         }
-        downloadFile(task, target, releaseFile, validator, session)
+        downloadFile(task, target, releaseFile, validator, installerType)
     }
 
     private fun createNotificationIntent(packageName: String): PendingIntent? =
@@ -526,14 +528,14 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
         target: File,
         releaseFile: File,
         validator: ReleaseFileValidator,
-        session: Boolean,
+        installerType: InstallerType,
     ) {
         val response = downloader.downloadToFile(
             url = task.url,
             target = target,
             headers = {
                 if (task.authentication.isNotEmpty()) authentication(task.authentication)
-                if (session) set("Cache-Control", "no-cache")
+                if (installerType == InstallerType.SESSION) set("Cache-Control", "no-cache")
             },
         ) { read, total ->
             // The callback runs on IO. Never overwrite a cancellation or a queued retry.
@@ -566,7 +568,7 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                     )
                     return
                 }
-                publishSuccess(task, session)
+                publishSuccess(task, installerType)
             }
 
             is NetworkResponse.Error -> {

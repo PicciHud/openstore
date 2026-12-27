@@ -13,10 +13,21 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InstallQueueTest {
-    private val queue = InstallQueue()
+    private val queue = InstallQueue { true }
     private val items = Channel<InstallItem>(Channel.UNLIMITED)
     private val a = InstallItem(PackageName("a"), "a.apk")
     private val b = InstallItem(PackageName("b"), "b.apk")
+
+    @Test
+    fun `stale delivery does not change state or reserve the package`() = runTest {
+        val current = InstallItem(a.packageName, a.installFileName)
+        val accepted = mutableListOf<InstallItem>()
+        items.send(a)
+        items.send(current)
+        items.close()
+        InstallQueue { it === current }.consume(items, { accepted += it }) { _, _ -> }
+        assertEquals(listOf(current), accepted)
+    }
 
     @Test
     fun `only the matching prompt releases the queue and the package stays reserved`() = runTest {

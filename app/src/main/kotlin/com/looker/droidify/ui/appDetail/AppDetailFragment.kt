@@ -416,7 +416,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
         if (state.currentItem is DownloadService.State.Success && isResumed &&
             binder.takeForInstall(packageName, state.currentItem)
         ) {
-            viewModel.installPackage(packageName, state.currentItem.release.cacheFileName)
+            viewModel.installPackage(state.currentItem.installItem)
         }
     }
 
@@ -436,6 +436,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                         packageName = viewModel.packageName,
                         installedItem = installedItem,
                         products = currentProducts,
+                        manualRetry = true,
                     )
                 }
             }
@@ -602,6 +603,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                     productRepository.second,
                     release,
                     installedItem != null,
+                    manualRetry = true,
                 )
             }
         }

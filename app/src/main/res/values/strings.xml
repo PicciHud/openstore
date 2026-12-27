@@ -398,8 +398,6 @@
         <item quantity="one">%1$d app · Filtered</item>
         <item quantity="other">%1$d apps · Filtered</item>
     </plurals>
-    <string name="session_previous">Unfinished installation</string>
-    <string name="session_discard_message">App: %1$s\nUnfinished sessions: %2$d\n\nDelete these sessions? You can then try installing the app again.</string>
     <string name="session_download_again">Tap Install or Update to try again.</string>
     <string name="session_unavailable">Cannot start a new installation. Check your installation notifications or try again later.</string>
 </resources>
