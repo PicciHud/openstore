@@ -24,13 +24,13 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 | UI-002 | Floating buttons during search | Hide the floating buttons while search is open in Explore. When search closes, restore the buttons appropriate for the current scroll position. | Low | TBD | Proposed |
 | UI-003 | Categories icon | Replace the filled Categories icon with an outlined icon that matches the stroke and style of the Repositories icon. | Very low | TBD | Verified |
 | UI-004 | Typography | Review typefaces, sizes, weights and heading levels to improve readability and consistency across screens. | Medium | TBD | Proposed |
-| UI-005 | Outline and filled navigation icons | Use the selected SVG set B with a compass for Explore, a four-tile grid for Installed and a download arrow over a tray for Updates. Match outline and filled shapes. Only the active icon is filled. Switch immediately or with a subtle transition, preserving icon bounds, alignment, labels, layout and navigation behavior. | Medium | TBD | Planned |
+| UI-005 | Outline and filled navigation icons | Use SVG set B in the bottom bar and landscape rail with a compass for Explore, a four-tile grid for Installed and a download arrow over a tray for Updates. Match outline and filled shapes. Only the active icon is filled. Switch immediately or with a subtle transition, preserving icon bounds, alignment, labels, layout and navigation behavior. | Medium | TBD | Verified |
 | UI-006 | Distinct pastel filter icons | Give category and repository icons distinct colors from one coordinated pastel palette. Keep each icon legible in light and dark themes. | Low | TBD | Verified |
 | UI-007 | Themed filter selection | Use the active Material 3 color scheme for the background of selected category and repository chips, including Material You colors when enabled. Keep each icon’s distinctive color independent of the selection background. | Low | TBD | Verified |
 | UI-008 | Smoother New apps carousel | As the last app page fades out to the right, fade the first page in from the right at the same time. Avoid a visible reset or flash. Keep the arrow page and full list manual only. Preserve normal paging, the five-second interval, indicators, card size and layout. | Medium | TBD | Planned |
 | UI-009 | Stable New apps sort button | Keep the Newest first and Oldest first button the same width and height in both states. Allow room for both translated labels. | Low | TBD | Planned |
 
-Before the next merge, address UI-005, UI-009 and UI-008 in that order.
+Before the next merge, address UI-009 and then UI-008.
 
 ## Reported issues
 

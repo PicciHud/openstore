@@ -236,18 +236,19 @@ class TabsFragment : ScreenFragment() {
         // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
         val navigation = home.root.findViewById<NavigationBarView>(R.id.bottom_navigation)
         val rail = navigation is NavigationRailView
-        // Material sizes the active indicator of each item one frame after the first layout, so
-        // the first frame shows icons and labels a few pixels higher. Show the items from the
-        // second frame: the container behind has the same color as the bar.
-        navigation.alpha = 0f
-        navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
+        // The bottom bar needs a second frame for Material to size its indicator. Keep the
+        // rail visible from the first frame so theme recreation never draws an empty strip.
+        if (!rail) {
+            navigation.alpha = 0f
+            navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
+        }
         this.navigation = navigation
 
         for (source in AppListFragment.Source.entries) {
             val icon = when (source) {
-                AppListFragment.Source.AVAILABLE -> R.drawable.ic_public
-                AppListFragment.Source.INSTALLED -> R.drawable.ic_list
-                AppListFragment.Source.UPDATES -> R.drawable.ic_download
+                AppListFragment.Source.AVAILABLE -> R.drawable.ic_nav_explore
+                AppListFragment.Source.INSTALLED -> R.drawable.ic_nav_installed
+                AppListFragment.Source.UPDATES -> R.drawable.ic_nav_updates
             }
             navigation.menu.add(0, source.titleResId, source.ordinal, source.titleResId).setIcon(icon)
         }
@@ -434,8 +435,13 @@ class TabsFragment : ScreenFragment() {
         } else if (savedInstanceState?.containsKey(STATE_PAGE) == true) {
             viewPager?.setCurrentItem(savedInstanceState.getInt(STATE_PAGE), false)
         }
-        // The first onPageSelected comes after the first layout: have the title before it.
-        viewPager?.let { updateTitle(AppListFragment.Source.entries[it.currentItem]) }
+        // The first onPageSelected can arrive after layout. Restore the rail's checked
+        // icon and label before drawing, without triggering a navigation action.
+        viewPager?.let { pager ->
+            val source = AppListFragment.Source.entries[pager.currentItem]
+            (navigation as? NavigationRailView)?.menu?.findItem(source.titleResId)?.isChecked = true
+            updateTitle(source)
+        }
     }
 
     private val backAction: BackAction
