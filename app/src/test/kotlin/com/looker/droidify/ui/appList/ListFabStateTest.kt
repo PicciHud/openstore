@@ -5,6 +5,26 @@ import org.junit.Test
 
 /** Visibility and resting positions shared by Explore, Installed and the full New apps list. */
 class ListFabStateTest {
+    @Test
+    fun `expanded toolbar search hides both controls regardless of scrolling or results`() {
+        for (requested in listOf(false, true)) {
+            for (atTop in listOf(false, true)) {
+                for (hasApps in listOf(false, true)) {
+                    assertEquals(
+                        ListFabState(searchVisible = false, arrowVisible = false),
+                        listFabState(
+                            enabled = true,
+                            searchRequested = requested,
+                            atTop = atTop,
+                            hasApps = hasApps,
+                            searchExpanded = true,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
 
     @Test
     fun `at the top only search is visible`() {

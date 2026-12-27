@@ -82,6 +82,9 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
             hasApps = { rows.hasApps },
         )
         viewLifecycleOwner.lifecycleScope.launch {
+            tabs.searchExpanded.collect { listControls?.setSearchExpanded(it) }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 val apps = viewModel.newApps(filters.filter, NEW_APPS_LIMIT, search)
                 combine(apps, oldestFirst) { result, oldest ->

@@ -55,6 +55,7 @@ import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.looker.droidify.R.string as stringRes
@@ -94,6 +95,9 @@ class TabsFragment : ScreenFragment() {
     private var searchQuery = ""
     private var pendingSearchQuery: String? = null
     private val searchDebouncer by lazy { Debouncer(lifecycleScope, SEARCH_DEBOUNCE_MILLIS) }
+
+    internal val searchExpanded: StateFlow<Boolean>
+        get() = viewModel.isSearchActionItemExpanded
 
     internal val refreshInProgress
         get() = combine(mainActivity.manualRefresh.pending, SyncService.isSyncing) { pending, syncing ->
