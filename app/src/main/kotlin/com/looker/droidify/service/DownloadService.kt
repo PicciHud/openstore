@@ -158,8 +158,9 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
     inner class Binder : android.os.Binder() {
         val downloadState = _downloadState.asStateFlow()
 
-        /** True once for each finished download: the caller then installs it. */
-        fun takeForInstall(success: State.Success): Boolean = readyDownloads.take(success)
+        /** Only the page for the downloaded app can start its installation. */
+        fun takeForInstall(pagePackageName: String, success: State.Success): Boolean =
+            readyDownloads.take(pagePackageName, success)
 
         @MainThread
         fun enqueue(

@@ -22,13 +22,13 @@ internal class ReadyDownloads(private val state: MutableStateFlow<DownloadState>
     fun publish(packageName: String, release: Release, taken: Boolean = false) {
         // A new id also makes the same release, chosen again, a new state.
         val success = State.Success(packageName, release, ++lastId)
-        if (taken) take(success)
+        if (taken) takenId = success.id
         state.update { it.withItem(success) }
     }
 
-    /** True for the first caller, which installs the release. Older releases are not handed out. */
-    fun take(success: State.Success): Boolean {
-        if (success.id <= takenId) return false
+    /** Only the matching app page can claim a release, and only once. */
+    fun take(pagePackageName: String, success: State.Success): Boolean {
+        if (success.packageName != pagePackageName || success.id <= takenId) return false
         takenId = success.id
         return true
     }

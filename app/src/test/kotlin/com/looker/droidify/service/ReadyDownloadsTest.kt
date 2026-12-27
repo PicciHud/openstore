@@ -27,18 +27,38 @@ class ReadyDownloadsTest {
     fun tearDown() = scope.cancel()
 
     /** The versions that an app page installs. It collects at once, as on the main thread. */
-    private fun openPage(): List<Long> {
+    private fun openPage(packageName: String = "app"): List<Long> {
         val installed = mutableListOf<Long>()
         scope.launch {
             state.collect { state ->
                 val item = state.currentItem
-                if (item is State.Success && ready.take(item)) installed += item.release.versionCode
+                if (item is State.Success && ready.take(packageName, item)) {
+                    installed += item.release.versionCode
+                }
             }
         }
         return installed
     }
 
     private fun choose(release: Release) = ready.publish("app", release)
+
+    @Test
+    fun `a different page open at completion leaves the download for its own page`() {
+        val other = openPage("other")
+        choose(old)
+        assertEquals(emptyList<Long>(), other)
+        assertEquals(listOf(1L), openPage())
+        assertEquals(emptyList<Long>(), openPage())
+        ready.publish("other", new)
+        assertEquals(listOf(2L), other)
+    }
+
+    @Test
+    fun `a different page opened after completion leaves the download untouched`() {
+        choose(old)
+        assertEquals(emptyList<Long>(), openPage("other"))
+        assertEquals(listOf(1L), openPage())
+    }
 
     @Test
     fun `a chosen version is installed`() {

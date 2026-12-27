@@ -117,11 +117,8 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
         serviceClass = DownloadService::class.java,
         onBind = { _, binder ->
             viewLifecycleOwner.lifecycleScope.launch {
-                // A download of another app that finished before this page opened is not for it.
-                val earlier = binder.downloadState.value.currentItem
-                    .takeIf { it.packageName != viewModel.packageName }
                 binder.downloadState.collect { state ->
-                    updateDownloadState(state, binder, canInstall = state.currentItem !== earlier)
+                    updateDownloadState(state, binder)
                 }
             }
         },
@@ -380,7 +377,6 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
     private fun updateDownloadState(
         state: DownloadService.DownloadState,
         binder: DownloadService.Binder,
-        canInstall: Boolean,
     ) {
         val packageName = viewModel.packageName
         val isPending = packageName in state.queue
@@ -417,13 +413,10 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
             this.downloading = isActive
             updateButtons()
         }
-        if (state.currentItem is DownloadService.State.Success && canInstall && isResumed &&
-            binder.takeForInstall(state.currentItem)
+        if (state.currentItem is DownloadService.State.Success && isResumed &&
+            binder.takeForInstall(packageName, state.currentItem)
         ) {
-            viewModel.installPackage(
-                state.currentItem.packageName,
-                state.currentItem.release.cacheFileName,
-            )
+            viewModel.installPackage(packageName, state.currentItem.release.cacheFileName)
         }
     }
 

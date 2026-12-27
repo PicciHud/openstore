@@ -15,6 +15,7 @@ What changes in the app with each OpenStore release, from release 26. The notes 
 - The Root installer escapes the APK path in its shell command.
 - The updates notification now refreshes when an app is installed or uninstalled, instead of keeping a stale count.
 - Install notifications now show the app name instead of the package name.
+- Finishing a download while you browse another app's details no longer opens an installation prompt over that page.
 - Self-update: the downloaded APK is rejected when GitHub provides no file digest (fail closed), a failed automatic check no longer fails the background worker silently, and clearing the update screen deletes a partial download.
 - Self-update: OpenStore checks release information and downloads its APK only over HTTPS from GitHub hosts, including after redirects. Release information is limited to 1 MiB.
 
