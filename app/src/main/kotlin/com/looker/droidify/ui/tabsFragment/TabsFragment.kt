@@ -214,12 +214,11 @@ class TabsFragment : ScreenFragment() {
         // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
         val navigation = home.root.findViewById<NavigationBarView>(R.id.bottom_navigation)
         val rail = navigation is NavigationRailView
-        // The bottom bar needs a second frame for Material to size its indicator. Keep the
-        // rail visible from the first frame so theme recreation never draws an empty strip.
-        if (!rail) {
-            navigation.alpha = 0f
-            navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
-        }
+        // Both the bottom bar and the rail start invisible and fade in after layout.
+        // The bottom bar needs a second frame for Material to size its indicator; the rail
+        // avoids drawing unthemed content during theme recreation, which caused a visible flash.
+        navigation.alpha = 0f
+        navigation.doOnLayout { bar -> bar.post { bar.alpha = 1f } }
         this.navigation = navigation
 
         for (source in AppListFragment.Source.entries) {
