@@ -124,6 +124,7 @@ class RepositoriesFragment : ScreenFragment(), CursorOwner.Callback {
         syncConnection.bind(requireContext())
         mainActivity.cursorOwner.attach(this, CursorOwner.Request.Repositories)
         mainActivity.onToolbarCreated(toolbar)
+        if (toolbar.navigationIcon != null) showCircularBackButton()
         // The list header shows the large title.
         toolbar.title = null
         addSyncButton()

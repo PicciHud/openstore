@@ -1,7 +1,10 @@
 package com.looker.droidify.ui.appList
 
+import android.graphics.Color
 import android.os.Bundle
+import android.os.Parcelable
 import android.view.View
+import androidx.core.view.isInvisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -16,6 +19,7 @@ import com.looker.droidify.ui.tabsFragment.ExploreFilterViewModel
 import com.looker.droidify.ui.tabsFragment.TabsFragment
 import com.looker.droidify.utility.common.extension.getColorFromAttr
 import com.looker.droidify.utility.extension.mainActivity
+import com.looker.droidify.utility.getParcelableCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,25 +42,38 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
     private val search = MutableStateFlow("")
     private var binding: RecyclerViewWithFabBinding? = null
     private var listControls: ListFabController? = null
+    private var beforeSearch: Parcelable? = null
 
     internal fun setSearchQuery(query: String) {
+        if (search.value == query) return
+        if (search.value.isEmpty() || query.isEmpty()) {
+            binding?.recyclerView?.let { list ->
+                list.stopScroll()
+                if (query.isNotEmpty() && beforeSearch == null) {
+                    beforeSearch = list.layoutManager?.onSaveInstanceState()
+                }
+                list.isInvisible = true
+            }
+        }
         search.value = query
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        beforeSearch = savedInstanceState?.getParcelableCompat(BEFORE_SEARCH)
         oldestFirst.value = savedInstanceState?.getBoolean(ORDER) == true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(ORDER, oldestFirst.value)
+        outState.putParcelable(BEFORE_SEARCH, beforeSearch)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // Explore is visible behind this list during predictive Back.
-        view.setBackgroundColor(view.context.getColorFromAttr(android.R.attr.colorBackground).defaultColor)
+        val background = view.context.getColorFromAttr(android.R.attr.colorBackground).defaultColor
         val tabs = requireParentFragment() as TabsFragment
         val controls = RecyclerViewWithFabBinding.bind(view)
         binding = controls
@@ -82,7 +99,10 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
             hasApps = { rows.hasApps },
         )
         viewLifecycleOwner.lifecycleScope.launch {
-            tabs.searchExpanded.collect { listControls?.setSearchExpanded(it) }
+            tabs.searchExpanded.collect { expanded ->
+                view.setBackgroundColor(if (expanded) Color.TRANSPARENT else background)
+                listControls?.setSearchExpanded(expanded)
+            }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -94,8 +114,13 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
                     val before = rows.currentList.firstOrNull() as? NewAppsRow.Header
                     val after = items.first() as NewAppsRow.Header
                     rows.submitList(items) {
-                        if (binding !== controls) return@submitList
-                        if (before != null && before.selection != after.selection) {
+                        if (binding !== controls || search.value != after.selection.query) return@submitList
+                        controls.recyclerView.isInvisible = false
+                        val anchor = beforeSearch
+                        if (after.selection.query.isEmpty() && anchor != null) {
+                            manager.onRestoreInstanceState(anchor)
+                            beforeSearch = null
+                        } else if (before != null && before.selection != after.selection) {
                             controls.recyclerView.stopScroll()
                             manager.scrollToPositionWithOffset(0, 0)
                             tabs.setNewAppsNavigationHidden(false)
@@ -123,6 +148,7 @@ class NewAppsFragment : Fragment(R.layout.recycler_view_with_fab) {
     }
 
     private companion object {
+        const val BEFORE_SEARCH = "beforeSearch"
         const val ORDER = "newAppsOldestFirst"
     }
 }

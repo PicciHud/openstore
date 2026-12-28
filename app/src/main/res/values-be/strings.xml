@@ -253,4 +253,6 @@
     <string name="qr_camera_permission_required">Для сканавання QR-кодаў патрабуецца дазвол на доступ да камеры</string>
     <string name="qr_scan_failed">Не ўдалося адсканаваць QR-код</string>
     <string name="new_applications">Новыя праграмы</string>
+    <string name="search_apps">Пошук праграм</string>
+    <string name="search_new_apps">Пошук сярод новых праграм</string>
 </resources>

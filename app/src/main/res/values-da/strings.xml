@@ -223,4 +223,6 @@
     <string name="unspecified">Uspecificeret</string>
     <string name="label_sdk_version">Mål: Android %1$s | Minimum: Android %2$s</string>
     <string name="new_applications">Nye applikationer</string>
+    <string name="search_apps">Søg efter apps</string>
+    <string name="search_new_apps">Søg i nye apps</string>
 </resources>

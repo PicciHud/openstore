@@ -66,4 +66,6 @@
         <item quantity="other">%d ordu</item>
     </plurals>
     <string name="cant_edit_sync_DESC">Ezin da biltegia editatu, unean sinkronizatzen ari delako.</string>
+    <string name="search_apps">Bilatu aplikazioak</string>
+    <string name="search_new_apps">Bilatu aplikazio berrietan</string>
 </resources>

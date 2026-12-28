@@ -213,4 +213,6 @@
     <string name="label_unknown_sdk">Incognite (%d)</string>
     <string name="open_shizuku">Aperir Shizuku</string>
     <string name="new_applications">Nove applicationes</string>
+    <string name="search_apps">Cercar applicationes</string>
+    <string name="search_new_apps">Cercar inter le nove applicationes</string>
 </resources>

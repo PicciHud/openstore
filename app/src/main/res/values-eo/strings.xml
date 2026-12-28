@@ -244,4 +244,6 @@
     <string name="reproducibility_logs">Protokoloj de reproduktebleco</string>
     <string name="reproducibility_logs_summary">Elŝuti kaj montri protokolojn de kontrolado de reproduktebla kunmetado el IzzyOnDroid. Malŝaltado forigas ekzistantajn protokolojn.</string>
     <string name="new_applications">Novaj aplikaĵoj</string>
+    <string name="search_apps">Serĉi aplikaĵojn</string>
+    <string name="search_new_apps">Serĉi inter novaj aplikaĵoj</string>
 </resources>

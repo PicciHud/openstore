@@ -228,4 +228,6 @@
     <string name="copy_error_details">Kopiera felmeddelandet till urklipp</string>
     <string name="copied_to_clipboard">Kopierad</string>
     <string name="new_applications">Nya applikationer</string>
+    <string name="search_apps">Sök efter appar</string>
+    <string name="search_new_apps">Sök bland nya appar</string>
 </resources>

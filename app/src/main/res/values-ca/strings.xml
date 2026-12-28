@@ -197,4 +197,6 @@
     <string name="export_repos_title">Exporta els repositoris</string>
     <string name="export_repos_DESC">Exporta tots els repositoris a un fitxer</string>
     <string name="new_applications">Aplicacions noves</string>
+    <string name="search_apps">Cerca aplicacions</string>
+    <string name="search_new_apps">Cerca entre les aplicacions noves</string>
 </resources>

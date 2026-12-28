@@ -4,14 +4,18 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageButton
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
+import androidx.core.view.descendants
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -22,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
 import coil3.load
 import coil3.request.allowHardware
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.looker.droidify.content.ProductPreferences
 import com.looker.droidify.installer.installers.launchShizuku
@@ -219,6 +224,11 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
         }
 
         downloadConnection.bind(requireContext())
+    }
+
+    override fun onPause() {
+        fragmentBinding.root.finishDetailPressFeedback()
+        super.onPause()
     }
 
     override fun onDestroyView() {
@@ -676,6 +686,21 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                 }
                 .setNegativeButton(stringRes.cancel, null)
                 .create()
+        }
+    }
+}
+
+/** A release ripple can still be running after the click has cleared isPressed. */
+internal fun ViewGroup.finishDetailPressFeedback() {
+    for (control in descendants) {
+        if (!control.isClickable) continue
+        control.isPressed = false
+        if (control is MaterialButton || control is ImageButton) {
+            control.jumpDrawablesToCurrentState()
+        } else {
+            // Link rows and toolbar actions can use a ripple without being buttons.
+            (control.background as? RippleDrawable)?.jumpToCurrentState()
+            (control.foreground as? RippleDrawable)?.jumpToCurrentState()
         }
     }
 }

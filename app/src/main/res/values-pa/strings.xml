@@ -221,4 +221,6 @@
     <string name="switch_to_default_installer">ਡਿਫ਼ਾਲਟ \'ਤੇ ਸਵਿਚ ਕਰੋ</string>
     <string name="label_unknown_sdk">ਅਗਿਆਤ (%d)</string>
     <string name="new_applications">ਨਵੀਆਂ ਐਪਲੀਕੇਸ਼ਨਾਂ</string>
+    <string name="search_apps">ਐਪਾਂ ਖੋਜੋ</string>
+    <string name="search_new_apps">ਨਵੀਆਂ ਐਪਾਂ ਵਿੱਚ ਖੋਜੋ</string>
 </resources>

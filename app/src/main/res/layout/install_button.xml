@@ -21,17 +21,19 @@
         android:visibility="gone" />
 
 
+    <!-- Match the taller button without shifting multiline labels to a shared baseline. -->
     <LinearLayout
         android:id="@+id/installed_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:orientation="horizontal"
         android:visibility="gone">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/installed_action"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:insetTop="0dp"
@@ -42,7 +44,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/uninstall"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:backgroundTint="?colorErrorContainer"
             android:insetTop="0dp"

@@ -36,4 +36,6 @@
     <string name="error_shizuku_not_granted_DESC">Shizuku/Sui рұқсаты берілген жоқ</string>
     <string name="error_shizuku_not_installed">Shizuku/Sui орнатылмаған</string>
     <string name="error_shizuku_not_installed_DESC">Shizuku/Sui орнатылған жоқ</string>
+    <string name="search_apps">Қолданбаларды іздеу</string>
+    <string name="search_new_apps">Жаңа қолданбалардан іздеу</string>
 </resources>

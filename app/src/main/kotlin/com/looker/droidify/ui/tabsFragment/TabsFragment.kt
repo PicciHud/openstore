@@ -33,6 +33,7 @@ import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigationrail.NavigationRailView
 import com.looker.droidify.R
 import com.looker.droidify.database.Database
+import com.looker.droidify.databinding.FloatingSearchBinding
 import com.looker.droidify.databinding.TabsContentBinding
 import com.looker.droidify.databinding.TabsToolbarBinding
 import com.looker.droidify.installer.installers.checkShizuku
@@ -45,11 +46,9 @@ import com.looker.droidify.ui.appList.AppListFragment
 import com.looker.droidify.ui.appList.NewAppsFragment
 import com.looker.droidify.utility.common.Debouncer
 import com.looker.droidify.utility.common.device.Huawei
-import com.looker.droidify.utility.common.extension.homeAsUp
 import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.sdkAbove
 import com.looker.droidify.utility.extension.mainActivity
-import com.looker.droidify.widget.FocusSearchView
 import com.looker.droidify.widget.addThemeToggle
 import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
@@ -75,16 +74,15 @@ class TabsFragment : ScreenFragment() {
 
     companion object {
         private const val NEW_APPS = "newApps"
-        private const val STATE_NEW_SEARCH = "newAppsSearch"
+        private const val STATE_SEARCH_TEXT = "searchText"
         private const val STATE_PAGE = "homePage"
         private const val STATE_SEARCH_FOCUSED = "searchFocused"
-        private const val STATE_SEARCH_QUERY = "searchQuery"
         private const val SEARCH_DEBOUNCE_MILLIS = 300L
     }
 
-    private var searchMenuItem: MenuItem? = null
+    private var panel: FloatingSearchBinding? = null
+    private var toolbarHeight = 0
     private var menuSheetItem: MenuItem? = null
-    private var themeMenuItem: MenuItem? = null
     private var filterMenuItem: MenuItem? = null
     private var newApps: NewAppsFragment? = null
     private var newAppsBack: NewAppsBackPreview? = null
@@ -92,12 +90,13 @@ class TabsFragment : ScreenFragment() {
     private var viewPager: ViewPager2? = null
     private var onBackPressedCallback: OnBackPressedCallback? = null
 
-    private var searchQuery = ""
+    internal var catalogQuery = ""
+        private set
     private var pendingSearchQuery: String? = null
     private val searchDebouncer by lazy { Debouncer(lifecycleScope, SEARCH_DEBOUNCE_MILLIS) }
 
     internal val searchExpanded: StateFlow<Boolean>
-        get() = viewModel.isSearchActionItemExpanded
+        get() = viewModel.searchExpanded
 
     internal val refreshInProgress
         get() = combine(mainActivity.manualRefresh.pending, SyncService.isSyncing) { pending, syncing ->
@@ -135,20 +134,25 @@ class TabsFragment : ScreenFragment() {
 
         mainActivity.onToolbarCreated(toolbar)
         newApps = childFragmentManager.findFragmentByTag(NEW_APPS) as? NewAppsFragment
-        // Move focus from SearchView to Toolbar
-        toolbar.isFocusable = true
+        toolbarHeight = toolbar.layoutParams.height
         toolbar.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
             alignNewAppsTitle(bar as Toolbar)
         }
 
-        val searchView = FocusSearchView(toolbar.context).apply {
+        val home = TabsContentBinding.inflate(layoutInflater, fragmentBinding.fragmentContent, true)
+        val search = FloatingSearchBinding.inflate(layoutInflater, home.pageContent, false)
+        home.pageContent.addView(search.root)
+        panel = search
+        search.searchBack.setOnClickListener { closeSearch() }
+        search.toolbarSearch.apply {
+            // Save the query and keyboard state together, including pending keystrokes.
+            isSaveFromParentEnabled = false
             maxWidth = Int.MAX_VALUE
-            queryHint = getString(stringRes.search)
             setOnQueryTextListener(
                 object : SearchView.OnQueryTextListener {
                     override fun onQueryTextSubmit(query: String?): Boolean {
                         clearFocus()
-                        if (isResumed) searchDebouncer.now {
+                        if (searchExpanded.value) searchDebouncer.now {
                             setSearchQuery(query)
                             // Only an explicit submit jumps: typing keeps the reader's position.
                             scrollActiveListToTop()
@@ -157,12 +161,12 @@ class TabsFragment : ScreenFragment() {
                     }
 
                     override fun onQueryTextChange(newText: String?): Boolean {
-                        if (isResumed) {
+                        if (searchExpanded.value) {
                             // One search per pause in typing; clearing the search is immediate.
                             if (newText.isNullOrEmpty()) {
                                 searchDebouncer.now { setSearchQuery(newText) }
                             } else {
-                                searchDebouncer.submit { if (isResumed) setSearchQuery(newText) }
+                                searchDebouncer.submit { setSearchQuery(newText) }
                             }
                         }
                         return true
@@ -177,37 +181,6 @@ class TabsFragment : ScreenFragment() {
                     setGroupDividerEnabled(true)
                 }
             }
-
-            searchMenuItem = add(0, R.id.toolbar_search, 0, stringRes.search)
-                .setActionView(searchView)
-                .setShowAsActionFlags(
-                    MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW,
-                )
-                .setOnActionExpandListener(
-                    object : MenuItem.OnActionExpandListener {
-                        override fun onMenuItemActionExpand(item: MenuItem): Boolean {
-                            viewModel.isSearchActionItemExpanded.value = true
-                            filterMenuItem?.isVisible = false
-                            menuSheetItem?.isVisible = false
-                            themeMenuItem?.isVisible = false
-                            // Typing three letters starts the fuzzy search: have its index ready.
-                            lifecycleScope.launch(Dispatchers.IO) {
-                                Database.ProductAdapter.warmSearchIndex()
-                            }
-                            return true
-                        }
-
-                        override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
-                            viewModel.isSearchActionItemExpanded.value = false
-                            menuSheetItem?.isVisible = newApps == null
-                            filterMenuItem?.isVisible = newApps != null
-                            if (newApps != null) searchDebouncer.now { newApps?.setSearchQuery("") }
-                            themeMenuItem?.isVisible = true
-                            return true
-                        }
-                    },
-                )
-                .apply { isVisible = false }
 
             // The gear opens the home menu (Favourites, Repositories, Settings) from the bottom.
             menuSheetItem = add(0, R.id.toolbar_menu, 1, stringRes.show_more)
@@ -229,14 +202,15 @@ class TabsFragment : ScreenFragment() {
             it.performTickFeedback()
             openFilters()
         }
-        themeMenuItem = toolbar.addThemeToggle(viewModel::setTheme)
-        searchQuery = savedInstanceState?.getString(STATE_SEARCH_QUERY).orEmpty()
-        if (newApps == null) setSearchQuery(searchQuery)
+        toolbar.addThemeToggle(viewModel::setTheme)
+        catalogQuery = if (newApps == null && !needSelectExplore && !needSelectUpdates) {
+            savedInstanceState?.getString(STATE_SEARCH_TEXT).orEmpty().ifBlank { "" }
+        } else ""
+        viewModel.searchExpanded.value = false
 
         val syncState =
             TabsToolbarBinding.inflate(layoutInflater, fragmentBinding.toolbarExtra, true).syncState
-        val home = TabsContentBinding.inflate(layoutInflater, fragmentBinding.fragmentContent, true)
-        val content = home.pageContent
+        val content = search.catalogPages
         // A bottom bar in portrait, a navigation rail in landscape (layout-land/tabs_content.xml).
         val navigation = home.root.findViewById<NavigationBarView>(R.id.bottom_navigation)
         val rail = navigation is NavigationRailView
@@ -289,7 +263,7 @@ class TabsFragment : ScreenFragment() {
                 override fun getItemCount(): Int = AppListFragment.Source.entries.size
                 override fun createFragment(position: Int): Fragment = AppListFragment(
                     source = AppListFragment.Source.entries[position],
-                ).also { it.setSearchQuery(searchQuery) }
+                )
             }
             content.addView(this)
             registerOnPageChangeCallback(pageChangeCallback)
@@ -318,7 +292,7 @@ class TabsFragment : ScreenFragment() {
                 launch {
                     combine(
                         exploreFilter.filter,
-                        viewModel.isSearchActionItemExpanded,
+                        viewModel.searchExpanded,
                     ) { filter, _ -> filter.isActive }.collect { active ->
                         updateFilterButton(active)
                         refreshBackCallback()
@@ -388,9 +362,9 @@ class TabsFragment : ScreenFragment() {
         newAppsBack = null
         super.onDestroyView()
 
-        searchMenuItem = null
+        searchDebouncer.now {}
+        panel = null
         menuSheetItem = null
-        themeMenuItem = null
         filterMenuItem = null
         newApps = null
         navigation?.animate()?.cancel()
@@ -408,27 +382,24 @@ class TabsFragment : ScreenFragment() {
         super.onSaveInstanceState(outState)
 
         viewPager?.let { outState.putInt(STATE_PAGE, it.currentItem) }
-        outState.putBoolean(STATE_SEARCH_FOCUSED, searchMenuItem?.actionView?.hasFocus() == true)
-        outState.putString(STATE_SEARCH_QUERY, searchQuery)
-        if (newApps != null && searchMenuItem?.isActionViewExpanded == true) {
-            // The latest keystroke may still be waiting for the search debounce.
-            val search = searchMenuItem?.actionView as FocusSearchView
-            outState.putString(STATE_NEW_SEARCH, search.query.toString())
+        if (searchExpanded.value) {
+            panel?.toolbarSearch?.let { field ->
+                outState.putString(STATE_SEARCH_TEXT, field.query.toString())
+                val ime = ViewCompat.getRootWindowInsets(field)?.isVisible(WindowInsetsCompat.Type.ime())
+                outState.putBoolean(STATE_SEARCH_FOCUSED, field.hasFocus() && ime != false)
+            }
         }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
         super.onViewStateRestored(savedInstanceState)
 
-        val search = searchMenuItem?.actionView as FocusSearchView
-        val localQuery = savedInstanceState?.getString(STATE_NEW_SEARCH)
-        if (newApps != null && localQuery != null) {
-            search.allowFocus = savedInstanceState.getBoolean(STATE_SEARCH_FOCUSED)
-            openSearch()
-            search.setQuery(localQuery, false)
-            newApps?.setSearchQuery(localQuery)
+        val text = savedInstanceState?.getString(STATE_SEARCH_TEXT)
+        if (text != null && !needSelectUpdates && !needSelectExplore) {
+            showSearch(focus = savedInstanceState.getBoolean(STATE_SEARCH_FOCUSED) && !isHidden)
+            panel?.toolbarSearch?.setQuery(text, false)
+            searchDebouncer.now { setSearchQuery(text) }
         }
-        search.allowFocus = true
         if (needSelectExplore) {
             needSelectExplore = false
             viewPager?.setCurrentItem(AppListFragment.Source.AVAILABLE.ordinal, false)
@@ -450,10 +421,9 @@ class TabsFragment : ScreenFragment() {
 
     private val backAction: BackAction
         get() = when {
-            newApps != null && viewModel.isSearchActionItemExpanded.value -> BackAction.CollapseSearchView
+            searchExpanded.value -> BackAction.CollapseSearchView
             newApps != null -> BackAction.CloseNewApps
             exploreFilter.filter.value.isActive -> BackAction.ClearFilter
-            viewModel.isSearchActionItemExpanded.value -> BackAction.CollapseSearchView
             else -> BackAction.None
         }
 
@@ -465,7 +435,7 @@ class TabsFragment : ScreenFragment() {
             }
 
             BackAction.CollapseSearchView -> {
-                searchMenuItem?.collapseActionView()
+                closeSearch()
             }
 
             BackAction.None -> {
@@ -479,7 +449,7 @@ class TabsFragment : ScreenFragment() {
         toolbar.title = getString(if (newApps != null) stringRes.new_applications else source.titleResId)
     }
 
-    /** Center the visible glyphs on the back arrow, including after closing toolbar search. */
+    /** Center the visible glyphs on the back arrow, including after closing search. */
     private fun alignNewAppsTitle(bar: Toolbar) {
         val label = bar.children.filterIsInstance<TextView>().firstOrNull { it.text == bar.title }
             ?: return
@@ -626,10 +596,10 @@ class TabsFragment : ScreenFragment() {
 
     internal fun openNewApps() {
         if (newApps != null || childFragmentManager.isStateSaved) return
-        searchDebouncer.now { searchMenuItem?.collapseActionView() }
+        closeSearch()
         val screen = NewAppsFragment()
         newApps = screen
-        childFragmentManager.commitNow { add(R.id.page_content, screen, NEW_APPS) }
+        childFragmentManager.commitNow { add(R.id.catalog_pages, screen, NEW_APPS) }
         updateHomeScreen()
     }
 
@@ -637,7 +607,7 @@ class TabsFragment : ScreenFragment() {
         val screen = newApps ?: return false
         if (childFragmentManager.isStateSaved) return false
         if (!animateExit) newAppsBack?.reset()
-        searchMenuItem?.collapseActionView()
+        closeSearch()
         childFragmentManager.commitNow {
             if (animateExit) setCustomAnimations(0, R.animator.new_apps_exit)
             remove(screen)
@@ -650,14 +620,13 @@ class TabsFragment : ScreenFragment() {
     /** Keep Explore laid out behind the child screen, including its horizontal rail position. */
     private fun updateHomeScreen() {
         val showing = newApps != null
-        val searching = searchMenuItem?.isActionViewExpanded == true
         viewPager?.isInvisible = showing
-        menuSheetItem?.isVisible = !showing && !searching
-        filterMenuItem?.isVisible = showing && !searching
+        menuSheetItem?.isVisible = !showing
+        filterMenuItem?.isVisible = showing
         updateFilterButton(exploreFilter.filter.value.isActive)
         if (showing) {
             toolbar.logo = null
-            toolbar.navigationIcon = toolbar.context.homeAsUp
+            showCircularBackButton()
             toolbar.setNavigationContentDescription(stringRes.back_to_explore)
             toolbar.setNavigationOnClickListener { closeNewApps() }
         } else {
@@ -665,8 +634,9 @@ class TabsFragment : ScreenFragment() {
             toolbar.navigationContentDescription = null
             toolbar.setLogo(R.drawable.toolbar_app_logo)
         }
-        val search = searchMenuItem?.actionView as FocusSearchView
-        search.queryHint = getString(if (showing) stringRes.search_new_apps else stringRes.search)
+        panel?.toolbarSearch?.queryHint = getString(
+            if (showing) stringRes.search_new_apps else stringRes.search_apps,
+        )
         viewPager?.let { updateTitle(AppListFragment.Source.entries[it.currentItem]) }
         setNavigationHidden(false)
         refreshBackCallback()
@@ -690,7 +660,10 @@ class TabsFragment : ScreenFragment() {
      */
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        if (hidden) newAppsBack?.reset()
+        if (hidden) {
+            newAppsBack?.reset()
+            panel?.toolbarSearch?.clearFocus()
+        }
         refreshBackCallback()
         if (view == null) return
         // The toolbar, the title and the arrow follow the state this page kept while covered.
@@ -712,37 +685,51 @@ class TabsFragment : ScreenFragment() {
         }
     }
 
-    internal fun openSearch() {
-        val item = searchMenuItem ?: return
-        if (item.isActionViewExpanded) {
-            (item.actionView as FocusSearchView).isIconified = false
-        } else {
-            item.expandActionView()
-        }
-    }
+    internal fun openSearch() = showSearch(focus = true)
 
-    /** Closes the toolbar search, for when another destination takes over from a shortcut. */
-    internal fun closeSearch() {
-        searchMenuItem?.takeIf { it.isActionViewExpanded }?.collapseActionView()
-    }
-
-    /**
-     * Opens the toolbar search. A blank query opens an empty search, for the launcher shortcut;
-     * a real query also fills it, for the app search deep links.
-     */
-    fun activateSearch(query: String?) {
-        if (isResumed) {
-            closeNewApps()
-            val searchMenuItem = searchMenuItem!!
-            searchMenuItem.expandActionView()
-
-            if (!query.isNullOrBlank()) {
-                val searchView = searchMenuItem.actionView as FocusSearchView
-                searchView.setQuery(query, true)
+    private fun showSearch(focus: Boolean) {
+        val search = panel ?: return
+        if (!searchExpanded.value) {
+            setPanelVisible(true)
+            viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                Database.ProductAdapter.warmSearchIndex()
             }
-        } else if (query != null) {
-            pendingSearchQuery = query
         }
+        if (focus) search.toolbarSearch.post {
+            if (panel === search && searchExpanded.value && !isHidden) {
+                search.toolbarSearch.isIconified = false
+            }
+        }
+    }
+
+    private fun setPanelVisible(visible: Boolean) {
+        val search = panel ?: return
+        viewModel.searchExpanded.value = visible
+        // Keep the app bar's status bar inset while the panel replaces its toolbar.
+        toolbar.isInvisible = visible
+        toolbar.updateLayoutParams { height = if (visible) 0 else toolbarHeight }
+        search.showPanel(visible)
+        refreshBackCallback()
+    }
+
+    internal fun closeSearch() {
+        val search = panel ?: return
+        if (!searchExpanded.value) return
+        search.toolbarSearch.clearFocus()
+        setPanelVisible(false)
+        search.toolbarSearch.setQuery("", false)
+        searchDebouncer.now { setSearchQuery("") }
+    }
+
+    /** The launcher shortcut opens an empty field. Deep links submit their query immediately. */
+    fun activateSearch(query: String?) {
+        if (!isResumed) {
+            pendingSearchQuery = query
+            return
+        }
+        closeNewApps()
+        showSearch(focus = query.isNullOrBlank())
+        if (!query.isNullOrBlank()) panel?.toolbarSearch?.setQuery(query, true)
     }
 
     private fun scrollActiveListToTop() {
@@ -756,12 +743,13 @@ class TabsFragment : ScreenFragment() {
     }
 
     private fun setSearchQuery(query: String?) {
-        val newSearchQuery = query.orEmpty()
+        val newSearchQuery = query.orEmpty().ifBlank { "" }
+        panel?.catalogPages?.isInvisible = searchExpanded.value && newSearchQuery.isEmpty()
         newApps?.let {
             it.setSearchQuery(newSearchQuery)
             return
         }
-        searchQuery = newSearchQuery
+        catalogQuery = newSearchQuery
         productFragments.forEach { it.setSearchQuery(newSearchQuery) }
     }
 
@@ -782,4 +770,18 @@ class TabsFragment : ScreenFragment() {
             }
         }
     }
+}
+
+/** Apply margins and clipping only in search mode, keeping the same pager. */
+internal fun FloatingSearchBinding.showPanel(visible: Boolean) {
+    searchHeader.isVisible = visible
+    catalogPages.isInvisible = visible
+    val side = if (visible) root.resources.getDimensionPixelSize(R.dimen.shape_margin_large) else 0
+    val vertical = if (visible) root.resources.getDimensionPixelSize(R.dimen.shape_margin_medium) else 0
+    root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        setMargins(side, vertical, side, vertical)
+    }
+    root.setBackgroundResource(if (visible) R.drawable.background_search_panel else 0)
+    root.clipToOutline = visible
+    root.elevation = vertical.toFloat()
 }

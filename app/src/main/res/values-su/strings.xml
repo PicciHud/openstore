@@ -220,4 +220,6 @@
     <string name="label_unknown_sdk">Teu dipikanyaho (%d)</string>
     <string name="label_sdk_version">Targét: Android %1$s | minimal: Android %2$s</string>
     <string name="new_applications">Aplikasi anyar</string>
+    <string name="search_apps">Téang aplikasi</string>
+    <string name="search_new_apps">Téang dina aplikasi anyar</string>
 </resources>

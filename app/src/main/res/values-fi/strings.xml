@@ -232,4 +232,6 @@
     <string name="copy_error_details">Kopioi virheen tiedot</string>
     <string name="copied_to_clipboard">Kopioitu</string>
     <string name="new_applications">Uudet sovellukset</string>
+    <string name="search_apps">Etsi sovelluksia</string>
+    <string name="search_new_apps">Etsi uusista sovelluksista</string>
 </resources>

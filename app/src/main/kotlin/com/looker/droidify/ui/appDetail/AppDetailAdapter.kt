@@ -559,7 +559,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         RecyclerView.ViewHolder(RecyclerView(context)) {
 
         init {
-            // The full width: the cells take a share of it (ScreenshotPageLayoutManager).
+            // The available width determines the common preview height.
             itemView.layoutParams = RecyclerView.LayoutParams(
                 RecyclerView.LayoutParams.MATCH_PARENT,
                 RecyclerView.LayoutParams.WRAP_CONTENT,
@@ -1647,7 +1647,9 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                         clipToPadding = false
                         // More room above, under the action buttons, than around the cells.
                         setPadding(12.dp, 24.dp, 12.dp, 8.dp)
-                        layoutManager = ScreenshotPageLayoutManager(context)
+                        layoutManager = ScreenshotPageLayoutManager(context) { position ->
+                            (adapter as? ScreenshotsAdapter)?.aspectRatio(position) ?: 0f
+                        }
                         ScreenshotPageSnapHelper().attachToRecyclerView(this)
                     }
                     // Rebinding the same screenshots (for example after the favourite button)

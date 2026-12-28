@@ -183,4 +183,6 @@
     <string name="update_all">Update lahat</string>
     <string name="suggested">Iminungkahi</string>
     <string name="new_applications">Mga bagong application</string>
+    <string name="search_apps">Maghanap ng mga app</string>
+    <string name="search_new_apps">Maghanap sa mga bagong app</string>
 </resources>

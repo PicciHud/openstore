@@ -259,4 +259,6 @@
     <string name="qr_camera_permission_required">يلزم الحصول على إذن الكاميرا لمسح رموز QR</string>
     <string name="qr_scan_failed">فشل مسح رمز QR</string>
     <string name="new_applications">التطبيقات الجديدة</string>
+    <string name="search_apps">البحث عن التطبيقات</string>
+    <string name="search_new_apps">البحث في التطبيقات الجديدة</string>
 </resources>

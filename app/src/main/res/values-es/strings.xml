@@ -250,4 +250,6 @@
     <string name="qr_camera_permission_required">Se requiere permiso de cámara para escanear códigos QR</string>
     <string name="qr_scan_failed">No se ha podido escanear el código QR</string>
     <string name="new_applications">Nuevas aplicaciones</string>
+    <string name="search_apps">Buscar aplicaciones</string>
+    <string name="search_new_apps">Buscar en aplicaciones nuevas</string>
 </resources>

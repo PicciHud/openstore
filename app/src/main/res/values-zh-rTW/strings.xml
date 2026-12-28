@@ -244,4 +244,6 @@
     <string name="qr_camera_permission_required">需要相機權限才能掃描 QR codes</string>
     <string name="qr_scan_failed">QR code 掃描失敗</string>
     <string name="new_applications">新的應用程式</string>
+    <string name="search_apps">搜尋應用程式</string>
+    <string name="search_new_apps">搜尋新應用程式</string>
 </resources>

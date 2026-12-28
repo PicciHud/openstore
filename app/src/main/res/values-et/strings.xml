@@ -233,4 +233,6 @@
     <string name="downloading_download_stats">Allalaadimise statistika allalaadimine</string>
     <string name="total">Kokku</string>
     <string name="downloading_rb_logs">Taasloodavuse logide allalaadimine</string>
+    <string name="search_apps">Otsi rakendusi</string>
+    <string name="search_new_apps">Otsi uutest rakendustest</string>
 </resources>

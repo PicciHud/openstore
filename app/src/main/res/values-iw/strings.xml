@@ -231,4 +231,6 @@
     <string name="downloading_rb_logs">מוריד יומני שחזור בנייה</string>
     <string name="downloading_download_stats">מוריד סטטיסטיקות הורדות</string>
     <string name="new_applications">יישומים חדשים</string>
+    <string name="search_apps">חיפוש אפליקציות</string>
+    <string name="search_new_apps">חיפוש באפליקציות חדשות</string>
 </resources>

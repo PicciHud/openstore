@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -57,7 +58,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         private const val STATE_LAYOUT_MANAGER = "layoutManager"
 
         private const val EXTRA_SOURCE = "source"
-        private const val EXTRA_SEARCH_QUERY = "search_query"
+        private const val STATE_BEFORE_SEARCH = "beforeSearch"
     }
 
     /** Each list has a fixed order: the most recently updated apps first in Explore, by name elsewhere. */
@@ -100,6 +101,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     private var layoutManagerState: Parcelable? = null
 
     private var searchQuery: String = ""
+    private var beforeSearch: Parcelable? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -108,7 +110,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     ): View {
         _binding = RecyclerViewWithFabBinding.inflate(inflater, container, false)
 
-        searchQuery = savedInstanceState?.getString(EXTRA_SEARCH_QUERY).orEmpty()
+        searchQuery = (requireParentFragment() as TabsFragment).catalogQuery
+        beforeSearch = savedInstanceState?.getParcelableCompat(STATE_BEFORE_SEARCH)
 
         val viewModel = viewModel
 
@@ -120,6 +123,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             } else {
                 LinearLayoutManager(context)
             }
+            isInvisible = searchQuery.isNotEmpty()
             isMotionEventSplittingEnabled = false
             setHasFixedSize(true)
             recycledViewPool.setMaxRecycledViews(AppListAdapter.ViewType.PRODUCT.ordinal, 30)
@@ -132,6 +136,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             )
             adapter = if (source == Source.UPDATES) {
                 val header = UpdatesHeaderAdapter(::showSignerMismatches)
+                header.searching = searchQuery.isNotEmpty()
                 updatesHeader = header
                 ConcatAdapter(header, appListAdapter)
             } else {
@@ -201,15 +206,23 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             }
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    tabs.refreshInProgress.collect { inProgress ->
-                        refresh.isEnabled = !inProgress
-                        indicator.isVisible = inProgress
+                    combine(tabs.refreshInProgress, tabs.searchExpanded) { syncing, searching ->
+                        syncing to searching
+                    }.collect { (inProgress, searching) ->
+                        refresh.isEnabled = !inProgress && !searching
+                        indicator.isVisible = inProgress && !searching
                     }
                 }
             }
         }
         if (source == Source.UPDATES) downloadConnection.bind(requireContext())
-        layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
+        // A tab can be recreated after the search was closed on a different tab.
+        if (searchQuery.isEmpty() && beforeSearch != null) {
+            layoutManagerState = beforeSearch
+            beforeSearch = null
+        } else {
+            layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
+        }
         mainActivity.cursorOwner.attach(
             callback = this,
             request = currentRequest(),
@@ -283,7 +296,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             outState.putParcelable(STATE_LAYOUT_MANAGER, managerState)
         }
         listHeader?.let { outState.putInt(STATE_RAIL_PAGE, it.page) }
-        outState.putString(EXTRA_SEARCH_QUERY, searchQuery)
+        outState.putParcelable(STATE_BEFORE_SEARCH, beforeSearch)
     }
 
     override fun onDestroyView() {
@@ -325,6 +338,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         // A loader reset can deliver null while restoring the list after a theme change.
         // Keep the saved position until the rows are available.
         if (cursor == null) return
+        recyclerView.isInvisible = false
         layoutManagerState?.let {
             layoutManagerState = null
             recyclerView.layoutManager?.onRestoreInstanceState(it)
@@ -372,9 +386,23 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     }
 
     fun setSearchQuery(newSearchQuery: String) {
-        if (view != null) {
+        if (view != null && searchQuery != newSearchQuery) {
+            if (searchQuery.isEmpty() || newSearchQuery.isEmpty()) {
+                recyclerView.stopScroll()
+                // Do not show the old catalog while the first search cursor is loading.
+                recyclerView.isInvisible = true
+                if (newSearchQuery.isEmpty()) {
+                    layoutManagerState = beforeSearch
+                    beforeSearch = null
+                } else {
+                    beforeSearch = layoutManagerState ?: recyclerView.layoutManager?.onSaveInstanceState()
+                    layoutManagerState = null
+                    recyclerView.scrollToPosition(0)
+                }
+            }
             searchQuery = newSearchQuery
-            if (source == Source.AVAILABLE) listHeader?.searching = newSearchQuery.isNotEmpty()
+            listHeader?.searching = newSearchQuery.isNotEmpty()
+            updatesHeader?.searching = newSearchQuery.isNotEmpty()
             mainActivity.cursorOwner.attach(
                 callback = this,
                 request = currentRequest(),

@@ -183,4 +183,6 @@
     <string name="number_of_applications">അപ്ലിക്കേഷനുകളുടെ എണ്ണം</string>
     <string name="password">പാസ്വേഡ്</string>
     <string name="new_applications">പുതിയ അപ്പ്ലിക്കേഷനുകൾ</string>
+    <string name="search_apps">ആപ്പുകൾ തിരയുക</string>
+    <string name="search_new_apps">പുതിയ ആപ്പുകളിൽ തിരയുക</string>
 </resources>

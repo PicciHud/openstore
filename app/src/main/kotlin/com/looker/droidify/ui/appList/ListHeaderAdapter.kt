@@ -33,7 +33,7 @@ internal class ListHeaderAdapter(
         set(value) {
             if (field == value) return
             field = value
-            notifyItemChanged(0, Unit)
+            if (value) notifyItemRemoved(0) else notifyItemInserted(0)
         }
 
     var apps: List<NewApp>? = null
@@ -43,7 +43,7 @@ internal class ListHeaderAdapter(
                 page = 0
             }
             field = value
-            notifyItemChanged(0, Unit)
+            if (!searching) notifyItemChanged(0, Unit)
         }
 
     /** Colors the filter button, so a filtered list is not mistaken for the whole catalog. */
@@ -52,10 +52,10 @@ internal class ListHeaderAdapter(
             if (field == value) return
             field = value
             // With a payload the same view is updated, without the fade of a changed item.
-            notifyItemChanged(0, Unit)
+            if (!searching) notifyItemChanged(0, Unit)
         }
 
-    override fun getItemCount(): Int = 1
+    override fun getItemCount(): Int = if (searching) 0 else 1
 
     // The lists share view types with AppListAdapter (ConcatAdapter without isolated view types,
     // so its recycled view pool settings keep working): the layout id cannot clash with them.
@@ -78,7 +78,7 @@ internal class ListHeaderAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         if (holder.rail == null) holder.binding.orderName.text = orderName
-        holder.rail?.bind(apps, filterActive, searching, page)
+        holder.rail?.bind(apps, filterActive, page)
         val filter = holder.binding.filter
         filter.isActivated = filterActive
         ViewCompat.setStateDescription(

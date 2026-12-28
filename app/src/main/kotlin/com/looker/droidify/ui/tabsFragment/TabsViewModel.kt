@@ -27,7 +27,7 @@ class TabsViewModel @Inject constructor(
         .catch { it.printStackTrace() }
         .asStateFlow(0)
 
-    val isSearchActionItemExpanded = MutableStateFlow(false)
+    val searchExpanded = MutableStateFlow(false)
 
     fun setTheme(theme: Theme) {
         viewModelScope.launch { settingsRepository.setTheme(theme) }

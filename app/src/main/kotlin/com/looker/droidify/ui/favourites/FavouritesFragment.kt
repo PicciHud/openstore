@@ -57,5 +57,6 @@ class FavouritesFragment : ScreenFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         mainActivity.onToolbarCreated(toolbar)
+        if (toolbar.navigationIcon != null) showCircularBackButton()
     }
 }

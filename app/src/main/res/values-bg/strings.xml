@@ -247,4 +247,6 @@
     <string name="qr_camera_permission_required">За сканиране на QR кодове се изисква разрешение за достъп до камерата</string>
     <string name="qr_scan_failed">Неуспешно сканиране на QR кода</string>
     <string name="new_applications">Нови приложения</string>
+    <string name="search_apps">Търсене на приложения</string>
+    <string name="search_new_apps">Търсене в новите приложения</string>
 </resources>
