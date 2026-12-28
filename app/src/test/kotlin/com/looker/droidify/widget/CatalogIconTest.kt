@@ -271,6 +271,71 @@ class CatalogIconTest {
         assertEquals(Color.BLACK, result.getPixel(50, 50))
     }
 
+    /** A rounded gradient on opaque padding, with a partially transparent seam like Mindwtr. */
+    private fun framedGradient(
+        matte: Int = Color.BLACK,
+        inset: Int = 10,
+        seam: Boolean = true,
+        split: Boolean = false,
+    ) = tile(128) { x, y ->
+        val dx = maxOf(0, inset + 20 - x, x - (107 - inset))
+        val dy = maxOf(0, inset + 20 - y, y - (107 - inset))
+        val radiusSquared = dx * dx + dy * dy
+        val gradient = Color.rgb(55, 190 - y, 238)
+        when {
+            radiusSquared > 21 * 21 -> matte
+            radiusSquared > 20 * 20 -> if (seam) ColorUtils.setAlphaComponent(gradient, 64) else matte
+            x in 47..63 && y in 47..80 -> Color.BLACK
+            x in 64..80 && y in 47..80 -> Color.WHITE
+            split -> if (y < 64) Color.BLUE else Color.RED
+            else -> gradient
+        }
+    }
+
+    @Test
+    fun `Mindwtr style padding is removed without repainting the gradient or internal details`() = runTest {
+        for (matte in listOf(Color.BLACK, Color.WHITE)) {
+            val source = framedGradient(matte)
+            for (requested in listOf(46, 56, 72, 144)) {
+                val result = frame(source, requested)
+                assertEquals(108, result.width)
+                assertEquals(108, result.height)
+                val original = IntArray(108 * 108)
+                val actual = IntArray(original.size)
+                source.getPixels(original, 0, 108, 10, 10, 108, 108)
+                result.getPixels(actual, 0, 108, 0, 0, 108, 108)
+                assertTrue(original.contentEquals(actual))
+                assertEquals(Color.rgb(55, 180, 238), result.getPixel(54, 0))
+                assertEquals(Color.rgb(55, 73, 238), result.getPixel(54, 107))
+                assertEquals(matte, source.getPixel(0, 64))
+            }
+        }
+    }
+
+    @Test
+    fun `a blended rim loses only one extra pixel on each side`() = runTest {
+        val source = framedGradient()
+        for (x in 30..97) source.setPixel(x, 10, Color.rgb(28, 90, 119))
+        val result = frame(source)
+        assertEquals(106, result.width)
+        assertEquals(106, result.height)
+        assertEquals(source.getPixel(64, 11), result.getPixel(53, 0))
+        assertEquals(source.getPixel(64, 116), result.getPixel(53, 105))
+    }
+
+    @Test
+    fun `opaque frames narrow outlines and abrupt color changes keep their margins`() = runTest {
+        for (source in listOf(
+            framedGradient(seam = false),
+            framedGradient(inset = 4),
+            framedGradient(split = true),
+        )) {
+            val result = frame(source, 128)
+            assertEquals(128, result.width)
+            assertEquals(Color.BLACK, result.getPixel(1, 64))
+        }
+    }
+
     @Test
     fun `a plain symbol on a neutral background does not lose its outline`() = runTest {
         for (symbol in listOf(Color.BLACK, Color.BLUE)) {

@@ -20,7 +20,7 @@ import kotlin.math.abs
  * same colors whatever size the view requested: the list, the detail and the rail agree.
  */
 internal object CatalogIconTransformation : Transformation() {
-    override val cacheKey = "openstore.catalogIcon.v4"
+    override val cacheKey = "openstore.catalogIcon.v5"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val matte = input.neutralCorners()
@@ -32,6 +32,9 @@ internal object CatalogIconTransformation : Transformation() {
         val solidSquare = artwork.bounds.width() == artwork.bounds.height() &&
             artwork.opaquePixels == artwork.bounds.width() * artwork.bounds.height()
         val edgeColor = if (solidSquare && matte == null) null else input.edgeColor(artwork, matte)
+        if (edgeColor == null && matte != null) {
+            input.gradientTile(artwork, matte)?.let { return it }
+        }
         val extend = edgeColor != null
         val bounds = if (extend) artwork.solidBounds else artwork.bounds
         if (!extend && solidSquare) {
@@ -70,6 +73,7 @@ internal fun Bitmap.catalogColor(): CatalogColor = selectColor(neutralCorners(),
 private class IconArtwork(
     val bounds: Rect,
     val solidBounds: Rect,
+    val softBounds: Rect?,
     val opaquePixels: Int,
     val dominantColor: Int,
 )
@@ -107,6 +111,7 @@ private fun inspectIcon(bitmap: Bitmap, matte: Int?, dominantColor: Int): IconAr
     val pixels = IntArray(width * rows)
     val bounds = Rect()
     val solidBounds = Rect()
+    val softBounds = if (matte != null) Rect() else null
     var opaque = 0
     for (y in 0 until height) {
         val offset = (y % rows) * width
@@ -119,6 +124,7 @@ private fun inspectIcon(bitmap: Bitmap, matte: Int?, dominantColor: Int): IconAr
             if (alpha == 0) continue
             bounds.union(x, y, x + 1, y + 1)
             if (alpha == 255) opaque++
+            if (alpha < 224) softBounds?.union(x, y, x + 1, y + 1)
             // The matte is not artwork: it is not the solid background either.
             if (matte != null && pixel.distanceTo(matte) <= 20) continue
             // Exclude soft shadows when measuring an existing background.
@@ -127,7 +133,7 @@ private fun inspectIcon(bitmap: Bitmap, matte: Int?, dominantColor: Int): IconAr
     }
     // Coil handles an empty image like a decode failure, including the usual icon retry.
     require(!bounds.isEmpty) { "Empty icon" }
-    return IconArtwork(bounds, solidBounds, opaque, dominantColor)
+    return IconArtwork(bounds, solidBounds, softBounds, opaque, dominantColor)
 }
 
 /** One canonical size for color analysis: the size the view requested never changes a color. */
@@ -333,6 +339,76 @@ private fun Bitmap.edgeColor(artwork: IconArtwork, matte: Int?): Int? {
     val inset = minOf(box.left, box.top, width - box.right, height - box.bottom)
     if (matte != null && corners >= 3 && inset in 1..side / 16) return null
     return Color.rgb(red / edges, green / edges, blue / edges)
+}
+
+/**
+ * A flattened margin can surround a rounded gradient that fails the single-color test.
+ * Only crop when a translucent transition separates the artwork from a wide, centered
+ * matte. An opaque outline alone is ambiguous. Keep the original gradient and symbol.
+ */
+private fun Bitmap.gradientTile(artwork: IconArtwork, matte: Int): Bitmap? {
+    val box = artwork.solidBounds
+    val soft = artwork.softBounds ?: return null
+    val side = box.width()
+    if (width != height || side != box.height() || side < 32 || side < width * 0.70f) return null
+    val insets = intArrayOf(box.top, width - box.right, height - box.bottom, box.left)
+    if (insets.min() <= side / 16 || insets.max() - insets.min() > 2) return null
+    if (artwork.opaquePixels < width * height * 0.90f || soft.isEmpty ||
+        abs(soft.left - box.left) > 2 || abs(soft.right - box.right) > 2 ||
+        abs(soft.top - box.top) > 2 || abs(soft.bottom - box.bottom) > 2
+    ) return null
+
+    // Walk clockwise. Sample inside the artwork, away from antialiased edge pixels.
+    val crop = Rect(box)
+    fun sample(edge: Int, along: Int, depth: Int): Int = when (edge) {
+        0 -> getPixel(crop.left + along, crop.top + depth)
+        1 -> getPixel(crop.right - 1 - depth, crop.top + along)
+        2 -> getPixel(crop.right - 1 - along, crop.bottom - 1 - depth)
+        else -> getPixel(crop.left + depth, crop.bottom - 1 - along)
+    }
+
+    var trim = false
+    for (edge in 0..3) {
+        val outside = sample(edge, side / 2, -insets[edge])
+        if (Color.alpha(outside) != 255 || outside.distanceTo(matte) > 8) return null
+        val rim = sample(edge, side / 2, 0)
+        if (Color.alpha(rim) < 255 || rim.distanceTo(sample(edge, side / 2, 1)) > 15) trim = true
+    }
+    // A downsampled source may blend a single row or column with the matte.
+    if (trim) crop.inset(1, 1)
+    val size = crop.width()
+    val positions = intArrayOf(8, 23, 36, 50, 64, 77)
+    val ring = IntArray(4 * positions.size)
+    for (edge in 0..3) {
+        for ((index, percent) in positions.withIndex()) {
+            // The diagonal of the 29.17% view mask starts 8.54% in from each corner.
+            val depth = if (index == 0) 8 else 3
+            val pixel = sample(edge, size * percent / 100, size * depth / 100)
+            if (Color.alpha(pixel) < 224 || pixel.distanceTo(matte) <= 32) return null
+            ring[edge * positions.size + index] = pixel
+        }
+    }
+    // Require gradual local changes and a meaningful overall change.
+    var previous = ring.last()
+    for (pixel in ring) {
+        if (pixel.distanceTo(previous) > 24) return null
+        previous = pixel
+    }
+    if (ring.none { it.distanceTo(ring.first()) > 32 }) return null
+
+    var field = 0
+    var symbol = 0
+    for (y in 1..7) {
+        for (x in 1..7) {
+            val pixel = getPixel(crop.left + size * x / 8, crop.top + size * y / 8)
+            if (Color.alpha(pixel) < 224) return null
+            val distance = ring.minOf { it.distanceTo(pixel) }
+            if (distance <= 24) field++
+            if (distance > 56) symbol++
+        }
+    }
+    if (field < 24 || symbol < 2) return null
+    return Bitmap.createBitmap(this, crop.left, crop.top, size, size)
 }
 
 /** Extend only the outer runs. Black or white details inside the artwork stay intact. */
