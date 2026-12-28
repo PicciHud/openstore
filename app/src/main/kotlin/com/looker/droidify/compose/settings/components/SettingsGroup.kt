@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,20 +37,24 @@ fun LazyListScope.settingsGroup(
     val settings = SettingsGroupScope().apply(content).settings
     item(key = "group $title") { SettingHeader(title = stringResource(title)) }
     settings.forEachIndexed { index, (key, setting) ->
-        item(key = key) { SettingSegment(Segment.of(index, settings.size), setting) }
+        item(key = key) { SettingSegment(Segment.of(index, settings.size), content = setting) }
     }
 }
 
 /** The Compose version of `View.applySegment` (widget/Segments.kt), with the same sizes. */
 @Composable
-private fun SettingSegment(segment: Segment, content: @Composable () -> Unit) {
+internal fun SettingSegment(
+    segment: Segment,
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
+    content: @Composable () -> Unit,
+) {
     val outer = dimensionResource(R.dimen.segment_corner_outer)
     val inner = dimensionResource(R.dimen.segment_corner_inner)
     val top = if (segment.roundTop) outer else inner
     val bottom = if (segment.roundBottom) outer else inner
     Surface(
         shape = RoundedCornerShape(top, top, bottom, bottom),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = color,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)

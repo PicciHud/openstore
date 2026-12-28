@@ -309,6 +309,7 @@
     <string name="no_new_apps">Nessuna nuova app negli ultimi 30 giorni.</string>
     <string name="no_new_apps_filtered">Nessuna nuova app con questi filtri.</string>
     <string name="new_apps_page">Pagina %1$d di %2$d</string>
+    <string name="close_sheet">Chiudi</string>
     <string name="navigate_back">Indietro</string>
     <string name="back_to_explore">Torna a Esplora</string>
     <string name="search_new_apps">Cerca nelle novità</string>
