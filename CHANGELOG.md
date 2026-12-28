@@ -21,6 +21,7 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 - Long version numbers can wrap without cutting off the Update button.
 - The Launch button no longer flashes when you return to OpenStore.
 - Landscape screenshots in app details now match the height of portrait screenshots and keep their original proportions.
+- OpenStore reads the list of installed apps in the background during startup, so the first screen appears sooner.
 
 ## v0.7.8-openstore.38
 
