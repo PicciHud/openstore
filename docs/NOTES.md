@@ -10,6 +10,10 @@ Merge `805b520c` brought the seven interface changes and their documentation int
 - BUG-006 (`79be2a6c`) covers equal preview heights and scrolling in Duorem.
 - UI-013 (`750857ae`) passed all 20 search checks, including keyboard and Back behavior, tab changes, filters, New apps, rotation, themes, launcher entry, scrolling and returning from details. Both search hints are present in all 58 resource sets. Native-language review remains part of TECH-003.
 
+### List recreation and New apps restore
+
+The maintainer reported successful debug builds, unit tests, lint, installation and phone checks for the retained-loader and carousel/restore work. Explore and Installed theme-change logs showed `delivered reused=true time=0ms` without a reload; the residual Updates, changed-query/filter, pending-load, mid-list/partial-carousel rotation and final graphics checks also passed. The checks covered both theme directions, stable rows and scroll positions, and preservation of the carousel page. A fresh process or a request that is not exactly reusable still follows the normal query path.
+
 ### UI-004 typography
 
 The maintainer reported a successful debug build, unit tests, lint and installation with Nunito 3.602. All visual checks passed on the phone, including light and dark themes, both orientations, larger text, search with the keyboard open, navigation, catalog scrolling, app details, settings and third-party notices.

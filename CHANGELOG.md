@@ -22,6 +22,7 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 - The Launch button no longer flashes when you return to OpenStore.
 - Landscape screenshots in app details now match the height of portrait screenshots and keep their original proportions.
 - OpenStore reads the list of installed apps in the background during startup, so the first screen appears sooner.
+- App lists no longer reload unnecessarily when you change theme or rotate the screen; the New apps carousel and scroll position are preserved.
 
 ## v0.7.8-openstore.38
 
