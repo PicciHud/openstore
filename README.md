@@ -10,32 +10,20 @@ OpenStore is an Android client for F-Droid repositories. It is an independent ha
 
 ## Differences from Droid-ify
 
-This section describes the `custom` branch. See [Unreleased](CHANGELOG.md#unreleased) for changes since the latest published APK.
+This section describes the `custom` branch. See [Unreleased](CHANGELOG.md#unreleased) for changes since the latest published APK. Full implementation details in [docs/CHANGES.md](docs/CHANGES.md).
 
-- **Bottom navigation:** Explore, Installed and Updates are in a bottom bar (a side rail in landscape). In both orientations, the selected icon is filled and the other two are outlined. The outlined gear at the top right opens a menu from the bottom with Favourites, Repositories and Settings, and Back returns to the list you left, with its scroll position, tab and search. On Android 13 and later, the back gesture previews the tabs when you close a page directly above them. On devices with predictive Back, swiping back from New apps previews Explore. Settings, New apps, Repositories and Favourites have circular Back buttons. Update available → Settings still lacks a preview.
-- **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again. The bar stays in place when a list is empty or when Updates would fit on screen with the bar hidden.
-- **Floating search** opens from the search button in Explore, Installed and New apps. Start typing to see matches without the catalog headings. Switch tabs to search another list, including Updates. Opening an app and going back keeps your query and position in the results. Search in New apps stays within that list. Tap × to clear the text or the arrow to close the panel. Android Back hides the keyboard first, then closes the panel. Closing search restores your list position, filters and floating buttons.
-- **Launcher shortcuts:** a long press on the app icon offers **Search** and **Updates** (Android 7.1+), with vector icons.
-- **Scroll to top:** an up arrow returns to the first row in Explore, Installed and New apps. Pressing Enter or the keyboard search action also returns the active list to its first result; typing alone keeps the current position.
-- **Fast scrolling:** a small handle on the edge of a list scrolls it quickly, only when the drag starts on the handle, and only when the list overflows the screen.
-- **Pull to refresh:** close search and pull down at the top of Explore to refresh repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
-- **Startup and list recreation:** installed apps are read in the background during startup. Changing theme or rotating the screen reuses unchanged list requests when possible, preserving the New apps carousel and scroll position; a fresh process or changed search/filter still loads normally.
-- **Fuzzy search:** from three characters, search ignores case, accents and punctuation and tolerates a typo.
-- **Material 3 Expressive look:** System, Light and Dark themes with rounded Nunito lettering; tap the moon or sun in the top bar to switch. Progress bars are wavy and show the percentage when it is known.
-- **Settings** highlights selected rows with a check mark. A single choice closes the list. In the automatic update exclusions list, each tap saves immediately, so you can change several apps before tapping ×. Confirmed choices and proxy edits survive rotation during dismissal. Third-party licenses opens in a dialog.
-- **Installer choices:** **Session** (default on every device, including MIUI), **Shizuku** and **Root**. A stored or imported `LEGACY` value is read as **Session**.
-- **Installation notifications:** After installing or updating a repository app, tap its completion notification to open it. Apps without a launcher show a brief confirmation instead.
-- **Session installer:** After a device restart, OpenStore discards its unfinished regular installations. If only OpenStore closed, tap Install or Update on the app page to automatically clear an interrupted installation and retry. Session can reuse an available APK after checking it again, even if OpenStore was closed. After a device restart it downloads a fresh copy. The option to delete APKs after successful installation still applies.
-- **New apps in Explore:** apps that first appeared in an enabled repository in the last 30 days, in an auto-advancing carousel. Card colors follow the app icons, including softly tinted backgrounds behind small bright details. The last page fades into the first automatically. The arrow at the end opens the full searchable list grouped by date (up to 50 apps).
-- **Explore filter:** a bottom sheet with **Categories** (14 icon groups plus Other) and **Repositories**; one of each can be combined with the search. Selected filters use the current theme for the background, outline and check mark. Icons keep their individual colors. Filters are in memory only and reset when the app restarts.
-- **App icons:** rounded corners, a themed fallback symbol when artwork is missing, and consistent backgrounds across screens. OpenStore can remove wide black or white margins around rounded gradient icons while keeping the original artwork.
-- **App details** show portrait and landscape screenshots at the same height. Swipe across wide images or tap one to open it full screen. Long version numbers wrap inside the Update button.
-- **Updates:** a badge on the tab with the number of updates, their total size, per-app versions, size, changes and new permissions, a card for updates hidden by a signer change, and a **Check for updates** button when the list is empty.
-- **Repositories:** the number of enabled repositories, a switch for each one, a sync-status badge under each address (green success, red error, gray never synced) and **Last sync** / **Last error** on the repository page.
-- **Download notification:** on Android 16 and later the download can appear as a Live Update with the percentage in the status bar and on the lock screen.
-- **Automatic updates:** single apps can be excluded (switch on the app page, list in Settings); Updates marks the apps Android will ask to confirm.
-- **Self-update:** **Settings → OpenStore** checks GitHub releases on demand with **Check now**; automatic checks are off by default (12 hours, daily or weekly) and ask about battery optimization. You can scroll through the versions and release notes while the download button and progress stay in view. The APK is downloaded, verified against the GitHub digest, package, version code and the release signing certificate, and installed only through the system confirmation.
-- **Third-party licenses:** **Settings → Credits → Third-party licenses** lists the bundled libraries and their licenses.
+- **Bottom navigation** with filled/outlined icons; gear menu (Favourites, Repositories, Settings); predictive back on Android 13+.
+- **Floating search** with position restore; fuzzy matching from 3 characters.
+- **Hide on scroll**: bottom bar and FABs hide when scrolling down, reappear scrolling up.
+- **New apps carousel** in Explore (30-day window, auto-advancing, icon-tinted cards).
+- **Explore filters**: categories and repositories bottom sheet, in-memory only.
+- **Session installer** (default) with Shizuku and Root alternatives; interrupted install recovery.
+- **Self-update** from GitHub Releases with digest and signature verification.
+- **Material 3 Expressive** with Nunito typography, System/Light/Dark themes.
+- **Installation notifications** open installed apps directly.
+- **Repository sync status** badges and Last sync / Last error display.
+- **Automatic update exclusions** per app; confirmation-required updates marked.
+- **Download Live Update** on Android 16+.
 
 See the [roadmap](ROADMAP.md) for proposed features and reported issues, the [changelog](CHANGELOG.md) for released changes and the [fork changes](docs/CHANGES.md) for implementation details.
 
