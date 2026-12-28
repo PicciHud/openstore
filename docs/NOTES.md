@@ -2,7 +2,7 @@
 
 ## Verified since release 38
 
-Merge `805b520c` brought the seven interface changes and their documentation into `custom`. The maintainer reported successful debug builds, unit tests, lint, installation and phone checks for all seven changes. These changes are [unreleased](../CHANGELOG.md#unreleased).
+Merge `805b520c` brought the seven interface changes and their documentation into `custom`. The maintainer reported successful debug builds, unit tests, lint, installation and phone checks for all seven changes. These changes shipped in [release 39](../CHANGELOG.md#v078-openstore39).
 
 - UI-010 (`52bb3d9a`) and UI-011 (`656a25cd`) cover the outlined gear and the circular Back buttons on all four screens.
 - BUG-004 (`40e6ccad`) and BUG-005 (`de20afb6`) cover the multiline Update button and returning from Vela Maps without a flash.
@@ -77,7 +77,7 @@ The maintainer reported a successful debug build, unit tests, lint and installat
 
 ### Gradient icon margins (merge `b4b38c48`)
 
-**Done (verified):** `37d3d7c7` was merged into `custom` as `b4b38c48` and pushed. The maintainer reported a successful debug build, unit tests, lint, installation and phone checks: rounded gradient icons (Mindwtr) fill their corners without a black or white frame; other icons are unchanged. Documentation was aligned in the same merge (CHANGELOG, README, docs/CHANGES.md, AGENTS.md). These changes are [unreleased](../CHANGELOG.md#unreleased).
+**Done (verified):** `37d3d7c7` was merged into `custom` as `b4b38c48` and pushed. The maintainer reported a successful debug build, unit tests, lint, installation and phone checks: rounded gradient icons (Mindwtr) fill their corners without a black or white frame; other icons are unchanged. Documentation was aligned in the same merge (CHANGELOG, README, docs/CHANGES.md, AGENTS.md). These changes shipped in [release 39](../CHANGELOG.md#v078-openstore39).
 
 **Missing / open:** other repository icons (reported by the maintainer on the phone: Fread, HeliBoard, OpenJot, Obtainium) are a rounded tile on transparent padding and still show a margin. Verified by analyzing the actual F-Droid icon files (icons-480 and icons-640 buckets): at 192 px the perimeter is a gradient, the dominant-color edge check fails and the logo stops at about 89% of the container. Tracked as [UI-014](../ROADMAP.md) (Proposed). **[DA CONFERMARE]** the overall picture across more icons and both themes on the phone.
 

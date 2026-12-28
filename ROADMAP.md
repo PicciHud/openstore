@@ -10,7 +10,7 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 
 [Release 38](CHANGELOG.md#v078-openstore38) shipped F-003, UI-002, UI-003, UI-005 through UI-009 and BUG-003. See the [release checks](docs/NOTES.md#release-38) for signed APK verification and device results.
 
-UI-010 through UI-013 and BUG-004 through BUG-006 are verified and merged into `custom` in `805b520c`. See the [device checks](docs/NOTES.md#verified-since-release-38) and [unreleased changes](CHANGELOG.md#unreleased).
+[Release 39](CHANGELOG.md#v078-openstore39) shipped UI-004, UI-010 through UI-013 and BUG-004 through BUG-006, plus the New apps card color and gradient icon fixes. See the [release notes](CHANGELOG.md#v078-openstore39) and [device checks](docs/NOTES.md#verified-since-release-38).
 
 ## Features
 
