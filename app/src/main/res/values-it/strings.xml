@@ -312,6 +312,7 @@
     <string name="close_sheet">Chiudi</string>
     <string name="navigate_back">Indietro</string>
     <string name="back_to_explore">Torna a Esplora</string>
+    <string name="search_apps">Cerca app</string>
     <string name="search_new_apps">Cerca nelle novità</string>
     <string name="new_apps_newest">↓ Più recenti</string>
     <string name="new_apps_oldest">↑ Meno recenti</string>

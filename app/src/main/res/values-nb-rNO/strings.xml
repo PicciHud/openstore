@@ -192,4 +192,6 @@
     <string name="special_credits">Spesiell takk til</string>
     <string name="shizuku_not_installed">Shizuku er ikke installert</string>
     <string name="new_applications">Nye</string>
+    <string name="search_apps">Søk etter apper</string>
+    <string name="search_new_apps">Søk i nye apper</string>
 </resources>

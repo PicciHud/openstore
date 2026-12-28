@@ -253,4 +253,6 @@
     <string name="qr_camera_permission_required">Pro skenování QR kódů je vyžadováno oprávnění k fotoaparátu</string>
     <string name="qr_scan_failed">Nepodařilo se naskenovat QR kód</string>
     <string name="new_applications">Nové aplikace</string>
+    <string name="search_apps">Hledat aplikace</string>
+    <string name="search_new_apps">Hledat v nových aplikacích</string>
 </resources>

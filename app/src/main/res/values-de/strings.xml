@@ -247,4 +247,6 @@
     <string name="qr_camera_permission_required">Für das Scannen von QR-Codes ist die Kameraberechtigung erforderlich</string>
     <string name="qr_scan_failed">QR-Code konnte nicht gescannt werden</string>
     <string name="new_applications">Neue Anwendungen</string>
+    <string name="search_apps">Apps suchen</string>
+    <string name="search_new_apps">Neue Apps durchsuchen</string>
 </resources>

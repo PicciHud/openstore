@@ -183,4 +183,6 @@
     <string name="material_you_desc">ವಸ್ತು ನೀವು ಬಣ್ಣದ ಥೀಮ್ ಬಳಸಿ</string>
     <string name="repository_unreachable">ರೆಪೊಸಿಟರಿಯನ್ನು ತಲುಪಲಾಗುವುದಿಲ್ಲ</string>
     <string name="new_applications">ಹೊಸ ಅಪ್ಲಿಕೇಶನ್‌ಗಳು</string>
+    <string name="search_apps">ಆ್ಯಪ್‌ಗಳನ್ನು ಹುಡುಕಿ</string>
+    <string name="search_new_apps">ಹೊಸ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಹುಡುಕಿ</string>
 </resources>

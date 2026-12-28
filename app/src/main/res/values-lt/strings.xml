@@ -209,4 +209,6 @@
     <string name="export_repos_title">Eksportuoti saugyklas</string>
     <string name="export_repos_DESC">Eksportuoti visas saugyklas į failą</string>
     <string name="new_applications">Naujos programėlės</string>
+    <string name="search_apps">Ieškoti programėlių</string>
+    <string name="search_new_apps">Ieškoti tarp naujų programėlių</string>
 </resources>

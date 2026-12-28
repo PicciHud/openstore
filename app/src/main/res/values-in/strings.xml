@@ -241,4 +241,6 @@
     <string name="reproducibility_logs">Log Reproduksibilitas</string>
     <string name="reproducibility_logs_summary">Ambil dan tampilkan log verifikasi build yang dapat direproduksi dari IzzyOnDroid. Menonaktifkan fitur ini akan menghapus log reproduksibilitas yang ada.</string>
     <string name="new_applications">Aplikasi baru</string>
+    <string name="search_apps">Cari aplikasi</string>
+    <string name="search_new_apps">Cari di aplikasi baru</string>
 </resources>

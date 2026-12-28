@@ -192,4 +192,6 @@
     <string name="special_credits">スペシャルクレジット</string>
     <string name="shizuku_not_installed">Shizukuやしがインストールさりやびらん</string>
     <string name="new_applications">みーさるアプリ</string>
+    <string name="search_apps">アプリぬきんさく</string>
+    <string name="search_new_apps">みーさるアプリぬきんさく</string>
 </resources>

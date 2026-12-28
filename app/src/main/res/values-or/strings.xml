@@ -211,4 +211,6 @@
     <string name="installation_failed_DESC">%s ଇନସ୍ଟଲ କରିବାରେ ଅସଫଳ</string>
     <string name="insufficient_storage_DESC">ଏହି ଆପ୍ଲିକସନ୍ କୁ ଇନଷ୍ଟଲ୍ କରିବା ପାଇଁ ଆପଣଙ୍କ ଫୋନ୍ ରେ ଯଥ୍ୟେଷ୍ଟ ଜାଗା ନାହି।କିଛି ଜାଗା ସଫା କରି ଚେଷ୍ଟା କରନ୍ତୁ।</string>
     <string name="new_applications">ନୂତନ ପ୍ରୟୋଗଗୁଡ଼ିକ</string>
+    <string name="search_apps">ଆପ୍ ଖୋଜନ୍ତୁ</string>
+    <string name="search_new_apps">ନୂଆ ଆପ୍ ମଧ୍ୟରେ ଖୋଜନ୍ତୁ</string>
 </resources>

@@ -236,4 +236,6 @@
     <string name="rb_badge_unknown">Nezināms stāvoklis</string>
     <string name="downloading_rb_logs">Lejupielādē atkārtojamības žurnālus</string>
     <string name="new_applications">Jaunas aplikācijas</string>
+    <string name="search_apps">Meklēt lietotnes</string>
+    <string name="search_new_apps">Meklēt jaunajās lietotnēs</string>
 </resources>

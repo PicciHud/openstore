@@ -218,4 +218,6 @@
     <string name="switch_to_default_installer">기본 설치 관리자로 전환</string>
     <string name="label_open_video">동영상</string>
     <string name="new_applications">새로운 애플리케이션</string>
+    <string name="search_apps">앱 검색</string>
+    <string name="search_new_apps">새 앱에서 검색</string>
 </resources>

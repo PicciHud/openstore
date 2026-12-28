@@ -220,4 +220,6 @@
     <string name="label_open_video">Video</string>
     <string name="label_sdk_version">Mục tiêu: Android %1$s | Tối thiểu: Android %2$s</string>
     <string name="new_applications">Ứng dụng mới</string>
+    <string name="search_apps">Tìm ứng dụng</string>
+    <string name="search_new_apps">Tìm trong ứng dụng mới</string>
 </resources>

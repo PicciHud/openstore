@@ -369,18 +369,15 @@ internal class NewAppsRail(
         )
     }
 
-    fun bind(apps: List<NewApp>?, filtered: Boolean, searching: Boolean, page: Int) {
+    fun bind(apps: List<NewApp>?, filtered: Boolean, page: Int) {
         cancelFadeReset()
         // A refresh or a filter change can move the end page underneath a settling swipe.
         released = false
         val pages = railColumns(apps.orEmpty())
-        val visible = !searching && pages.isNotEmpty()
-        binding.heading.orderName.setText(
-            if (searching) R.string.recently_updated else R.string.new_applications,
-        )
-        binding.recent.isVisible = !searching
+        val visible = pages.isNotEmpty()
+        binding.heading.orderName.setText(R.string.new_applications)
         binding.pages.isVisible = visible
-        binding.noNewApps.isVisible = !searching && apps != null && apps.isEmpty()
+        binding.noNewApps.isVisible = apps != null && apps.isEmpty()
         binding.noNewApps.setText(if (filtered) R.string.no_new_apps_filtered else R.string.no_new_apps)
         binding.dots.isVisible = visible && pages.size > 1
         if (binding.dots.pageCount != pages.size) {
@@ -392,7 +389,7 @@ internal class NewAppsRail(
             if (paddingEnd != inset) setPaddingRelative(0, 0, inset, 0)
         }
         columns.submitList(pages) {
-            if (pages.isNotEmpty() && !searching) {
+            if (pages.isNotEmpty()) {
                 val target = page.coerceIn(pages.indices)
                 showPage(target)
             }

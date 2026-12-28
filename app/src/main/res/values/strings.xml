@@ -386,6 +386,7 @@
     <string name="close_sheet">Close</string>
     <string name="navigate_back">Back</string>
     <string name="back_to_explore">Back to Explore</string>
+    <string name="search_apps">Search for apps</string>
     <string name="search_new_apps">Search new apps</string>
     <string name="new_apps_newest">↓ Newest first</string>
     <string name="new_apps_oldest">↑ Oldest first</string>

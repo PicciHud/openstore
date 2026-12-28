@@ -244,4 +244,6 @@
     <string name="reproducibility_logs">Καταγραφές Αναπαράξιμων</string>
     <string name="reproducibility_logs_summary">Ανάκτηση και εμφάνιση καταγραφών επαλήθευσης αναπαράξιμων δομών από IzzyOnDroid. Η απενεργοποίηση καθαρίζει τα υπάρχοντα αρχεία.</string>
     <string name="new_applications">Νέες εφαρμογές</string>
+    <string name="search_apps">Αναζήτηση εφαρμογών</string>
+    <string name="search_new_apps">Αναζήτηση στις νέες εφαρμογές</string>
 </resources>

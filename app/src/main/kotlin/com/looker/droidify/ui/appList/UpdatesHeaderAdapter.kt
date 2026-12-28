@@ -36,7 +36,7 @@ class UpdatesHeaderAdapter(
                 field = value
                 // A payload lets the item animator reuse the header in place: without it the
                 // header cross-fades (flashes) at every progress update.
-                notifyItemChanged(0, PAYLOAD_REFRESH)
+                if (!searching) notifyItemChanged(0, PAYLOAD_REFRESH)
             }
         }
 
@@ -47,7 +47,7 @@ class UpdatesHeaderAdapter(
                 field = value
                 // A payload lets the item animator reuse the header in place: without it the
                 // header cross-fades (flashes) at every progress update.
-                notifyItemChanged(0, PAYLOAD_REFRESH)
+                if (!searching) notifyItemChanged(0, PAYLOAD_REFRESH)
             }
         }
 
@@ -56,11 +56,18 @@ class UpdatesHeaderAdapter(
         set(value) {
             if (field != value) {
                 field = value
-                notifyItemChanged(0, PAYLOAD_REFRESH)
+                if (!searching) notifyItemChanged(0, PAYLOAD_REFRESH)
             }
         }
 
-    override fun getItemCount(): Int = 1
+    var searching = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value) notifyItemRemoved(0) else notifyItemInserted(0)
+        }
+
+    override fun getItemCount(): Int = if (searching) 0 else 1
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)

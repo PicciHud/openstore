@@ -44,4 +44,6 @@
     <string name="edit_repository">ترمیم کریں</string>
     <string name="error_shizuku_service_unavailable">شِزُوکو/سُوئی سروس چل نہیں رہی</string>
     <string name="error_shizuku_not_running_DESC">شِزُوکو/سُوئی سروس چل نہیں رہی</string>
+    <string name="search_apps">ایپس تلاش کریں</string>
+    <string name="search_new_apps">نئی ایپس میں تلاش کریں</string>
 </resources>

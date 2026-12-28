@@ -250,4 +250,6 @@
     <string name="qr_camera_permission_required">Requer acesso à câmara para poder digitalizar códigos QR</string>
     <string name="qr_scan_failed">Erro ao digitalizar o código QR</string>
     <string name="new_applications">Novas aplicações</string>
+    <string name="search_apps">Procurar aplicações</string>
+    <string name="search_new_apps">Procurar nas novas aplicações</string>
 </resources>

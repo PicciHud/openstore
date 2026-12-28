@@ -250,4 +250,6 @@
     <string name="qr_camera_permission_required">Este necesară permisiunea camerei pentru scanarea codurilor QR</string>
     <string name="qr_scan_failed">Scanarea codului QR a eșuat</string>
     <string name="new_applications">Aplicații noi</string>
+    <string name="search_apps">Caută aplicații</string>
+    <string name="search_new_apps">Caută în aplicațiile noi</string>
 </resources>
