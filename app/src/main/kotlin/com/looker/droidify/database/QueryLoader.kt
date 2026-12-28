@@ -13,6 +13,7 @@ import androidx.loader.content.AsyncTaskLoader
  */
 class QueryLoader(
     context: Context,
+    private val requestKey: Any? = null,
     private val onTimed: ((rows: Int?, nanos: Long) -> Unit)? = null,
     private val prepare: ((Cursor, CancellationSignal) -> Cursor)? = null,
     private val query: (CancellationSignal) -> Cursor?,
@@ -20,6 +21,10 @@ class QueryLoader(
     private val observer = ForceLoadContentObserver()
     private var cancellationSignal: CancellationSignal? = null
     private var cursor: Cursor? = null
+
+    /** A new owner can reuse this loader only for the same request and an open cursor. */
+    internal fun canReuse(requestKey: Any?): Boolean =
+        this.requestKey == requestKey && !isReset && !isAbandoned && cursor?.isClosed == false
 
     override fun loadInBackground(): Cursor? {
         val cancellationSignal = synchronized(this) {
