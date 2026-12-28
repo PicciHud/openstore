@@ -114,7 +114,8 @@ internal class NewAppsRail(
     seeAll: () -> Unit,
     private val onPage: (Int) -> Unit,
 ) {
-    private val columns = Columns(scope, open, seeAll)
+    private val tones = LruCache<IconKey, Tones>(100)
+    private val columns = Columns(scope, open, seeAll, tones)
     private val manager = object : LinearLayoutManager(binding.root.context, RecyclerView.HORIZONTAL, false) {
         override fun measureChildWithMargins(child: View, widthUsed: Int, heightUsed: Int) {
             // The final column has no next preview. Reclaim its inset while preserving
@@ -401,11 +402,12 @@ internal class NewAppsRail(
         val scope: CoroutineScope,
         val open: (NewApp) -> Unit,
         val seeAll: () -> Unit,
+        val tones: LruCache<IconKey, Tones>,
     ) : ListAdapter<RailColumn, Column>(Diff) {
         val hasEndPage: Boolean get() = itemCount > 1 && getItem(itemCount - 1).top == null
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            Column(NewAppsColumnBinding.inflate(LayoutInflater.from(parent.context), parent, false), scope)
+            Column(NewAppsColumnBinding.inflate(LayoutInflater.from(parent.context), parent, false), scope, tones)
 
         override fun onBindViewHolder(holder: Column, position: Int) {
             val column = getItem(position)
@@ -429,17 +431,18 @@ internal class NewAppsRail(
             oldItem.top.sameRow(newItem.top) && oldItem.bottom.sameRow(newItem.bottom)
     }
 
-    private class Column(binding: NewAppsColumnBinding, scope: CoroutineScope) :
+    private class Column(binding: NewAppsColumnBinding, scope: CoroutineScope, tones: LruCache<IconKey, Tones>) :
         RecyclerView.ViewHolder(binding.root) {
         val gap = binding.rowGap
-        val top = Tile(binding.topTile, scope, true)
-        val bottom = Tile(binding.bottomTile, scope, false)
+        val top = Tile(binding.topTile, scope, true, tones)
+        val bottom = Tile(binding.bottomTile, scope, false, tones)
     }
 
     private class Tile(
         val binding: NewAppTileBinding,
         val scope: CoroutineScope,
         val upperTile: Boolean,
+        val tones: LruCache<IconKey, Tones>,
     ) {
         private val shape = GradientDrawable()
         private val light = binding.root.context.isLightTheme
@@ -536,7 +539,6 @@ internal class NewAppsRail(
 }
 
 private data class IconKey(val pkg: String, val version: String, val url: String?)
-private val tones = LruCache<IconKey, Tones>(100)
 
 internal data class Tones(val light: Int, val dark: Int)
 
