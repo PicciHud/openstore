@@ -3,9 +3,11 @@ package com.looker.droidify.widget
 import android.content.Context
 import android.util.AttributeSet
 import android.view.KeyEvent
+import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.looker.droidify.utility.extension.resources.TypefaceExtra
 
 class FocusSearchView : SearchView {
     constructor(context: Context) : super(context)
@@ -15,6 +17,12 @@ class FocusSearchView : SearchView {
         attrs,
         defStyleAttr,
     )
+
+    override fun onFinishInflate() {
+        super.onFinishInflate()
+        findViewById<TextView>(androidx.appcompat.R.id.search_src_text)?.typeface =
+            TypefaceExtra.regular(context)
+    }
 
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
         if (!hasFocus() || event.keyCode != KeyEvent.KEYCODE_BACK) {

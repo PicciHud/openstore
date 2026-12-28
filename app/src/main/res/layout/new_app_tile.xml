@@ -37,6 +37,7 @@
             android:textAppearance="@style/TextAppearance.OpenStore.Name" />
 
         <TextView
+            style="@style/TextAppearance.OpenStore.Regular"
             android:id="@+id/summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

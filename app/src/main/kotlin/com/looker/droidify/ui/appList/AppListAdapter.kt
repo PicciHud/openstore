@@ -191,7 +191,7 @@ class AppListAdapter(
             with(itemView as TextView) {
                 gravity = Gravity.CENTER
                 setPadding(20.dp, 20.dp, 20.dp, 20.dp)
-                typeface = TypefaceExtra.light
+                typeface = TypefaceExtra.regular(context)
                 setTextColor(context.getColorFromAttr(android.R.attr.colorPrimary))
                 textSize = 20f
                 layoutParams = RecyclerView.LayoutParams(

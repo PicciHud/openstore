@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.looker.droidify.compose.theme.settingTitle
 
 @Composable
 fun ActionSettingItem(
@@ -43,7 +44,7 @@ internal fun SettingText(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge,
+            style = settingTitle,
             color = MaterialTheme.colorScheme.onSurface.orDisabled(),
         )
         Text(

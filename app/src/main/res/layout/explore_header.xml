@@ -25,6 +25,7 @@
         android:importantForAccessibility="no" />
 
     <TextView
+        style="@style/TextAppearance.OpenStore.Regular"
         android:id="@+id/no_new_apps"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

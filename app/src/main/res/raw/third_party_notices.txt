@@ -42,8 +42,12 @@ Mozilla Public License 2.0
   contributors. Source: https://publicsuffix.org/list/
 
 SIL Open Font License 1.1
-- Roboto Flex, reduced to the title font - The Roboto Flex Project Authors.
-  Source: https://github.com/googlefonts/roboto-flex
+- Nunito Regular, Medium, SemiBold and Bold 3.602 - The Nunito Project Authors.
+  Source: https://github.com/googlefonts/nunito
+  https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM.ttf
+  https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhRTM.ttf
+  https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDGUmRTM.ttf
+  https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM.ttf
 
 ==============================================================================
 Apache License 2.0
@@ -990,9 +994,9 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ==============================================================================
-SIL Open Font License 1.1 (Roboto Flex)
+SIL Open Font License 1.1 (Nunito)
 
-Copyright 2011 The Roboto Flex Project Authors (https://github.com/googlefonts/roboto-flex)
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

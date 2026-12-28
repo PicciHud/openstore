@@ -9,25 +9,32 @@ import com.looker.droidify.R
 
 private val baseline = Typography()
 
-/** Roboto Flex, width 118 and weight 600, as the View titles (res/font/roboto_flex_title.ttf). */
-private val titleFontFamily = FontFamily(Font(R.font.roboto_flex_title, FontWeight.SemiBold))
+private val nunito = FontFamily(
+    Font(R.font.nunito_regular, FontWeight.Normal),
+    Font(R.font.nunito_medium, FontWeight.Medium),
+    Font(R.font.nunito_semibold, FontWeight.SemiBold),
+    Font(R.font.nunito_bold, FontWeight.Bold),
+)
 
-private fun TextStyle.title() = copy(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold)
+private fun TextStyle.nunito(weight: FontWeight) = copy(fontFamily = nunito, fontWeight = weight)
 
 val Typography = Typography(
-    displayLarge = baseline.displayLarge.title(),
-    displayMedium = baseline.displayMedium.title(),
-    displaySmall = baseline.displaySmall.title(),
-    headlineLarge = baseline.headlineLarge.title(),
-    headlineMedium = baseline.headlineMedium.title(),
-    headlineSmall = baseline.headlineSmall,
-    titleLarge = baseline.titleLarge.title(),
-    titleMedium = baseline.titleMedium,
-    titleSmall = baseline.titleSmall,
-    bodyLarge = baseline.bodyLarge,
-    bodyMedium = baseline.bodyMedium,
-    bodySmall = baseline.bodySmall,
-    labelLarge = baseline.labelLarge,
-    labelMedium = baseline.labelMedium,
-    labelSmall = baseline.labelSmall,
+    displayLarge = baseline.displayLarge.nunito(FontWeight.SemiBold),
+    displayMedium = baseline.displayMedium.nunito(FontWeight.SemiBold),
+    displaySmall = baseline.displaySmall.nunito(FontWeight.SemiBold),
+    headlineLarge = baseline.headlineLarge.nunito(FontWeight.SemiBold),
+    headlineMedium = baseline.headlineMedium.nunito(FontWeight.SemiBold),
+    headlineSmall = baseline.headlineSmall.nunito(FontWeight.SemiBold),
+    titleLarge = baseline.titleLarge.nunito(FontWeight.SemiBold),
+    titleMedium = baseline.titleMedium.nunito(FontWeight.SemiBold),
+    titleSmall = baseline.titleSmall.nunito(FontWeight.SemiBold),
+    bodyLarge = baseline.bodyLarge.nunito(FontWeight.Normal),
+    bodyMedium = baseline.bodyMedium.nunito(FontWeight.Normal),
+    bodySmall = baseline.bodySmall.nunito(FontWeight.Normal),
+    labelLarge = baseline.labelLarge.nunito(FontWeight.SemiBold),
+    labelMedium = baseline.labelMedium.nunito(FontWeight.Medium),
+    labelSmall = baseline.labelSmall.nunito(FontWeight.Medium),
 )
+
+// Settings titles retain the body scale and tracking of the original rows.
+internal val settingTitle = baseline.bodyLarge.nunito(FontWeight.SemiBold)

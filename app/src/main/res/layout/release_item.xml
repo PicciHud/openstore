@@ -32,7 +32,7 @@
                     android:layout_height="wrap_content"
                     android:singleLine="true"
                     android:textAllCaps="true"
-                    android:textAppearance="?textAppearanceLabelLarge" />
+                    android:textAppearance="@style/TextAppearance.OpenStore.ReleaseVersion" />
 
                 <ImageView
                     android:id="@+id/rb_badge"
@@ -54,6 +54,7 @@
             </LinearLayout>
 
             <TextView
+                style="@style/TextAppearance.OpenStore.Regular"
                 android:id="@+id/added"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -69,6 +70,7 @@
             android:orientation="horizontal">
 
             <TextView
+                style="@style/TextAppearance.OpenStore.Regular"
                 android:id="@+id/source"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -78,6 +80,7 @@
                 android:textSize="14sp" />
 
             <TextView
+                style="@style/TextAppearance.OpenStore.Regular"
                 android:id="@+id/size"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -89,6 +92,7 @@
         </LinearLayout>
 
         <TextView
+            style="@style/TextAppearance.OpenStore.Regular"
             android:id="@+id/compatibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -97,6 +101,7 @@
             android:textSize="14sp" />
 
         <TextView
+            style="@style/TextAppearance.OpenStore.Regular"
             android:id="@+id/sdk_ver"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
