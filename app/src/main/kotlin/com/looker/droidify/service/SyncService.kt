@@ -204,13 +204,15 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                 if (settings.dlStatsEnabled) {
                     DownloadStatsWorker.fetchDownloadStats(applicationContext)
                 }
+                // Read the repository list off the main thread: it is a blocking database
+                // query that would otherwise delay the first frame of the sync request.
+                val ids = withContext(Dispatchers.IO) {
+                    Database.RepositoryAdapter.getAll()
+                        .filter { it.enabled }
+                        .map { it.id }
+                }
+                sync(ids, request)
             }
-
-            val ids = Database.RepositoryAdapter.getAll()
-                .filter { it.enabled }
-                .map { it.id }
-
-            sync(ids, request)
         }
 
         fun sync(repository: Repository) {
@@ -643,35 +645,41 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             val updates = Database.ProductAdapter.getUpdates(skipSignatureCheck = false)
 
             if (!blocked && updates.isNotEmpty()) {
-                if (settings.notifyUpdate) {
-                    notificationManager?.notify(
-                        Constants.NOTIFICATION_ID_UPDATES,
-                        updatesAvailableNotification(this, updates),
-                    )
-                }
-                // Apps excluded from automatic updates are notified above, not updated.
-                val automatic = updates.filterNot {
-                    ProductPreferences[it.packageName].excludeFromAutoUpdate
-                }
-                if (settings.autoUpdate && automatic.isNotEmpty()) {
-                    // Automatic updates cannot ask for the Shizuku permission: skip them and
-                    // explain why, instead of letting every install fail without a message.
-                    val shizukuAlive = isShizukuAlive()
-                    if (shizukuBlocksAutoUpdate(
-                            settings.installerType,
-                            shizukuAlive,
-                            shizukuAlive && isShizukuGranted(),
-                            isSuiAvailable(),
-                        )
-                    ) {
+                // SharedPreferences reads, notification building and Shizuku IPC checks are
+                // blocking: run them on IO. State mutations return to the main thread.
+                withContext(Dispatchers.IO) {
+                    if (settings.notifyUpdate) {
                         notificationManager?.notify(
                             Constants.NOTIFICATION_ID_UPDATES,
-                            shizukuAutoUpdateBlockedNotification(this),
+                            updatesAvailableNotification(this@SyncService, updates),
                         )
-                    } else {
-                        autoUpdating = true
-                        autoUpdateStartedFor = automatic.map { it.packageName }
-                        updateAllAppsInternal(automatic)
+                    }
+                    // Apps excluded from automatic updates are notified above, not updated.
+                    val automatic = updates.filterNot {
+                        ProductPreferences[it.packageName].excludeFromAutoUpdate
+                    }
+                    if (settings.autoUpdate && automatic.isNotEmpty()) {
+                        // Automatic updates cannot ask for the Shizuku permission: skip them and
+                        // explain why, instead of letting every install fail without a message.
+                        val shizukuAlive = isShizukuAlive()
+                        if (shizukuBlocksAutoUpdate(
+                                settings.installerType,
+                                shizukuAlive,
+                                shizukuAlive && isShizukuGranted(),
+                                isSuiAvailable(),
+                            )
+                        ) {
+                            notificationManager?.notify(
+                                Constants.NOTIFICATION_ID_UPDATES,
+                                shizukuAutoUpdateBlockedNotification(this@SyncService),
+                            )
+                        } else {
+                            withContext(Dispatchers.Main.immediate) {
+                                autoUpdating = true
+                                autoUpdateStartedFor = automatic.map { it.packageName }
+                            }
+                            updateAllAppsInternal(automatic)
+                        }
                     }
                 }
             }
