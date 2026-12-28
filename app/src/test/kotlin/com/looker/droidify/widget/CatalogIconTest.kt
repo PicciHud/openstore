@@ -35,9 +35,97 @@ class CatalogIconTest {
         val bitmap = createBitmap(48, 48).apply { eraseColor(Color.rgb(20, 19, 26)) }
         val violet = Color.rgb(135, 49, 233)
         bitmap.setPixel(4, 4, violet)
-        assertEquals(Color.rgb(20, 19, 26), bitmap.catalogColor())
+        assertEquals(CatalogColor(Color.rgb(20, 19, 26)), bitmap.catalogColor())
         Canvas(bitmap).drawRect(12f, 12f, 36f, 36f, Paint().apply { color = violet })
-        assertEquals(violet, bitmap.catalogColor())
+        assertEquals(CatalogColor(violet), bitmap.catalogColor())
+    }
+
+    /** Synthetic palette fixtures keep the regression independent of repository artwork. */
+    private fun tile(side: Int = 100, pixel: (Int, Int) -> Int): Bitmap {
+        val pixels = IntArray(side * side) { pixel(it % side, it / side) }
+        return createBitmap(side, side).apply { setPixels(pixels, 0, side, 0, 0, side, side) }
+    }
+
+    @Test
+    fun `S File Encryptor keeps the blue gray field instead of the yellow key only on the rail`() {
+        val field = Color.rgb(171, 190, 188)
+        val key = Color.rgb(220, 172, 4)
+        val lock = Color.rgb(82, 91, 93)
+        for (size in listOf(46, 92, 128, 184)) {
+            val icon = tile(size) { x, y ->
+                val u = x * 100 / size
+                val v = y * 100 / size
+                when {
+                    u in 60..79 && v in 55..79 -> key
+                    u in 20..54 && v in 25..74 -> lock
+                    else -> field
+                }
+            }
+            assertEquals(key, icon.representativeColor(null))
+            assertEquals(CatalogColor(field, mutedField = true), icon.catalogColor())
+            assertEquals(key, icon.representativeColor(null))
+        }
+    }
+
+    @Test
+    fun `FeatherTranscript Focus Fence and Scottish Tides retain the original hue selection`() {
+        val green = Color.rgb(77, 176, 82)
+        val forest = Color.rgb(27, 96, 32)
+        val navy = Color.rgb(13, 47, 74)
+        val teal = Color.rgb(18, 112, 112)
+        for (field in listOf(green, forest)) {
+            val icon = tile { x, y -> if (x in 40..59 && y in 25..74) Color.WHITE else field }
+            assertEquals(CatalogColor(field), icon.catalogColor())
+        }
+        val coast = tile { _, y -> if (y < 70) navy else teal }
+        assertEquals(CatalogColor(navy), coast.catalogColor())
+    }
+
+    @Test
+    fun `the rail preserves accents on neutral or dark backgrounds and large colorful logos`() {
+        val accent = Color.rgb(245, 130, 0)
+        val field = Color.rgb(171, 190, 188)
+        for (background in listOf(Color.GRAY, Color.rgb(5, 12, 28), field)) {
+            val size = if (background == field) 35 else 20
+            val icon = tile { x, y -> if (x < size && y < size) accent else background }
+            assertEquals(CatalogColor(accent), icon.catalogColor())
+        }
+    }
+
+    @Test
+    fun `a muted field needs both broad coverage and consistent edges`() {
+        val field = Color.rgb(171, 190, 188)
+        val accent = Color.YELLOW
+        val interior = tile { x, y ->
+            when {
+                x in 40..59 && y in 40..59 -> accent
+                x in 12..87 && y in 12..87 -> field
+                else -> Color.GRAY
+            }
+        }
+        val rim = tile { x, y ->
+            when {
+                x in 40..59 && y in 40..59 -> accent
+                x in 15..84 && y in 15..84 -> Color.GRAY
+                else -> field
+            }
+        }
+        assertEquals(CatalogColor(accent), interior.catalogColor())
+        assertEquals(CatalogColor(accent), rim.catalogColor())
+    }
+
+    @Test
+    fun `the rail ignores transparent padding and thin neutral borders on a soft gradient`() {
+        for (border in listOf(Color.TRANSPARENT, Color.BLACK, Color.WHITE)) {
+            val icon = tile { x, y ->
+                when {
+                    x !in 3..96 || y !in 3..96 -> border
+                    x in 40..59 && y in 40..59 -> Color.YELLOW
+                    else -> Color.rgb(166 + x / 10, 190, 188)
+                }
+            }
+            assertEquals(CatalogColor(Color.rgb(170, 190, 188), mutedField = true), icon.catalogColor())
+        }
     }
 
     private suspend fun frame(input: Bitmap) = CatalogIconTransformation.transform(input, Size(100, 100))

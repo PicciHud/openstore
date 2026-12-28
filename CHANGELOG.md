@@ -16,6 +16,7 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### Fixed
 
+- New apps cards now pick up soft background colors from icons even when a small, bright detail stands out.
 - Long version numbers can wrap without cutting off the Update button.
 - The Launch button no longer flashes when you return to OpenStore.
 - Landscape screenshots in app details now match the height of portrait screenshots and keep their original proportions.

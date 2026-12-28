@@ -14,6 +14,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.looker.droidify.R
 import com.looker.droidify.databinding.ExploreHeaderBinding
 import com.looker.droidify.databinding.NewAppsColumnBinding
+import com.looker.droidify.widget.CatalogColor
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,9 +26,24 @@ class NewAppsRailTest {
     @Test
     fun `tile tones meet AA on light and dark backgrounds`() {
         for (color in listOf(Color.WHITE, Color.BLACK, Color.GRAY, Color.YELLOW, Color.RED, Color.BLUE)) {
-            val tones = tileTones(color)
+            val tones = tileTones(CatalogColor(color))
+            assertEquals(ColorUtils.blendARGB(color, Color.WHITE, 0.75f), tones.light)
+            assertEquals(ColorUtils.blendARGB(color, Color.BLACK, 0.75f), tones.dark)
             assertTrue(ColorUtils.calculateContrast(tones.dark, tones.light) >= 4.5)
             assertTrue(ColorUtils.calculateContrast(tones.light, tones.dark) >= 4.5)
+        }
+    }
+
+    @Test
+    fun `muted fields keep their tint and readable text in both themes`() {
+        val field = Color.rgb(171, 190, 188)
+        val tones = tileTones(CatalogColor(field, mutedField = true))
+        assertEquals(Color.rgb(217, 225, 224), tones.light)
+        assertEquals(Color.rgb(42, 47, 47), tones.dark)
+        for (color in listOf(field, Color.rgb(57, 96, 70), Color.rgb(255, 230, 245))) {
+            val pair = tileTones(CatalogColor(color, mutedField = true))
+            assertTrue(ColorUtils.calculateContrast(pair.dark, pair.light) >= 4.5)
+            assertTrue(ColorUtils.calculateContrast(pair.light, pair.dark) >= 4.5)
         }
     }
 
