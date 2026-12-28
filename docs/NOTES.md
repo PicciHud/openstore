@@ -24,26 +24,41 @@ Point 6 was a read-only index inventory; no code, schema or index changed. `repo
 
 The metric boundaries matter: `parse` includes parser callbacks, JSON serialization and merger database writes; `merge` includes JSON deserialization, `transformProduct` and temporary-table writes; `commit` includes permanent deletes/copies, repository update, temporary-table cleanup and notification dispatch. JSON/transformation/per-row writes are therefore hypotheses for finer measurement, not proven optimization targets. Points 3 and 6 were analysis only, so they add no user-facing changelog entry.
 
-**Missing / open:** **[DA CONFERMARE]** the actual on-device schema and updater/catalog `EXPLAIN QUERY PLAN` results; neither the in-memory model nor historical debug plans substitute for that check. No fine-grained sync phase breakdown or sync index/code optimization has been approved or implemented. Any catalog `TEMP B-TREE ORDER BY/DISTINCT` review needs list-query evidence; any `download_stats` index review needs actual read/write plans and benchmarks. F-001 parallel repository sync remains Proposed. No push was performed for this work.
+**Missing / open:** the actual on-device schema and permanent-delete `EXPLAIN QUERY PLAN` results are now **confirmed** (see below). No fine-grained sync phase breakdown or sync index/code optimization has been approved or implemented. Any catalog `TEMP B-TREE ORDER BY/DISTINCT` review needs list-query evidence. `download_stats_index(package_name)` is confirmed redundant (see below) — removal candidate for a future optimization branch. F-001 parallel repository sync remains Proposed. No push was performed for this work.
 
-**Open decisions:** whether to approve fine-grained instrumentation, a catalog-only query review, a `download_stats` index review, or a separate optimization branch. Current evidence does not demonstrate a missing index.
+**Open decisions:** whether to approve fine-grained instrumentation, a catalog-only query review, removal of the redundant `download_stats_index`, or a separate optimization branch.
 
-**Next step:** the maintainer reviews these results and decides whether to approve a new `feature/` branch for fine-grained sync measurement or optimization. This documentation-only step needs no new device check; the optional read-only confirmation below remains open.
+**Next step:** the maintainer reviews these results and decides whether to approve a new `feature/` branch for fine-grained sync measurement or optimization. This documentation-only step needs no new device check.
 
-**Commands:**
+### Actual device schema and query plans (confirmed 2026-12-28)
 
-Optional actual-device schema and permanent-delete plan check. **[DA CONFERMARE]** `sqlite3` availability in `run-as` and the output, because this command was not run successfully in this session:
+The maintainer ran the read-only check on the debug app. Results:
+
+**Tables and indexes:**
+- `product`: PK `(repository_id, package_name)` + `product_index(package_name)`
+- `category`: PK `(repository_id, package_name, name)` + `category_index(package_name, name)`
+- `download_stats`: PK `(package_name, source, timestamp)` + `download_stats_index(package_name)`
+- `rblog`: PK `(hash, package_name, timestamp)` + `rblog_index(package_name)`
+- `repository`: PK `(_id)` only
+
+**Permanent-delete query plans:**
+- `DELETE FROM product WHERE repository_id = 1` → `SEARCH product USING INDEX sqlite_autoindex_product_1 (repository_id=?)`
+- `DELETE FROM category WHERE repository_id = 1` → `SEARCH category USING INDEX sqlite_autoindex_category_1 (repository_id=?)`
+
+Both DELETEs use the primary key index — no full table scans. The permanent-delete path is correctly indexed.
+
+**New finding — `download_stats_index(package_name)` is redundant:** the PK of `download_stats` is `(package_name, source, timestamp)`, so the autoindex `sqlite_autoindex_download_stats_1` already covers any query filtering by `package_name` alone (it is the first PK column). The secondary index adds write overhead and storage cost with no query benefit. Candidate for removal in a future optimization branch — needs a benchmark to confirm the write-side improvement.
+
+The working command (pipe from `echo`, avoids nested quote escaping):
 
 ```sh
 cd ~/git/openstore
-adb shell "run-as com.dado.openstore.debug sqlite3 -readonly databases/droidify \"
-SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','index') ORDER BY type, name;
-EXPLAIN QUERY PLAN DELETE FROM product WHERE repository_id = 1;
-EXPLAIN QUERY PLAN DELETE FROM category WHERE repository_id = 1;
-\""
+echo "SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','index') ORDER BY type, name;" | adb shell run-as com.dado.openstore.debug sqlite3 -readonly databases/droidify
+echo "EXPLAIN QUERY PLAN DELETE FROM product WHERE repository_id = 1;" | adb shell run-as com.dado.openstore.debug sqlite3 -readonly databases/droidify
+echo "EXPLAIN QUERY PLAN DELETE FROM category WHERE repository_id = 1;" | adb shell run-as com.dado.openstore.debug sqlite3 -readonly databases/droidify
 ```
 
-Expected: the actual table/index definitions and query-plan rows, or an error if `sqlite3` is unavailable; in the latter case the check remains open. The transient updater and merger plans still require an approved way to capture them during sync; no result is claimed here.
+The transient updater and merger plans still require an approved way to capture them during sync; no result is claimed here.
 
 For any future approved code change, run the standard verification. Expected: `BUILD SUCCESSFUL` and installation of the debug APK.
 
