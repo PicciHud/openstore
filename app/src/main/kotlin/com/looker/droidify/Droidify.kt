@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.hilt.work.HiltWorkerFactory
@@ -136,13 +137,15 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
             if (installedItems != null) {
                 Database.InstalledAdapter.putAll(installedItems)
             }
-            registerReceiver(
+            ContextCompat.registerReceiver(
+                this@Droidify,
                 InstalledAppReceiver(packageManager, settingsRepository),
                 IntentFilter().apply {
                     addAction(Intent.ACTION_PACKAGE_ADDED)
                     addAction(Intent.ACTION_PACKAGE_REMOVED)
                     addDataScheme("package")
                 },
+                ContextCompat.RECEIVER_NOT_EXPORTED,
             )
         }
     }
