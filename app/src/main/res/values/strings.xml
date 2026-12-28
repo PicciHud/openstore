@@ -383,6 +383,7 @@
     <string name="no_new_apps">No new apps in the last 30 days.</string>
     <string name="no_new_apps_filtered">No new apps match these filters.</string>
     <string name="new_apps_page">Page %1$d of %2$d</string>
+    <string name="navigate_back">Back</string>
     <string name="back_to_explore">Back to Explore</string>
     <string name="search_new_apps">Search new apps</string>
     <string name="new_apps_newest">↓ Newest first</string>

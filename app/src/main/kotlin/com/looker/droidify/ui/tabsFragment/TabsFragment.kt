@@ -45,7 +45,6 @@ import com.looker.droidify.ui.appList.AppListFragment
 import com.looker.droidify.ui.appList.NewAppsFragment
 import com.looker.droidify.utility.common.Debouncer
 import com.looker.droidify.utility.common.device.Huawei
-import com.looker.droidify.utility.common.extension.homeAsUp
 import com.looker.droidify.utility.common.extension.performTickFeedback
 import com.looker.droidify.utility.common.sdkAbove
 import com.looker.droidify.utility.extension.mainActivity
@@ -657,7 +656,7 @@ class TabsFragment : ScreenFragment() {
         updateFilterButton(exploreFilter.filter.value.isActive)
         if (showing) {
             toolbar.logo = null
-            toolbar.navigationIcon = toolbar.context.homeAsUp
+            showCircularBackButton()
             toolbar.setNavigationContentDescription(stringRes.back_to_explore)
             toolbar.setNavigationOnClickListener { closeNewApps() }
         } else {
