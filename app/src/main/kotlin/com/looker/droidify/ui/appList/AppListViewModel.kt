@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 @HiltViewModel
 class AppListViewModel
@@ -48,6 +49,14 @@ class AppListViewModel
     val reposStream = Database.RepositoryAdapter
         .getAllStream()
         .asStateFlow(emptyList())
+
+    private val newAppsCache = NewAppsResultCache()
+
+    internal fun cachedNewApps(
+        filter: ProductFilter,
+        query: String,
+        limit: Int?,
+    ): NewAppsResult? = newAppsCache.get(filter, query, limit)
 
     internal fun newApps(
         filter: Flow<ProductFilter>,
@@ -72,7 +81,8 @@ class AppListViewModel
     }.filterNotNull().distinctUntilChanged { old, new ->
         old.filter == new.filter && old.query == new.query &&
             old.apps.size == new.apps.size && old.apps.indices.all { old.apps[it].sameRow(new.apps[it]) }
-    }.flowOn(Dispatchers.IO)
+    }.onEach { newAppsCache.put(it, limit) }
+        .flowOn(Dispatchers.IO)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val showUpdateAllButton = skipSignatureStream.flatMapLatest { skip ->
@@ -99,6 +109,22 @@ class AppListViewModel
 }
 
 internal data class NewAppsResult(val filter: ProductFilter, val query: String, val apps: List<NewApp>)
+
+/** The owning fragment ViewModel retains this in-memory entry across configuration recreation. */
+internal class NewAppsResultCache {
+    private data class Key(val filter: ProductFilter, val query: String, val limit: Int?)
+    private data class Entry(val key: Key, val result: NewAppsResult)
+
+    @Volatile
+    private var entry: Entry? = null
+
+    fun put(result: NewAppsResult, limit: Int?) {
+        entry = Entry(Key(result.filter, result.query, limit), result)
+    }
+
+    fun get(filter: ProductFilter, query: String, limit: Int?): NewAppsResult? =
+        entry?.takeIf { it.key == Key(filter, query, limit) }?.result
+}
 
 internal data class NewApp(val item: ProductItem, val added: Long, val repository: Repository)
 
