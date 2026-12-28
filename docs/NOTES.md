@@ -14,6 +14,59 @@ Merge `805b520c` brought the seven interface changes and their documentation int
 
 The maintainer reported successful debug builds, unit tests, lint, installation and phone checks for the retained-loader and carousel/restore work. Explore and Installed theme-change logs showed `delivered reused=true time=0ms` without a reload; the residual Updates, changed-query/filter, pending-load, mid-list/partial-carousel rotation and final graphics checks also passed. The checks covered both theme directions, stable rows and scroll positions, and preservation of the carousel page. A fresh process or a request that is not exactly reusable still follows the normal query path.
 
+### Sync performance analysis (2026-12-28)
+
+**Done (verified):** the maintainer reported successful debug builds, unit tests, lint, installation and phone checks for the startup and list-recreation work (points 1 and 2), integrated into `custom` by merge `8f2ecdb5`. Point 3 used the existing debug `SyncMetrics` instrumentation without source changes. Three Force sync queues, each with 15 repositories, took `31309`, `28277` and `27213 ms` (mean `28933 ms`). The subsequent normal warm queue total was `5384 ms`: 13 repositories returned 304, while repo=1 and repo=17 returned 200 and together spent 37 ms in parse, merge and commit.
+
+For repo=10 (`19434064` bytes in all three full runs), parse+merge took `12577`, `10289` and `10103 ms`, respectively `68.9%`, `67.2%` and `72.5%` of that repository's total; mean parse was `5395.0 ms` and mean merge `5594.7 ms`. For repo=18 (`4068939` bytes), parse+merge shares were `60.0%`, `49.1%` and `38.2%`, and download time varied substantially. The older baseline has different repository IDs, byte counts and only two repositories, so these results do not establish a causal before/after improvement.
+
+Point 6 was a read-only index inventory; no code, schema or index changed. `repository` has only its integer primary key (15 repositories in the measured set). `product` has PK `(repository_id, package_name)` plus `product_index(package_name)`; `category` has PK `(repository_id, package_name, name)` plus `category_index(package_name, name)`. Updater temporary tables have only their PKs: current `REPLACE` conflict checks use those PKs and `INSERT SELECT` copies intentionally scan the full temporary tables. `IndexMerger` uses `package_name` PKs; an in-memory SQLite model showed `SCAN product` and `SEARCH releases USING INDEX sqlite_autoindex_merger_releases_1` for its LEFT JOIN. These model results are not phone-verified plans. `download_stats` also has a secondary `package_name` index; possible redundancy is only a review candidate, not proof that it is unnecessary.
+
+The metric boundaries matter: `parse` includes parser callbacks, JSON serialization and merger database writes; `merge` includes JSON deserialization, `transformProduct` and temporary-table writes; `commit` includes permanent deletes/copies, repository update, temporary-table cleanup and notification dispatch. JSON/transformation/per-row writes are therefore hypotheses for finer measurement, not proven optimization targets. Points 3 and 6 were analysis only, so they add no user-facing changelog entry.
+
+**Missing / open:** **[DA CONFERMARE]** the actual on-device schema and updater/catalog `EXPLAIN QUERY PLAN` results; neither the in-memory model nor historical debug plans substitute for that check. No fine-grained sync phase breakdown or sync index/code optimization has been approved or implemented. Any catalog `TEMP B-TREE ORDER BY/DISTINCT` review needs list-query evidence; any `download_stats` index review needs actual read/write plans and benchmarks. F-001 parallel repository sync remains Proposed. No push was performed for this work.
+
+**Open decisions:** whether to approve fine-grained instrumentation, a catalog-only query review, a `download_stats` index review, or a separate optimization branch. Current evidence does not demonstrate a missing index.
+
+**Next step:** the maintainer reviews these results and decides whether to approve a new `feature/` branch for fine-grained sync measurement or optimization. This documentation-only step needs no new device check; the optional read-only confirmation below remains open.
+
+**Commands:**
+
+Optional actual-device schema and permanent-delete plan check. **[DA CONFERMARE]** `sqlite3` availability in `run-as` and the output, because this command was not run successfully in this session:
+
+```sh
+cd ~/git/openstore
+adb shell "run-as com.dado.openstore.debug sqlite3 -readonly databases/droidify \"
+SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','index') ORDER BY type, name;
+EXPLAIN QUERY PLAN DELETE FROM product WHERE repository_id = 1;
+EXPLAIN QUERY PLAN DELETE FROM category WHERE repository_id = 1;
+\""
+```
+
+Expected: the actual table/index definitions and query-plan rows, or an error if `sqlite3` is unavailable; in the latter case the check remains open. The transient updater and merger plans still require an approved way to capture them during sync; no result is claimed here.
+
+For any future approved code change, run the standard verification. Expected: `BUILD SUCCESSFUL` and installation of the debug APK.
+
+```sh
+cd ~/git/openstore
+./gradlew testDebugUnitTest lintDebug installDebug
+```
+
+Only after such a future sync change, repeat the completed measurement session; it is not needed for this documentation commit. Expected: one queue row per completed run, with full runs normally showing status 200 and parse/merge/commit phases and the warm run often showing 304. Timings and repository counts can vary.
+
+```sh
+cd ~/git/openstore &&
+adb shell am force-stop com.dado.openstore.debug &&
+read -p "Open OpenStore debug, wait for loading, open the gear menu > Repositories, wait for the list and press Enter..." _ &&
+adb logcat -c &&
+read -p "Press Force sync in the Repositories toolbar; wait for synchronization to finish and press Enter..." _ &&
+read -p "Press Force sync again; wait for synchronization to finish and press Enter..." _ &&
+read -p "Press Force sync a third time; wait for synchronization to finish and press Enter..." _ &&
+read -p "Return to Explore with search closed, perform a normal pull-to-refresh (not Force sync), wait for it to finish and press Enter..." _ &&
+sleep 2 &&
+adb logcat -d -s SyncMetrics:I | tee measure/sync_point3_followup.log
+```
+
 ### UI-004 typography
 
 The maintainer reported a successful debug build, unit tests, lint and installation with Nunito 3.602. All visual checks passed on the phone, including light and dark themes, both orientations, larger text, search with the keyboard open, navigation, catalog scrolling, app details, settings and third-party notices.
