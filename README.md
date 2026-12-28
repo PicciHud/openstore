@@ -10,13 +10,15 @@ OpenStore is an Android client for F-Droid repositories. It is an independent ha
 
 ## Differences from Droid-ify
 
+This section describes the `custom` branch. See [Unreleased](CHANGELOG.md#unreleased) for changes since the latest published APK.
+
 - **Bottom navigation:** Explore, Installed and Updates are in a bottom bar (a side rail in landscape). In both orientations, the selected icon is filled and the other two are outlined. The outlined gear at the top right opens a menu from the bottom with Favourites, Repositories and Settings, and Back returns to the list you left, with its scroll position, tab and search. On Android 13 and later, the back gesture previews the tabs when you close a page directly above them. On devices with predictive Back, swiping back from New apps previews Explore. Settings, New apps, Repositories and Favourites have circular Back buttons. Update available → Settings still lacks a preview.
 - **Hide on scroll:** scrolling down hides the bottom bar and the search button; scrolling up shows them again. The bar stays in place when a list is empty or when Updates would fit on screen with the bar hidden.
-- **Floating search** opens from the search button in Explore, Installed and New apps. Switch tabs to see matches in another list, including Updates. Search in New apps stays within that list. Tap × to clear the text or the arrow to close the panel. Android Back hides the keyboard first, then closes the panel. Closing search restores your list position, filters and floating buttons.
+- **Floating search** opens from the search button in Explore, Installed and New apps. Start typing to see matches without the catalog headings. Switch tabs to search another list, including Updates. Opening an app and going back keeps your query and position in the results. Search in New apps stays within that list. Tap × to clear the text or the arrow to close the panel. Android Back hides the keyboard first, then closes the panel. Closing search restores your list position, filters and floating buttons.
 - **Launcher shortcuts:** a long press on the app icon offers **Search** and **Updates** (Android 7.1+), with vector icons.
 - **Scroll to top:** an up arrow returns to the first row in Explore, Installed and New apps. Pressing Enter or the keyboard search action also returns the active list to its first result; typing alone keeps the current position.
 - **Fast scrolling:** a small handle on the edge of a list scrolls it quickly, only when the drag starts on the handle, and only when the list overflows the screen.
-- **Pull to refresh:** pulling down at the top of Explore refreshes repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
+- **Pull to refresh:** close search and pull down at the top of Explore to refresh repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
 - **Fuzzy search:** from three characters, search ignores case, accents and punctuation and tolerates a typo.
 - **Material 3 Expressive look:** System, Light and Dark themes with Roboto Flex titles; tap the moon or sun in the top bar to switch. Progress bars are wavy and show the percentage when it is known.
 - **Settings** highlights selected rows with a check mark. A single choice closes the list. In the automatic update exclusions list, each tap saves immediately, so you can change several apps before tapping ×. Confirmed choices and proxy edits survive rotation during dismissal. Third-party licenses opens in a dialog.

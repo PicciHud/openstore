@@ -8,8 +8,8 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ### New
 
-- Search opens in a floating panel with its own results. Switch tabs to search another list, or close the panel to return to your previous position.
-- In Settings, tap anywhere on a row to choose an option. A check mark and your theme color show which options are selected. Tap × to close the list.
+- Search opens in a floating panel. Switch tabs to see matches in each list. Tap × to clear the text or the back arrow to return to your previous position without losing your filters.
+- Settings highlights selected options with a check mark and your theme color. Tap anywhere on a row to select it. You can change several automatic update exclusions before closing the list.
 - The Settings gear now has an outline. Back arrows have a circular background in Settings, New apps, Repositories and Favourites.
 
 ### Fixed

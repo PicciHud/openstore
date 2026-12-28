@@ -2,13 +2,26 @@
 
 ## Verified since release 38
 
-The maintainer reported successful debug builds, unit tests, lint, installation and phone checks for all seven changes. These changes are [unreleased](../CHANGELOG.md#unreleased).
+Merge `805b520c` brought the seven interface changes and their documentation into `custom`. The maintainer reported successful debug builds, unit tests, lint, installation and phone checks for all seven changes. These changes are [unreleased](../CHANGELOG.md#unreleased).
 
 - UI-010 (`52bb3d9a`) and UI-011 (`656a25cd`) cover the outlined gear and the circular Back buttons on all four screens.
 - BUG-004 (`40e6ccad`) and BUG-005 (`de20afb6`) cover the multiline Update button and returning from Vela Maps without a flash.
 - UI-012 (`a59e4a67`) covers the Settings sheets, including multiple exclusions.
 - BUG-006 (`79be2a6c`) covers equal preview heights and scrolling in Duorem.
 - UI-013 (`750857ae`) passed all 20 search checks, including keyboard and Back behavior, tab changes, filters, New apps, rotation, themes, launcher entry, scrolling and returning from details. Both search hints are present in all 58 resource sets. Native-language review remains part of TECH-003.
+
+### Follow-up checks
+
+The interface work is complete. No further debug build or phone test is pending for these changes. The separate [release 38 checks](#release-38) below concern the signed app.
+
+**[DA CONFERMARE]** The wording of the translated search hints still needs review. As part of [TECH-003](../ROADMAP.md#quality-and-maintenance), compare the wording of both hints in each locale. This read-only command lists the source strings.
+
+```sh
+cd ~/git/openstore
+git grep -nE 'name="search_(apps|new_apps)"' -- 'app/src/main/res/values*/strings.xml'
+```
+
+Expect two entries per resource set, 116 entries across 58 sets. This count checks coverage only.
 
 ## Release 38
 

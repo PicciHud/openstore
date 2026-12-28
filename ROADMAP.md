@@ -10,6 +10,8 @@ The tables group proposals by area. IDs stay stable as work progresses. No propo
 
 [Release 38](CHANGELOG.md#v078-openstore38) shipped F-003, UI-002, UI-003, UI-005 through UI-009 and BUG-003. See the [release checks](docs/NOTES.md#release-38) for signed APK verification and device results.
 
+UI-010 through UI-013 and BUG-004 through BUG-006 are verified and merged into `custom` in `805b520c`. See the [device checks](docs/NOTES.md#verified-since-release-38) and [unreleased changes](CHANGELOG.md#unreleased).
+
 ## Features
 
 | ID | Feature | Scope | Complexity | Priority | Status |
@@ -55,4 +57,4 @@ The [UI bug list](docs/AUDIT-BACKLOG.md#reported-ui-bugs) records the verified N
 | --- | --- | --- | --- | --- | --- |
 | TECH-001 | Code review and simplification | Review code added since the fork. Remove unused paths, consolidate duplicated logic and replace avoidable hardcoded values where this improves maintainability. | High | TBD | Proposed |
 | TECH-002 | GitHub environment secrets | Move release signing secrets from repository settings to a GitHub environment. Limit access to the release job that needs them. Keep the [public certificate fingerprint](README.md#check-the-signing-certificate) available for download verification. | Medium | TBD | Proposed |
-| TECH-003 | Translation review | Review all supported languages for missing, outdated or inconsistent strings and unintended references to the original app. | High | TBD | Proposed |
+| TECH-003 | Translation review | Review all supported languages for missing, outdated or inconsistent strings and unintended references to the original app. Include the two search hints added in UI-013. | High | TBD | Proposed |
