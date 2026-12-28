@@ -6,6 +6,13 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ## Unreleased
 
+### Fixed
+
+- OpenStore reads the list of installed apps in the background during startup, so the first screen appears sooner.
+- When a list request can be reused, changing theme or rotating the screen no longer reloads it unnecessarily; the New apps carousel and scroll position are preserved. A fresh process or a changed search or filter still loads normally.
+
+## v0.7.8-openstore.39
+
 ### New
 
 - OpenStore now uses Nunito throughout the interface, with rounded headings, bold app names and lighter descriptions.
@@ -21,8 +28,6 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 - Long version numbers can wrap without cutting off the Update button.
 - The Launch button no longer flashes when you return to OpenStore.
 - Landscape screenshots in app details now match the height of portrait screenshots and keep their original proportions.
-- OpenStore reads the list of installed apps in the background during startup, so the first screen appears sooner.
-- When a list request can be reused, changing theme or rotating the screen no longer reloads it unnecessarily; the New apps carousel and scroll position are preserved. A fresh process or a changed search or filter still loads normally.
 
 ## v0.7.8-openstore.38
 
