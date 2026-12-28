@@ -6,6 +6,8 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ## Unreleased
 
+## v0.7.8-openstore.40
+
 ### Fixed
 
 - OpenStore reads the list of installed apps in the background during startup, so the first screen appears sooner.
