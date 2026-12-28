@@ -126,13 +126,16 @@ class Droidify : Application(), SingletonImageLoader.Factory, Configuration.Prov
     }
 
     private fun listenApplications() {
-        val installedItems = packageManager
-            .getInstalledPackagesCompat()
-            ?.map { it.toInstalledItem() }
-        if (installedItems != null) {
-            Database.InstalledAdapter.putAll(installedItems)
-        }
         appScope.launch {
+            // PackageManager and the database write are blocking: keep them off the main thread.
+            // The Installed list observes Subject.Products, so it refreshes when putAll notifies;
+            // until then it shows the previous process state, written by the same transaction.
+            val installedItems = packageManager
+                .getInstalledPackagesCompat()
+                ?.map { it.toInstalledItem() }
+            if (installedItems != null) {
+                Database.InstalledAdapter.putAll(installedItems)
+            }
             registerReceiver(
                 InstalledAppReceiver(packageManager, settingsRepository),
                 IntentFilter().apply {

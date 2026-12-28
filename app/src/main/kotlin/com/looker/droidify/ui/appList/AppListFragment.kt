@@ -51,14 +51,20 @@ import com.looker.droidify.R.string as stringRes
 internal fun hidesNavigation(scrollingDown: Boolean, atTop: Boolean, hasApps: Boolean): Boolean =
     scrollingDown && !atTop && hasApps
 
+/** Position 0 includes a partially visible header; only a later first row puts it offscreen. */
+internal fun shouldDeferHeaderBindForRestore(hasSavedState: Boolean, firstVisiblePosition: Int): Boolean =
+    hasSavedState && firstVisiblePosition > 0
+
 @AndroidEntryPoint
 class AppListFragment() : Fragment(), CursorOwner.Callback {
     companion object {
         private const val STATE_RAIL_PAGE = "railPage"
         private const val STATE_LAYOUT_MANAGER = "layoutManager"
+        private const val STATE_LAYOUT_FIRST_VISIBLE = "layoutFirstVisiblePosition"
 
         private const val EXTRA_SOURCE = "source"
         private const val STATE_BEFORE_SEARCH = "beforeSearch"
+        private const val STATE_BEFORE_SEARCH_FIRST_VISIBLE = "beforeSearchFirstVisiblePosition"
     }
 
     /** Each list has a fixed order: the most recently updated apps first in Explore, by name elsewhere. */
@@ -99,9 +105,11 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
     )
     private var progressJob: Job? = null
     private var layoutManagerState: Parcelable? = null
+    private var layoutManagerFirstVisiblePosition: Int = 0
 
     private var searchQuery: String = ""
     private var beforeSearch: Parcelable? = null
+    private var beforeSearchFirstVisiblePosition: Int = 0
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -112,6 +120,17 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
         searchQuery = (requireParentFragment() as TabsFragment).catalogQuery
         beforeSearch = savedInstanceState?.getParcelableCompat(STATE_BEFORE_SEARCH)
+        beforeSearchFirstVisiblePosition = savedInstanceState?.getInt(STATE_BEFORE_SEARCH_FIRST_VISIBLE, 0) ?: 0
+        // A tab can be recreated after the search was closed on a different tab.
+        if (searchQuery.isEmpty() && beforeSearch != null) {
+            layoutManagerState = beforeSearch
+            layoutManagerFirstVisiblePosition = beforeSearchFirstVisiblePosition
+            beforeSearch = null
+            beforeSearchFirstVisiblePosition = 0
+        } else {
+            layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
+            layoutManagerFirstVisiblePosition = savedInstanceState?.getInt(STATE_LAYOUT_FIRST_VISIBLE, 0) ?: 0
+        }
 
         val viewModel = viewModel
 
@@ -153,6 +172,18 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     },
                 )
                 header.filterActive = exploreFilter.filter.value.isActive
+                header.deferAppsUntilRestore = shouldDeferHeaderBindForRestore(
+                    hasSavedState = layoutManagerState != null,
+                    firstVisiblePosition = layoutManagerFirstVisiblePosition,
+                )
+                if (source == Source.AVAILABLE) {
+                    // Seed the retained result before the first bind; the flow still refreshes it.
+                    header.apps = viewModel.cachedNewApps(
+                        filter = exploreFilter.filter.value,
+                        query = "",
+                        limit = RAIL_LIMIT,
+                    )?.apps
+                }
                 header.page = savedInstanceState?.getInt(STATE_RAIL_PAGE) ?: 0
                 header.searching = searchQuery.isNotEmpty()
                 listHeader = header
@@ -216,13 +247,6 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             }
         }
         if (source == Source.UPDATES) downloadConnection.bind(requireContext())
-        // A tab can be recreated after the search was closed on a different tab.
-        if (searchQuery.isEmpty() && beforeSearch != null) {
-            layoutManagerState = beforeSearch
-            beforeSearch = null
-        } else {
-            layoutManagerState = savedInstanceState?.getParcelableCompat(STATE_LAYOUT_MANAGER)
-        }
         mainActivity.cursorOwner.attach(
             callback = this,
             request = currentRequest(),
@@ -291,12 +315,18 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        val hasPendingLayoutState = layoutManagerState != null
         val managerState = layoutManagerState ?: recyclerView.layoutManager?.onSaveInstanceState()
         if (managerState != null) {
             outState.putParcelable(STATE_LAYOUT_MANAGER, managerState)
+            outState.putInt(
+                STATE_LAYOUT_FIRST_VISIBLE,
+                if (hasPendingLayoutState) layoutManagerFirstVisiblePosition else currentFirstVisiblePosition(),
+            )
         }
         listHeader?.let { outState.putInt(STATE_RAIL_PAGE, it.page) }
         outState.putParcelable(STATE_BEFORE_SEARCH, beforeSearch)
+        outState.putInt(STATE_BEFORE_SEARCH_FIRST_VISIBLE, beforeSearchFirstVisiblePosition)
     }
 
     override fun onDestroyView() {
@@ -341,14 +371,26 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         recyclerView.isInvisible = false
         layoutManagerState?.let {
             layoutManagerState = null
+            layoutManagerFirstVisiblePosition = 0
             recyclerView.layoutManager?.onRestoreInstanceState(it)
         }
+        updateHeaderRestoreDeferral()
         // The last app can leave the list while the bar is hidden: bring the bar back.
         if (!appListAdapter.hasApps) {
             updateNavigation(scrollingDown = false, atTop = true)
         }
         listControls?.refresh()
     }
+
+    private fun updateHeaderRestoreDeferral() {
+        listHeader?.deferAppsUntilRestore = shouldDeferHeaderBindForRestore(
+            hasSavedState = layoutManagerState != null,
+            firstVisiblePosition = layoutManagerFirstVisiblePosition,
+        )
+    }
+
+    private fun currentFirstVisiblePosition(): Int =
+        (recyclerView.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition() ?: 0
 
     private fun updateNavigation(scrollingDown: Boolean, atTop: Boolean) {
         (parentFragment as? TabsFragment)?.setListNavigationHidden(
@@ -393,14 +435,23 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                 recyclerView.isInvisible = true
                 if (newSearchQuery.isEmpty()) {
                     layoutManagerState = beforeSearch
+                    layoutManagerFirstVisiblePosition = beforeSearchFirstVisiblePosition
                     beforeSearch = null
+                    beforeSearchFirstVisiblePosition = 0
                 } else {
+                    beforeSearchFirstVisiblePosition = if (layoutManagerState != null) {
+                        layoutManagerFirstVisiblePosition
+                    } else {
+                        currentFirstVisiblePosition()
+                    }
                     beforeSearch = layoutManagerState ?: recyclerView.layoutManager?.onSaveInstanceState()
                     layoutManagerState = null
+                    layoutManagerFirstVisiblePosition = 0
                     recyclerView.scrollToPosition(0)
                 }
             }
             searchQuery = newSearchQuery
+            updateHeaderRestoreDeferral()
             listHeader?.searching = newSearchQuery.isNotEmpty()
             updatesHeader?.searching = newSearchQuery.isNotEmpty()
             mainActivity.cursorOwner.attach(

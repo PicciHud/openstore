@@ -47,30 +47,90 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
         val request: Request,
         val callback: Callback?,
         val cursor: Cursor?,
+        val loader: Loader<Cursor>? = null,
+        val loading: Boolean = false,
+        val reused: Boolean = false,
     )
 
     private val activeRequests = ConcurrentHashMap<Int, ActiveRequest>()
 
     fun attach(callback: Callback, request: Request) {
         val oldActiveRequest = activeRequests[request.id]
+        val oldCursor = oldActiveRequest?.cursor?.takeUnless { it.isClosed }
+        // A view can attach directly and then again from its initial flow emission.
+        // Do not deliver the same open cursor twice or restart an in-flight load.
+        if (oldActiveRequest != null && oldActiveRequest.request == request &&
+            oldActiveRequest.callback == callback && oldCursor != null
+        ) {
+            return
+        }
+        if (oldActiveRequest != null && oldActiveRequest.request == request &&
+            oldActiveRequest.loading && oldActiveRequest.cursor == null
+        ) {
+            activeRequests[request.id] = oldActiveRequest.copy(callback = callback)
+            return
+        }
         if (oldActiveRequest?.callback != null &&
             oldActiveRequest.callback != callback && oldActiveRequest.cursor != null
         ) {
             oldActiveRequest.callback.onCursorData(oldActiveRequest.request, null)
         }
-        val cursor = if (oldActiveRequest?.request == request && oldActiveRequest.cursor != null) {
+        val cursor = if (oldActiveRequest != null && oldActiveRequest.request == request &&
+            oldCursor != null
+        ) {
             val start = SystemClock.elapsedRealtimeNanos()
-            callback.onCursorData(request, oldActiveRequest.cursor)
+            callback.onCursorData(request, oldCursor)
             val nanos = SystemClock.elapsedRealtimeNanos() - start
             SearchMetrics.delivered(request.javaClass.simpleName, true, nanos)
-            oldActiveRequest.cursor
+            oldCursor
         } else {
             null
         }
-        activeRequests[request.id] = ActiveRequest(request, callback, cursor)
+        val stillLoading = oldActiveRequest != null &&
+            oldActiveRequest.request == request && oldActiveRequest.loading
+        val retainedLoader = if (cursor != null && oldActiveRequest != null &&
+            oldActiveRequest.request == request
+        ) {
+            oldActiveRequest.loader
+        } else {
+            null
+        }
+        activeRequests[request.id] = ActiveRequest(
+            request = request,
+            callback = callback,
+            cursor = cursor,
+            loader = retainedLoader,
+            loading = cursor == null || stillLoading,
+        )
         if (cursor == null) {
+            val loaderManager = LoaderManager.getInstance(this)
+            // A recreated owner has no local state; LoaderManager can still retain a completed load.
+            val reusableLoader = if (oldActiveRequest == null) {
+                loaderManager.getLoader<Cursor>(request.id) as? QueryLoader
+            } else {
+                null
+            }
+            if (reusableLoader != null && reusableLoader.canReuse(request)) {
+                // initLoader can redeliver synchronously, so install its identity first.
+                activeRequests[request.id] = ActiveRequest(
+                    request = request,
+                    callback = callback,
+                    cursor = null,
+                    loader = reusableLoader,
+                    loading = true,
+                    reused = true,
+                )
+                loaderManager.initLoader(request.id, null, this)
+                return
+            }
             SearchMetrics.reload(request.javaClass.simpleName, oldActiveRequest?.request != request)
-            LoaderManager.getInstance(this).restartLoader(request.id, null, this)
+            val loader = loaderManager.restartLoader(request.id, null, this)
+            val currentRequest = activeRequests[request.id]
+            if (currentRequest != null && currentRequest.request == request &&
+                currentRequest.loading && currentRequest.loader == null
+            ) {
+                activeRequests[request.id] = currentRequest.copy(loader = loader)
+            }
         }
     }
 
@@ -86,8 +146,9 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
     override fun onCreateLoader(id: Int, args: Bundle?): Loader<Cursor> {
         val request = activeRequests[id]!!.request
         val context = requireContext().applicationContext
-        return QueryLoader(
+        val loader = QueryLoader(
             context,
+            requestKey = request,
             onTimed = searchTimer(request),
             prepare = if (request is Request.Updates) {
                 { cursor, signal -> UpdatesCursor(cursor, context, request.checkSilent, signal) }
@@ -131,6 +192,11 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
                 is Request.Repositories -> Database.RepositoryAdapter.query(it)
             }
         }
+        val currentRequest = activeRequests[id]
+        if (currentRequest != null) {
+            activeRequests[id] = currentRequest.copy(loader = loader, loading = true, reused = false)
+        }
+        return loader
     }
 
     private fun searchTimer(request: Request): ((Int?, Long) -> Unit)? {
@@ -151,13 +217,17 @@ class CursorOwner : Fragment(), LoaderManager.LoaderCallbacks<Cursor> {
 
     override fun onLoadFinished(loader: Loader<Cursor>, data: Cursor?) {
         val activeRequest = activeRequests[loader.id]
-        if (activeRequest != null) {
-            activeRequests[loader.id] = activeRequest.copy(cursor = data)
+        if (activeRequest != null && activeRequest.loader === loader) {
+            activeRequests[loader.id] = activeRequest.copy(
+                cursor = data,
+                loading = false,
+                reused = false,
+            )
             val start = SystemClock.elapsedRealtimeNanos()
             activeRequest.callback?.onCursorData(activeRequest.request, data)
             SearchMetrics.delivered(
                 activeRequest.request.javaClass.simpleName,
-                false,
+                activeRequest.reused,
                 SystemClock.elapsedRealtimeNanos() - start,
             )
         }

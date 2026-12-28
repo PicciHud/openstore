@@ -29,6 +29,16 @@ internal class ListHeaderAdapter(
     ) : RecyclerView.ViewHolder(root)
 
     var page = 0
+
+    // A mid-list restore still has a temporary top layout while its rows load.
+    // Keep the latest apps, but do not bind the rail until the saved position is restored.
+    var deferAppsUntilRestore = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!searching) notifyItemChanged(0, Unit)
+        }
+
     var searching = false
         set(value) {
             if (field == value) return
@@ -78,7 +88,7 @@ internal class ListHeaderAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         if (holder.rail == null) holder.binding.orderName.text = orderName
-        holder.rail?.bind(apps, filterActive, page)
+        holder.rail?.bind(if (deferAppsUntilRestore) null else apps, filterActive, page)
         val filter = holder.binding.filter
         filter.isActivated = filterActive
         ViewCompat.setStateDescription(
