@@ -35,6 +35,7 @@ import com.looker.droidify.utility.common.extension.dp
 import com.looker.droidify.utility.common.extension.isLightTheme
 import com.looker.droidify.utility.common.extension.loadAppIcon
 import com.looker.droidify.utility.common.extension.performTickFeedback
+import com.looker.droidify.widget.CatalogColor
 import com.looker.droidify.widget.catalogColor
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -539,8 +540,8 @@ private val tones = LruCache<IconKey, Tones>(100)
 
 internal data class Tones(val light: Int, val dark: Int)
 
-/** Even the darkest light tone (#bfbfbf) against the lightest dark tone (#3f3f3f) meets AA. */
-internal fun tileTones(color: Int) = Tones(
-    ColorUtils.blendARGB(color, Color.WHITE, 0.75f),
-    ColorUtils.blendARGB(color, Color.BLACK, 0.75f),
+/** Keep a muted field visible in light mode. The same pair swaps roles in dark mode. */
+internal fun tileTones(source: CatalogColor) = Tones(
+    ColorUtils.blendARGB(source.color, Color.WHITE, if (source.mutedField) 0.55f else 0.75f),
+    ColorUtils.blendARGB(source.color, Color.BLACK, 0.75f),
 )

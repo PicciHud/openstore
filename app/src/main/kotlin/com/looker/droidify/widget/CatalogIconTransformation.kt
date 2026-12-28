@@ -62,12 +62,10 @@ internal object CatalogIconTransformation : Transformation() {
     }
 }
 
-/**
- * The color a catalog tile is known by, for the New apps placeholder tones: the chromatic
- * content of the artwork wins over a flat backdrop. The tile is already at one fixed size,
- * so it is analyzed as it is, without the probe.
- */
-internal fun Bitmap.catalogColor(): Int = representativeColor(neutralCorners())
+/** Only the rail softens the white blend when a muted field replaces a small accent. */
+internal data class CatalogColor(val color: Int, val mutedField: Boolean = false)
+
+internal fun Bitmap.catalogColor(): CatalogColor = selectColor(neutralCorners(), forRail = true)
 
 private class IconArtwork(
     val bounds: Rect,
@@ -179,12 +177,17 @@ private fun Bitmap.dominantColor(matte: Int?): Int {
  * detail, and the plain dominant color is used instead. The transformation measures this
  * on the canonical probe, so its result never depends on the requested size.
  */
-internal fun Bitmap.representativeColor(matte: Int?): Int {
+internal fun Bitmap.representativeColor(matte: Int?): Int = selectColor(matte, forRail = false).color
+
+private const val MIN_CHROMA = 40
+
+private fun Bitmap.selectColor(matte: Int?, forRail: Boolean): CatalogColor {
     val weights = IntArray(24)
     val reds = IntArray(weights.size)
     val greens = IntArray(weights.size)
     val blues = IntArray(weights.size)
     val hsv = FloatArray(3)
+    var chromatic = 0
     var visible = 0
     var best = 0
     val pixels = IntArray(width * height)
@@ -196,7 +199,8 @@ internal fun Bitmap.representativeColor(matte: Int?): Int {
         Color.colorToHSV(pixel, hsv)
         // Saturation times value is chroma. Ignore dark shadows and faint tinted margins.
         val chroma = (hsv[1] * hsv[2] * 255).toInt()
-        if (chroma < 40) continue
+        if (chroma < MIN_CHROMA) continue
+        chromatic++
         val bin = ((hsv[0] + 7.5f) / 15f).toInt() % weights.size
         weights[bin] += chroma
         reds[bin] += Color.red(pixel) * chroma
@@ -206,8 +210,75 @@ internal fun Bitmap.representativeColor(matte: Int?): Int {
     }
     // A tiny colored detail on otherwise monochrome artwork should not tint the whole tile.
     val weight = weights[best]
-    if (weight <= visible * 4) return dominantColor(matte)
-    return Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight)
+    if (weight <= visible * 4) return CatalogColor(dominantColor(matte))
+
+    // Reuse the decoded pixels only when a small accent would otherwise win the rail.
+    if (forRail && chromatic <= visible / 10) {
+        val field = mutedField(pixels, matte, visible)
+        if (field != null) return CatalogColor(field, mutedField = true)
+    }
+    return CatalogColor(Color.rgb(reds[best] / weight, greens[best] / weight, blues[best] / weight))
+}
+
+private const val FIELD_TOLERANCE = 15
+
+/** Sample inside the rim, away from rounded corners. Require agreement on three sides. */
+private fun Bitmap.mutedField(pixels: IntArray, matte: Int?, visible: Int): Int? {
+    if (width < 10 || height < 10) return null
+    fun eligible(pixel: Int) = Color.alpha(pixel) >= 128 &&
+        (matte == null || pixel.distanceTo(matte) > 20)
+
+    val samples = IntArray(20)
+    for (i in 0 until 5) {
+        val x = width * (i + 3) / 10
+        val y = height * (i + 3) / 10
+        samples[i] = pixels[width * (height / 10) + x]
+        samples[i + 5] = pixels[width * (height * 9 / 10) + x]
+        samples[i + 10] = pixels[width * y + width / 10]
+        samples[i + 15] = pixels[width * y + width * 9 / 10]
+    }
+
+    // A channel median resists an outline or a symbol crossing one edge.
+    if (samples.count { eligible(it) } < 9) return null
+    val channels = IntArray(samples.size)
+    fun median(shift: Int): Int {
+        var count = 0
+        for (pixel in samples) {
+            if (eligible(pixel)) channels[count++] = (pixel ushr shift) and 255
+        }
+        channels.sort(0, count)
+        return channels[count / 2]
+    }
+    val red = median(16)
+    val green = median(8)
+    val blue = median(0)
+    val peak = maxOf(red, green, blue)
+    // Keep colored logos on charcoal, gray or white, and the original saturated hues.
+    if (peak < 96 || peak - minOf(red, green, blue) !in 12 until MIN_CHROMA) return null
+    val center = Color.rgb(red, green, blue)
+    fun matches(pixel: Int) = eligible(pixel) && pixel.distanceTo(center) <= FIELD_TOLERANCE
+    var sides = 0
+    for (start in samples.indices step 5) {
+        var hits = 0
+        for (i in start until start + 5) if (matches(samples[i])) hits++
+        if (hits >= 3) sides++
+    }
+    if (sides < 3) return null
+
+    // Average only matching pixels, never the logo or the entire gradient.
+    var count = 0
+    var r = 0
+    var g = 0
+    var b = 0
+    for (pixel in pixels) {
+        if (!matches(pixel)) continue
+        count++
+        r += Color.red(pixel)
+        g += Color.green(pixel)
+        b += Color.blue(pixel)
+    }
+    if (count * 5 < visible * 3) return null
+    return Color.rgb(r / count, g / count, b / count)
 }
 
 /**
