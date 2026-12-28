@@ -6,6 +6,18 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 ## Unreleased
 
+### New
+
+- Search opens in a floating panel with its own results. Switch tabs to search another list, or close the panel to return to your previous position.
+- In Settings, tap anywhere on a row to choose an option. A check mark and your theme color show which options are selected. Tap × to close the list.
+- The Settings gear now has an outline. Back arrows have a circular background in Settings, New apps, Repositories and Favourites.
+
+### Fixed
+
+- Long version numbers can wrap without cutting off the Update button.
+- The Launch button no longer flashes when you return to OpenStore.
+- Landscape screenshots in app details now match the height of portrait screenshots and keep their original proportions.
+
 ## v0.7.8-openstore.38
 
 ### New

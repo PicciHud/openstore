@@ -1,5 +1,15 @@
 # Working notes
 
+## Verified since release 38
+
+The maintainer reported successful debug builds, unit tests, lint, installation and phone checks for all seven changes. These changes are [unreleased](../CHANGELOG.md#unreleased).
+
+- UI-010 (`52bb3d9a`) and UI-011 (`656a25cd`) cover the outlined gear and the circular Back buttons on all four screens.
+- BUG-004 (`40e6ccad`) and BUG-005 (`de20afb6`) cover the multiline Update button and returning from Vela Maps without a flash.
+- UI-012 (`a59e4a67`) covers the Settings sheets, including multiple exclusions.
+- BUG-006 (`79be2a6c`) covers equal preview heights and scrolling in Duorem.
+- UI-013 (`750857ae`) passed all 20 search checks, including keyboard and Back behavior, tab changes, filters, New apps, rotation, themes, launcher entry, scrolling and returning from details. Both search hints are present in all 58 resource sets. Native-language review remains part of TECH-003.
+
 ## Release 38
 
 - [GitHub Actions](https://github.com/PicciHud/openstore/actions/runs/52176458725) built and published [v0.7.8-openstore.38](https://github.com/PicciHud/openstore/releases/tag/v0.7.8-openstore.38) from `6a8f1a2e`. See the [changelog](../CHANGELOG.md#v078-openstore38).
