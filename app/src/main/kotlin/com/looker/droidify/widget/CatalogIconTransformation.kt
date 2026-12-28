@@ -358,13 +358,25 @@ private fun Bitmap.gradientTile(artwork: IconArtwork, matte: Int): Bitmap? {
         abs(soft.top - box.top) > 2 || abs(soft.bottom - box.bottom) > 2
     ) return null
 
-    // Walk clockwise. Sample inside the artwork, away from antialiased edge pixels.
+    // Read the crop area in one block instead of many individual getPixel() JNI
+    // calls. The four outside samples at the bitmap edges keep using getPixel().
     val crop = Rect(box)
+    val pixels = IntArray(side * side)
+    getPixels(pixels, 0, side, box.left, box.top, side, side)
+
+    fun pixelAt(x: Int, y: Int): Int {
+        val px = x - box.left
+        val py = y - box.top
+        if (px < 0 || px >= side || py < 0 || py >= side) return getPixel(x, y)
+        return pixels[py * side + px]
+    }
+
+    // Walk clockwise. Sample inside the artwork, away from antialiased edge pixels.
     fun sample(edge: Int, along: Int, depth: Int): Int = when (edge) {
-        0 -> getPixel(crop.left + along, crop.top + depth)
-        1 -> getPixel(crop.right - 1 - depth, crop.top + along)
-        2 -> getPixel(crop.right - 1 - along, crop.bottom - 1 - depth)
-        else -> getPixel(crop.left + depth, crop.bottom - 1 - along)
+        0 -> pixelAt(crop.left + along, crop.top + depth)
+        1 -> pixelAt(crop.right - 1 - depth, crop.top + along)
+        2 -> pixelAt(crop.right - 1 - along, crop.bottom - 1 - depth)
+        else -> pixelAt(crop.left + depth, crop.bottom - 1 - along)
     }
 
     var trim = false
@@ -400,7 +412,7 @@ private fun Bitmap.gradientTile(artwork: IconArtwork, matte: Int): Bitmap? {
     var symbol = 0
     for (y in 1..7) {
         for (x in 1..7) {
-            val pixel = getPixel(crop.left + size * x / 8, crop.top + size * y / 8)
+            val pixel = pixelAt(crop.left + size * x / 8, crop.top + size * y / 8)
             if (Color.alpha(pixel) < 224) return null
             val distance = ring.minOf { it.distanceTo(pixel) }
             if (distance <= 24) field++

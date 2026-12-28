@@ -351,6 +351,9 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
             updatesHeader?.summary = updates?.summary
         }
         appListAdapter.cursor = cursor
+        if (source == Source.UPDATES) {
+            appListAdapter.buildPackagePositions()
+        }
         appListAdapter.upToDate = source == Source.UPDATES && searchQuery.isEmpty()
         appListAdapter.emptyText = when {
             cursor == null -> ""

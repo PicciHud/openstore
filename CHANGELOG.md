@@ -10,6 +10,13 @@ To [verify a download](https://github.com/PicciHud/openstore#verify-the-download
 
 - OpenStore reads the list of installed apps in the background during startup, so the first screen appears sooner.
 - When a list request can be reused, changing theme or rotating the screen no longer reloads it unnecessarily; the New apps carousel and scroll position are preserved. A fresh process or a changed search or filter still loads normally.
+- The navigation rail in landscape no longer flashes when switching themes.
+- App details open faster: system app detection and launcher lookup now run in the background instead of blocking the interface.
+- Repository sync starts and finishes without brief interface pauses: the repository list and update preferences are read in the background.
+- Download progress in Updates refreshes smoothly even with many simultaneous downloads.
+- The Updates list refreshes once per data change instead of twice.
+- OpenStore declares the correct receiver flag for Android 14 and later, preventing a potential crash on package install or removal.
+- SHA-256 hash computation is now safe when called from multiple threads at the same time.
 
 ## v0.7.8-openstore.39
 
