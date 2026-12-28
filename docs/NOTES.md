@@ -18,6 +18,23 @@ The maintainer reported a successful debug build, unit tests, lint and installat
 
 The maintainer reported a successful debug build, unit tests, lint and installation. On the phone, S File Encryptor now has a blue-gray card. FeatherTranscript, Focus Fence and Scottish Tides kept their previous colors. Checks passed in both themes and orientations, including paging, animations, navigation, restart and unchanged icon rendering.
 
+### Gradient icon margins (merge `b4b38c48`)
+
+**Done (verified):** `37d3d7c7` was merged into `custom` as `b4b38c48` and pushed. The maintainer reported a successful debug build, unit tests, lint, installation and phone checks: rounded gradient icons (Mindwtr) fill their corners without a black or white frame; other icons are unchanged. Documentation was aligned in the same merge (CHANGELOG, README, docs/CHANGES.md, AGENTS.md). These changes are [unreleased](../CHANGELOG.md#unreleased).
+
+**Missing / open:** other repository icons (reported by the maintainer on the phone: Fread, HeliBoard, OpenJot, Obtainium) are a rounded tile on transparent padding and still show a margin. Verified by analyzing the actual F-Droid icon files (icons-480 and icons-640 buckets): at 192 px the perimeter is a gradient, the dominant-color edge check fails and the logo stops at about 89% of the container. Tracked as [UI-014](../ROADMAP.md) (Proposed). **[DA CONFERMARE]** the overall picture across more icons and both themes on the phone.
+
+**Open decisions:** tried and discarded in this session (reset with `git reset --hard 37d3d7c7`): dynamic per-pixel logo sizing (cacheKey `v6`) and removing the rounded-square shaping entirely. Adaptive icons from PackageManager stay intentionally unused; only repository icons are used, as per [AGENTS.md](../AGENTS.md).
+
+**Next step:** push the documentation commits to `custom`; if UI-014 is taken up, open a new `feature/` branch from `custom`.
+
+**Commands:**
+
+```sh
+cd ~/git/openstore
+git push origin custom
+```
+
 ### Follow-up checks
 
 The interface work is complete. No further debug build or phone test is pending for these changes. The separate [release 38 checks](#release-38) below concern the signed app.

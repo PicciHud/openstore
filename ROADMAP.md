@@ -37,6 +37,7 @@ UI-010 through UI-013 and BUG-004 through BUG-006 are verified and merged into `
 | UI-011 | Circular Back buttons | Match the themed Back buttons in Settings, New apps, Repositories and Favourites. | Low | TBD | Verified |
 | UI-012 | Settings choices | Highlight selected rows, show a check mark and support multiple automatic update exclusions. | Medium | TBD | Verified |
 | UI-013 | Floating search | Separate results from catalog headings and restore the previous list position on close. | High | TBD | Verified |
+| UI-014 | Catalog tiles on transparent padding keep a margin | Some repository icons (reported on the phone: Fread, HeliBoard, OpenJot, Obtainium) are a rounded tile on transparent padding; when the perimeter is a gradient the single-color edge check fails and the tile stops at about 89% of the rounded container, leaving a visible margin. Improve the edge recognition so such tiles fill the container like flat ones. | Medium | TBD | Proposed |
 
 ## Reported issues
 
