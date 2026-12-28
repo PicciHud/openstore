@@ -6,9 +6,13 @@ import java.security.MessageDigest
 
 private val DIGEST = MessageDigest.getInstance("SHA-256")
 
-fun sha256(data: String): ByteArray = DIGEST.digest(data.toByteArray())
+fun sha256(data: String): ByteArray = synchronized(DIGEST) {
+    DIGEST.digest(data.toByteArray())
+}
 
-fun sha256(data: ByteArray): ByteArray = DIGEST.digest(data)
+fun sha256(data: ByteArray): ByteArray = synchronized(DIGEST) {
+    DIGEST.digest(data)
+}
 
 fun sha256(data: File): ByteArray = data.inputStream().use(::sha256)
 
