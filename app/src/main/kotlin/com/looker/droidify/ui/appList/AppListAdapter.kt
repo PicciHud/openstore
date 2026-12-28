@@ -86,14 +86,12 @@ class AppListAdapter(
         }
     }
 
-    /** New version, size and changes of each update, by package name (Updates list only). */
+    /** New version, size and changes of each update, by package name (Updates list only).
+     *  Set before the cursor in onCursorData(): the cursor setter triggers the rebind,
+     *  so this setter must NOT call notifyDataSetChanged() (would cause a double refresh). */
     var updateInfos: Map<String, UpdateInfo> = emptyMap()
-        @SuppressLint("NotifyDataSetChanged")
         set(value) {
-            if (field != value) {
-                field = value
-                notifyDataSetChanged()
-            }
+            field = value
         }
 
     private val expandedChanges = mutableSetOf<String>()
