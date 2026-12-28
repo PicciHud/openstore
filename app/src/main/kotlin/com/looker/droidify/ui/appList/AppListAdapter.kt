@@ -101,14 +101,29 @@ class AppListAdapter(
     /** Apps of the Updates list that are being updated, by package name. */
     private var progress: Map<String, UpdateProgress> = emptyMap()
 
+    /** Adapter-relative position of each package, built once per cursor change. */
+    private var packagePositions: Map<String, Int> = emptyMap()
+
+    /** Builds the package→position map. Called after the cursor is set. */
+    fun buildPackagePositions() {
+        val cursor = cursor ?: run { packagePositions = emptyMap(); return }
+        val map = mutableMapOf<String, Int>()
+        for (pos in 0 until cursor.count) {
+            cursor.moveToPosition(pos)
+            map[Database.ProductAdapter.transformPackageName(cursor)] = pos
+        }
+        packagePositions = map
+    }
+
     /** Rebinds only the progress part of the rows whose progress changed. */
     fun setProgress(value: Map<String, UpdateProgress>) {
         if (value == progress) return
         val changed = (progress.keys + value.keys).filterTo(HashSet()) { progress[it] != value[it] }
         progress = value
         if (isEmpty || source != AppListFragment.Source.UPDATES) return
-        for (position in 0 until super.getItemCount()) {
-            if (getPackageName(position) in changed) notifyItemChanged(position, PAYLOAD_PROGRESS)
+        for (pkg in changed) {
+            val position = packagePositions[pkg] ?: continue
+            notifyItemChanged(position, PAYLOAD_PROGRESS)
         }
     }
 
