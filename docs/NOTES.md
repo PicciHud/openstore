@@ -229,3 +229,64 @@ The [roadmap](../ROADMAP.md) tracks feature proposals, reported issues and maint
   off) — P4 cosmetic, maintainer's choice.
 - Optional: `b181f8e0` `runInterruptible` around index parsing — P3, already covered equivalently by
   `job?.ensureActive()` in `RepositoryUpdater`.
+
+## Audit follow-up 2026-12-28 (merged `70a16740`)
+
+Thirteen commits from `feature/audit-followup-2026-12-28` merged into `custom`. All functional
+changes passed the maintainer's `./gradlew testDebugUnitTest lintDebug installDebug` and the
+device checks listed below.
+
+### Done (verified)
+
+- **A-03** `c9ab1fef`: `ContextCompat.registerReceiver` with `RECEIVER_NOT_EXPORTED` in
+  `Droidify.kt`. Device check: Installed list updates on package add/remove.
+- **A-04** `fdcfe9ac`: `gradientTile()` block-reads pixels with `getPixels()` instead of ~85
+  `getPixel()` JNI calls. Device check: New apps carousel icons render correctly.
+- **A-05** `a20d7608`: navigation rail starts with `alpha=0` and fades in after layout, same as
+  the portrait bottom bar. Device check: no flash on theme change in either orientation.
+- **A-02** `0767eff2` (partial): `Binder.sync()` reads repositories on IO; `handleUpdates()`
+  wraps SharedPreferences reads, notification building and Shizuku checks in
+  `withContext(Dispatchers.IO)`. Device check: force sync starts and finishes without errors.
+- **A-01** `2b048ace` (partial): `isSystemApplication()` and `getLauncherActivities()` run in
+  `withContext(Dispatchers.IO)` in `AppDetailFragment`. Device check: app details open without
+  visible stutter.
+- **A-09** `f9426407`: on-device schema and query plans confirmed. Permanent DELETEs use PK
+  indexes. `download_stats_index(package_name)` confirmed redundant (PK already covers
+  `package_name` as first column).
+- **A-10** `6427ec8d`: `tones` LruCache moved from top-level to `NewAppsRail` instance property.
+  Device check: carousel card colors consistent.
+- **A-08** `1bd05aa5`: `setProgress()` uses a pre-built package→position map instead of iterating
+  the cursor every 250 ms. Device check: download progress smooth with multiple downloads.
+- **A-12** `a85b8f4b` (new finding): `sha256()` variants wrapped in `synchronized(DIGEST)`;
+  previously only the `InputStream` variant was synchronized. Added `Sha256Test` with known-value
+  and concurrency tests.
+- **A-07** `2f1f037a` (partial): removed redundant `notifyDataSetChanged()` from `updateInfos`
+  setter; the cursor setter already triggers the rebind. Device check: Updates list refreshes
+  without flicker.
+
+### Missing / open (deferred to a future branch)
+
+- **A-01 fix 1b**: `getPermissionInfo()` / `getPermissionGroupInfo()` in
+  `AppDetailAdapter.setProducts()` still run on the main thread. Requires pre-computing permission
+  data in the ViewModel on IO.
+- **A-01 fix 1c / A-06**: permission icons and labels in `AppDetailAdapter.onBindViewHolder()`
+  still run on the main thread during scroll. Same refactoring as fix 1b.
+- **A-02 fix#2**: `handleNextTask()` still queries `RepositoryAdapter.get()` on the main thread.
+  Requires separating the read phase (IO) from the queue modification phase (Main) across all
+  five callers.
+- **A-07 remaining**: `CursorRecyclerAdapter.cursor` setter and `AppListAdapter.repositories`
+  setter still call `notifyDataSetChanged()`. DiffUtil with stateful cursors needs design.
+- **A-11 remaining**: `ProductPreferences.kt`, `PrivacyRepository.kt` and Compose settings
+  components still lack dedicated tests.
+- **`download_stats_index` removal**: confirmed redundant; needs a benchmark before removal.
+
+### Open decisions
+
+- Whether to approve a dedicated branch for the AppDetail permission refactoring (A-01 fix 1b+1c).
+- Whether to approve a dedicated branch for the SyncService threading refactoring (A-02 fix#2).
+- Whether to benchmark and remove `download_stats_index`.
+
+### Next step
+
+The maintainer decides which deferred item to take up next. Each needs a new `feature/` branch
+from `custom`.
