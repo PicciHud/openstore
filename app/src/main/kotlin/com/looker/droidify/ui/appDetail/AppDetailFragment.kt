@@ -63,9 +63,11 @@ import com.looker.droidify.utility.getParcelableCompat
 import com.stfalcon.imageviewer.StfalconImageViewer
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.looker.droidify.R.string as stringRes
 
 @AndroidEntryPoint
@@ -184,15 +186,19 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                             recyclerView?.layoutManager!!.onRestoreInstanceState(it)
                         }
                         layoutManagerState = null
-                        installed = state.installedItem?.let {
-                            with(requireContext().packageManager) {
-                                val isSystem = isSystemApplication(viewModel.packageName)
-                                val launcherActivities = if (state.isSelf) {
-                                    emptyList()
-                                } else {
-                                    getLauncherActivities(viewModel.packageName)
+                        installed = state.installedItem?.let { item ->
+                            // PackageManager IPC is blocking: run it on IO, not on the main
+                            // thread where the state collector runs.
+                            withContext(Dispatchers.IO) {
+                                with(requireContext().packageManager) {
+                                    val isSystem = isSystemApplication(viewModel.packageName)
+                                    val launcherActivities = if (state.isSelf) {
+                                        emptyList()
+                                    } else {
+                                        getLauncherActivities(viewModel.packageName)
+                                    }
+                                    Installed(item, isSystem, launcherActivities)
                                 }
-                                Installed(it, isSystem, launcherActivities)
                             }
                         }
                         val adapter = recyclerView?.adapter as? AppDetailAdapter
