@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import com.looker.droidify.R
+import com.looker.droidify.compose.theme.settingTitle
 
 @Composable
 fun WarningBanner(
@@ -29,7 +30,7 @@ fun WarningBanner(
             .padding(start = 16.dp, top = 16.dp, end = 16.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(text = title, style = settingTitle)
             Text(text = description, style = MaterialTheme.typography.bodyMedium)
         }
     }

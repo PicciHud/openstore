@@ -104,7 +104,7 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(R.string.settings)) },
+                title = { Text(text = stringResource(R.string.settings), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = { BackButton(onBackClick) },
                 // The tonal toolbar of the other screens.
                 colors = TopAppBarDefaults.topAppBarColors(

@@ -20,7 +20,7 @@ This section describes the `custom` branch. See [Unreleased](CHANGELOG.md#unrele
 - **Fast scrolling:** a small handle on the edge of a list scrolls it quickly, only when the drag starts on the handle, and only when the list overflows the screen.
 - **Pull to refresh:** close search and pull down at the top of Explore to refresh repositories. **Force sync** in Repositories fetches fresh indexes for all enabled repositories.
 - **Fuzzy search:** from three characters, search ignores case, accents and punctuation and tolerates a typo.
-- **Material 3 Expressive look:** System, Light and Dark themes with Roboto Flex titles; tap the moon or sun in the top bar to switch. Progress bars are wavy and show the percentage when it is known.
+- **Material 3 Expressive look:** System, Light and Dark themes with rounded Nunito lettering; tap the moon or sun in the top bar to switch. Progress bars are wavy and show the percentage when it is known.
 - **Settings** highlights selected rows with a check mark. A single choice closes the list. In the automatic update exclusions list, each tap saves immediately, so you can change several apps before tapping ×. Confirmed choices and proxy edits survive rotation during dismissal. Third-party licenses opens in a dialog.
 - **Installer choices:** **Session** (default on every device, including MIUI), **Shizuku** and **Root**. A stored or imported `LEGACY` value is read as **Session**.
 - **Installation notifications:** After installing or updating a repository app, tap its completion notification to open it. Apps without a launcher show a brief confirmation instead.

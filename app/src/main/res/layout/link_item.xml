@@ -32,6 +32,7 @@
             android:textSize="16sp" />
 
         <TextView
+            style="@style/TextAppearance.OpenStore.Regular"
             android:id="@+id/link"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

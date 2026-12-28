@@ -20,6 +20,7 @@ import com.looker.droidify.ui.selfUpdate.SelfUpdateViewModel.State
 import com.looker.droidify.utility.common.extension.contentUri
 import com.looker.droidify.utility.common.extension.systemBarsMargin
 import com.looker.droidify.utility.extension.mainActivity
+import com.looker.droidify.utility.extension.resources.TypefaceExtra
 import com.looker.droidify.widget.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 import io.noties.markwon.Markwon
@@ -105,6 +106,7 @@ class SelfUpdateFragment : ScreenFragment() {
 
     private fun setupView(pending: SelfUpdateRelease?) {
         with(binding) {
+            installedVersion.text.typeface = TypefaceExtra.medium(root.context)
             installedVersion.title.setText(stringRes.self_update_installed_version)
             installedVersion.text.text = BuildConfig.VERSION_NAME
             availableVersion.title.setText(stringRes.self_update_available_version)
@@ -113,6 +115,7 @@ class SelfUpdateFragment : ScreenFragment() {
                 availableVersion.text.text = getString(stringRes.self_update_no_pending)
                 releaseNotes.text.text = ""
             } else {
+                availableVersion.text.typeface = TypefaceExtra.medium(root.context)
                 availableVersion.text.text = pending.tagName.removePrefix("v")
                 // Markwon renders the GitHub markdown and makes the links clickable
                 // (CorePlugin sets a LinkMovementMethod when none is present).

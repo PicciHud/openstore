@@ -45,6 +45,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.materialswitch.MaterialSwitch
+                style="@style/TextAppearance.OpenStore.Regular"
                 android:id="@+id/auth_switch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

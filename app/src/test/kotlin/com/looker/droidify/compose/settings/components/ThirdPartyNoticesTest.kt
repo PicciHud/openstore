@@ -25,7 +25,7 @@ class ThirdPartyNoticesTest {
     }
 
     @Test
-    fun `names the copyright holders that MIT and BSD require`() {
+    fun `names the MIT, BSD and font copyright holders`() {
         listOf(
             "Copyright (c) 2021 RikkaW",
             "Copyright (C) 2021 Thomas Wirth",
@@ -34,7 +34,7 @@ class ThirdPartyNoticesTest {
             "Copyright (c) 2012-2023, Michael Angstadt",
             "Werner Randelshofer",
             "Raffaello Giulietti",
-            "Copyright 2011 The Roboto Flex Project Authors",
+            "Copyright 2014 The Nunito Project Authors",
         ).forEach { assertTrue(it, it in notices) }
     }
 

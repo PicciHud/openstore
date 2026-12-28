@@ -10,6 +10,10 @@ Merge `805b520c` brought the seven interface changes and their documentation int
 - BUG-006 (`79be2a6c`) covers equal preview heights and scrolling in Duorem.
 - UI-013 (`750857ae`) passed all 20 search checks, including keyboard and Back behavior, tab changes, filters, New apps, rotation, themes, launcher entry, scrolling and returning from details. Both search hints are present in all 58 resource sets. Native-language review remains part of TECH-003.
 
+### UI-004 typography
+
+The maintainer reported a successful debug build, unit tests, lint and installation with Nunito 3.602. All visual checks passed on the phone, including light and dark themes, both orientations, larger text, search with the keyboard open, navigation, catalog scrolling, app details, settings and third-party notices.
+
 ### Follow-up checks
 
 The interface work is complete. No further debug build or phone test is pending for these changes. The separate [release 38 checks](#release-38) below concern the signed app.

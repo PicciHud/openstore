@@ -8,7 +8,6 @@ import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.Parcelable
 import android.text.SpannableStringBuilder
@@ -16,7 +15,6 @@ import android.text.format.DateUtils
 import android.text.method.LinkMovementMethod
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
-import android.text.style.TypefaceSpan
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -597,6 +595,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         init {
             with(itemView as TextView) {
                 setTextIsSelectable(true)
+                typeface = TypefaceExtra.regular(context)
                 textSize = 15f
                 16.dp.let { itemView.setPadding(it, it, it, it) }
                 movementMethod = LinkMovementMethod()
@@ -631,7 +630,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         val link = itemView.findViewById<TextView>(R.id.link)!!
 
         init {
-            text.typeface = TypefaceExtra.medium
+            text.typeface = TypefaceExtra.medium(text.context)
             val margin = measurement.invalidate(itemView.resources) {
                 @SuppressLint("SetTextI18n")
                 text.text = "measure"
@@ -715,7 +714,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 val title = TextView(context)
                 with(title) {
                     gravity = Gravity.CENTER
-                    typeface = TypefaceExtra.medium
+                    typeface = TypefaceExtra.heading(context)
                     setTextColor(context.getColorFromAttr(android.R.attr.colorPrimary))
                     textSize = 20f
                     setText(stringRes.application_not_found)
@@ -724,7 +723,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 with(packageName) {
                     gravity = Gravity.CENTER
                     setTextColor(context.getColorFromAttr(MaterialR.attr.colorOutline))
-                    typeface = Typeface.DEFAULT_BOLD
+                    typeface = TypefaceExtra.bold(context)
                     textSize = 16f
                     background = context.corneredBackground
                     setPadding(0, 12.dp, 0, 12.dp)
@@ -754,7 +753,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 imageView.load(bitmap)
                 with(repoTitle) {
                     gravity = Gravity.CENTER
-                    typeface = TypefaceExtra.medium
+                    typeface = TypefaceExtra.heading(context)
                     setTextColor(context.getColorFromAttr(android.R.attr.colorPrimary))
                     textSize = 20f
                     setPadding(0, 0, 0, 12.dp)
@@ -762,7 +761,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 with(repoAddress) {
                     gravity = Gravity.CENTER
                     setTextColor(context.getColorFromAttr(MaterialR.attr.colorOutline))
-                    typeface = Typeface.DEFAULT_BOLD
+                    typeface = TypefaceExtra.bold(context)
                     textSize = 16f
                     background = context.corneredBackground
                     setPadding(0, 12.dp, 0, 12.dp)
@@ -948,7 +947,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 insert(0, productRepository.first.summary)
                 if (isNotEmpty()) {
                     setSpan(
-                        TypefaceSpan("sans-serif-medium"),
+                        TypefaceExtra.Summary(context),
                         0,
                         productRepository.first.summary.length,
                         SpannableStringBuilder.SPAN_EXCLUSIVE_EXCLUSIVE,
