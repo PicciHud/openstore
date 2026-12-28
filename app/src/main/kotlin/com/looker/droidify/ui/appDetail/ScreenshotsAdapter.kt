@@ -2,17 +2,15 @@ package com.looker.droidify.ui.appDetail
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import android.view.Gravity
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.ImageView.ScaleType
 import androidx.recyclerview.widget.RecyclerView
 import coil3.asImage
 import coil3.dispose
 import coil3.load
 import coil3.request.placeholder
+import coil3.size.Dimension
 import coil3.size.Scale
-import coil3.size.ViewSizeResolver
 import com.google.android.material.imageview.ShapeableImageView
 import com.looker.droidify.R
 import com.looker.droidify.databinding.VideoButtonBinding
@@ -48,6 +46,10 @@ class ScreenshotsAdapter(
         }
     }
 
+    // The catalog has no pixel dimensions. Keep measured ratios when holders are recycled.
+    private val ratios = FloatArray(items.size)
+    internal fun aspectRatio(position: Int): Float = ratios.getOrNull(position) ?: 0f
+
     private val screenshotCount = items.count { it is Item.ScreenshotItem }
 
     private class VideoViewHolder(
@@ -71,8 +73,8 @@ class ScreenshotsAdapter(
 
     private class ScreenshotViewHolder(
         context: Context,
-    ) : RecyclerView.ViewHolder(ScreenshotCell(context)) {
-        val image = (itemView as ScreenshotCell).image
+    ) : RecyclerView.ViewHolder(ShapeableImageView(context)) {
+        val image = itemView as ShapeableImageView
         val placeholderColor = context.getColorFromAttr(MaterialR.attr.colorPrimaryContainer)
         val radius = context.resources.getDimension(dimenRes.shape_small_corner)
 
@@ -87,7 +89,6 @@ class ScreenshotsAdapter(
                 shapeAppearanceModel = imageShapeModel
                 background = context.selectableBackground
                 isFocusable = true
-                adjustViewBounds = true
                 scaleType = ScaleType.FIT_CENTER
             }
             // ScreenshotPageLayoutManager sets the size of the cell.
@@ -100,24 +101,6 @@ class ScreenshotsAdapter(
                     marginEnd = CELL_MARGIN_DP.dp
                 }
             }
-        }
-    }
-
-    /**
-     * A cell of the page: the image keeps the proportions of the screenshot (portrait or
-     * landscape), fits inside the cell and is centered, so its rounded corners are the image's.
-     */
-    private class ScreenshotCell(context: Context) : FrameLayout(context) {
-        val image = ShapeableImageView(context).also {
-            addView(it, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        }
-
-        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            val maxWidth = MeasureSpec.getSize(widthMeasureSpec)
-            val maxHeight = MeasureSpec.getSize(heightMeasureSpec)
-            if (image.maxWidth != maxWidth) image.maxWidth = maxWidth
-            if (image.maxHeight != maxHeight) image.maxHeight = maxHeight
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }
 
@@ -148,13 +131,26 @@ class ScreenshotsAdapter(
                         items.subList(0, position + 1).count { it is Item.ScreenshotItem },
                         screenshotCount,
                     )
+                    val previewHeight = MAX_CELL_HEIGHT_DP.dp
                     load(item.screenshot.url(item.repository, item.packageName)) {
                         authentication(item.repository.authentication)
-                        // The image wraps its content: load it at the size of the cell.
-                        size(ViewSizeResolver(holder.itemView))
+                        // The placeholder width must not limit landscape image resolution.
+                        size(Dimension.Undefined, Dimension(previewHeight))
                         scale(Scale.FIT)
                         placeholder(holder.placeholder)
                         error(holder.placeholder.asImage())
+                        listener(
+                            onSuccess = { _, result ->
+                                val image = result.image
+                                if (image.width > 0 && image.height > 0) {
+                                    val ratio = image.width.toFloat() / image.height
+                                    if (ratios[position] != ratio) {
+                                        ratios[position] = ratio
+                                        holder.image.requestLayout()
+                                    }
+                                }
+                            },
+                        )
                     }
                     setOnClickListener { onScreenshotClick(position) }
                 }
