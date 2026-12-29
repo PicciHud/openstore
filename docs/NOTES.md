@@ -49,10 +49,15 @@ and notification dispatch. Fine-grained phase breakdown is not yet approved.
 
 ## Open decisions
 
-- **A-01 fix 1b+1c** (AppDetail permission refactoring): pre-compute permission labels/icons
-  in the ViewModel on IO. Requires a dedicated `feature/` branch.
-- **A-02 fix#2** (`handleNextTask` threading): separate read phase (IO) from queue
-  modification phase (Main). Requires a dedicated `feature/` branch.
+- **A-01a + A-01b** (AppDetail permission refactoring, formerly "fix 1b+1c" of audit item A-01):
+  fix 1a (`2b048ace`) already moved `isSystemApplication()`/`getLauncherActivities()` off the
+  main thread. The remaining parts still call PackageManager on Main in `setProducts()`
+  (A-01a) and `onBindViewHolder` (A-01b): pre-compute permission labels/icons in the ViewModel
+  on IO. Requires a dedicated `feature/` branch.
+- **A-02** (`handleNextTask` threading, formerly "fix#2" of audit item A-02): fix#1 and #3
+  (`0767eff2`) already moved `Binder.sync()` and `handleUpdates()` reads off the main thread.
+  `handleNextTask()` still queries `RepositoryAdapter.get()` on Main: separate read phase (IO)
+  from queue modification phase (Main). Requires a dedicated `feature/` branch.
 - **`download_stats_index` removal**: confirmed redundant; needs a benchmark first.
 - **Upstream `6286fa15`** (separate `InstallActivity`): not ported; OpenStore validates install
   intents in `MainActivity` against the database. Analyze only if a concrete bug appears.
